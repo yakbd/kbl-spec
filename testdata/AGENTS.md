@@ -16,3 +16,5 @@
 - `touch-runtime/<N>/{valid,invalid}/*.json` and `touch-runtime/manifest/{valid,invalid}/*.json`: cases of the touch
   runtime schemas (`src/touch-runtime.ts`); valid runtime files must also meet `targets/touch-runtime.md` §8.
   They are schema cases written by hand, not compiler output (their geometry does not follow §3.1).
+- `refs/{valid,invalid}/*.kbl.json`: schema-valid files for the reference checks of SPEC §19 item 1 (check 10);
+  each invalid case has exactly one unresolved reference.

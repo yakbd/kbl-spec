@@ -79,10 +79,18 @@ A Key has:
 
 ### 3.1 What the compiler resolves
 
-- **Ids.** KeyIds and layer ids are those of the layout file. Keys the compiler makes itself (system row, rule
-  `touchFromHardware`, rule `nextKeyboardKey`) have ids beginning with `@` (`@space`, `@enter`, `@layerSwitch`,
-  `@nextKeyboard`, `@shift`, `@backspace`, `@hw.<layer>.<position>`); a KeyId of the file that begins with `@` gets
-  one more `@` in front, so the two never meet. A placement's `id` is its KeyId; the second, third, … placement of
+- **Ids.** KeyIds and layer ids are those of the layout file. Keys the compiler makes itself have ids beginning
+  with `@`, so they never meet the file's (D265):
+  - system row (target rule `systemRow`): `@layerSwitch.<layer>` (one per layer it switches to: `@layerSwitch.base`
+    on symbol layers, `@layerSwitch.<first symbol layer>` on letter layers), `@nextKeyboard`, `@space`, `@enter`;
+  - rule `nextKeyboardKey`: `@nextKeyboard`;
+  - rule `touchFromHardware`: `@` + the id that pinning the rule writes into the file (`targets/androidime.md` §6):
+    `@hw.<layer>.<position>` (`<layer>` `base` or `shift`, `<position>` a PositionId), `@hw.shift` (on `base`, to
+    `shift`), `@hw.unshift` (on `shift`, back to `base`), `@hw.backspace`. Two shift keys, because a key has one
+    `layerId`.
+
+  A KeyId of the file that begins with `@` gets one more `@` in front. After pinning, the pinned keys are the file's
+  keys and keep their ids without `@` (`hw.shift`; `hw.nextKeyboard` for rule `nextKeyboardKey` of `ios`). A placement's `id` is its KeyId; the second, third, … placement of
   the same key in one layer is `<KeyId>#2`, `<KeyId>#3`, … . Placement ids name keys to test harnesses: the iOS
   runtime uses them as accessibility identifiers, the Android runtime in its key-rectangle report.
 - **Implied keys** (SPEC §8) become keys like any other.
@@ -224,7 +232,8 @@ that set; `longPressDefault` is an index of `longPress`; placement ids are disti
 no `hardware`; hardware states have distinct `mods`. The checker of this repository checks them on the cases of
 `testdata/touch-runtime/` (check 9); the compiler's output must meet them. A layout file whose touch key names in
 `layerId` a layer that is not in the set where the key is placed, or whose target `systemRow` names a key that does
-not exist, cannot be compiled: the build fails with `general.unresolvedReference`.
+not exist, cannot be compiled: the build fails with `general.unresolvedReference` (a validator reports both before a
+build, SPEC §19 item 1, D266).
 
 ## 9. What stays the runtime's (informative)
 

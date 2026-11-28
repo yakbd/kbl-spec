@@ -1,4 +1,4 @@
-# The `.kbl.json` keyboard-layout format, version 0.3 (draft)
+ touch data CLDR elements cannot hold: a key's `function` (every value, in a file of any version; a key with neither `output`, `deadKey`, `gap` nor `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (0.3, D267) |# The `.kbl.json` keyboard-layout format, version 0.3 (draft)
 
 Status: **0.3 draft**, not yet released; the released versions are 0.1 preview and 0.2 preview (tag
 `v0.2.0-preview`). What stays stable in 0.x is in
@@ -994,7 +994,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows |
 | `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
 | `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
-| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; carried in `<special>` when `carryInSpecial` (0.3) |
+| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value, in a file of any version; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (0.3, D267) |
 | `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the layout would hold only the standard keys (0.2) |
 | `macos.keyCodeMissing` | error | a position with bindings has no key code (no pin, no row of `targets/macos-default-keycode.tsv`) and is not a position of another target's table (`macos.positionWithoutKey`) |
 | `macos.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`, `PrintScreen`, media keys) and this target's table has not: the macOS build has no key for it, and its bindings are left out (`targets/macos.md` §2) |
@@ -1187,7 +1187,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component) (0.2), `targets.chromeos.keys` keys (0.3);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component) (0.2), `targets.chromeos.keys` keys (0.3), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (0.3; implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),

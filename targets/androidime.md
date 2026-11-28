@@ -61,10 +61,10 @@ chooses the set for its screen (§2.1 there).
 A set with `systemRow: true` gets one more row at the bottom of every layer, of height 1 (in `rowHeights` units),
 holding the keys of `systemRow` left to right (default `layerSwitch`, `nextKeyboard`, `space`, `enter`):
 
-- `layerSwitch`, width 1.5. The set's *letter layers* are `base` and every layer that a key with `function`
-  `shift` or `capsLock` switches to; its other layers are *symbol layers*. On a letter layer the key switches to
-  the first symbol layer in file order (label `123`), on a symbol layer to `base` (label `ABC`). A set without
-  symbol layers gets no layer-switch key.
+- `layerSwitch`, width 1.5 (compiled id `@layerSwitch.<the layer it switches to>`, `targets/touch-runtime.md` §3.1).
+  The set's *letter layers* are `base` and every layer that a key with `function` `shift` or `capsLock` switches to;
+  its other layers are *symbol layers*. On a letter layer the key switches to the first symbol layer in file order
+  (label `123`), on a symbol layer to `base` (label `ABC`). A set without symbol layers gets no layer-switch key.
 - `nextKeyboard`, width 1: `function` `nextKeyboard` (hidden when the system offers its own switch,
   `targets/touch-runtime.md` §3.2).
 - `space`, width 5, `stretch`: output `" "`, `function` `space`.
@@ -85,9 +85,11 @@ becoming a key of width 1 with the binding's output or dead key:
 3. `KeyA` … `KeyL`, `Semicolon`, `Quote`, `Backslash`;
 4. `IntlBackslash`, `KeyZ` … `KeyM`, `Comma`, `Period`, `Slash`;
 
-with a Shift key (width 1.5; on `base` to `shift`, on `shift` to `base`) at the start of row 4 and a Backspace key
-(width 1.5) at its end. A row without any bound position is left out. Every hardware layer that serves another state
-(AltGr, Caps Lock, …) is not on the touch keyboard: `androidime.layerNotDerived`. A file with neither touch sets nor
+with a Shift key (width 1.5; on `base` the key `hw.shift` to `shift`, on `shift` the key `hw.unshift` back to `base`) at
+the start of row 4 and a Backspace key `hw.backspace` (width 1.5) at its end; a position's key is `hw.<layer>.<position>`
+(ids as pinned, §6; compiled with `@` in front, D265). Without a `shift` layer there is no Shift key. A row without
+any bound position is left out. Every hardware layer that serves another state (AltGr, Caps Lock, …) is not on the
+touch keyboard: `androidime.layerNotDerived`. A file with neither touch sets nor
 hardware layers cannot be built (`androidime.noTouchLayout`). The rule is knowingly crude: no caps lock, no symbols
 layer, the digits always in the first row.
 
@@ -150,7 +152,7 @@ literal rules, and `reorders`, report `androidime.transformNotCompiled`; markers
 `yakbd pin -target androidime` writes into `targets.androidime` the value of every rule that has a field:
 `packageName`, `appName`, `language`, `versionCode`, `versionName`, `systemRow`, `returnKeyLabels`, `popupColumns`,
 `physicalKeys`; the `keyCode` rule pins into `targets.android.keys`; rule `touchFromHardware` pins by writing the
-derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.backspace`).
+derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`, `hw.backspace`; §2.2).
 
 ## 7. Carried, not compiled
 

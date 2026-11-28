@@ -95,6 +95,11 @@ is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D
 
 ## Changelog
 
+- 2026-11-28 (branch `spec-0.3`, draft, follow-ups): SPEC §19 item 1: a placed touch key's `layerId` names a layer
+  of its set, `targets.androidime.systemRow[].keyId` / `targets.ios.systemRow[].keyId` name a key (D266; checker
+  check 10, `testdata/refs/`); every key `function` is `cldr.touchDataDropped` on CLDR export (D267); the ids of
+  compiler-made touch keys (D265, `targets/touch-runtime.md` §3.1). No schema change.
+
 - 2026-11-28 (branch `spec-0.3`, draft, Keyman): `targets.keyman` gets `keyboardId`, `packageId`, `name`, `version`,
   `copyright`, `languages`, `kmcVersion` (SPEC §16.10); `targets/keyman.md` (CLDR source compiled by `kmc` into one
   `.kmp`, desktop Keyman only, positions outside the form left to the system); kinds `keyman.*` (7) and

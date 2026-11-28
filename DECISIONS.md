@@ -1320,3 +1320,29 @@ types one control character is left out on every position, not only outside the 
 `keyman.controlKeyLeftOut`. Reason: measured, Keyman for Linux 18 cannot install a package whose `.kvk` holds a
 control character (every `.klc` import has them in its Control layer); and a Control shortcut should reach the
 application, not type U+0003.
+
+**D265 (2026-11-28). The ids of keys the touch compiler makes.** System-row keys are `@layerSwitch.<layer>` (one key
+per layer it switches to), `@nextKeyboard`, `@space` and `@enter`; rule `nextKeyboardKey` adds `@nextKeyboard`; rule
+`touchFromHardware` makes `hw.<layer>.<position>`, `hw.shift` (to `shift`), `hw.unshift` (back to `base`) and
+`hw.backspace`, written so by pinning and compiled with `@` in front (`targets/touch-runtime.md` §3.1,
+`targets/androidime.md` §2.2, §6). This replaces the single `@layerSwitch` and `@shift` of the first draft. Reason: a
+key has one `layerId`, so a switch that goes one way on letter layers and the other way on symbol layers, and a
+Shift key that goes to `shift` and back, are two keys each; the ids are those the Android and iOS runtimes were
+measured with, and a pinned file keeps the same names without the `@`.
+
+**D266 (2026-11-28). A touch key's `layerId` resolves within the set that places it; system-row keys must exist.**
+SPEC §19 item 1 now says that a key placed in the rows of a touch set must name in `layerId` a layer of that set
+(a key placed in several sets: of each), and adds `targets.androidime.systemRow[].keyId` and
+`targets.ios.systemRow[].keyId` (implied keys count) to the references; the checker tests both on
+`testdata/refs/`. Reason: a layout shows one set at a time, so a switch to a layer of another set cannot happen;
+the compilers already refused such files (`targets/touch-runtime.md` §8), and a validator should say so before a
+build. It states what "resolves" already meant for touch sets, as CLDR's layers of one form do, so it applies to
+files of every version; keys reached only by long press, multi-tap or flicks are not "placed" (the compilers check
+rows only).
+
+**D267 (2026-11-28). Every key `function` is reported on CLDR export.** Writing CLDR, each key with a `function` of
+any value (not only `nextKeyboard`) is one `cldr.touchDataDropped` entry, and a key with none of `output`,
+`deadKey`, `gap`, `layerId` is written as a gap of its width (CLDR requires one of them) in the same entry; the
+function travels in `<special>` with `carryInSpecial`. Reason: CLDR has no attribute for any function, so each one
+is equally lost; one kind with one rule is the simplest honest report (`cldr.windowsOnlyDropped` was used for
+function-only keys, which are not Windows data).

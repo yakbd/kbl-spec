@@ -23,6 +23,8 @@
 //     descriptions; every testdata/touch-runtime/<N>/valid/*.json is accepted (and passes the reference rules of
 //     targets/touch-runtime.md §8) and every invalid/*.json rejected by zod and the JSON Schema alike; the same for
 //     the runtime manifest under testdata/touch-runtime/manifest/.
+// 10. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6 and every
+//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them (SPEC §19 item 1).
 //
 // Check 6 also covers the 0.3 touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
 // The SPEC §19 rules are checked here, not in the schema: they relate parts of a file to each other.
@@ -178,7 +180,7 @@ const builtin = new Set(["shift", "ctrl", "ctrlL", "ctrlR", "alt", "altL", "altR
 // Loss kinds of every family SPEC §17.3 or the schema knows; set in main once the families are read.
 let reKindInText = /$^/g;
 
-function refs(doc: Obj, name: string, specKinds: Set<string>) {
+function refs(doc: Obj, name: string, specKinds: Set<string>, err: (msg: string) => void = errf) {
   const keyBag = obj(doc.keys);
   const dks = obj(doc.deadKeys);
   const pos = obj(doc.positions);
@@ -187,19 +189,19 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
   const customs = obj(doc.customModifiers);
   const vars = new Set(arr(doc.variables).map((v) => str(obj(v).id)));
   const keyOK = (k: string, where: string) => {
-    if (!has(keyBag, k) && !implied(k)) errf(`${name}: ${where} refers to undefined key ${k}`);
+    if (!has(keyBag, k) && !implied(k)) err(`${name}: ${where} refers to undefined key ${k}`);
   };
   const dkOK = (d: string, where: string) => {
-    if (!has(dks, d)) errf(`${name}: ${where} refers to undefined dead key ${d}`);
+    if (!has(dks, d)) err(`${name}: ${where} refers to undefined dead key ${d}`);
   };
   const posOK = (p: string, where: string) => {
-    if (!has(pos, p)) errf(`${name}: ${where} uses undefined position ${p}`);
+    if (!has(pos, p)) err(`${name}: ${where} uses undefined position ${p}`);
   };
   const marked = (m: Json | undefined, where: string) => {
     for (const it of arr(m)) {
       const o = obj(it);
       if (has(o, "variable") && !vars.has(str(o.variable))) {
-        errf(`${name}: ${where} refers to undefined variable ${str(o.variable)}`);
+        err(`${name}: ${where} refers to undefined variable ${str(o.variable)}`);
       }
     }
   };
@@ -213,7 +215,7 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
     for (const s of arr(ms)) {
       for (const c of arr(s)) {
         if (!has(customs, str(c)) && !builtin.has(str(c))) {
-          errf(`${name}: ${where} uses undefined modifier component ${str(c)}`);
+          err(`${name}: ${where} uses undefined modifier component ${str(c)}`);
         }
       }
     }
@@ -225,7 +227,7 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
       for (const x of arr(k[f])) keyOK(str(x), `keys.${kid}.${f}`);
     }
     if (has(k, "deadKey")) dkOK(str(k.deadKey), `keys.${kid}`);
-    if (has(k, "flickId") && !has(flicks, str(k.flickId))) errf(`${name}: keys.${kid}.flickId undefined`);
+    if (has(k, "flickId") && !has(flicks, str(k.flickId))) err(`${name}: keys.${kid}.flickId undefined`);
     marked(k.output, `keys.${kid}.output`);
   }
   for (const fid of sorted(flicks)) {
@@ -239,7 +241,7 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
   if (isObj(doc.hardware)) {
     const hw = doc.hardware;
     if (has(hw, "formId") && !has(forms, str(hw.formId)))
-      errf(`${name}: hardware.formId ${str(hw.formId)} not in forms`);
+      err(`${name}: hardware.formId ${str(hw.formId)} not in forms`);
     arr(hw.layers).forEach((l, i) => {
       const where = `hardware.layers[${i}]`;
       mods(obj(l).modifiers, where);
@@ -257,16 +259,22 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
       const id = str(obj(l).id);
       hasBase ||= id === "base";
       for (const row of arr(obj(l).rows)) {
-        for (const k of arr(row)) keyOK(str(k), `touch layer ${id}`);
+        for (const k of arr(row)) {
+          keyOK(str(k), `touch layer ${id}`);
+          // §19 item 1: a placed key's layerId names a layer of this set
+          const to = obj(keyBag[str(k)]).layerId;
+          if (to !== undefined && !ids.has(str(to)))
+            err(`${name}: touch layer ${id} places key ${str(k)}, whose layerId ${str(to)} is not a layer of its set`);
+        }
       }
       const back = obj(l).returnLayerId;
       if (back !== undefined && !ids.has(str(back)))
-        errf(`${name}: touch layer ${id}: returnLayerId ${str(back)} is not a layer of its set`);
+        err(`${name}: touch layer ${id}: returnLayerId ${str(back)} is not a layer of its set`);
       const heights = obj(l).rowHeights;
       if (heights !== undefined && arr(heights).length !== arr(obj(l).rows).length)
-        errf(`${name}: touch layer ${id}: rowHeights has ${arr(heights).length} entries for ${arr(obj(l).rows).length} rows`);
+        err(`${name}: touch layer ${id}: rowHeights has ${arr(heights).length} entries for ${arr(obj(l).rows).length} rows`);
     }
-    if (!hasBase) errf(`${name}: touch set without layer base`);
+    if (!hasBase) err(`${name}: touch set without layer base`);
   }
   for (const did of sorted(dks)) {
     for (const e of arr(obj(dks[did]).entries)) {
@@ -290,21 +298,26 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
   for (const d of sorted(obj(mac.deadKeys))) dkOK(d, "targets.macos.deadKeys");
   const cmd = obj(mac.modifiers).command;
   if (cmd !== undefined && obj(customs[str(cmd)]).kind !== "held")
-    errf(`${name}: targets.macos.modifiers.command ${str(cmd)} is not a held custom modifier`);
+    err(`${name}: targets.macos.modifiers.command ${str(cmd)} is not a held custom modifier`);
+  for (const t of ["androidime", "ios"]) {
+    arr(obj(obj(doc.targets)[t]).systemRow).forEach((it, i) => {
+      if (isObj(it)) keyOK(str(it.keyId), `targets.${t}.systemRow[${i}]`);
+    });
+  }
   const xkb = obj(obj(doc.targets).xkb);
   for (const p of sorted(obj(xkb.keys))) posOK(p, "targets.xkb.keys");
   for (const d of sorted(obj(xkb.deadKeys))) dkOK(d, "targets.xkb.deadKeys");
   for (const lv of ["levelThree", "levelFive"]) {
     const c = obj(xkb.modifiers)[lv];
     if (c !== undefined && !["altR", "alt"].includes(str(c)) && obj(customs[str(c)]).kind !== "held")
-      errf(`${name}: targets.xkb.modifiers.${lv} ${str(c)} is neither altR, alt nor a held custom modifier`);
+      err(`${name}: targets.xkb.modifiers.${lv} ${str(c)} is neither altR, alt nor a held custom modifier`);
   }
   const seen = new Set<string>();
   for (const p of sorted(pos)) {
     const sc = obj(pos[p]).scanCode;
     if (sc !== undefined) {
       const u = str(sc).toUpperCase();
-      if (seen.has(u)) errf(`${name}: duplicate scanCode ${u}`);
+      if (seen.has(u)) err(`${name}: duplicate scanCode ${u}`);
       seen.add(u);
     }
   }
@@ -320,7 +333,7 @@ function refs(doc: Obj, name: string, specKinds: Set<string>) {
     }
   }
   for (const m of JSON.stringify(doc).matchAll(reKindInText)) {
-    if (!specKinds.has(m[1])) errf(`${name}: undefined loss kind ${m[1]}`);
+    if (!specKinds.has(m[1])) err(`${name}: undefined loss kind ${m[1]}`);
   }
 }
 
@@ -722,8 +735,33 @@ for (const r of runtimeSets) {
     }
 }
 
+// 10. reference cases of SPEC §19 item 1
+let nRefs = 0;
+for (const [kind, files] of Object.entries({
+  valid: glob("testdata/refs/valid", ".kbl.json"),
+  invalid: glob("testdata/refs/invalid", ".kbl.json"),
+})) {
+  if (files.length === 0) errf(`no reference cases in testdata/refs/${kind}`);
+  for (const path of files) {
+    nRefs++;
+    const doc = decode(read(path), path);
+    if (doc === undefined) continue;
+    const v = versionOf(doc);
+    if (v === undefined) {
+      errf(`${path}: unknown kbl`);
+      continue;
+    }
+    const r = verdicts(v, doc);
+    if (!r.json || !r.zod) errf(`${path}: a reference case must be schema-valid`);
+    const found: string[] = [];
+    refs(obj(doc), path, specKinds, (m) => found.push(m));
+    if (kind === "valid") found.forEach(errf);
+    else if (found.length !== 1) errf(`${path}: want exactly one reference error, got ${found.length}: ${found.join("; ")}`);
+  }
+}
+
 for (const e of errs) console.log("ERROR", e);
 console.log(
-  `${versions.length} schema versions, ${examples.length} example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRuntime} touch runtime case(s), ${errs.length} error(s)`,
+  `${versions.length} schema versions, ${examples.length} example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRuntime} touch runtime case(s), ${nRefs} reference case(s), ${errs.length} error(s)`,
 );
 if (errs.length > 0) process.exit(1);

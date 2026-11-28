@@ -1,0 +1,7 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json",
+  "kbl": "0.3",
+  "metadata": { "id": "en-t-k0-case", "name": "Reference test case" },
+  "touch": [{ "systemRow": true, "layers": [{ "id": "base", "rows": [["a", "b"]] }] }],
+  "targets": { "ios": { "systemRow": ["space", { "keyId": "comma" }] } }
+}
