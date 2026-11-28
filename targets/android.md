@@ -214,4 +214,5 @@ caron (an accent beyond the five of AOSP's documentation, D168) each compose wit
 
 Not yet measured (the run's harness lost the first keys of a long burst): `map key` lines (a swapped pair,
 `map key 86 PLUS`), AltGr through `ralt`, the other four documented accents through a build of this target, and an
-`android.outputMultiCharacter` key typing nothing.
+`android.outputMultiCharacter` key typing nothing. The same key codes (this table) drive the physical-key map of
+the on-screen target, measured typing on API 35 and 36 (`targets/androidime.md` §8).

@@ -135,24 +135,26 @@ literal rules, and `reorders`, report `androidime.transformNotCompiled`; markers
 - **Output:** one APK: the runtime with the touch runtime file as `assets/yakbd/layout.json`, the package name
   `packageName` (also in names derived from it, such as permissions and provider authorities), the label `appName`,
   `versionCode` and `versionName`, signed (APK signature schemes v2 and v3) with the builder's key (`-key`), or with a
-  generated test key and a warning. The input method's one subtype has the locale `language` and is registered by
-  the runtime's input-method declaration, with the locale rewritten by the build, or registered by the runtime when
-  it starts (`InputMethodManager.setAdditionalInputMethodSubtypes`, deprecated since API 29 **[AOSP]**); which of the
-  two is the runtime's choice (**unmeasured**). No network permission, no data collection.
-- **Install** (**unmeasured**, §8): `adb install`; or the file opened on the device, with installs from unknown
-  sources allowed. Under developer verification, installs through `adb` stay possible; other installs on certified
+  generated test key and a warning. The input method's one subtype has the locale `language`: the runtime declares
+  it in its input-method declaration (`method.xml`, locale `und`) and the build rewrites its `languageTag` and
+  `imeSubtypeLocale`; the runtime does not register subtypes when it starts
+  (`InputMethodManager.setAdditionalInputMethodSubtypes`, deprecated since API 29 **[AOSP]**). Measured: that
+  subtype, with the language the build wrote, is the current subtype (§8). No network permission, no data collection.
+- **Install**: `adb install` (measured, §8; two APKs of different layouts install side by side); or the file
+  opened on the device, with installs from unknown sources allowed (**unmeasured**). Under developer verification, installs through `adb` stay possible; other installs on certified
   devices need a package name registered with the key's fingerprint, by an organisation (Android Developer Console)
   or an end user (a free limited-distribution account, or the device's advanced flow) (**unmeasured** here).
-- **Enable and select** (**unmeasured**): Settings → System → Keyboard → On-screen keyboard, switch it on, then choose
+- **Enable and select**: Settings → System → Keyboard → On-screen keyboard, switch it on, then choose
   it with the keyboard switch key or the system's keyboard picker; headless: `adb shell ime enable <package>/<service>`
-  and `adb shell ime set <package>/<service>`.
+  and `adb shell ime set <package>/<service>` (the headless commands measured, §8; the Settings path **unmeasured**).
 
 ## 6. Pinning
 
 `yakbd pin -target androidime` writes into `targets.androidime` the value of every rule that has a field:
 `packageName`, `appName`, `language`, `versionCode`, `versionName`, `systemRow`, `returnKeyLabels`, `popupColumns`,
 `physicalKeys`; the `keyCode` rule pins into `targets.android.keys`; rule `touchFromHardware` pins by writing the
-derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`, `hw.backspace`; §2.2).
+derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`,
+`hw.backspace`; §2.2).
 
 ## 7. Carried, not compiled
 
@@ -162,15 +164,28 @@ flick paths of more than one direction (`androidime.flickPathDropped`); `tests` 
 
 ## 8. Measured and unmeasured (informative)
 
-Measured with a test input method built by `aapt2` (not yet the YAKBD runtime) on emulators of API 34, 35 and 36 by
-the Android layout check of `yakbd/yakbd-cli` (`tools/android-check/`, workflow runs of 2026-11-28 on its branch
-`android-check`): `ime enable` / `ime set` select an input method headless, and `adb shell input tap` at key
-rectangles the input method reports itself types through its keys, on all three (in one run on API 36 the
-navigation bar covered the bottom-right key: a runtime places its keys inside the window insets; in one run API 34
-did not yet know the input method right after install). Key events of a `uinput` keyboard reached the input method's
-`onKeyDown` with their character on API 35 and 36; on API 34 that case did not pass.
+Measured with layouts built by `yakbd compile -target androidime` around the YAKBD input-method runtime, on emulator
+images of API 35 and 36 (GitHub Linux runners, emulator runs 46177742516, 46178904953 and 46180043063 of
+2026-11-28; the last passed all eight cases on both levels):
 
-Not yet measured, for the emulator cases of the runtime: the repackaged runtime APK installs, and two such APKs with
-different package names install side by side; the touch runtime file's keys type the expected text; physical keys
-type the hardware map of `targets/touch-runtime.md` §6; the next-keyboard key follows
-`shouldOfferSwitchingToNextInputMethod`.
+- three APKs with different package names (a file's own `packageName` and the default
+  `org.yakbd.keyboard.<slug>.ime`) install side by side with `adb install` and are listed as input methods;
+- `adb shell ime enable` and `ime set` select each one headless; the current subtype
+  (`InputMethodManager.getCurrentInputMethodSubtype`) is the one of `method.xml` with the language the build wrote
+  (`da`; `fo` from rule `language`);
+- taps (`adb shell input tap`) at the key rectangles the runtime reports type through the touch runtime file:
+  letters, a dead key and its base, the one-shot Shift layer, a symbols layer, Backspace and the system row's Return;
+- a `uinput` keyboard types the physical-key map of `targets/touch-runtime.md` §6 with key codes from
+  `targets/android-default-keycode.tsv`: an AltGr character, a dead acute with its base, Shift;
+- with gesture navigation the input method's `navigationBars` inset is about 0 while the gesture handle lies over the
+  bottom row, and a tap there made the system drop the next tap. The runtime therefore pads its bottom by the
+  largest of the `navigationBars`, `mandatorySystemGestures` and `tappableElement` insets; with that padding every
+  tap of the runs typed.
+
+Earlier, with a test input method built by `aapt2` (runs of 2026-11-28 on API 34, 35 and 36): headless selection and
+taps worked on all three; on API 34 a `uinput` key event did not reach the input method, so API 34 is untested for
+physical keys.
+
+Not yet measured: the next-keyboard key following `shouldOfferSwitchingToNextInputMethod`; long press, multi-tap and
+flicks on a device (unit-tested in the runtime only); the Settings path to enable a keyboard; installs by opening
+the file and under developer verification; real devices.

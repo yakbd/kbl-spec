@@ -140,7 +140,8 @@ for Windows and macOS. Nothing is signed: Keyman packages carry no signature.
 
 ## 8. Measured and unmeasured (informative)
 
-Measured with `kmc` 18.0.255 and Keyman for Linux (ibus-keyman 18.0.235, Debian) **[CHECK]**:
+Measured with `kmc` 18.0.255 and Keyman for Linux (ibus-keyman 18.0.235, Debian) **[CHECK]** (local runs of the
+check on 2026-11-28 with yakbd-cli `6a304ab`; the last: `kmc` 26 of 26, Keyman Core 10 of 10, touch 8 of 8 cases):
 - the CLDR writer's output as it stood before this target was refused by `kmc` for every layout (the kbl
   `<special>`), and built after the changes of §3;
 - the package installs with `km-package-install`, the keyboard is selected as an ibus engine and types the
@@ -168,8 +169,19 @@ deadkey is passed over by a key without a matching rule, and a `T_` key on a lay
 The model's meaning differs on each point, so the source states it: `nul` where the layout types nothing, the
 dead key's `noMatch` per key, the rules of a touch key per layer with that layer's modifiers.
 
-Measured **[CHECK]** (`tools/keyman-check`, touch venue: KeymanWeb 18.0.255 in headless Chromium under phone
-emulation, touch events at the keys' rectangles): a layout written by this route types its expected text by touch,
-dead key, its noMatch and Backspace cancelling it, and a one-shot Shift layer included. Unmeasured: the `.js` in
-Keyman for Android and iOS themselves, long-press, flicks and multi-tap (not driven), the hardware rules of this
-route on desktop Keyman.
+Measured **[CHECK]** (local runs on 2026-11-28 with yakbd-cli `6f99740` and `64e197e`):
+
+- touch venue (KeymanWeb 18.0.255 in headless Chromium under phone emulation, touch events at the keys' rectangles):
+  a layout written by this route types its expected text by touch (11 of 11 cases), dead key, its noMatch and
+  Backspace cancelling it, and a one-shot Shift layer included;
+- `kmc` 18.0.255 builds the `.kmx`, the `.js` and the `.kmp` of this route for this repository's two touch examples, a test
+  layout of the check, a CLDR layout and four keyboards imported from Keyman's own sources (`basic_kbdfr`, `khmer_angkor`,
+  `sil_euro_latin`, `sil_greek_polytonic`); it warns (KM02093) about tablet layers without `K_LOPT`, `K_BKSP` or
+  `K_ENTER` when the file has none;
+- KeymanWeb, probed directly: a `K_` key without a rule types its US English character (also with Shift); a `T_` key
+  carries its layer's modifiers, a key on a custom layer none; a pending deadkey is passed over by a key without a
+  matching rule; Backspace after a deadkey leaves it pending; `U_` keys type their code
+  points and rules on `[U_xxxx]` match. These are the reasons of D251.
+
+Unmeasured: the `.js` in Keyman for Android and iOS themselves, long-press, flicks and multi-tap (not driven), the
+hardware rules of this route on desktop Keyman.

@@ -23,7 +23,7 @@ A bundle is a folder `<name>.kbdgen` with `project.yaml`, `targets/<target>.yaml
 
 | part | home in `.kbl.json` | loss |
 |---|---|---|
-| `project.yaml` `locales.<tag>.name` / `.description` | the project's name and description in the layout's own language (or `en`) → `metadata.description`; others dropped | `general.metadataDropped` |
+| `project.yaml` `locales.<tag>.name` / `.description` | the `description` of the locale chosen as for `displayNames` (the layout's own language, else `en`) → `metadata.description`; the project name and the other locales are dropped | `general.metadataDropped` |
 | `project.yaml` `author`, `email` | `metadata.authors[0]` `name`, `email` | — |
 | `project.yaml` `copyright` | `metadata.copyright` | — |
 | `project.yaml` `organisation` | `metadata.organization` | — |
@@ -124,12 +124,16 @@ key and the keys typing its text become dead keys.
 ## 4. Importer conventions (`.kbdgen` → `.kbl.json`)
 
 1. One output per `layouts/*.yaml`, `metadata.provenance` `{ format: "kbdgen", source: "<bundle>/layouts/<tag>.yaml" }`;
-   the report names the bundle and the layout file, `path` a YAML path inside it (`/iOS/primary/layers/shift`).
+   the report names the bundle and the layout file, `path` a YAML path inside it, written without a leading `/`
+   (`iOS/primary/layers/shift`): `docs/report-file.md` of the tool keeps a leading `/` for `.kbl.json` paths.
 2. Key ids are made from the text (`a`, `U+00E1` as `u00e1` when not an implied id), dead keys from their spacing.
 3. A layout without any touch section gives a file without `touch`; the on-screen targets then use their rule
    `touchFromHardware`.
-4. YAML features: the bundles use block mappings, block sequences, flow sequences of strings, plain, quoted and
-   literal block (`|`) scalars and comments; an importer MAY refuse anything else as `kbdgen.malformed`.
+4. YAML features: the bundles use block mappings, block sequences, flow sequences of strings, plain scalars (also
+   continued over several lines), single- and double-quoted scalars, literal (`|`) and folded (`>`, `>-`) block
+   scalars (tabs inside them are text), and comments; an importer MAY refuse anything else as `kbdgen.malformed`.
+   A mapping with a duplicate key is refused (`kbdgen.malformed`), as kbdgen's own YAML reader refuses it; two of the
+   78 giellalt bundles read on 2026-11-28 have one.
 
 ## 5. Writing a bundle
 
@@ -149,5 +153,6 @@ one `layouts/<tag>.yaml`. Adding it to an existing multi-layout bundle is the au
 | `systemRow: false` sets | the rows as they are; kbdgen's templates add their own bottom row below | `kbdgen.geometryDropped` |
 | everything else (`tests`, `displays` other than space/return, `variables`, `extensions`) | none | the `general.*` kinds of SPEC §17.3 |
 
-A pinned kbdgen (this page's commit, unmodified) building the Android APK and the SVG previews from an exported
-bundle in CI is the check of this page (`yakbd/yakbd-cli`, `docs/kbdgen.md`).
+A pinned kbdgen (this page's commit, unmodified) building the Android APK from an exported bundle in CI is the check
+of this page (`yakbd/yakbd-cli`, `docs/kbdgen.md`; run 46178184373 of 2026-11-28 passed). At this commit kbdgen's
+`svg` step writes nothing, so SVG previews cannot be checked; its `chromeos` step fails on the corpus's own bundles.

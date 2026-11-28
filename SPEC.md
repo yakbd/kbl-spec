@@ -1152,7 +1152,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `keymantouch.malformed` | **fatal** | the input is not a touch layout: invalid JSON, or a file the schema named in `coverage/keymantouch.md` §1 rejects (0.3) |
 | `keymantouch.platformDropped` | warning | the `desktop` platform (0.3) |
 | `keymantouch.presentationDropped` | accept | fonts and font sizes, `displayUnderlying`, `defaultHint` `dot`, key styles (`sp` 1, 2, 8, `dk`), special labels other than those of the functions (0.3) |
-| `keymantouch.modifierOverrideDropped` | warning | a key's `layer` (the modifier state its key event carries for the rules) (0.3) |
+| `keymantouch.modifierOverrideDropped` | warning | a key's `layer` (the modifier state its key event carries for the rules) that names a layer without modifiers, so it has none to carry; a `layer` naming a modifier layer is read (`coverage/keymantouch.md` §3) (0.3) |
 | `keymantouch.keyNotExpressible` | warning | a `K_` key without a character or a function of SPEC §8: `K_ROPT` (hide the keyboard), Control, arrows, … (0.3) |
 | `keymantouch.noOutput` | warning | a key whose output only the `.kmn` rules give (`T_` ids, `K_` ids outside the base and Shift layers), imported without them (0.3) |
 | `keymantouch.setNotExpressible` | warning | export: a second touch set of the same device class, or a set with `orientation` (0.3) |

@@ -181,10 +181,13 @@ description and version (`general.metadataDropped`). Scan codes and the position
 
 ## 8. Measured and unmeasured (informative)
 
-Checked with the fake of `chrome.input.ime` **[FAKE]**: the runtime types what `resolve` and the dead-key machine
-say for generated cases (every state of every built key, every dead key with its bases, compiled transforms), with
-`AltRight` reported as `altgrKey` and as `altKey`, after a restart of the service worker between focus and typing, and
-with a `key` value that no layout types (so a runtime that read `key` would fail).
+Checked with the fake of `chrome.input.ime` **[FAKE]** (local runs on 2026-11-28 with yakbd-cli `d021b20` and its
+normalisation fix: 8 layouts, 745 cases in each of three modes, all 2235 passed; with the runtime's
+`chrome.storage.session` persistence removed, the restart mode fails, so the fake catches a lost state): the
+runtime types what `resolve` and the dead-key machine say for generated cases (every state of every built key,
+every dead key with its bases, compiled transforms), with `AltRight` reported as `altgrKey` and as `altKey`, after a
+restart of the service worker between focus and typing, and with a `key` value that no layout types (so a runtime
+that read `key` would fail).
 
 Unmeasured, to be checked on a Chromebook (the steps are in `tools/chromeos-check/README.md`): whether `AltRight`
 and custom modifier positions reach the input method under `us`; whether system shortcuts (Search, Alt+Tab) are taken

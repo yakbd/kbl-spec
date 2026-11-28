@@ -43,7 +43,7 @@ layer (§3, `nextlayer`): each set gets none of them.
 | `text` | `displays.entries` `{ keyId, display }`; a special label `*Shift*`, `*BkSp*`, `*Enter*`, `*Menu*`, `*Tab*`, `*Caps*` stands for the function's symbol and gives no display; other `*…*` labels (`*ZWJ*`, `*AltGr*`, …) no display | `keymantouch.presentationDropped` for the other `*…*` labels |
 | `hint` | `hint` | — |
 | `nextlayer` | `layerId` (`default` → `base`) | — |
-| `layer` (modifier override for the rules) | none | `keymantouch.modifierOverrideDropped` |
+| `layer` (the layer whose modifier state the key's event carries for the rules) | read: the key's output is what the `.kmn` rules give for the modifiers of the layer it names (§2) instead of its own layer's; KeymanWeb's `T_` keys carry their layer's modifiers (measured, `targets/keyman.md` §9) | `keymantouch.modifierOverrideDropped` only when `layer` names a layer that is not a modifier layer (no modifiers to carry) |
 | `width` (percent of the standard key) | `width` / 100 | — |
 | `pad` (gap to the left, percent) | a `gap` key of width `pad` / 100 before the key | — |
 | `sp` `0` | — | — |
@@ -63,7 +63,8 @@ layer (§3, `nextlayer`): each set gets none of them.
 2. KeyIds are made from the Keyman id; a Keyman id that types differently on two layers gets one key per layer
    (the layer id in front), so every KeyId has one meaning.
 3. A key without `id` and without `sp` 9 or 10 is a gap of its width (it can type nothing).
-4. Invalid JSON, or a file the schema of §1 rejects: `keymantouch.malformed`.
+. `keymantouch.noOutput` and `keymantouch.modifierOverrideDropped` are reported once per platform and layer, the keys
+   listed in `detail`, not once per key.
 
 ## 5. Writing a touch layout
 

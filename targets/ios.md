@@ -36,10 +36,10 @@ specification's choice, the iOS behaviour behind it not yet measured; §7).
 
 **Slug** (rule `bundleId`): as in `targets/macos.md` §1 (lower case, every run of characters outside `a`–`z`, `0`–`9`
 replaced by one `-`, leading and trailing `-` removed, `layout` if nothing is left): `fo-t-k0-windows` →
-`org.yakbd.keyboard.fo-t-k0-windows`. A bundle identifier is letters, digits, hyphens and dots (**unmeasured** here). An app
-extension's bundle identifier must begin with its app's identifier and a dot, or Xcode refuses to embed it
-(**unmeasured**: Apple's App Extension guide does not say so; §7): a file whose `extensionBundleId` does not reports
-`ios.extensionBundleIdNotPrefixed` (an error).
+`org.yakbd.keyboard.fo-t-k0-windows`. A bundle identifier is letters, digits, hyphens and dots (ids with hyphens
+measured, §7). An app extension's bundle identifier must begin with its app's identifier and a dot, or Xcode
+refuses to embed it (measured with Xcode 26.6, §7; Apple's App Extension guide does not say so): a file whose
+`extensionBundleId` does not reports `ios.extensionBundleIdNotPrefixed` (an error).
 
 **Who owns a bundle id.** An App ID is registered by an Apple developer team; a team registers the ids of the apps it
 signs. An organisation publishing keyboards sets its own reverse-DNS `bundleId`; the default `org.yakbd.keyboard.`
@@ -56,14 +56,14 @@ orientation (an iPad counts about a fifth narrower than it is, §2.1 there: a se
 - **Next-keyboard key** (rule `nextKeyboardKey`). Every custom keyboard must offer a way to switch to the next keyboard, and
   shows a next-keyboard key when `needsInputModeSwitchKey` is true **[APL]** (Custom Keyboard guide). A layer of a set without
   `systemRow` that has none gets one at the start of its last row; the runtime hides it when the system does not ask
-  for it (`targets/touch-runtime.md` §3.2).
+  for it (`targets/touch-runtime.md` §3.2; measured for `needsInputModeSwitchKey` false, §7).
 - **A touch layout from the hardware layers** (rule `touchFromHardware`): as `targets/androidime.md` §2.2, with
   `ios.layerNotDerived` and `ios.noTouchLayout`. A file with touch sets and hardware layers builds its touch sets
   only: `ios.hardwareDropped` (iOS keyboard extensions do not serve physical keyboards; **unmeasured**, no source says otherwise).
 - **Return key**: the label is `returnKeyLabels` for the field's `returnKeyType` (UIKit `UIReturnKeyType`; its
   documentation page could not be read here, **unmeasured**); the key inserts U+000A.
-- **Popups**: long-press choices, `popupColumns` per row, are drawn inside the keyboard's own view; an extension
-  cannot draw above it (**unmeasured** here).
+- **Popups**: long-press choices, `popupColumns` per row, are drawn inside the keyboard's own view (measured to
+  work there, §7); whether an extension could draw above it is **unmeasured**.
 - **Escape**: a keyboard extension cannot send Escape; a key with `function` `escape` and no output does nothing
   (`ios.functionNotSupported`).
 - **Fields iOS keeps for its own keyboard**: secure text fields and phone-pad fields always get the system keyboard
@@ -88,11 +88,25 @@ at build time only (`general.normalizationNotApplied`).
   `NSExtensionPointIdentifier` `com.apple.keyboard-service`, `NSExtensionAttributes` with `PrimaryLanguage`
   `language` and `RequestsOpenAccess` false) **[APL]**; both with
   `bundleVersion`. The team id, when the builder gives one, is written into the project's signing settings.
-- **What a builder needs** (**unmeasured** here): a Mac with Xcode. Without an Apple account: build and run in the simulator.
-  With a free Apple ID: install on one's own devices, valid for 7 days. With a paid Apple Developer Program
-  membership: TestFlight, the App Store, and installs that do not expire; each builder under their own team.
-- **Enable and select** (**unmeasured**, §7): Settings → General → Keyboard → Keyboards → Add New Keyboard → the
-  app's keyboard; then the globe key switches to it.
+- **Runtime folder** (normative, since a runtime that breaks it cannot be built): the manifest's `layoutPath` lies
+  inside the folder `Keyboard/` of the runtime, whose sources are those of the extension; a build refuses a manifest
+  whose `layoutPath` lies elsewhere.
+- **Project conventions** (informative; the tool's `docs/ios.md` is their reference): the runtime folder holds
+  `yakbd-runtime.json`, `App/` (the app's Swift sources), `Keyboard/` and `Engine/` (the extension's); the
+  extension's principal class is `$(PRODUCT_MODULE_NAME).KeyboardViewController`; the generated names are fixed
+  (`Yakbd.xcodeproj`, targets `YakbdApp` and `YakbdKeyboard`, shared scheme `YakbdApp`, `Plists/App-Info.plist` and
+  `Plists/Keyboard-Info.plist`), and the layout's values appear only in the two plists and
+  `PRODUCT_BUNDLE_IDENTIFIER`; the output folder is `<slug of metadata.id>-ios` by default; a team id (10 capitals or
+  digits) becomes `DEVELOPMENT_TEAM` with automatic signing; `IsASCIICapable` and `PrefersRightToLeft` are always
+  false (a choice, **unmeasured**); the runtime gives each long-press choice the accessibility identifier
+  `lp:<KeyId>`.
+- **What a builder needs**: a Mac with Xcode. Without an Apple account: build unsigned and run in the simulator
+  (measured, §7). With a free Apple ID: install on one's own devices, valid for 7 days. With a paid Apple Developer
+  Program membership: TestFlight, the App Store, and installs that do not expire; each builder under their own team
+  (these three **unmeasured** here).
+- **Enable and select**: Settings → General → Keyboard → Keyboards → Add New Keyboard → the app's keyboard; then the
+  globe key switches to it (**unmeasured**). Headless in the simulator: the device's `AppleKeyboards` preference and a
+  restart of the simulated device (measured, §7).
 
 ## 5. Pinning
 
@@ -109,10 +123,25 @@ of more than one direction (`ios.flickPathDropped`); `tests`, `extensions`, `cld
 
 ## 7. Measured and unmeasured (informative)
 
-Not yet measured, for the simulator cases of the runtime (GitHub's macOS runners, unsigned builds): the app with its
-extension builds without signing and installs in the simulator; the keyboard is enabled headless (the
-`AppleKeyboards` preference of the simulated device) and reached with the globe key; taps on the keys, found by their
-accessibility identifiers (placement ids), type the expected text into a text field of the test app; the
-next-keyboard key follows `needsInputModeSwitchKey`; Xcode refuses an extension bundle id without the app's id as
-prefix. What waits for an Apple account: installs on devices beyond 7
-days, TestFlight, the App Store.
+Measured on GitHub's macOS 26 runners with Xcode 26.6 and an iPhone 11 simulator of iOS 26.5, portrait, unsigned
+builds (`CODE_SIGNING_ALLOWED=NO`), projects written by `yakbd compile -target ios`:
+
+- with a small stub runtime (run 46178236316 of `yakbd/yakbd-cli`, 2026-11-28): both projects of the check (a file
+  with touch sets, and one built by rule `touchFromHardware`) build, embed the extension with `RequestsOpenAccess`
+  false, and install with `simctl`; `pluginkit` lists the extension; the `AppleKeyboards` preference and a restart
+  of the simulated device enable it, and one globe tap reaches it; taps on placement-id accessibility identifiers
+  (XCUITest) type the expected text; bundle ids with `-` work; an extension bundle id without the app's id and a dot
+  in front is refused by Xcode at build time (step `ValidateEmbeddedBinary`, "Embedded binary's bundle identifier is
+  not prefixed with the parent app's bundle identifier", also without signing);
+- with the YAKBD runtime (simulator runs 46179726331 and 46183570250, 2026-11-28; the second passed all 48 cases):
+  the same steps, and typing by taps: remapped and plain letters, the one-shot Shift layer and its return, dead keys
+  (a pending dead key shows nothing) with their bases, space and other keys, long-press choices drawn inside the
+  keyboard view and tapped there, Backspace, a symbols layer; on this device `needsInputModeSwitchKey` is false and
+  the runtime hides its next-keyboard key. The first run found that keys laid out at the first layout pass with the
+  screen's height stayed there; the runtime now lays out again on every size change.
+
+Not yet measured: the `needsInputModeSwitchKey` true branch (no simulated device with a home button was run);
+tablets, landscape and other iOS or Xcode versions; transforms against a real text document proxy (the transforms
+case has not run in a simulator); multi-tap and flicks (engine tests only); Return in a single-line field; the
+Settings path to add a keyboard. What waits for an Apple account: installs on devices beyond 7 days, TestFlight,
+the App Store.
