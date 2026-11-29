@@ -173,7 +173,7 @@ images of API 35 and 36 (GitHub Linux runners, emulator runs 46177742516, 461789
 - `adb shell ime enable` and `ime set` select each one headless; the current subtype
   (`InputMethodManager.getCurrentInputMethodSubtype`) is the one of `method.xml` with the language the build wrote
   (`da`; `fo` from rule `language`);
-- taps (`adb shell input tap`) at the key rectangles the runtime reports type through the touch runtime file:
+- taps at the key rectangles the runtime reports type through the touch runtime file:
   letters, a dead key and its base, the one-shot Shift layer, a symbols layer, Backspace and the system row's Return;
 - a `uinput` keyboard types the physical-key map of `targets/touch-runtime.md` §6 with key codes from
   `targets/android-default-keycode.tsv`: an AltGr character, a dead acute with its base, Shift;
@@ -182,9 +182,13 @@ images of API 35 and 36 (GitHub Linux runners, emulator runs 46177742516, 461789
   largest of the `navigationBars`, `mandatorySystemGestures` and `tappableElement` insets; with that padding every
   tap of the runs typed.
 
-Earlier, with a test input method built by `aapt2` (runs of 2026-11-28 on API 34, 35 and 36): headless selection and
-taps worked on all three; on API 34 a `uinput` key event did not reach the input method, so API 34 is untested for
-physical keys.
+Earlier, with a test input method built by `aapt2` (not the YAKBD runtime) on emulators of API 34, 35 and 36 by the
+Android layout check of `yakbd/yakbd-cli` (`tools/android-check/`, workflow runs of 2026-11-28 on its branch
+`android-check`): `ime enable` / `ime set` select an input method headless, and `adb shell input tap` at key
+rectangles the input method reports itself types through its keys, on all three (in one run on API 36 the
+navigation bar covered the bottom-right key; in one run API 34 did not yet know the input method right after
+install). Key events of a `uinput` keyboard reached the input method's `onKeyDown` with their character on API 35
+and 36; on API 34 that case did not pass.
 
 Not yet measured: the next-keyboard key following `shouldOfferSwitchingToNextInputMethod`; long press, multi-tap and
 flicks on a device (unit-tested in the runtime only); the Settings path to enable a keyboard; installs by opening

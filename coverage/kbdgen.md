@@ -112,6 +112,7 @@ switches to is kept (for export) and reported as `kbdgen.layerUnreachable`.
 | `\s{spacer}` | `gap: true` |
 | `:width` | `width` |
 | `\s{keyboardMode}` (iPad split and floating modes) and any other `\s{…}` | left out: `kbdgen.specialKeyDropped` |
+| a special key whose layer is not in its set (`\s{symbols}` in a set without `symbols-1`, …) | left out, `kbdgen.specialKeyDropped`; `\s{shift}` and `\s{caps}` keep their `function` without `layerId` (SPEC §19 item 1, D266) |
 
 ### 3.3 Transforms and dead keys
 

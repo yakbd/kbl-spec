@@ -1338,11 +1338,31 @@ SPEC §19 item 1 now says that a key placed in the rows of a touch set must name
 the compilers already refused such files (`targets/touch-runtime.md` §8), and a validator should say so before a
 build. It states what "resolves" already meant for touch sets, as CLDR's layers of one form do, so it applies to
 files of every version; keys reached only by long press, multi-tap or flicks are not "placed" (the compilers check
-rows only).
+rows only). For 0.1 and 0.2 files this is a correction of the text (COMPATIBILITY.md allows clarifications): a
+validator now reports, as an error, a file it passed before, one whose touch switch could never happen; Q20 asks
+the owner to confirm.
 
 **D267 (2026-11-28). Every key `function` is reported on CLDR export.** Writing CLDR, each key with a `function` of
 any value (not only `nextKeyboard`) is one `cldr.touchDataDropped` entry, and a key with none of `output`,
 `deadKey`, `gap`, `layerId` is written as a gap of its width (CLDR requires one of them) in the same entry; the
 function travels in `<special>` with `carryInSpecial`. Reason: CLDR has no attribute for any function, so each one
 is equally lost; one kind with one rule is the simplest honest report (`cldr.windowsOnlyDropped` was used for
-function-only keys, which are not Windows data).
+function-only keys, which are not Windows data). It applies to files of every version: a CLDR export of a 0.1 or
+0.2 file with functions now reports `cldr.touchDataDropped` (a warning; the file is unchanged). Such a file cannot
+name that kind in its `onLoss.kinds`, since its schema predates it, but the wildcard `cldr.*` covers it.
+
+**D268 (2026-11-28). The iOS runtime's layout file lies inside `Keyboard/`.** A runtime source folder's manifest
+`layoutPath` must lie inside its `Keyboard/` folder, whose sources the keyboard extension compiles; a build refuses
+any other (`targets/ios.md` §4, `targets/touch-runtime.md` §7). Reason: only files of the extension's folder become
+its resources, so a layout elsewhere would build an extension without its layout. The generated project's other
+names (`Yakbd.xcodeproj`, targets, scheme, plists) are the tool's conventions, recorded as informative.
+
+**D269 (2026-11-28). Importer conventions settled by the round's importers.** Keyman touch layouts: a key's `layer`
+naming a modifier layer is read (the key's rules are those of that layer's modifiers, as KeymanWeb's `T_` keys
+carry them, measured), so `keymantouch.modifierOverrideDropped` is reported only for a `layer` without modifiers;
+`keymantouch.noOutput` and `keymantouch.modifierOverrideDropped` are one entry per platform and layer
+(`coverage/keymantouch.md` §3, §4). kbdgen bundles: report paths are YAML paths without a leading `/` (that is
+kept for `.kbl.json` paths); the YAML read includes folded scalars and multi-line plain scalars; a duplicate key
+is `kbdgen.malformed`; `metadata.description` is the chosen locale's description only (`coverage/kbdgen.md` §2, §4).
+Reason: each is what the importers do after reading the whole public corpus (948 Keyman sources, 78 giellalt
+bundles), and the simplest rule that keeps the reports honest.

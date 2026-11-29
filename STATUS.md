@@ -55,7 +55,7 @@ numbers refer to `targets/windows-vm-tests.md`, the D numbers to `DECISIONS.md`)
 | `schema/0.1/kbl.schema.json` | stable (see above); frozen, its hash pinned by `npm test`; closed objects, descriptions everywhere; generated from the zod source `src/schema.ts` (D70), checked by `npm test` |
 | `examples/` | (a) `minimal-qwerty`, (b) `latin-altgr-deadkeys`, (c) `cldr-pt-abnt2` (from CLDR release-49), (d) `windows-features` (now with `install`), (e) `dll-import-shape` (the shape the DLL importer writes), (f) `macos-option-deadkeys` (0.2: Option layer, per-key Caps Lock, chained dead keys, ISO key, `targets.macos` pins), (g) `xkb-caps-deadkeys` (0.2: Caps Lock that leaves an AltGr letter alone through a yakbd key type, a dead key, `targets.xkb` pins), (h) `touch-qwerty` (0.3: the touch core: phone and tablet sets, row heights, one-shot shift and caps lock, next-keyboard key, hints, `systemRow`), (i) `touch-onscreen-targets` (0.3: phone set with the target's bottom row, tablet set with its own, dead key on touch and hardware, `targets.androidime` and `targets.ios` pins); all validate |
 | `coverage/cldr-keyboard3.md`, `coverage/windows.md` | complete first drafts; `coverage/windows.md` §11 (DLL import conventions, D53–D55) |
-| `DECISIONS.md` D1–D112, D120–D131, D135–D156, D165–D170, D180–D184, D190–D195, D200–D209, D250–D253, D265–D267; `OPEN-QUESTIONS.md` Q1–Q19 | current |
+| `DECISIONS.md` D1–D112, D120–D131, D135–D156, D165–D170, D180–D184, D190–D195, D200–D209, D250–D253, D265–D269; `OPEN-QUESTIONS.md` Q1–Q20 | current |
 | 0.3 target and coverage pages (`targets/android.md`, `androidime.md`, `ios.md`, `touch-runtime.md`, `chromeos.md`, `keyman.md`; `coverage/kcm.md`, `kbdgen.md`, `kmn.md`, `keymantouch.md`, `chromeos.md`) | draft, normative for 0.3 once tagged; each has a "Measured and unmeasured" section (informative) |
 | CI | `.github/workflows/validate.yml`: push to `main` (paths filter) and manual runs only; Node 22, `npm ci`, `npm test` |
 
@@ -114,7 +114,11 @@ is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D
 - 2026-11-28 (branch `spec-0.3`, draft, follow-ups): SPEC §19 item 1: a placed touch key's `layerId` names a layer
   of its set, `targets.androidime.systemRow[].keyId` / `targets.ios.systemRow[].keyId` name a key (D266; checker
   check 10, `testdata/refs/`); every key `function` is `cldr.touchDataDropped` on CLDR export (D267); the ids of
-  compiler-made touch keys (D265, `targets/touch-runtime.md` §3.1). No schema change.
+  compiler-made touch keys (D265, `targets/touch-runtime.md` §3.1). D266 and D267 also apply to 0.1 and 0.2 files:
+  a validator rejects a placed key switching to a layer of another set, and CLDR export reports every `function`
+  (Q20). Then: the iOS runtime's `layoutPath` inside `Keyboard/` (D268); importer conventions of Keyman touch
+  layouts (a key's `layer` read, `keymantouch.modifierOverrideDropped` narrowed) and kbdgen bundles (D269). No schema
+  change.
 
 - 2026-11-28 (branch `spec-0.3`, draft, ChromeOS): `targets.chromeos` fields `name`, `engineId`, `version`, `language`,
   `description`, `systemLayout`, `keys` (`code`) (SPEC §16.9); `targets/chromeos.md` (a Manifest V3 input-method

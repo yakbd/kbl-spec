@@ -88,9 +88,9 @@ at build time only (`general.normalizationNotApplied`).
   `NSExtensionPointIdentifier` `com.apple.keyboard-service`, `NSExtensionAttributes` with `PrimaryLanguage`
   `language` and `RequestsOpenAccess` false) **[APL]**; both with
   `bundleVersion`. The team id, when the builder gives one, is written into the project's signing settings.
-- **Runtime folder** (normative, since a runtime that breaks it cannot be built): the manifest's `layoutPath` lies
-  inside the folder `Keyboard/` of the runtime, whose sources are those of the extension; a build refuses a manifest
-  whose `layoutPath` lies elsewhere.
+- **Runtime folder** (normative, since a runtime that breaks it cannot be built; D268): the manifest's `layoutPath`
+  lies inside the folder `Keyboard/` of the runtime, whose sources are those of the extension; a build refuses a
+  manifest whose `layoutPath` lies elsewhere.
 - **Project conventions** (informative; the tool's `docs/ios.md` is their reference): the runtime folder holds
   `yakbd-runtime.json`, `App/` (the app's Swift sources), `Keyboard/` and `Engine/` (the extension's); the
   extension's principal class is `$(PRODUCT_MODULE_NAME).KeyboardViewController`; the generated names are fixed
@@ -130,15 +130,15 @@ builds (`CODE_SIGNING_ALLOWED=NO`), projects written by `yakbd compile -target i
   with touch sets, and one built by rule `touchFromHardware`) build, embed the extension with `RequestsOpenAccess`
   false, and install with `simctl`; `pluginkit` lists the extension; the `AppleKeyboards` preference and a restart
   of the simulated device enable it, and one globe tap reaches it; taps on placement-id accessibility identifiers
-  (XCUITest) type the expected text; bundle ids with `-` work; an extension bundle id without the app's id and a dot
-  in front is refused by Xcode at build time (step `ValidateEmbeddedBinary`, "Embedded binary's bundle identifier is
+  (XCUITest) type the expected text; on this device `needsInputModeSwitchKey` is false and the stub hides its
+  next-keyboard key; bundle ids with `-` work; an extension bundle id without the app's id and a dot in front is
+  refused by Xcode at build time (step `ValidateEmbeddedBinary`, "Embedded binary's bundle identifier is
   not prefixed with the parent app's bundle identifier", also without signing);
 - with the YAKBD runtime (simulator runs 46179726331 and 46183570250, 2026-11-28; the second passed all 48 cases):
   the same steps, and typing by taps: remapped and plain letters, the one-shot Shift layer and its return, dead keys
   (a pending dead key shows nothing) with their bases, space and other keys, long-press choices drawn inside the
-  keyboard view and tapped there, Backspace, a symbols layer; on this device `needsInputModeSwitchKey` is false and
-  the runtime hides its next-keyboard key. The first run found that keys laid out at the first layout pass with the
-  screen's height stayed there; the runtime now lays out again on every size change.
+  keyboard view and tapped there, Backspace, a symbols layer. The first run found that keys laid out at the first
+  layout pass with the screen's height stayed there; the runtime now lays out again on every size change.
 
 Not yet measured: the `needsInputModeSwitchKey` true branch (no simulated device with a home button was run);
 tablets, landscape and other iOS or Xcode versions; transforms against a real text document proxy (the transforms

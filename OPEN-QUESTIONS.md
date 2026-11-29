@@ -148,3 +148,10 @@ on X11 without a types option. The other choice is `customTypes` `true` by defau
 distributions, wrong in another way on older ones. *Recommendation*: keep `false` until the verification harness
 has measured yakbd types on every stack (`targets/xkb.md` §8, cases 1 and 2), then decide again. Interim: as
 written.
+
+**Q20. Does the per-set `layerId` rule apply to 0.1 and 0.2 files?** D266 reads SPEC §19 item 1 so that a touch key
+placed in a set must switch to a layer of that set, and applies it to files of every version as a correction: such a
+switch could never happen, and the compilers already refuse it. A validator therefore rejects some 0.1/0.2 files it
+used to pass. The other choice is to report it only for 0.3 files, which would break "0.3 holds 0.2"
+(`COMPATIBILITY.md`): the same file would be valid as 0.2 and invalid as 0.3. *Recommendation*: keep it for every
+version. Interim: as written.

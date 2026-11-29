@@ -218,7 +218,7 @@ version, and where the compiler puts the touch runtime file.
 | runtime | manifest | touch runtime file |
 |---|---|---|
 | Android input-method APK (`-runtime runtime.apk`) | asset `assets/yakbd/runtime.json` | asset at `layoutPath`, `assets/yakbd/layout.json` |
-| iOS runtime source folder (`-runtime <dir>`) | `yakbd-runtime.json` at the folder's root | `layoutPath` inside the generated project, a resource of the keyboard extension |
+| iOS runtime source folder (`-runtime <dir>`) | `yakbd-runtime.json` at the folder's root | `layoutPath`, inside the folder `Keyboard/` (D268), a resource of the keyboard extension |
 
 The compiler reads the manifest first and stops with an error when the runtime's `target` is not the build's or its
 `touchRuntime` list lacks the version it writes. The build report names the runtime's `version`.
