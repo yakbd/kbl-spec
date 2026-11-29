@@ -1919,7 +1919,7 @@ const targetsAndroid = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "Android physical-keyboard build choices (SPEC §16.6, targets/android.md)." });
 
-// The two on-screen keyboard targets share the shape of their presentation fields (targets/touch-runtime.md).
+// The two on-screen keyboard targets share the shape of their presentation fields (targets/androidime.md, targets/ios.md).
 
 /** 0.3: a BCP 47 language tag of an on-screen keyboard (Android subtype locale, iOS PrimaryLanguage). */
 const TouchLanguage = z.string().regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/u);

@@ -128,7 +128,7 @@ focus (`onReset`, `onBlur`, `onFocus`) **[CRX]**, and committed when a key is pa
 point may then move. So text typed before the field got focus, or before a click, is never part of the context.
 
 **Transforms compiled.** A transform is compiled when the build can expand it into literal rules exactly as
-`targets/touch-runtime.md` §5 says ("What the compiler expands", D202: literal characters, `\u{…}` escapes, string
+`targets/androidime.md` §4.1 says ("What the build expands", D202: literal characters, `\u{…}` escapes, string
 variables, finite character classes and set variables, at most one capture group around one class; `to` with
 literal text, string variables, `$1` and `$[1:set]`; at most 1024 rules per transform), except that this target
 compiles no markers: a transform whose `from` or `to` has a marker is left out like any other it cannot expand
@@ -142,7 +142,7 @@ window above).
 `reorders` groups are not compiled (`chromeos.reorderNotCompiled`, per group). Markers are not compiled: an output's
 markers are dropped (`chromeos.markerNotCompiled`). `settings.normalization` `enabled`: key outputs, dead-key values and each `to` are put in NFC at build time
 (`general.outputNormalized` for a key output that changes), and text that several keystrokes make together is not
-(`general.normalizationNotApplied`). Unlike `targets/touch-runtime.md` §5, each `from` stays as written: the context
+(`general.normalizationNotApplied`). As for the on-screen targets (`targets/androidime.md` §4.1), each `from` stays as written: the context
 is the keystrokes' text, not normalised, so `a\u{301}` must match the keys `a` and U+0301 as typed.
 
 ## 5. Files and installation

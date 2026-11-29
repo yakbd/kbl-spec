@@ -1413,3 +1413,16 @@ when it is a package the sources can use. An export writes `targets/android.yaml
 release published them; the touch runtime file and the keyboard sources come from the same tool version. Reason: a
 manifest paired a prebuilt runtime with the compiler; with the sources inside the tool (D277) there is nothing to
 pair.
+
+**D280 (2026-11-29; changes D200, D201). The touch runtime file is the tool's, not the specification's.** The
+owner: the format is one file, `.kbl.json`, including the touch targets. The touch runtime file is build output, an
+internal contract between the compiler of `yakbd/yakbd-cli` and the Android and iOS keyboard sources it writes in
+the same build (D277, D279); no user writes or reads it. So the specification no longer defines or publishes it:
+`targets/touch-runtime.md`, `schema/touch-runtime/`, `src/touch-runtime.ts`, its cases and checker step are removed
+from `main`, and the tool keeps its text and schema (`docs/touch-runtime.md` there; the schema without a `$id`,
+since nothing serves it). The tag `v0.3.0-preview` keeps its copy; the URL
+`https://yakbd.github.io/kbl-spec/schema/touch-runtime/1/touch-runtime.schema.json` is no longer served. What a
+layout author relies on stays here: the set choice by width, compiled key ids, key caps, the next-keyboard key and
+gestures (`targets/androidime.md` §2.4), physical keys (§3) and the literal transform expansion (§4.1, D202).
+Nothing a `.kbl.json` file says or means changes. Reason: one format file; a second schema in the specification
+made an internal build detail look like something users must know, and froze it with the format.

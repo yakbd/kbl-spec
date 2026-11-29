@@ -229,4 +229,5 @@ platform remarks say what the format decides, not how a platform behaves.
 The touch runtime file and the two on-screen targets (`targets/touch-runtime.md`, `targets/androidime.md`,
 `targets/ios.md`; D200 to D206) were written from this repository, the round plan's platform survey and the sources
 in the Android, iOS, Keyman and kbdgen subsections above; Android and iOS facts not found in those sources are
-marked **unmeasured** there.
+marked **unmeasured** there. Since D280 the touch runtime file is the tool's (`docs/touch-runtime.md` of
+`yakbd/yakbd-cli`); its user-facing rules are in `targets/androidime.md`.

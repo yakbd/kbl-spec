@@ -81,7 +81,7 @@ A touch layer is a string of rows (one per line) of whitespace-separated keys: a
 | section | touch layer set |
 |---|---|
 | `android` `primary` | `deviceClass: phone`, no `minDeviceWidth` |
-| `android` `tablet-600` | `deviceClass: tablet`, `minDeviceWidth: 95` (600 dp, `targets/touch-runtime.md` §2.1) |
+| `android` `tablet-600` | `deviceClass: tablet`, `minDeviceWidth: 95` (600 dp, `targets/androidime.md` §2.4) |
 | `iOS` `primary` | `deviceClass: phone`, no `minDeviceWidth` |
 | `iOS` `iPad-9in` | `deviceClass: tablet`, `minDeviceWidth: 100` (an iPad's 768 points count 122 mm) |
 | `iOS` `iPad-12in` | `deviceClass: tablet`, `minDeviceWidth: 150` (1024 points count 162 mm) |

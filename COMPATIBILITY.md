@@ -41,7 +41,8 @@ And, from D108:
 - **A valid 0.3 file stays valid and keeps its meaning** for as long as the format is 0.3, as "What 0.1 promises"
   says for 0.1: the texts may be clarified and corrected, `schema/0.3/` changes only to fix bugs and to add loss
   kinds, and the default rules of the 0.3 targets keep their names and results within 0.3, except to fix a bug.
-  The touch runtime file version 1 (`targets/touch-runtime.md`) is frozen with it.
+  The touch runtime file that the tool writes for the on-screen targets is not part of the format and makes no
+  promise (D280); what a layout means on those targets is in their documents.
 
 And, from D150:
 
@@ -77,6 +78,7 @@ And, from D150:
   changelog at the end of [`STATUS.md`](STATUS.md), naming the commit.
 - The reason for each change is a numbered entry in [`DECISIONS.md`](DECISIONS.md).
 - Versions are marked by git tags (`v0.1.0-preview`, `v0.2.0-preview`, `v0.3.0-preview`, then `v0.3.1`, `v0.4.0`, …).
+  Each tag has a GitHub release with its `kbl.schema.json` and `SHA256SUMS`, never deleted ([`RELEASES.md`](RELEASES.md)).
 
 ## When 1.0 comes
 

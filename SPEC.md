@@ -763,7 +763,7 @@ names, and every use is reported as `androidDefault.<rule>`. One file builds one
 
 ### 16.7 `targets.androidime` (0.3)
 
-An Android on-screen keyboard: the sources of one input method for this one layout, for a developer to build into their own app, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout into a touch runtime file (`targets/touch-runtime.md`) and writes it with the input method's Kotlin sources, which the tool carries (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+An Android on-screen keyboard: the sources of one input method for this one layout, for a developer to build into their own app, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout and writes it with the input method's Kotlin sources, which the tool carries (D277); the form of the compiled layout is the tool's, not this format's (D280). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `androidimeDefault.<rule>`. It has no position table (§16).
 
 | property | type | meaning (default rule in `targets/androidime.md`) |
@@ -778,7 +778,7 @@ names, and every use is reported as `androidimeDefault.<rule>`. It has no positi
 
 ### 16.8 `targets.ios` (0.3)
 
-An iOS on-screen keyboard: the sources of one keyboard extension for this one layout, for a developer to add to their own app, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout into a touch runtime file (`targets/touch-runtime.md`) and writes it with the extension's Swift sources and `Info.plist`, which the tool carries; the app, its bundle ids, version and signing are the developer's, not the file's (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+An iOS on-screen keyboard: the sources of one keyboard extension for this one layout, for a developer to add to their own app, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout and writes it with the extension's Swift sources and `Info.plist`, which the tool carries; the app, its bundle ids, version and signing are the developer's, not the file's (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `iosDefault.<rule>`. It has no position table (§16).
 
 | property | type | meaning (default rule in `targets/ios.md`) |
@@ -1070,7 +1070,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `android.kcmModifierDropped` | warning | import: a key types something with right Shift alone, Meta, Sym, Fn, Num Lock, Scroll Lock, or both Control or both Alt keys, that a modifier set of this format cannot say; those behaviours are not imported |
 | `androidime.noTouchLayout` | error | the file has no touch layer set and no hardware layers to derive one from (rule `touchFromHardware`); there is nothing to build |
 | `androidime.layerNotDerived` | warning | rule `touchFromHardware` built the touch layout from the hardware layers without modifiers and with Shift only; each other hardware layer (AltGr, Caps Lock, …) is not on the touch keyboard (it still types in physical-key mode) |
-| `androidime.transformNotCompiled` | warning | a transform whose `from` cannot be expanded into at most 1024 literal texts, whose `to` uses what a literal rule cannot say, or a `reorders` group (`targets/touch-runtime.md` §5); left out |
+| `androidime.transformNotCompiled` | warning | a transform whose `from` cannot be expanded into at most 1024 literal texts, whose `to` uses what a literal rule cannot say, or a `reorders` group (`targets/androidime.md` §4.1); left out |
 | `androidime.tooManyMarkers` | warning | the file uses more than 32 markers; outputs and transforms with the others are built without them |
 | `androidime.flickPathDropped` | warning | a flick segment with more than one direction; the runtime knows one-direction flicks only |
 | `androidime.outputUnencodable` | warning | an output that is not text: CodeUnits that are not well-formed UTF-16, or U+0000; left out |
@@ -1096,7 +1096,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `chromeos.outputUnencodable` | warning | an output or dead-key value that is not text (CodeUnits with a lone surrogate); it is built as nothing, the entry left out (0.3) |
 | `chromeos.settingNotCompiled` | warning | `capsLockOffBy` `shift`: Caps Lock is the system's (0.3) |
 | `chromeos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it (0.3) |
-| `chromeos.transformNotCompiled` | warning | a transform that cannot be expanded into literal rules (`targets/touch-runtime.md` §5) or that has a marker; left out (0.3) |
+| `chromeos.transformNotCompiled` | warning | a transform that cannot be expanded into literal rules (`targets/androidime.md` §4.1) or that has a marker; left out (0.3) |
 | `chromeos.reorderNotCompiled` | warning | a `reorders` group; left out (0.3) |
 | `keyman.noHardwareLayers` | error | the file has no hardware layers: the Keyman package of this version types a physical keyboard (0.3) |
 | `keyman.desktopOnly` | accept | every build: the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) (0.3) |

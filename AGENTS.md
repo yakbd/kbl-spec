@@ -88,7 +88,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 ## Repository rules
 
 - No Python, anywhere. Tooling is TypeScript here and Go in the tool repository.
-- Visibility, GitHub Pages, tags and releases are the owner's: never change them, publish nothing yourself.
+- Visibility, GitHub Pages and tags are the owner's: never change them, never move or delete a tag. Each tag gets a
+  release with its `kbl.schema.json` as `RELEASES.md` says; these releases are never deleted.
 - Licence MIT-0 (`LICENSE`). Third-party material keeps its licence and gets an entry in `NOTICE`; CLDR fixtures
   stay unmodified in `testdata/third_party/` with the Unicode License v3 text.
 - Windows tests run on disposable VMs outside this repository; their results are recorded in
@@ -108,7 +109,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
   touches) and prepare the website change in `yakbd/yakbd.github.io`: re-pin `kbl-spec` in `sources.json` to the
   version's commit, add or update the pages the change needs (a new target gets its spec and coverage pages, a new
   fetched file its entry in `sources.json`), and update the landing page's platform list and `/spec/` page. The
-  owner tags and publishes; a version is not finished while the website still describes the previous one.
+  owner tags; its release follows `RELEASES.md`. A version is not finished while the website still describes the
+  previous one.
 
 ## Schema and checker work
 

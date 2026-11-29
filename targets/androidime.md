@@ -1,9 +1,8 @@
 # Target `androidime`: default rules and pinning (0.3, normative)
 
 How a `.kbl.json` file becomes an Android on-screen keyboard: the sources of one input method for this one layout
-(SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout into a touch runtime file
-(`targets/touch-runtime.md`) and writes it, with the Kotlin sources of the YAKBD input method that the tool carries,
-into a folder that a developer builds into their own app (D277): the app, its application id, name, version and
+(SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout and writes it, with the Kotlin
+sources of the YAKBD input method that the tool carries, into a folder that a developer builds into their own app (D277): the app, its application id, name, version and
 signing are the developer's, never the file's. This target has no position table:
 touch keys are KeyIds; its physical-key mode uses the table of `android` (SPEC §16, D151). Android facts are cited
 as **[AOSP]** (Android's public developer documentation and AOSP source, recorded in `CLEAN-ROOM.md`, "Android") or
@@ -18,8 +17,10 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
    `detail.value`; policy `accept` by default, `"androidimeDefault.*": "error"` makes a file fully explicit.
 4. **One layout, one keyboard** (D150): every build takes one `.kbl.json` file and writes the sources of one input
    method with one subtype. Two layouts give two folders with two package names, which one app can carry side by side.
-5. What the touch model says (SPEC §9.4, §14.4) is compiled as the touch runtime file can say it; the rest is a loss
-   of a kind of SPEC §17.3.
+5. What the touch model says (SPEC §9.4, §14.4) is compiled as §2 to §4 say; the rest is a loss of a kind of
+   SPEC §17.3. The form in which the build stores the compiled layout (the touch runtime file) is build output, an
+   internal contract between the tool and the keyboard sources it writes, and not part of this format (D280; the
+   tool's `docs/touch-runtime.md` in `yakbd/yakbd-cli`).
 
 ## 1. Rule index
 
@@ -46,20 +47,19 @@ physical-keyboard build (`targets/android.md`), so one app can hold both.
 
 ## 2. Touch layout
 
-The touch layer sets of the file (SPEC §9.4) are compiled as `targets/touch-runtime.md` §2–§3 say; the runtime
-chooses the set for its screen (§2.1 there).
+The touch layer sets of the file are compiled as SPEC §9.4 and §14.4 say, with the choices of §2.4; the keyboard
+chooses the set for its screen at run time.
 
 ### 2.1 System row (rule `systemRow`)
 
 A set with `systemRow: true` gets one more row at the bottom of every layer, of height 1 (in `rowHeights` units),
 holding the keys of `systemRow` left to right (default `layerSwitch`, `nextKeyboard`, `space`, `enter`):
 
-- `layerSwitch`, width 1.5 (compiled id `@layerSwitch.<the layer it switches to>`, `targets/touch-runtime.md` §3.1).
+- `layerSwitch`, width 1.5 (compiled id `@layerSwitch.<the layer it switches to>`, §2.4).
   The set's *letter layers* are `base` and every layer that a key with `function` `shift` or `capsLock` switches to;
   its other layers are *symbol layers*. On a letter layer the key switches to the first symbol layer in file order
   (label `123`), on a symbol layer to `base` (label `ABC`). A set without symbol layers gets no layer-switch key.
-- `nextKeyboard`, width 1: `function` `nextKeyboard` (hidden when the system offers its own switch,
-  `targets/touch-runtime.md` §3.2).
+- `nextKeyboard`, width 1: `function` `nextKeyboard` (hidden when the system offers its own switch, §2.4).
 - `space`, width 5, `stretch`: output `" "`, `function` `space`.
 - `enter`, width 1.5: `function` `enter`; its label follows the field's action (rule `returnKeyLabels`).
 - `{ "keyId": id }`: the file's key `id`.
@@ -93,12 +93,50 @@ layer, the digits always in the first row.
   field is multi-line or asks for no action (`IME_FLAG_NO_ENTER_ACTION`).
 - Long-press popups show `popupColumns` choices per row, inside the keyboard's own window.
 
+### 2.4 What the build and the keyboard decide
+
+These hold for `androidime` and `ios` alike (D200, D201, D265).
+
+- **Choosing the set** (SPEC §14.4 step 1). W, the keyboard's width in millimetres, is reckoned as its width in
+  density-independent pixels (Android) or points (iOS) × 25.4 / 160. This is exact for Android's nominal density and
+  for iPhones to a few per cent; it makes iPads about a fifth narrower than they are (iOS reports no physical size).
+  With no candidate set, the keyboard takes the first set of the file. The keyboard's height is the platform's usual
+  keyboard height for the device and orientation; the rows share it as `rowHeights` say.
+- **Ids.** KeyIds and layer ids are those of the file. Keys the build makes have ids beginning with `@`, so they
+  never meet the file's: the system row's `@layerSwitch.<layer>`, `@nextKeyboard`, `@space`, `@enter`; rule
+  `nextKeyboardKey` (`ios`) `@nextKeyboard`; rule `touchFromHardware` `@` + the ids that pinning writes (§6). A KeyId
+  of the file that begins with `@` gets one more `@` in front; pinned keys are the file's keys and keep their ids
+  without `@`. Each placed key has a placement id, its KeyId, and `<KeyId>#2`, `<KeyId>#3`, … for the second, third,
+  … placement of the same key in one layer. Placement ids name keys to test harnesses: the iOS keyboard uses them as
+  accessibility identifiers, the Android keyboard in the key-rectangle report of a debug build.
+- **Key caps**, in order: the `displays` entry for the key's id; the `displays` entry whose `output` equals the
+  key's output; for a dead key its `display`, else its `spacing`; the output without markers, unless that is empty
+  or only white space; for a key with a `layerId` and nothing else, the id of that layer; else the keyboard's own
+  symbol for the key's `function` (for `enter` the label of `returnKeyLabels`), or nothing. A label that is only
+  combining marks stands on `displays.baseCharacter`, else on U+25CC (SPEC §12).
+- **Next-keyboard keys.** The keyboard hides every placement of a key with `function` `nextKeyboard` while the
+  platform says that the keyboard need not offer one (Android `shouldOfferSwitchingToNextInputMethod` false, iOS
+  `needsInputModeSwitchKey` false). The hidden key's width goes to the key of the same row with `function` `space`,
+  else to its right neighbour, else to its left neighbour.
+- **Gestures** (SPEC §14.4 steps 4 and 5). A long press opens its choices after the platform's long-press delay.
+  Taps within 400 ms of each other on the same key, or after a layer switch on a key at the same place, form one
+  multi-tap sequence; past the end of `multiTapKeyIds` the sequence starts again with the first key. A touch that
+  moves away from its key by more than half the key's height, and ends there, is a flick in the nearest of the eight
+  directions; a direction without a flick is a plain tap. A flick path of more than one direction is left out
+  (`androidime.flickPathDropped`, `ios.flickPathDropped`).
+- **Keys without output.** `enter`, `escape` and `nextKeyboard` first end a pending dead key as its `noMatch` with
+  nothing typed after it (`emitBoth` and `emitSpacing` emit `spacing`), then act; a pending dead key shows nothing in
+  the text field. `tab` types U+0009.
+- **What cannot be built.** A file whose touch key names in `layerId` a layer that is not in the set where the key
+  is placed, or whose target `systemRow` names a key that does not exist, is not built: `general.unresolvedReference`
+  (a validator reports both before a build, SPEC §19 item 1, D266).
+
 ## 3. Physical keys
 
 With `physicalKeys` (default: when the file has hardware layers), the keyboard also types the hardware layers when a
 physical keyboard is used while this input method is active: the runtime receives the key events before the
-application and types what the file's layers say, as the touch runtime file's `hardware` map gives it
-(`targets/touch-runtime.md` §6). This lifts the limits of a `.kcm` (strings, every dead key, characters outside the
+application and types what the file's layers say (SPEC §9.3, resolved at build time for every combination of the
+modifiers below). This lifts the limits of a `.kcm` (strings, every dead key, characters outside the
 BMP) for users who install the input method; the physical-keyboard layout chosen in the system settings still
 decides what reaches applications whose keys the runtime passes on.
 
@@ -109,17 +147,53 @@ decides what reaches applications whose keys the runtime passes on.
   state; `ctrlL`/`ctrlR` are widened (`androidime.sideModifierWidened`); custom components are not compiled
   (`androidime.modifierUnmapped`); `capsLockOffBy` `shift` and `bidiMarksOnShiftBackspace` are not compiled
   (`androidime.settingNotCompiled`).
-- Events in a state with Control or left Alt that no layer names explicitly reach the application (shortcuts).
+- Events in a state with Control or left Alt that no layer names explicitly reach the application (shortcuts): in
+  such a state the `["other"]` layer does not apply.
+- A key-down event is typed when a layer gives its position a binding in exactly the event's modifier state; the
+  keyboard then consumes the key down and its key up, and presses the binding as a touch key press does, without a
+  layer switch. Everything else (no binding, no key code, modifier keys, repeats of a key it did not consume) reaches
+  the application unchanged, so shortcuts and navigation keys keep working. Keypad positions that need Num Lock
+  (SPEC §14.1) are typed only while Num Lock is on. An output that is not well-formed UTF-16 is left out
+  (`androidime.outputUnencodable`).
 
 ## 4. Dead keys and transforms
 
-`deadKeys` and the machine of SPEC §14.2 are compiled unchanged into the touch runtime file and run by the runtime on
-the text it sends through the input connection (`targets/touch-runtime.md` §4): every part of the model (`spacing`,
-`entries` in order, chained results, `noMatch`, the backspace action) is kept. A pending dead key shows nothing in
-the field. Transforms run as literal rules on the runtime's own context (§5 there): what cannot be expanded into
-literal rules, and `reorders`, report `androidime.transformNotCompiled`; markers beyond 32
-`androidime.tooManyMarkers`. With normalisation enabled, outputs are normalised at build time only
-(`general.normalizationNotApplied`).
+`deadKeys` and the machine of SPEC §14.2 are compiled unchanged and run by the keyboard on the text it sends
+through the input connection: every part of the model (`spacing`, `entries` in order, chained results, `noMatch`,
+the backspace action) is kept. A pending dead key shows nothing in the field. Transforms run as literal rules on
+the keyboard's own context (§4.1): what cannot be expanded into literal rules, and `reorders`, report
+`androidime.transformNotCompiled`; markers beyond 32 `androidime.tooManyMarkers`. With normalisation enabled,
+outputs are normalised at build time only (`general.normalizationNotApplied`).
+
+### 4.1 Literal transforms
+
+The same for `androidime` and `ios` (D202, D209); `targets/chromeos.md` §4 uses the expansion too.
+
+**What the build expands.** A CLDR transform becomes literal rules when its `from` is a sequence of literal
+characters, `\u{…}` escapes, `${string variable}`, markers `\m{id}` and `\m{.}` (each marker), character classes
+and `$[set variable]` with finitely many single-character members, and at most one capture group `( … )` around one
+such class; and its `to` is literal text, `${string variable}`, markers, `$1` (the captured character) and
+`$[1:set variable]` (the member of that set at the index of the captured character in its own set). Every
+combination becomes one rule, in the order of the class members, the transform's rules in the order of the
+transforms, at most 1024 rules per transform. Anything else (quantifiers, `.`, alternation, negated classes,
+anchors, several groups, a `reorders` group) is left out and reported as `<target>.transformNotCompiled`.
+
+**Markers** (SPEC §13.3) are numbered in the order of their first use, at most 32 (more: `<target>.tooManyMarkers`;
+the outputs and transforms that use the others are built without them). They are never sent to the application.
+
+**Context.** The keyboard keeps its own context: the text before the insertion point as it knows it, markers
+included. When typing starts in a field, and whenever the text or the selection changes in a way the keyboard did
+not cause, the context is reset to the last 64 characters before the insertion point that the platform reports (no
+markers). After each emitted text the groups of `simple` run in order; in each group the first rule whose `from` is
+an end of the context replaces it by its `to`, in the context and in the application alike, then the next group
+runs. A backspace action runs the groups of `backspace` the same way; when no rule of any group applied, the
+platform's own backspace happens. Matching compares code points exactly; there is no normalisation at run time.
+
+**Normalisation.** With `settings.normalization` `enabled`, outputs, dead-key values and `to` are put in NFC when
+compiled (`general.outputNormalized` where that changes one) and the build reports `general.normalizationNotApplied`
+(D73): text that several key presses make together is not normalised. A `from` stays as the file gives it, never
+normalised: it is matched against the context, which holds the key presses as typed, so `from` "a\u{301}" matches
+the presses a and U+0301.
 
 ## 5. Files and installation
 
@@ -129,7 +203,7 @@ literal rules, and `reorders`, report `androidime.transformNotCompiled`; markers
     the engine (`<package>.engine`), Kotlin with the Android framework and the Kotlin standard library only;
   - `src/main/res/xml/yakbd_<package with _ for .>.xml`: the input-method declaration with its one subtype, whose
     locale is `language` (`languageTag` and `imeSubtypeLocale`);
-  - `src/main/assets/yakbd/<package>.json`: the touch runtime file;
+  - `src/main/assets/yakbd/<package>.json`: the compiled layout (the touch runtime file, build output, §0 item 5);
   - `service.xml`: the `<service>` element the developer pastes into `<application>` of their manifest
     (`android.permission.BIND_INPUT_METHOD`, the intent filter `android.view.InputMethod`, the meta-data
     `android.view.im` naming the declaration) **[AOSP]**;
@@ -169,9 +243,9 @@ passed all eight cases on both levels):
 - `adb shell ime enable` and `ime set` select each one headless; the current subtype
   (`InputMethodManager.getCurrentInputMethodSubtype`) is the one of `method.xml` with the language the build wrote
   (`da`; `fo` from rule `language`);
-- taps at the key rectangles the runtime reports type through the touch runtime file:
+- taps at the key rectangles the runtime reports type the compiled layout:
   letters, a dead key and its base, the one-shot Shift layer, a symbols layer, Backspace and the system row's Return;
-- a `uinput` keyboard types the physical-key map of `targets/touch-runtime.md` §6 with key codes from
+- a `uinput` keyboard types the physical keys of §3 with key codes from
   `targets/android-default-keycode.tsv`: an AltGr character, a dead acute with its base, Shift;
 - with gesture navigation the input method's `navigationBars` inset is about 0 while the gesture handle lies over the
   bottom row, and a tap there made the system drop the next tap. The runtime therefore pads its bottom by the
