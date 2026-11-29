@@ -1,18 +1,14 @@
 # testdata/: schema cases and third-party fixtures
 
 - `schema/<version>/valid/*.kbl.json` must be accepted and `schema/<version>/invalid/*.kbl.json` rejected, by that
-  version's zod schema and JSON Schema alike (`npm run check`). Versions: `0.1`, `0.2`, `0.3`.
+  version's zod schema and JSON Schema alike (`npm run check`). Versions: `0.4` (D281).
 - An invalid case breaks exactly one member of an otherwise valid file, and its name says which
   (`key-width-zero.kbl.json`). Start from `schema/<version>/valid/base.kbl.json`. A case that fails for a second
-  reason proves nothing about the first.
-- Every valid case of a version is also checked as each later version (its `kbl` changed): each version holds the
-  older ones (D108, D150). A member of a later version in an older file is an invalid case of the older version
-  (`schema/0.1/invalid/targets-macos-in-0.1.kbl.json`, `schema/0.2/invalid/targets-android-in-0.2.kbl.json`).
-- `schema/0.1/valid/boundaries.kbl.json` holds the edge values that must pass; add a boundary there when you add a
-  bound (in a 0.2-only member: a `boundaries` case under `schema/0.2/valid/`).
+  reason proves nothing about the first; only the `kbl-*` cases break `kbl`.
+- `schema/0.4/valid/boundaries.kbl.json` (and the `*-boundaries` cases of a target or the touch core) hold the
+  edge values that must pass; add a boundary there when you add a bound.
 - `third_party/cldr-release-49/` holds unmodified CLDR files under the Unicode License v3 (its `LICENSE` and
   `README.md`). Never edit them. New third-party files go in a folder of their own with their licence text and
   an entry in `NOTICE`.
-- `refs/{valid,invalid}/*.kbl.json`: schema-valid files for the reference checks of SPEC §19 item 1 (check 9);
-  each invalid case has exactly one unresolved reference; `refs/warning/` holds 0.1/0.2 files with exactly one
-  condition that is a warning for released versions (D266).
+- `refs/{valid,invalid}/*.kbl.json`: schema-valid files for the reference checks of SPEC §19 item 1 (check 8);
+  each invalid case has exactly one unresolved reference.

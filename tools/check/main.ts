@@ -1,43 +1,35 @@
 // The repository checks of the .kbl.json specification. Run from the repository root: `npm run check`
 // (`npm test` also type-checks and checks that the generated schemas are fresh). For every version V of
-// src/schema.ts (0.1, 0.2, 0.3) it checks that
+// src/schema.ts (today 0.4 alone, D281) it checks that
 //
 //  1. schema/V/kbl.schema.json compiles as a JSON Schema draft 2020-12 schema (meta-schema validation included),
-//     has the $id of V, and, for 0.1, 0.2 and 0.3, still has the pinned SHA-256 (all are frozen; COMPATIBILITY.md);
+//     has the $id of V, and, once V is released, still has the pinned SHA-256 (`frozen`; COMPATIBILITY.md);
 //  2. every property and every $defs entry of the schema has a description;
-//  3. the loss kinds of SPEC.md §17.3 equal the kinds the newest schema accepts in onLoss, and each older schema's
-//     kinds are exactly those outside the families and kinds that later versions add; for every target of `targets` below, the default
-//     rules of its "Rule index" sections equal the schema's <target>Default.<rule> kinds; every loss kind named in
-//     targets/*.md and coverage/*.md is defined in SPEC.md;
+//  3. the loss kinds of SPEC.md §17.3 equal the kinds the newest schema accepts in onLoss; for every target of
+//     `targets` below, the default rules of its "Rule index" sections equal the schema's <target>Default.<rule>
+//     kinds; every loss kind named in targets/*.md and coverage/*.md is defined in SPEC.md;
 //  4. every property name of the schema is mentioned in SPEC.md;
 //  5. each target's position table (SPEC §16, "Position tables") is well formed: Table A
 //     (targets/windows-default-vk.tsv) with its own columns and known virtual keys, the others in the common shape;
-//  6. every examples/*.kbl.json is accepted by the zod schema and by the JSON Schema of the version its `kbl` names,
+//  6. every examples/*.kbl.json and examples/reference/*.kbl.json is accepted by the zod schema and by the JSON Schema of the version its `kbl` names,
 //     passes the reference checks of SPEC §19 item 1 (a subset), the layer-overlap rule of §7.3, and uses only
 //     known virtual keys;
 //  7. every testdata/schema/V/valid/*.kbl.json is accepted and every testdata/schema/V/invalid/*.kbl.json is
 //     rejected, by the zod schema and by the JSON Schema of V alike;
-//  8. each version holds the older ones: every example and valid case of a version, with `kbl` and `$schema`
-//     changed to a later version, is accepted by both schemas of that version;
-//  9. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6, every
-//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them, and every
-//     testdata/refs/warning/*.kbl.json (0.1/0.2) passes with exactly one warning (SPEC §19 item 1, D266).
+//  8. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6, and every
+//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them (SPEC §19 item 1).
 //
-// Check 6 also covers the 0.3 touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
+// Check 6 also covers the touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
 // The SPEC §19 rules are checked here, not in the schema: they relate parts of a file to each other.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import * as z from "zod";
-import { lossKindsCore03, schemaId, schemaPath, schemas, versions, type Version } from "../../src/schema.ts";
+import { schemaId, schemaPath, schemas, versions, type Version } from "../../src/schema.ts";
 
-/** SHA-256 of the frozen schema files as published. Change one only for a recorded bug fix of that version, or a new
- * loss kind COMPATIBILITY.md allows within it. */
-const frozen: Partial<Record<Version, string>> = {
-  "0.1": "9011b8c6bfbe98801a54c98ad75392ca63f2aa07c500308d395cf88270e5ec3e",
-  "0.2": "b3a9c236925beb301d1c569c24a7264a4727a923ce6ca0bc81f5c800acd4f992",
-  "0.3": "2ee2889c265ebd3b678f559d7613f383e890a4ec3f2397df9f7f68b2789e7bd7",
-};
+/** SHA-256 of the frozen schema files as published. A version gets its pin when it is released (RELEASES.md); change
+ * one only for a recorded bug fix of that version, or a new loss kind COMPATIBILITY.md allows within it. */
+const frozen: Partial<Record<Version, string>> = {};
 
 /** The build targets: the files of their rule indexes and their position tables (SPEC §16). A new target adds a
  * line here. Its position table may be missing until the target writes it. */
@@ -51,28 +43,6 @@ const targets = [
   { name: "chromeos", ruleFiles: ["targets/chromeos.md"], table: "targets/chromeos-default-code.tsv" },
   { name: "keyman", ruleFiles: ["targets/keyman.md"] },
 ];
-
-/** The loss-kind families each version adds; 0.1 has every other family. */
-const familiesSince: Partial<Record<Version, Set<string>>> = {
-  "0.2": new Set(["macos", "macosDefault", "xkb", "xkbDefault"]),
-  "0.3": new Set([
-    "android",
-    "androidDefault",
-    "androidime",
-    "androidimeDefault",
-    "chromeos",
-    "chromeosDefault",
-    "ios",
-    "iosDefault",
-    "kbdgen",
-    "keyman",
-    "keymanDefault",
-    "keymantouch",
-    "kmn",
-  ]),
-};
-/** The kinds a version adds to older families (the touch core of 0.3 in `general` and `cldr`). */
-const kindsSince: Partial<Record<Version, Set<string>>> = { "0.3": new Set<string>(lossKindsCore03) };
 
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -174,10 +144,7 @@ function refs(
   name: string,
   specKinds: Set<string>,
   err: (msg: string) => void = errf,
-  warn: (msg: string) => void = () => {},
 ) {
-  // D266: rules a released version did not have are warnings for its files (0.1, 0.2), errors from 0.3 on
-  const tightened = doc.kbl === "0.1" || doc.kbl === "0.2" ? warn : err;
   const keyBag = obj(doc.keys);
   const dks = obj(doc.deadKeys);
   const pos = obj(doc.positions);
@@ -261,7 +228,7 @@ function refs(
           // §19 item 1: a placed key's layerId names a layer of this set
           const to = obj(keyBag[str(k)]).layerId;
           if (to !== undefined && !ids.has(str(to)))
-            tightened(`${name}: touch layer ${id} places key ${str(k)}, whose layerId ${str(to)} is not a layer of its set`);
+            err(`${name}: touch layer ${id} places key ${str(k)}, whose layerId ${str(to)} is not a layer of its set`);
         }
       }
       const back = obj(l).returnLayerId;
@@ -511,18 +478,6 @@ const kindsOf = (v: Version) => {
   const [a, b] = [diff(specKinds, kinds), diff(kinds, specKinds)];
   if (a.length + b.length > 0)
     errf(`loss kinds differ: only in SPEC [${a.join(" ")}]; only in the ${latest} schema [${b.join(" ")}]`);
-  for (const [i, v] of versions.entries()) {
-    const later = versions.slice(i + 1);
-    const want = new Set(
-      onLossKinds(latest).filter(
-        (k) => !later.some((w) => familiesSince[w]?.has(family(k)) || kindsSince[w]?.has(k)),
-      ),
-    );
-    const got = new Set(onLossKinds(v));
-    const [c, d] = [diff(want, got), diff(got, want)];
-    if (c.length + d.length > 0)
-      errf(`${v} loss kinds: missing [${c.join(" ")}]; not allowed in ${v} [${d.join(" ")}] (familiesSince in tools/check)`);
-  }
 }
 reKindInText = new RegExp(`(?:^|[^.\\w])((?:${[...families].filter((f) => !f.endsWith("Default")).sort().join("|")})\\.[a-z][A-Za-z0-9]*)`, "g");
 for (const t of targets) {
@@ -556,7 +511,7 @@ for (const d of [...glob("targets", ".md"), ...glob("coverage", ".md")].sort()) 
   }
 }
 
-// 4. schema property names in SPEC.md (SPEC.md describes the newest version, which holds every older one)
+// 4. schema property names in SPEC.md
 const names = new Set<string>();
 for (const v of versions) propNames(jsonSchemas[v], names);
 for (const n of [...names].sort()) {
@@ -574,13 +529,8 @@ checkDefaultTable();
 for (const t of targets) if (t.table !== undefined && existsSync(t.table)) checkPositionTable(t.table);
 
 // 6. examples
-const examples = glob("examples", ".kbl.json");
+const examples = [...glob("examples", ".kbl.json"), ...glob("examples/reference", ".kbl.json")];
 if (examples.length === 0) errf("no examples");
-/** The examples and valid cases of each version, checked again as every later version (check 8). */
-const validOf = Object.fromEntries(versions.map((v) => [v, [] as { path: string; doc: Json }[]])) as Record<
-  Version,
-  { path: string; doc: Json }[]
->;
 for (const path of examples) {
   const raw = read(path);
   if (raw.startsWith("﻿")) errf(`${path}: byte-order mark`);
@@ -591,7 +541,6 @@ for (const path of examples) {
     errf(`${path}: unknown kbl ${JSON.stringify(obj(doc).kbl)}`);
     continue;
   }
-  validOf[v].push({ path, doc });
   if (obj(doc).$schema !== undefined && obj(doc).$schema !== schemaId(v)) errf(`${path}: $schema is not ${schemaId(v)}`);
   const validate = validators[v];
   if (!validate(doc)) errf(`${path}: ${ajv.errorsText(validate.errors)}`);
@@ -623,30 +572,15 @@ for (const v of versions) {
       const want = kind === "valid";
       if (r.json !== want) errf(`${path}: the ${v} JSON Schema ${r.json ? "accepts" : "rejects"} it`);
       if (r.zod !== want) errf(`${path}: the ${v} zod schema ${r.zod ? "accepts" : "rejects"} it`);
-      if (want) validOf[v].push({ path, doc });
     }
   }
 }
 
-// 8. each version holds the older ones
-for (const [i, v] of versions.entries()) {
-  for (const w of versions.slice(i + 1)) {
-    for (const { path, doc } of validOf[v]) {
-      const up: Obj = { ...obj(doc), kbl: w };
-      if (has(up, "$schema")) up.$schema = schemaId(w);
-      const r = verdicts(w, up);
-      if (!r.json || !r.zod)
-        errf(`${path}: valid in ${v} but, as ${w}, rejected by the ${w} ${r.json ? "zod" : "JSON"} schema`);
-    }
-  }
-}
-
-// 9. reference cases of SPEC §19 item 1
+// 8. reference cases of SPEC §19 item 1
 let nRefs = 0;
 for (const [kind, files] of Object.entries({
   valid: glob("testdata/refs/valid", ".kbl.json"),
   invalid: glob("testdata/refs/invalid", ".kbl.json"),
-  warning: glob("testdata/refs/warning", ".kbl.json"),
 })) {
   if (files.length === 0) errf(`no reference cases in testdata/refs/${kind}`);
   for (const path of files) {
@@ -661,11 +595,8 @@ for (const [kind, files] of Object.entries({
     const r = verdicts(v, doc);
     if (!r.json || !r.zod) errf(`${path}: a reference case must be schema-valid`);
     const found: string[] = [];
-    const warned: string[] = [];
-    refs(obj(doc), path, specKinds, (m) => found.push(m), (m) => warned.push(m));
-    if (kind === "valid" && warned.length > 0) errf(`${path}: unexpected warning: ${warned.join("; ")}`);
-    if (kind !== "invalid") found.forEach(errf);
-    if (kind === "warning" && warned.length !== 1) errf(`${path}: want exactly one warning, got ${warned.length}`);
+    refs(obj(doc), path, specKinds, (m) => found.push(m));
+    if (kind === "valid") found.forEach(errf);
     if (kind === "invalid" && found.length !== 1) errf(`${path}: want exactly one reference error, got ${found.length}: ${found.join("; ")}`);
   }
 }

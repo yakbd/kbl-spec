@@ -1,10 +1,7 @@
-// The .kbl.json schema, versions 0.1, 0.2 and 0.3, in zod 4. This file is the source of
-// schema/<version>/kbl.schema.json (`npm run gen` writes all three; CI checks that they are fresh). Normative text:
-// SPEC.md. Each version adds to the one before only (0.2: targets.macos, targets.xkb; 0.3: five more targets, the
-// touch core, their loss kinds, provenance formats; COMPATIBILITY.md): the parts that differ are built per version
-// by kblFile() at the end (and by the factories it calls), everything else is shared. 0.1 and 0.2 are frozen, and
-// tools/check pins the hashes of their generated files, so an edit to a shared part that changes them fails
-// `npm test`.
+// The .kbl.json schema, version 0.4, in zod 4. This file is the source of schema/<version>/kbl.schema.json
+// (`npm run gen` writes it; CI checks that it is fresh). Normative text: SPEC.md. `versions` lists the versions this
+// file generates; today that is 0.4 alone (D281). A released version is frozen: tools/check pins the hash of its
+// generated file, so an edit that changes it fails `npm test`.
 //
 // Every object is a strictObject (JSON Schema `additionalProperties: false`), every exclusive choice a z.xor
 // (`oneOf`), and every schema carries a description. A schema with a metadata `id` becomes an entry of `$defs`.
@@ -163,9 +160,9 @@ export const Policy = z.enum(["error", "warning", "accept"]).meta({
   description: "error: the build or conversion fails; warning: reported; accept: reported as accepted.",
 });
 
-/** The loss kinds of 0.1 (SPEC §17.3), prefix wildcards and windowsDefault.<rule> kinds. 0.1 is frozen: a kind
- * added here is added to 0.1 and 0.2 alike, as COMPATIBILITY.md allows. */
-const lossKinds01 = [
+/** The loss kinds of the core families and of Windows, .klc and CLDR (SPEC §17.3), their prefix wildcards and the
+ * windowsDefault.<rule> kinds. */
+const lossKindsCore = [
   "cldr.*",
   "cldr.capsFallbackExpanded",
   "cldr.customForm",
@@ -287,10 +284,10 @@ const lossKinds01 = [
   "windowsDefault.vk",
 ] as const;
 
-// The loss kinds that 0.2 adds. Each platform target appends its own kinds to its own list, sorted, and its
+// Each further platform target and conversion format appends its own kinds to its own list, sorted, with its
 // defaulted-choice kinds `<target>Default.<rule>` (SPEC §17.1); the wildcards are there from the start.
 
-/** 0.2: the macOS target's kinds (targets/macos.md). */
+/** The macOS target's kinds (targets/macos.md). */
 const lossKindsMacos = [
   "macos.*",
   "macos.deadKeyEndedByEmptyKey",
@@ -336,7 +333,7 @@ const lossKindsMacos = [
   "macosDefault.stateName",
 ] as const;
 
-/** 0.2: the XKB target's kinds (targets/xkb.md). */
+/** The XKB target's kinds (targets/xkb.md). */
 const lossKindsXkb = [
   "xkb.*",
   "xkb.actionsDropped",
@@ -390,18 +387,14 @@ const lossKindsXkb = [
   "xkbDefault.variant",
 ] as const;
 
-// The loss kinds that 0.3 adds (D150). As in 0.2, each new target or format appends its own kinds to its own list,
-// sorted, with its defaulted-choice kinds `<target>Default.<rule>`; the wildcards are there from the start. The kinds
-// that 0.3 adds to the older families (`general`, `cldr`) for the touch core are in `lossKindsCore03`.
-
-/** 0.3: kinds of the touch core (SPEC §9.4, §14.4) in the families `general` and `cldr`. Owner: the spec core. */
-export const lossKindsCore03 = [
+/** Kinds of the touch core (SPEC §9.4, §14.4) in the families `general` and `cldr`. Owner: the spec core. */
+const lossKindsTouch = [
   "cldr.touchDataDropped",
   "general.deviceClassDerived",
   "general.rowHeightsMismatch",
 ] as const;
 
-/** 0.3: the Android physical-keyboard target (`.kcm`; targets/android.md, coverage/kcm.md). Owner: the kcm work. */
+/** The Android physical-keyboard target (`.kcm`; targets/android.md, coverage/kcm.md). Owner: the kcm work. */
 const lossKindsAndroid = [
   "android.*",
   "android.combiningIsDeadKey",
@@ -436,7 +429,7 @@ const lossKindsAndroid = [
   "androidDefault.scanCode",
 ] as const;
 
-/** 0.3: the Android on-screen keyboard target (targets/androidime.md). Owner: the touch-target work. */
+/** The Android on-screen keyboard target (targets/androidime.md). Owner: the touch-target work. */
 const lossKindsAndroidime = [
   "androidime.*",
   "androidime.flickPathDropped",
@@ -460,7 +453,7 @@ const lossKindsAndroidime = [
   "androidimeDefault.touchFromHardware",
 ] as const;
 
-/** 0.3: the iOS on-screen keyboard target (targets/ios.md). Owner: the touch-target work. */
+/** The iOS on-screen keyboard target (targets/ios.md). Owner: the touch-target work. */
 const lossKindsIos = [
   "ios.*",
   "ios.flickPathDropped",
@@ -480,7 +473,7 @@ const lossKindsIos = [
   "iosDefault.touchFromHardware",
 ] as const;
 
-/** 0.3: the ChromeOS input-method target (targets/chromeos.md). Owner: the ChromeOS work. */
+/** The ChromeOS input-method target (targets/chromeos.md). Owner: the ChromeOS work. */
 const lossKindsChromeos = [
   "chromeos.*",
   "chromeos.codeDuplicate",
@@ -505,7 +498,7 @@ const lossKindsChromeos = [
   "chromeosDefault.version",
 ] as const;
 
-/** 0.3: the Keyman target (targets/keyman.md). Owner: the Keyman package work. */
+/** The Keyman target (targets/keyman.md). Owner: the Keyman package work. */
 const lossKindsKeyman = [
   "keyman.*",
   "keyman.compilerRejected",
@@ -527,7 +520,7 @@ const lossKindsKeyman = [
   "keymanDefault.version",
 ] as const;
 
-/** 0.3: the conversion formats `kbdgen` (coverage/kbdgen.md), `kmn` (coverage/kmn.md) and `keymantouch`
+/** The conversion formats `kbdgen` (coverage/kbdgen.md), `kmn` (coverage/kmn.md) and `keymantouch`
  * (coverage/keymantouch.md). Each owner appends to its own family. */
 const lossKindsKbdgen = [
   "kbdgen.*",
@@ -582,45 +575,36 @@ const lossKindsKeymantouch = [
   "keymantouch.setNotExpressible",
 ] as const;
 
-/** The OnLoss schema of one version: the same shape, a different closed list of kinds. */
-function onLoss(kinds: readonly [string, ...string[]], defaultedKind: string) {
-  return z
-    .strictObject({
-      default: Policy.meta({ description: "Policy for kinds not listed in `kinds`." }).optional(),
-      kinds: z
-        .partialRecord(
-          z
-            .enum(kinds)
-            .meta({ description: `A loss kind of SPEC §17.3, a prefix wildcard, or ${defaultedKind}.` }),
-          Policy,
-        )
-        .meta({
-          description: `Policy per loss kind, per \`<prefix>.*\`, or per defaulted-choice kind \`${defaultedKind}\`.`,
-        })
-        .optional(),
-    })
-    .meta({ id: "OnLoss", description: "Loss policy (SPEC §17.2)." });
-}
+/** Every loss kind `onLoss` accepts, in the order of the lists above. */
+const lossKinds = [
+  ...lossKindsCore,
+  ...lossKindsMacos,
+  ...lossKindsXkb,
+  ...lossKindsTouch,
+  ...lossKindsAndroid,
+  ...lossKindsAndroidime,
+  ...lossKindsIos,
+  ...lossKindsChromeos,
+  ...lossKindsKeyman,
+  ...lossKindsKbdgen,
+  ...lossKindsKmn,
+  ...lossKindsKeymantouch,
+] as const;
 
-const OnLoss01 = onLoss(lossKinds01, "windowsDefault.<rule>");
-const OnLoss02 = onLoss([...lossKinds01, ...lossKindsMacos, ...lossKindsXkb], "<target>Default.<rule>");
-const OnLoss03 = onLoss(
-  [
-    ...lossKinds01,
-    ...lossKindsMacos,
-    ...lossKindsXkb,
-    ...lossKindsCore03,
-    ...lossKindsAndroid,
-    ...lossKindsAndroidime,
-    ...lossKindsIos,
-    ...lossKindsChromeos,
-    ...lossKindsKeyman,
-    ...lossKindsKbdgen,
-    ...lossKindsKmn,
-    ...lossKindsKeymantouch,
-  ],
-  "<target>Default.<rule>",
-);
+export const OnLoss = z
+  .strictObject({
+    default: Policy.meta({ description: "Policy for kinds not listed in `kinds`." }).optional(),
+    kinds: z
+      .partialRecord(
+        z.enum(lossKinds).meta({ description: "A loss kind of SPEC §17.3, a prefix wildcard, or <target>Default.<rule>." }),
+        Policy,
+      )
+      .meta({
+        description: "Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.",
+      })
+      .optional(),
+  })
+  .meta({ id: "OnLoss", description: "Loss policy (SPEC §17.2)." });
 
 export const Version4 = z
   .string()
@@ -642,8 +626,23 @@ export const WinCell = z.xor([Text, CodeUnits, DeadKeyRef, z.null().meta({ descr
   description: "A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE).",
 });
 
-/** Where the data came from; the list of source formats grows with the importers of each version. */
-const metadataProvenance = (formats: readonly [string, ...string[]]) =>
+/** The source formats of `metadata.provenance.format`. */
+const formats = [
+  "cldr",
+  "klc",
+  "windowsDll",
+  "kbl",
+  "keylayout",
+  "xkb",
+  "kcm",
+  "kbdgen",
+  "kmn",
+  "keymantouch",
+  "other",
+] as const;
+
+/** Where the data came from. */
+const MetadataProvenance =
   z
     .strictObject({
       source: z.string().meta({ description: "Source file name or description." }).optional(),
@@ -660,7 +659,7 @@ const metadataProvenance = (formats: readonly [string, ...string[]]) =>
     })
     .meta({ description: "Informative record of where the data came from; never changes behaviour." });
 
-const metadata = (formats: readonly [string, ...string[]]) =>
+const Metadata =
   z
     .strictObject({
       id: z.string().min(1).meta({
@@ -702,7 +701,7 @@ const metadata = (formats: readonly [string, ...string[]]) =>
         .enum(["approved", "contributed", "provisional", "unconfirmed"])
         .meta({ description: "CLDR approval status (keyboard3/@draft)." })
         .optional(),
-      provenance: metadataProvenance(formats).optional(),
+      provenance: MetadataProvenance.optional(),
     })
     .meta({ description: "Descriptive data (SPEC §4)." });
 
@@ -792,15 +791,11 @@ const CustomModifiers = z
   )
   .meta({ description: "Custom modifier components (SPEC §7.2)." });
 
-/** Whether version `v` has the touch core of 0.3 (SPEC §8, §9.4, §14.4; D152). */
-const touchCore = (v: string) => v !== "0.1" && v !== "0.2";
+/** The `function` values of a key (D153). */
+const keyFunctions = ["backspace", "enter", "tab", "escape", "shift", "capsLock", "space", "nextKeyboard"] as const;
 
-/** The `function` values of a key: 0.3 adds `nextKeyboard` (D153). */
-const keyFunctions01 = ["backspace", "enter", "tab", "escape", "shift", "capsLock", "space"] as const;
-const keyFunctions03 = [...keyFunctions01, "nextKeyboard"] as const;
-
-/** A key of `keys` in version `v`; 0.3 adds `hint` and the `function` value `nextKeyboard`. */
-const keysEntry = (v: string) =>
+/** A key of `keys`. */
+const KeysEntry =
   z
     .strictObject({
       output: MarkedText.meta({ description: "Emitted text (CLDR key/@output)." }).optional(),
@@ -819,16 +814,12 @@ const keysEntry = (v: string) =>
       longPressDefaultKeyId: Id.meta({ description: "Default long-press choice." }).optional(),
       multiTapKeyIds: z.array(Id).min(1).meta({ description: "Keys for 2, 3, … taps." }).optional(),
       function: z
-        .enum(touchCore(v) ? keyFunctions03 : keyFunctions01)
+        .enum(keyFunctions)
         .meta({ description: "Informative identity of a touch key." })
         .optional(),
-      ...(touchCore(v)
-        ? {
-            hint: Text.meta({
-              description: "0.3: a small secondary label on the touch key cap, such as its long-press default.",
-            }).optional(),
-          }
-        : {}),
+      hint: Text.meta({
+        description: "A small secondary label on the touch key cap, such as its long-press default.",
+      }).optional(),
     })
     .refine((key) => ["output", "deadKey", "gap", "layerId", "function"].some((k) => has(key, k)), {
       error: "a key needs output, deadKey, gap, layerId or function",
@@ -849,8 +840,7 @@ const keysEntry = (v: string) =>
       not: { required: ["output", "deadKey"] },
     });
 
-const keys = (v: string) =>
-  z.record(Id, keysEntry(v)).meta({ description: "CLDR's bag of keys by KeyId (SPEC §8)." });
+const Keys = z.record(Id, KeysEntry).meta({ description: "CLDR's bag of keys by KeyId (SPEC §8)." });
 
 const HardwareLayers = z
   .strictObject({
@@ -877,8 +867,8 @@ const Hardware = z
   })
   .meta({ description: "The physical keyboard's layers (SPEC §9.1)." });
 
-/** A touch layer in version `v`; 0.3 adds `rowHeights` and `returnLayerId`. */
-const touchLayers = (v: string) =>
+/** A touch layer. */
+const TouchLayers =
   z
     .strictObject({
       id: Id.meta({ description: "Layer id; one layer of a set is base." }),
@@ -888,48 +878,36 @@ const touchLayers = (v: string) =>
         .min(1)
         .meta({ description: "Rows of KeyIds." }),
       cldrSpecial: cldrSpecial("this layer").optional(),
-      ...(touchCore(v)
-        ? {
-            rowHeights: z
-              .array(
-                z.number().min(0.01).max(100).meta({ description: "Height of one row, relative to the others." }),
-              )
-              .min(1)
-              .meta({ description: "0.3: the height of each row, in order, relative to each other; default 1 each." })
-              .optional(),
-            returnLayerId: Id.meta({
-              description: "0.3: after a key of this layer without a layerId of its own, switch to this layer.",
-            }).optional(),
-          }
-        : {}),
+      rowHeights: z
+        .array(z.number().min(0.01).max(100).meta({ description: "Height of one row, relative to the others." }))
+        .min(1)
+        .meta({ description: "The height of each row, in order, relative to each other; default 1 each." })
+        .optional(),
+      returnLayerId: Id.meta({
+        description: "After a key of this layer without a layerId of its own, switch to this layer.",
+      }).optional(),
     })
     .meta({ description: "A touch layer (SPEC §9.4)." });
 
-/** A touch layer set in version `v`; 0.3 adds `orientation`, `deviceClass` and `systemRow`. */
-const touch = (v: string) =>
+/** A touch layer set. */
+const Touch =
   z
     .strictObject({
       minDeviceWidth: z.int().min(1).max(999).meta({ description: "Minimum device width in millimetres." }).optional(),
-      layers: z.array(touchLayers(v)).min(1).meta({ description: "The layers." }),
+      layers: z.array(TouchLayers).min(1).meta({ description: "The layers." }),
       cldrSpecial: cldrSpecial("this layers element").optional(),
-      ...(touchCore(v)
-        ? {
-            orientation: z
-              .enum(["portrait", "landscape"])
-              .meta({ description: "0.3: the screen orientation this set is for; default both." })
-              .optional(),
-            deviceClass: z
-              .enum(["phone", "tablet"])
-              .meta({ description: "0.3: the device class this set is for, a label for formats that name one." })
-              .optional(),
-            systemRow: z
-              .boolean()
-              .meta({
-                description: "0.3: true: the rows leave out the bottom row and the target adds its own. Default false.",
-              })
-              .optional(),
-          }
-        : {}),
+      orientation: z
+        .enum(["portrait", "landscape"])
+        .meta({ description: "The screen orientation this set is for; default both." })
+        .optional(),
+      deviceClass: z
+        .enum(["phone", "tablet"])
+        .meta({ description: "The device class this set is for, a label for formats that name one." })
+        .optional(),
+      systemRow: z
+        .boolean()
+        .meta({ description: "true: the rows leave out the bottom row and the target adds its own. Default false." })
+        .optional(),
     })
     .meta({ description: "A touch layer set." });
 
@@ -1472,9 +1450,7 @@ const TargetsWindowsDispatcher = z
   })
   .meta({ description: "Multi-table dispatcher data: carried, not compiled." });
 
-type OnLossSchema = ReturnType<typeof onLoss>;
-
-const targetsWindows = (OnLoss: OnLossSchema) =>
+const TargetsWindows =
   z
     .strictObject({
       dllName: z
@@ -1562,25 +1538,25 @@ const targetsWindows = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "Windows build choices (SPEC §16.1, targets/windows.md)." });
 
-// ---- 0.2 targets ----
-// Each platform target has its own object here, `TargetsMacos` (SPEC §16.4, targets/macos.md) and `TargetsXkb`
-// (SPEC §16.5, targets/xkb.md), and its own loss-kind list near OnLoss above. Nothing else in this file is per
-// platform.
+// ---- the other targets ----
+// Each platform target has its own object here (`TargetsMacos`, SPEC §16.4, targets/macos.md; `TargetsXkb`, SPEC
+// §16.5, targets/xkb.md; and the ones below) and its own loss-kind list near OnLoss above. Nothing else in this file
+// is per platform.
 
-/** 0.2: a `.keylayout` state name (TN2056 `when/@state`, an XML NMTOKEN); `none` is the base state. */
+/** A `.keylayout` state name (TN2056 `when/@state`, an XML NMTOKEN); `none` is the base state. */
 const MacosStateName = z
   .string()
   .regex(/^[A-Za-z0-9._:-]{1,64}$/u)
   .meta({ description: "A .keylayout state name: an XML NMTOKEN of 1–64 characters; none is the base state (macos.stateNameDuplicate)." });
 
-/** 0.2: a reverse-DNS name (bundle identifier, input-source id). */
+/** A reverse-DNS name (bundle identifier, input-source id). */
 const MacosReverseDns = z.string().regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/u).max(255);
 
-/** 0.2: a name used as a file name inside the bundle (no slash, colon or control character). */
+/** A name used as a file name inside the bundle (no slash, colon or control character). */
 const MacosFileName = z.string().regex(/^[^/:\x00-\x1f\x7f]{1,128}$/u);
 
-/** 0.2: macOS `.keylayout` build choices; `OnLoss` is that of the file's version. */
-const targetsMacos = (OnLoss: OnLossSchema) =>
+/** MacOS `.keylayout` build choices */
+const TargetsMacos =
   z
   .strictObject({
     layoutName: MacosFileName.meta({
@@ -1714,10 +1690,10 @@ const targetsMacos = (OnLoss: OnLossSchema) =>
   })
   .meta({ description: "macOS build choices (SPEC §16.4, targets/macos.md)." });
 
-/** 0.2: an XKB symbols file or section name (rules symbolsName, variant). */
+/** An XKB symbols file or section name (rules symbolsName, variant). */
 const XkbFileName = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/u);
 
-/** 0.2: an XKB key type: a stock type of targets/xkb.md §3, or a yakbd type named by its level map. */
+/** An XKB key type: a stock type of targets/xkb.md §3, or a yakbd type named by its level map. */
 const XkbKeyType = z
   .xor([
     z
@@ -1745,11 +1721,11 @@ const XkbKeyType = z
   ])
   .meta({ description: "An XKB key type name (rule keyType)." });
 
-/** 0.2: a modifier component that drives an XKB level shift (a built-in Alt component or a custom held one). */
+/** A modifier component that drives an XKB level shift (a built-in Alt component or a custom held one). */
 const XkbLevelComponent = z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/u);
 
-/** 0.2: Linux XKB build choices; `OnLoss` is that of the file's version. */
-const targetsXkb = (OnLoss: OnLossSchema) =>
+/** Linux XKB build choices */
+const TargetsXkb =
   z
   .strictObject({
     symbolsName: XkbFileName.meta({
@@ -1847,13 +1823,12 @@ const targetsXkb = (OnLoss: OnLossSchema) =>
   })
   .meta({ description: "Linux XKB build choices (SPEC §16.5, targets/xkb.md)." });
 
-// ---- 0.3 targets ----
-// Five new targets, each a closed object of its own (D150). Each starts as a placeholder holding only `onLoss`; the
-// work on that target adds its fields here (SPEC §16.6–§16.10, its targets/<name>.md) and nowhere else. The touch
-// model they read (SPEC §8, §9.4, §14.4) is shared and edited only by the spec core.
+// Android, the Android on-screen keyboard, iOS, ChromeOS and Keyman (SPEC §16.6–§16.10, each its targets/<name>.md),
+// each a closed object of its own. The touch model they read (SPEC §8, §9.4, §14.4) is shared and edited only by the
+// spec core.
 
-/** 0.3: Android physical keyboards, a `.kcm` key character map and its resources for the developer's app (SPEC §16.6). */
-const targetsAndroid = (OnLoss: OnLossSchema) =>
+/** Android physical keyboards, a `.kcm` key character map and its resources for the developer's app (SPEC §16.6). */
+const TargetsAndroid =
   z
     .strictObject({
       packageName: z
@@ -1921,10 +1896,10 @@ const targetsAndroid = (OnLoss: OnLossSchema) =>
 
 // The two on-screen keyboard targets share the shape of their presentation fields (targets/androidime.md, targets/ios.md).
 
-/** 0.3: a BCP 47 language tag of an on-screen keyboard (Android subtype locale, iOS PrimaryLanguage). */
+/** A BCP 47 language tag of an on-screen keyboard (Android subtype locale, iOS PrimaryLanguage). */
 const TouchLanguage = z.string().regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/u);
 
-/** 0.3: the bottom row a touch target adds to a set with systemRow (targets/androidime.md §2, targets/ios.md §2). */
+/** The bottom row a touch target adds to a set with systemRow (targets/androidime.md §2, targets/ios.md §2). */
 const SystemRow = z
   .array(
     z
@@ -1940,17 +1915,17 @@ const SystemRow = z
   )
   .min(1);
 
-/** 0.3: the long-press popup's choices per row. */
+/** The long-press popup's choices per row. */
 const PopupColumns = z.int().min(1).max(16);
 
-/** 0.3: Return-key labels per field action of one target. */
+/** Return-key labels per field action of one target. */
 const returnKeyLabels = (actions: readonly [string, ...string[]], what: string) =>
   z
     .partialRecord(z.enum(actions).meta({ description: `${what} of the text field.` }), Text)
     .meta({ description: "The Return key's label per action of the text field (rule returnKeyLabels)." });
 
-/** 0.3: an Android on-screen keyboard, the sources of one input method for this layout (SPEC §16.7). */
-const targetsAndroidime = (OnLoss: OnLossSchema) =>
+/** An Android on-screen keyboard, the sources of one input method for this layout (SPEC §16.7). */
+const TargetsAndroidime =
   z
     .strictObject({
       packageName: z
@@ -1981,8 +1956,8 @@ const targetsAndroidime = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md)." });
 
-/** 0.3: an iOS on-screen keyboard, the sources of one keyboard extension for this layout (SPEC §16.8). */
-const targetsIos = (OnLoss: OnLossSchema) =>
+/** An iOS on-screen keyboard, the sources of one keyboard extension for this layout (SPEC §16.8). */
+const TargetsIos =
   z
     .strictObject({
       language: TouchLanguage.meta({
@@ -2000,8 +1975,8 @@ const targetsIos = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "iOS keyboard build choices (SPEC §16.8, targets/ios.md)." });
 
-/** 0.3: ChromeOS, a Manifest V3 input-method extension (SPEC §16.9). */
-const targetsChromeos = (OnLoss: OnLossSchema) =>
+/** ChromeOS, a Manifest V3 input-method extension (SPEC §16.9). */
+const TargetsChromeos =
   z
     .strictObject({
       name: z
@@ -2062,11 +2037,11 @@ const targetsChromeos = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md)." });
 
-/** 0.3: a Keyman keyboard or package id, also a file name (kmc: lower case letters, digits and _, no digit first). */
+/** A Keyman keyboard or package id, also a file name (kmc: lower case letters, digits and _, no digit first). */
 const KeymanId = z.string().regex(/^[a-z_][a-z0-9_]*$/u);
 
-/** 0.3: Keyman, a keyboard package `.kmp` with this one keyboard (SPEC §16.10). */
-const targetsKeyman = (OnLoss: OnLossSchema) =>
+/** Keyman, a keyboard package `.kmp` with this one keyboard (SPEC §16.10). */
+const TargetsKeyman =
   z
     .strictObject({
       keyboardId: KeymanId.meta({
@@ -2118,37 +2093,20 @@ const targetsKeyman = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "Keyman package build choices (SPEC §16.10, targets/keyman.md)." });
 
-// ---- the file, per version ----
+// ---- the file ----
 
-/** The format versions this source generates, oldest first. Each schema accepts only its own `kbl` value. */
-export const versions = ["0.1", "0.2", "0.3"] as const;
+/** The format versions this source generates, oldest first; 0.4 alone (D281). The list stays a list so that a later
+ * minor version can be added beside it. Each schema accepts only its own `kbl` value. */
+export const versions = ["0.4"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
 export const schemaPath = (v: Version) => `schema/${v}/kbl.schema.json`;
 export const schemaId = (v: Version) => `https://yakbd.github.io/kbl-spec/schema/${v}/kbl.schema.json`;
 
-/** The source formats of `metadata.provenance.format` per version. */
-const formats01 = ["cldr", "klc", "windowsDll", "kbl", "other"] as const;
-const formats02 = ["cldr", "klc", "windowsDll", "kbl", "keylayout", "xkb", "other"] as const;
-const formats03 = [
-  "cldr",
-  "klc",
-  "windowsDll",
-  "kbl",
-  "keylayout",
-  "xkb",
-  "kcm",
-  "kbdgen",
-  "kmn",
-  "keymantouch",
-  "other",
-] as const;
-
-function kblFile(v: Version) {
-  const OnLoss = { "0.1": OnLoss01, "0.2": OnLoss02, "0.3": OnLoss03 }[v];
-  const targets = {
-    windows: targetsWindows(OnLoss).optional(),
+const Targets = z
+  .strictObject({
+    windows: TargetsWindows.optional(),
     klc: z
       .strictObject({
         msklcEditorCompatible: z
@@ -2172,85 +2130,72 @@ function kblFile(v: Version) {
       })
       .meta({ description: "CLDR conversion choices (SPEC §16.3)." })
       .optional(),
-  };
-  const targets02 = { ...targets, macos: targetsMacos(OnLoss).optional(), xkb: targetsXkb(OnLoss).optional() };
-  const targets03 = {
-    ...targets02,
-    android: targetsAndroid(OnLoss).optional(),
-    androidime: targetsAndroidime(OnLoss).optional(),
-    ios: targetsIos(OnLoss).optional(),
-    chromeos: targetsChromeos(OnLoss).optional(),
-    keyman: targetsKeyman(OnLoss).optional(),
-  };
-  const Targets = z
-    .strictObject({ "0.1": targets, "0.2": targets02, "0.3": targets03 }[v])
-    .meta({ description: "Per-target choices (SPEC §16)." });
+    macos: TargetsMacos.optional(),
+    xkb: TargetsXkb.optional(),
+    android: TargetsAndroid.optional(),
+    androidime: TargetsAndroidime.optional(),
+    ios: TargetsIos.optional(),
+    chromeos: TargetsChromeos.optional(),
+    keyman: TargetsKeyman.optional(),
+  })
+  .meta({ description: "Per-target choices (SPEC §16)." });
 
-  return z
-    .strictObject({
-      $schema: z.string().meta({ description: "Schema URL; informative." }).optional(),
-      kbl: z.literal(v).meta({ description: "Format version." }),
-      metadata: metadata({ "0.1": formats01, "0.2": formats02, "0.3": formats03 }[v]),
-      settings: Settings.optional(),
-      positions: Positions.optional(),
-      forms: Forms.optional(),
-      customModifiers: CustomModifiers.optional(),
-      keys: keys(v).optional(),
-      hardware: Hardware.optional(),
-      touch: z.array(touch(v)).meta({ description: "Touch layouts (SPEC §9.4)." }).optional(),
-      deadKeys: DeadKeys.optional(),
-      flicks: Flicks.optional(),
-      displays: Displays.optional(),
-      variables: z
-        .array(
-          z
-            .strictObject({
-              id: VariableId.meta({ description: "Unique id." }),
-              type: z.enum(["string", "set", "uset"]).meta({ description: "string, set or uset." }),
-              value: Pattern.meta({ description: "Value in CLDR syntax." }),
-            })
-            .meta({ description: "A CLDR variable (SPEC §13.1)." }),
-        )
-        .meta({ description: "CLDR variables in order (SPEC §13.1)." })
-        .optional(),
-      transforms: Transforms.optional(),
-      tests: z.array(Tests).meta({ description: "Test files (SPEC §15)." }).optional(),
-      targets: Targets.optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for every target (SPEC §17.2)." }).optional(),
-      extensions: z
-        .record(
-          z
-            .string()
-            .regex(/^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$/u)
-            .meta({ description: "An absolute URI or reverse-DNS name." }),
-          z.unknown(),
-        )
-        .meta({ description: "Data of other tools, by URI or reverse-DNS name (SPEC §18)." })
-        .optional(),
-      cldrSpecial: cldrSpecial("keyboard3 (and keys, flicks, variables with a kbl:parent comment)").optional(),
-    })
-    .meta({
-      $id: schemaId(v),
-      title: `.kbl.json keyboard layout, version ${v} (draft)`,
-      description:
-        "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
-    });
-}
-
-/** The 0.1 schema. Frozen: tools/check pins the SHA-256 of its generated JSON Schema. */
-export const KblFile01 = kblFile("0.1");
-
-/** The 0.2 schema. Frozen as published: tools/check pins the SHA-256 of its generated JSON Schema. */
-export const KblFile02 = kblFile("0.2");
-
-/** The 0.3 schema. Frozen as published: tools/check pins the SHA-256 of its generated JSON Schema. */
-export const KblFile03 = kblFile("0.3");
+/** The 0.4 schema. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
+export const KblFile04 = z
+  .strictObject({
+    $schema: z.string().meta({ description: "Schema URL; informative." }).optional(),
+    kbl: z.literal("0.4").meta({ description: "Format version." }),
+    metadata: Metadata,
+    settings: Settings.optional(),
+    positions: Positions.optional(),
+    forms: Forms.optional(),
+    customModifiers: CustomModifiers.optional(),
+    keys: Keys.optional(),
+    hardware: Hardware.optional(),
+    touch: z.array(Touch).meta({ description: "Touch layouts (SPEC §9.4)." }).optional(),
+    deadKeys: DeadKeys.optional(),
+    flicks: Flicks.optional(),
+    displays: Displays.optional(),
+    variables: z
+      .array(
+        z
+          .strictObject({
+            id: VariableId.meta({ description: "Unique id." }),
+            type: z.enum(["string", "set", "uset"]).meta({ description: "string, set or uset." }),
+            value: Pattern.meta({ description: "Value in CLDR syntax." }),
+          })
+          .meta({ description: "A CLDR variable (SPEC §13.1)." }),
+      )
+      .meta({ description: "CLDR variables in order (SPEC §13.1)." })
+      .optional(),
+    transforms: Transforms.optional(),
+    tests: z.array(Tests).meta({ description: "Test files (SPEC §15)." }).optional(),
+    targets: Targets.optional(),
+    onLoss: OnLoss.meta({ description: "Loss policy for every target (SPEC §17.2)." }).optional(),
+    extensions: z
+      .record(
+        z
+          .string()
+          .regex(/^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$/u)
+          .meta({ description: "An absolute URI or reverse-DNS name." }),
+        z.unknown(),
+      )
+      .meta({ description: "Data of other tools, by URI or reverse-DNS name (SPEC §18)." })
+      .optional(),
+    cldrSpecial: cldrSpecial("keyboard3 (and keys, flicks, variables with a kbl:parent comment)").optional(),
+  })
+  .meta({
+    $id: schemaId("0.4"),
+    title: ".kbl.json keyboard layout, version 0.4 (draft)",
+    description:
+      "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
+  });
 
 /** The schema of each version. */
-export const schemas = { "0.1": KblFile01, "0.2": KblFile02, "0.3": KblFile03 } as const;
+export const schemas = { "0.4": KblFile04 } as const;
 
 /** The newest version's schema. */
-export const KblFile = KblFile03;
+export const KblFile = KblFile04;
 
 /** A parsed .kbl.json file of the newest version. */
 export type KblFile = z.infer<typeof KblFile>;
