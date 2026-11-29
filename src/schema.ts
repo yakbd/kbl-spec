@@ -4555,24 +4555,102 @@ const TargetsAndroid =
         .string()
         .regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/u)
         .max(255)
-        .meta({ description: "The Java package of the layout's receiver class (rule packageName)." })
+        .meta({
+          description:
+            "The Java package of the layout's receiver class <packageName>.Layouts, part of the layout's descriptor (rule packageName).",
+          doc: [
+            "The Java package of the empty receiver class `<packageName>.Layouts` that the build writes and whose meta-data names the layout; the layout's descriptor is `<applicationId>/<packageName>.Layouts/<layoutName>`.",
+            "",
+            "- **Default** (rule `packageName`, reported as `androidDefault.packageName`): `org.yakbd.keyboard.` + the package slug of `metadata.id` + `.kcm`, so `fo-t-k0-windows` gives `org.yakbd.keyboard.fo_t_k0_windows.kcm`.",
+            "- The suffix `.kcm` keeps it apart from the package of the same layout's on-screen keyboard (`targets.androidime.packageName`, default suffix `.ime`), so one app can carry both.",
+            "- Two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters. A segment that is a Java or Kotlin keyword passes the schema but is refused by the build (`android.nameInvalid`, an error).",
+            "- The app's own application id, name, version and signing are the developer's, never the file's.",
+          ].join("\n"),
+          examples: ["org.example.keyboards.de_ref.kcm", "org.yakbd.keyboard.fo_t_k0_windows.kcm"],
+          invalidExamples: [
+            { json: "keyboard", error: "a package name has at least two segments joined by dots" },
+            { json: "org.example.fo-case", error: "a segment holds only letters, digits and _ (no hyphen)" },
+            { json: "org.1example.kcm", error: "every segment starts with a letter" },
+          ],
+          spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §5", "coverage/kcm.md §3"],
+        })
         .optional(),
       label: Text.meta({
-        description: "The layout's name in the physical-keyboard settings (rule label).",
+        description: "The layout's name in Android's physical-keyboard settings, android:label of its keyboard-layout (rule label).",
+        doc: [
+          "The name the user sees when choosing the layout under Settings → System → Keyboard → Physical keyboard; written as `android:label` of the `keyboard-layout` element.",
+          "",
+          "- **Default** (rule `label`, `androidDefault.label`): `metadata.name`, or `metadata.id` when the name is empty.",
+          "- An importer of a `.kcm` resource reads it from `keyboard-layout@label`.",
+        ].join("\n"),
+        examples: ["German (reference example)", "Føroyskt"],
+        invalidExamples: [{ json: 42, error: "a label is a JSON string (Text)" }],
+        spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §5", "coverage/kcm.md §3"],
       }).optional(),
       layoutName: z
         .string()
         .regex(/^[a-z][a-z0-9_]{0,99}$/u)
-        .meta({ description: "The keyboard-layout name and the raw resource res/raw/<layoutName>.kcm (rule layoutName)." })
+        .meta({
+          description:
+            "The keyboard layout's android:name, the last part of its descriptor, and the name of the raw resource res/raw/<layoutName>.kcm (rule layoutName).",
+          doc: [
+            "Names the key character map and its resources: `src/main/res/raw/<layoutName>.kcm`, the list `src/main/res/xml/yakbd_layouts_<layoutName>.xml`, and `android:name` of its `keyboard-layout`, the last part of the descriptor `<applicationId>/<packageName>.Layouts/<layoutName>`.",
+            "",
+            "- **Default** (rule `layoutName`, `androidDefault.layoutName`): the package slug of `metadata.id` (`fo-t-k0-windows` → `fo_t_k0_windows`).",
+            "- A lower-case letter, then up to 99 lower-case letters, digits and `_`: an Android resource name. A `layoutName` the build cannot use as a resource name is `android.nameInvalid` (an error).",
+          ].join("\n"),
+          examples: ["de_ref", "fo_t_k0_windows"],
+          invalidExamples: [
+            { json: "En", error: "a layout name is lower case" },
+            { json: "de-ref", error: "a layout name holds only a–z, 0–9 and _ (no hyphen)" },
+            { json: "1layout", error: "a layout name starts with a letter" },
+          ],
+          spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §5", "coverage/kcm.md §3"],
+        })
         .optional(),
       keyboardLocale: z
-        .array(z.string().regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/u).meta({ description: "A BCP 47 tag." }))
+        .array(
+          z
+            .string()
+            .regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/u)
+            .meta({ description: "A BCP 47 language tag the layout is meant for." }),
+        )
         .min(1)
-        .meta({ description: "android:keyboardLocale, the languages the layout is for (rule keyboardLocale)." })
+        .meta({
+          description:
+            "android:keyboardLocale, the languages the layout is for, by which Android offers it and may choose it (rule keyboardLocale).",
+          doc: [
+            "The languages the layout is for, written as `android:keyboardLocale` of its `keyboard-layout`, the tags joined by `|`. Android offers the layout by them, and from Android 15 may choose it by itself when a tag matches the language of the current on-screen keyboard subtype.",
+            "",
+            "- **Default** (rule `keyboardLocale`, `androidDefault.keyboardLocale`): the language subtag of `metadata.id`, then the tags of `metadata.locales`, without repeats.",
+            "- At least one tag. An importer splits the attribute at `|` and `,`.",
+          ].join("\n"),
+          examples: [["de", "de-AT"], ["fo"]],
+          invalidExamples: [
+            { json: [], error: "keyboardLocale holds at least one tag" },
+            { json: ["de_AT"], error: "subtags are joined by a hyphen, not an underscore" },
+            { json: "de", error: "keyboardLocale is an array of tags" },
+          ],
+          spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §5", "coverage/kcm.md §3"],
+        })
         .optional(),
       keyboardLayoutType: z
         .enum(["qwerty", "qwertz", "azerty", "dvorak", "colemak", "workman", "turkish_q", "turkish_f", "extended"])
-        .meta({ description: "android:keyboardLayoutType (no default: not written)." })
+        .meta({
+          description: "android:keyboardLayoutType of the keyboard layout; no default rule, not written when absent.",
+          doc: [
+            "The kind of layout, written as `android:keyboardLayoutType` of the `keyboard-layout` element.",
+            "",
+            "- **No default rule**: when absent the attribute is not written, and Android treats the layout's type as undefined; there is no rule, so no `androidDefault` kind.",
+            "- One of the nine values, in lower case.",
+          ].join("\n"),
+          examples: ["qwertz", "azerty"],
+          invalidExamples: [
+            { json: "bepo", error: "bepo is not one of Android's layout types" },
+            { json: "QWERTZ", error: "layout types are lower case" },
+          ],
+          spec: ["SPEC.md §16.6", "targets/android.md §1", "coverage/kcm.md §3"],
+        })
         .optional(),
       keys: z
         .record(
@@ -4582,18 +4660,76 @@ const TargetsAndroid =
               keyCode: z
                 .string()
                 .regex(/^KEYCODE_[A-Z0-9_]{1,40}$/u)
-                .meta({ description: "The Android key code, a KEYCODE_ name (rule keyCode)." })
+                .meta({
+                  description: "The Android key code of the position, a KEYCODE_ name of KeyEvent (rule keyCode).",
+                  doc: [
+                    "The key code Android gives this position's key; the key character map's block for the position is written under this key code.",
+                    "",
+                    "- **Default** (rule `keyCode`, `androidDefault.keyCode`): the position's row of `targets/android-default-keycode.tsv`; a position with bindings and no row has no key code and is left out (`android.keyCodeMissing`).",
+                    "- When it is not the key code Android's generic key layout gives the position's scan code, the build writes a `map key <scanCode> <keyCode>` line, as for a pinned Dvorak letter or Caps Lock pinned to `KEYCODE_ESCAPE`.",
+                    "- A name Android 15 does not know is `android.keyCodeUnknown` (an error: Android would drop the whole file); two positions with the same key code, `android.keyCodeDuplicate` (an error).",
+                    "- A key code of a `system` row of the table (modifiers, Enter, Backspace, navigation, function keys, …) gets no block: Android keeps the key's own behaviour, and a binding there other than the control character the key types anyway is `android.systemKeyKept`.",
+                    "- Also read by the physical-key mode of `targets.androidime` (its rule `keyCode`).",
+                  ].join("\n"),
+                  examples: ["KEYCODE_Z", "KEYCODE_PLUS", "KEYCODE_ESCAPE"],
+                  invalidExamples: [
+                    { json: "A", error: "a key code is a name beginning with KEYCODE_" },
+                    { json: "keycode_a", error: "key code names are upper case" },
+                  ],
+                  spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §2", "coverage/kcm.md §2"],
+                })
                 .optional(),
               scanCode: z
                 .int()
                 .min(0)
                 .max(1023)
-                .meta({ description: "The Linux input scan code of the key, for a map key line (rule scanCode)." })
+                .meta({
+                  description:
+                    "The Linux input scan code of the position's key, 0–1023, used for its map key line (rule scanCode).",
+                  doc: [
+                    "The Linux input scan code of the key, a decimal integer; Android reads a hardware key as scan code → key code → character, and this number is the first part of the position's `map key` line.",
+                    "",
+                    "- **Default** (rule `scanCode`, `androidDefault.scanCode`): the position's row of `targets/android-default-keycode.tsv`.",
+                    "- A position whose scan code is not in the table always gets a `map key` line; an importer names such a position `Scan<n>` and pins its scan code here.",
+                    "- Two positions with the same scan code: `android.scanCodeDuplicate` (an error).",
+                  ].join("\n"),
+                  examples: [86, 44],
+                  invalidExamples: [
+                    { json: 1024, error: "a scan code is at most 1023" },
+                    { json: "1E", error: "a scan code is a JSON integer, not a hex string" },
+                    { json: -1, error: "a scan code is at least 0" },
+                  ],
+                  spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §2", "coverage/kcm.md §2"],
+                })
                 .optional(),
             })
-            .meta({ description: "Android data of one position." }),
+            .meta({ description: "The Android key code and scan code pinned for one position; each absent member comes from the table." }),
         )
-        .meta({ description: "Android data per position." })
+        .meta({
+          description:
+            "Android key codes and scan codes per position, pins over targets/android-default-keycode.tsv (rules keyCode, scanCode).",
+          doc: [
+            "Per position (a PositionId), the Android key code and the Linux scan code; together they decide the `map key` lines of the key character map. A member that is absent comes from the position table `targets/android-default-keycode.tsv`.",
+            "",
+            "- `yakbd pin -target android` writes both codes of every position the build uses.",
+            "- One map for both Android builds: the on-screen target's physical-key mode reads its key codes from here too (`targets.androidime`, rule `keyCode`).",
+          ].join("\n"),
+          examples: [
+            {
+              KeyY: { keyCode: "KEYCODE_Z", scanCode: 21 },
+              KeyZ: { keyCode: "KEYCODE_Y", scanCode: 44 },
+              IntlBackslash: { keyCode: "KEYCODE_PLUS", scanCode: 86 },
+            },
+            { CapsLock: { keyCode: "KEYCODE_ESCAPE" } },
+          ],
+          invalidExamples: [
+            { json: { KeyA: { keyCode: "A" } }, error: "a key code begins with KEYCODE_" },
+            { json: { KeyA: { scanCode: 1024 } }, error: "a scan code is at most 1023" },
+            { json: { "1Key": { scanCode: 2 } }, error: "a position id starts with a letter" },
+            { json: { KeyA: { vk: "A" } }, error: "an entry has only keyCode and scanCode" },
+          ],
+          spec: ["SPEC.md §16.6", "SPEC.md §16", "targets/android.md §2", "targets/android.md §6"],
+        })
         .optional(),
       deadKeys: z
         .record(
@@ -4603,16 +4739,83 @@ const TargetsAndroid =
               accent: z
                 .string()
                 .regex(/^[̀-̵̀-̓]$/u)
-                .meta({ description: "The combining character Android composes this dead key with (rule deadKeyAccent)." })
+                .meta({
+                  description:
+                    "The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent).",
+                  doc: [
+                    "A `.kcm` has no dead-key table: a key that types one of Android's combining accents is a dead key, shows the accent's spacing form and composes the next character with it (Unicode NFC, plus Android's own stroke pairs with U+0335). This member names that combining character; the dead key's keys type it.",
+                    "",
+                    "- **Default** (rule `deadKeyAccent`, `androidDefault.deadKeyAccent`): the combining character whose spacing accent is the dead key's `spacing` (`` ` ``, `^`, `~`, `'` and `\"` count as U+0300, U+0302, U+0303, U+0301, U+0308); else the accent that composes the most of its entries, the lowest code point on a tie.",
+                    "- The schema accepts one character of U+0300–U+0335 or U+0340–U+0343; a character there that is not one of the accents of `targets/android.md` §4, or a dead key that no accent fits, is `android.deadKeyNoAccent`: its keys type `spacing` when that is one UTF-16 unit, else nothing.",
+                    "- Entries that Android composes differently from the file are `android.deadKeyEntryDiffers`.",
+                  ].join("\n"),
+                  examples: ["́", "̈", "̌"],
+                  invalidExamples: [
+                    { json: "a", error: "the accent is a combining character, not a letter" },
+                    { json: "´", error: "the accent is the combining character U+0301, not the spacing acute U+00B4" },
+                    { json: "́̈", error: "the accent is exactly one character" },
+                  ],
+                  spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §4"],
+                })
                 .optional(),
             })
-            .meta({ description: "Android data of one dead key." }),
+            .meta({ description: "The Android accent pinned for one dead key; when absent, rule deadKeyAccent chooses it." }),
         )
-        .meta({ description: "Android data per dead key." })
+        .meta({
+          description: "The Android accent per dead key of `deadKeys` (DeadKeyId → { accent }) (rule deadKeyAccent).",
+          doc: [
+            "Per dead key of the file (a DeadKeyId of `deadKeys`), the Android combining accent it is built as. A dead key without an entry here gets one by rule `deadKeyAccent`.",
+            "",
+            "- `yakbd pin -target android` writes the accent of every dead key a key reaches.",
+            "- Composition beyond the file's entries, and `noMatch`, follow Android (always the accent followed by the character) and are not reported.",
+          ].join("\n"),
+          examples: [{ acute: { accent: "́" }, circumflex: { accent: "̂" } }, { caron: { accent: "̌" } }],
+          invalidExamples: [
+            { json: { x: { accent: "a" } }, error: "an accent is one Android combining character" },
+            { json: { acute: "́" }, error: "each entry is an object with an accent member" },
+          ],
+          spec: ["SPEC.md §16.6", "targets/android.md §4", "targets/android.md §6"],
+        })
         .optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+      onLoss: OnLoss.meta({
+        description: "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
+        doc: [
+          "The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `android.*` and `androidDefault.<rule>`.",
+          "",
+          "- `\"androidDefault.*\": \"error\"` makes the build fail on every choice a default rule made, so the file must be fully pinned.",
+          "- Kinds marked fatal in SPEC §17.3 stay errors whatever is written here; `android.keyCodeUnknown`, `android.keyCodeDuplicate`, `android.scanCodeDuplicate`, `android.nameInvalid` and `android.noHardwareLayers` default to `error`.",
+        ].join("\n"),
+        examples: [
+          { kinds: { "androidDefault.*": "error" } },
+          { default: "warning", kinds: { "android.outputMultiCharacter": "error", "android.deadKeyEntryDiffers": "accept" } },
+        ],
+        invalidExamples: [
+          { json: { kinds: { "android.noSuchKind": "error" } }, error: "a kind must be one of SPEC §17.3 or a prefix wildcard" },
+          { json: { default: "ignore" }, error: "a policy is error, warning or accept" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/android.md §0"],
+      }).optional(),
     })
-    .meta({ id: "TargetsAndroid", description: "Android physical-keyboard build choices (SPEC §16.6, targets/android.md)." });
+    .meta({
+      id: "TargetsAndroid",
+      description:
+        "Android physical-keyboard build choices: a .kcm key character map and its resources for the developer's app (SPEC §16.6, targets/android.md).",
+      examples: [
+        {
+          packageName: "org.example.keyboards.de_ref.kcm",
+          label: "German (reference example)",
+          layoutName: "de_ref",
+          keyboardLocale: ["de", "de-AT"],
+          keyboardLayoutType: "qwertz",
+          keys: { KeyY: { keyCode: "KEYCODE_Z" }, KeyZ: { keyCode: "KEYCODE_Y" } },
+          deadKeys: { acute: { accent: "́" } },
+        },
+      ],
+      invalidExamples: [
+        { json: { versionCode: 1 }, error: "the app's version is the developer's, not a member of targets.android" },
+        { json: { notAMember: true }, error: "targets.android is a closed object" },
+      ],
+    });
 
 // The two on-screen keyboard targets share the shape of their presentation fields (targets/androidime.md, targets/ios.md).
 
@@ -4626,12 +4829,31 @@ const SystemRow = z
       .xor([
         z
           .enum(["layerSwitch", "nextKeyboard", "space", "enter"])
-          .meta({ description: "A key the target makes: layer switch (123/ABC), next keyboard, space or enter." }),
+          .meta({
+            description:
+              "A key the target makes: layerSwitch (123/ABC, width 1.5), nextKeyboard (width 1), space (width 5, stretch) or enter (width 1.5).",
+          }),
         z
-          .strictObject({ keyId: Id.meta({ description: "A key of `keys` (or an implied key)." }) })
-          .meta({ description: "A key of the file." }),
+          .strictObject({
+            keyId: Id.meta({
+              description: "The KeyId of a key of `keys`, or an implied key, placed at this point of the system row.",
+              doc: [
+                "Places a key of the file in the system row, with its own width and behaviour.",
+                "",
+                "- The key must be defined in `keys` or be an implied key (`0`–`9`, `A`–`Z`, `a`–`z`, `space` or `gap`, SPEC §8); a missing one is `general.unresolvedReference` (SPEC §19 item 1) and the file is not built.",
+                "- The file's KeyIds never meet the keys the target makes, whose ids begin with `@`.",
+              ].join("\n"),
+              examples: ["comma", "period", "space"],
+              invalidExamples: [
+                { json: "my key", error: "a KeyId has no white space" },
+                { json: "", error: "a KeyId is not empty" },
+              ],
+              spec: ["targets/androidime.md §2.1", "targets/androidime.md §2.4", "SPEC.md §8", "SPEC.md §19"],
+            }),
+          })
+          .meta({ description: "A key of the file, by its KeyId, placed in the system row." }),
       ])
-      .meta({ description: "One key of the system row." }),
+      .meta({ description: "One key of the system row: a key the target makes, or a key of the file by KeyId." }),
   )
   .min(1);
 
@@ -4652,48 +4874,281 @@ const TargetsAndroidime =
         .string()
         .regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/u)
         .max(255)
-        .meta({ description: "The Kotlin package of the input method's sources (rule packageName)." })
+        .meta({
+          description:
+            "The Kotlin package of the input method's sources, which also names its resources and asset (rule packageName).",
+          doc: [
+            "The Kotlin package of the sources the build writes: the service `<packageName>.YakbdIme`, its engine `<packageName>.engine`, the input-method declaration `res/xml/yakbd_<package with _ for .>.xml` and the compiled layout `assets/yakbd/<packageName>.json`. Distinct package names let one app carry several keyboards.",
+            "",
+            "- **Default** (rule `packageName`, `androidimeDefault.packageName`): `org.yakbd.keyboard.` + the package slug of `metadata.id` + `.ime` (`fo-t-k0-windows` → `org.yakbd.keyboard.fo_t_k0_windows.ime`).",
+            "- The suffix `.ime` keeps it apart from the receiver package of the same layout's physical-keyboard build (`targets.android.packageName`, suffix `.kcm`).",
+            "- Two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters; a hyphen is not allowed. A segment that is a Java or Kotlin keyword passes the schema but the build refuses it (`androidime.settingNotCompiled`, as an error).",
+            "- The app's application id, name, version and signing are the developer's.",
+          ].join("\n"),
+          examples: ["org.example.keyboards.sv_ref.ime", "org.yakbd.keyboard.fo_t_k0_windows.ime"],
+          invalidExamples: [
+            { json: "keyboard", error: "a package name has at least two segments joined by dots" },
+            { json: "org.example.fo-case", error: "a segment holds only letters, digits and _ (no hyphen)" },
+            { json: "org.example.", error: "a package name does not end with a dot" },
+          ],
+          spec: ["SPEC.md §16.7", "targets/androidime.md §1", "targets/androidime.md §5"],
+        })
         .optional(),
       language: TouchLanguage.meta({
         description: "The language of the input method's one subtype, a BCP 47 tag (rule language).",
+        doc: [
+          "The language of the one subtype the input method declares (`languageTag` and `imeSubtypeLocale` of the subtype). From Android 15 a physical-keyboard layout whose `keyboardLocale` matches it may be chosen by the system (`targets/android.md` §5).",
+          "",
+          "- **Default** (rule `language`, `androidimeDefault.language`): the language subtag of `metadata.id`.",
+          "- A BCP 47 tag: letters, then subtags joined by `-`.",
+        ].join("\n"),
+        examples: ["sv", "fo", "sr-Latn"],
+        invalidExamples: [
+          { json: "da_DK", error: "subtags are joined by a hyphen, not an underscore" },
+          { json: "d", error: "a language subtag has at least two letters" },
+        ],
+        spec: ["SPEC.md §16.7", "targets/androidime.md §1", "targets/androidime.md §5"],
       }).optional(),
       physicalKeys: z
         .boolean()
         .meta({
           description:
-            "true: a physical keyboard typing while this input method is active types the hardware layers (rule physicalKeys).",
+            "true: while this input method is active, a physical keyboard types the file's hardware layers (rule physicalKeys).",
+          doc: [
+            "With `true`, the input method also serves a physical keyboard: it receives the key events before the application and types what the hardware layers say (SPEC §9.3), which lifts the limits of a `.kcm` (strings, every dead key, characters outside the BMP).",
+            "",
+            "- **Default** (rule `physicalKeys`, `androidimeDefault.physicalKeys`): `true` when the file has hardware layers, else `false`.",
+            "- Key codes come from `targets.android.keys.<p>.keyCode`, else the table of `android` (rule `keyCode`); a position with bindings and no code: `androidime.keyCodeMissing`.",
+            "- Shift, Caps Lock, Control and left and right Alt are read; `ctrlL`/`ctrlR` layers are widened (`androidime.sideModifierWidened`), custom components not compiled (`androidime.modifierUnmapped`), `capsLockOffBy` `shift` and `bidiMarksOnShiftBackspace` neither (`androidime.settingNotCompiled`).",
+            "- A key with no binding in exactly the event's state, and Control or left Alt shortcuts no layer names, reach the application unchanged.",
+          ].join("\n"),
+          examples: [true, false],
+          invalidExamples: [{ json: "true", error: "physicalKeys is a JSON boolean, not a string" }],
+          spec: ["SPEC.md §16.7", "targets/androidime.md §1", "targets/androidime.md §3"],
         })
         .optional(),
       returnKeyLabels: returnKeyLabels(
         ["default", "go", "search", "send", "next", "done", "previous"],
         "An Android editor action (EditorInfo IME_ACTION_*; default: none or unspecified)",
-      ).optional(),
-      popupColumns: PopupColumns.meta({ description: "Long-press popup: choices per row (rule popupColumns)." }).optional(),
-      systemRow: SystemRow.meta({
-        description: "The keys of the bottom row added to a touch set with systemRow, left to right (rule systemRow).",
+      )
+        .meta({
+          description:
+            "The Return key's label per Android editor action of the text field (EditorInfo IME_ACTION_*) (rule returnKeyLabels).",
+          doc: [
+            "The label of the Return key (the system row's `enter`, and a key with `function` `enter` that no `displays` entry or output labels) for each editor action a text field asks for; `default` stands for no action and an unspecified one.",
+            "",
+            "- **Default** (rule `returnKeyLabels`, `androidimeDefault.returnKeyLabels`), per action: `default` ⏎ (U+23CE), `go` Go, `search` Search, `send` Send, `next` Next, `done` Done, `previous` Previous. An action the file leaves out keeps its default label, and the build still reports `androidimeDefault.returnKeyLabels` for it.",
+            "- The key performs the action, or types a newline where the field is multi-line or asks for no Enter action.",
+            "- The actions are Android's; iOS return key types such as `emergencyCall` are not accepted here.",
+          ].join("\n"),
+          examples: [
+            { default: "⏎", go: "Gå", search: "Sök", send: "Skicka", next: "Nästa", done: "Klar", previous: "Föregående" },
+            { done: "OK" },
+          ],
+          invalidExamples: [
+            { json: { emergencyCall: "SOS" }, error: "emergencyCall is an iOS return key type, not an Android action" },
+            { json: { Done: "Klar" }, error: "action names are lower case" },
+            { json: { done: 1 }, error: "a label is a JSON string (Text)" },
+          ],
+          spec: ["SPEC.md §16.7", "targets/androidime.md §1", "targets/androidime.md §2.3"],
+        })
+        .optional(),
+      popupColumns: PopupColumns.meta({
+        description: "Long-press popup: the number of choices per row, 1–16 (rule popupColumns).",
+        doc: [
+          "How many long-press choices (`longPressKeyIds`, SPEC §11.2) the popup shows per row; it is drawn inside the keyboard's own window.",
+          "",
+          "- **Default** (rule `popupColumns`, `androidimeDefault.popupColumns`): 8.",
+          "- An integer from 1 to 16.",
+        ].join("\n"),
+        examples: [8, 5],
+        invalidExamples: [
+          { json: 17, error: "popupColumns is at most 16" },
+          { json: 0, error: "popupColumns is at least 1" },
+          { json: 4.5, error: "popupColumns is an integer" },
+        ],
+        spec: ["SPEC.md §16.7", "targets/androidime.md §1", "targets/androidime.md §2.3"],
       }).optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+      systemRow: SystemRow.meta({
+        description:
+          "The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow).",
+        doc: [
+          "The row the target adds below the rows of every layer of a touch set with `systemRow: true` (SPEC §9.4); sets without it are not changed. The row has height 1 in `rowHeights` units and takes part in the layer's geometry like any other row.",
+          "",
+          "- **Default** (rule `systemRow`, `androidimeDefault.systemRow`): `layerSwitch`, `nextKeyboard`, `space`, `enter`.",
+          "- `layerSwitch` switches from a letter layer (`base` and the layers a `shift` or `capsLock` key reaches) to the first symbol layer in file order (`123`), and from a symbol layer to `base` (`ABC`); a set without symbol layers gets none.",
+          "- `nextKeyboard` is hidden while the platform says the keyboard need not offer one; its width goes to the row's `space` key.",
+          "- `enter` is labelled by `returnKeyLabels`; `{ \"keyId\": … }` places a key of the file.",
+          "- At least one item; the target's own keys get ids beginning with `@` (`@layerSwitch.<layer>`, `@nextKeyboard`, `@space`, `@enter`).",
+        ].join("\n"),
+        examples: [
+          ["layerSwitch", "nextKeyboard", "space", "enter"],
+          ["layerSwitch", "nextKeyboard", { keyId: "comma" }, "space", { keyId: "period" }, "enter"],
+        ],
+        invalidExamples: [
+          { json: [], error: "systemRow holds at least one key" },
+          { json: ["emoji"], error: "an item is layerSwitch, nextKeyboard, space, enter or { keyId }" },
+          { json: ["Space"], error: "the target's key names are lower case (space)" },
+          { json: [{ keyId: "a", item: "space" }], error: "a { keyId } item has no other member" },
+        ],
+        spec: ["SPEC.md §16.7", "SPEC.md §9.4", "targets/androidime.md §1", "targets/androidime.md §2.1"],
+      }).optional(),
+      onLoss: OnLoss.meta({
+        description: "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
+        doc: [
+          "The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.",
+          "",
+          "- `\"androidimeDefault.*\": \"error\"` makes the build fail on every choice a default rule made.",
+          "- `androidime.noTouchLayout` (no touch sets and no hardware layers) defaults to `error`; the others of the family default to `warning`, except that a `packageName` with a keyword segment is reported as an error (`androidime.settingNotCompiled`).",
+        ].join("\n"),
+        examples: [
+          { kinds: { "androidimeDefault.*": "error" } },
+          { kinds: { "androidime.flickPathDropped": "error", "androidime.layerNotDerived": "accept" } },
+        ],
+        invalidExamples: [
+          { json: { kinds: { "androidime.noSuchKind": "error" } }, error: "a kind must be one of SPEC §17.3 or a prefix wildcard" },
+          { json: { default: "fail" }, error: "a policy is error, warning or accept" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/androidime.md §0"],
+      }).optional(),
     })
-    .meta({ id: "TargetsAndroidime", description: "Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md)." });
+    .meta({
+      id: "TargetsAndroidime",
+      description:
+        "Android on-screen keyboard build choices: the sources of one input method for this layout (SPEC §16.7, targets/androidime.md).",
+      examples: [
+        {
+          packageName: "org.example.keyboards.sv_ref.ime",
+          language: "sv",
+          physicalKeys: true,
+          returnKeyLabels: { done: "Klar" },
+          popupColumns: 5,
+          systemRow: ["layerSwitch", "nextKeyboard", "space", "enter"],
+        },
+      ],
+      invalidExamples: [
+        { json: { appName: "Case" }, error: "the app's name is the developer's, not a member of targets.androidime" },
+        { json: { notAMember: true }, error: "targets.androidime is a closed object" },
+      ],
+    });
 
 /** An iOS on-screen keyboard, the sources of one keyboard extension for this layout (SPEC §16.8). */
 const TargetsIos =
   z
     .strictObject({
       language: TouchLanguage.meta({
-        description: "PrimaryLanguage of the keyboard extension, a BCP 47 tag (rule language).",
+        description: "PrimaryLanguage of the keyboard extension's Info.plist, a BCP 47 tag (rule language).",
+        doc: [
+          "The keyboard's language, written as `PrimaryLanguage` in `NSExtensionAttributes` of the extension's `Info.plist`.",
+          "",
+          "- **Default** (rule `language`, `iosDefault.language`): the language subtag of `metadata.id`.",
+          "- A BCP 47 tag: letters, then subtags joined by `-`.",
+        ].join("\n"),
+        examples: ["sv", "fo", "sr-Latn"],
+        invalidExamples: [
+          { json: "da_DK", error: "subtags are joined by a hyphen, not an underscore" },
+          { json: "", error: "a language tag is not empty" },
+        ],
+        spec: ["SPEC.md §16.8", "targets/ios.md §1", "targets/ios.md §4"],
       }).optional(),
       returnKeyLabels: returnKeyLabels(
         ["default", "go", "google", "join", "next", "route", "search", "send", "yahoo", "done", "emergencyCall", "continue"],
         "An iOS return key type (UIReturnKeyType)",
-      ).optional(),
-      popupColumns: PopupColumns.meta({ description: "Long-press popup: choices per row (rule popupColumns)." }).optional(),
-      systemRow: SystemRow.meta({
-        description: "The keys of the bottom row added to a touch set with systemRow, left to right (rule systemRow).",
+      )
+        .meta({
+          description:
+            "The Return key's label per iOS return key type of the text field (UIReturnKeyType) (rule returnKeyLabels).",
+          doc: [
+            "The label of the Return key (the system row's `enter`, and a key with `function` `enter` that no `displays` entry or output labels) for each return key type a text field asks for; the key inserts U+000A.",
+            "",
+            "- **Default** (rule `returnKeyLabels`, `iosDefault.returnKeyLabels`), per type: `default` ⏎ (U+23CE), `go` Go, `google` Google, `join` Join, `next` Next, `route` Route, `search` Search, `send` Send, `yahoo` Yahoo, `done` Done, `emergencyCall` Emergency, `continue` Continue. A type the file leaves out keeps its default label, and the build still reports `iosDefault.returnKeyLabels` for it.",
+            "- The types are iOS's; Android's `previous` is not accepted here.",
+          ].join("\n"),
+          examples: [
+            { default: "⏎", go: "Gå", search: "Sök", send: "Skicka", next: "Nästa", done: "Klar", continue: "Fortsätt" },
+            { emergencyCall: "Nödsamtal", route: "Vägbeskrivning" },
+          ],
+          invalidExamples: [
+            { json: { previous: "Back" }, error: "previous is an Android action, not an iOS return key type" },
+            { json: { emergency: "SOS" }, error: "the return key type is emergencyCall" },
+            { json: { done: null }, error: "a label is a JSON string (Text)" },
+          ],
+          spec: ["SPEC.md §16.8", "targets/ios.md §1", "targets/ios.md §2"],
+        })
+        .optional(),
+      popupColumns: PopupColumns.meta({
+        description: "Long-press popup: the number of choices per row, 1–16 (rule popupColumns).",
+        doc: [
+          "How many long-press choices (`longPressKeyIds`, SPEC §11.2) the popup shows per row; it is drawn inside the keyboard's own view.",
+          "",
+          "- **Default** (rule `popupColumns`, `iosDefault.popupColumns`): 8.",
+          "- An integer from 1 to 16.",
+        ].join("\n"),
+        examples: [8, 5],
+        invalidExamples: [
+          { json: 0, error: "popupColumns is at least 1" },
+          { json: 17, error: "popupColumns is at most 16" },
+        ],
+        spec: ["SPEC.md §16.8", "targets/ios.md §1", "targets/ios.md §2"],
       }).optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+      systemRow: SystemRow.meta({
+        description:
+          "The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow).",
+        doc: [
+          "The row the target adds below the rows of every layer of a touch set with `systemRow: true`, as for `targets.androidime.systemRow` (`targets/androidime.md` §2.1); sets without it are not changed.",
+          "",
+          "- **Default** (rule `systemRow`, `iosDefault.systemRow`): `layerSwitch`, `nextKeyboard`, `space`, `enter`.",
+          "- `nextKeyboard` is hidden while iOS says the keyboard need not offer one (`needsInputModeSwitchKey` false).",
+          "- A set without `systemRow` is not served by this member: rule `nextKeyboardKey` adds a next-keyboard key at the start of the last row of each of its layers that has none.",
+          "- `{ \"keyId\": … }` places a key of the file; it must exist (SPEC §19 item 1).",
+        ].join("\n"),
+        examples: [
+          ["layerSwitch", "nextKeyboard", "space", "enter"],
+          ["nextKeyboard", "layerSwitch", "space", { keyId: "period" }, "enter"],
+        ],
+        invalidExamples: [
+          { json: [], error: "systemRow holds at least one key" },
+          { json: [{ keyId: "a", item: "space" }], error: "a { keyId } item has no other member" },
+          { json: ["globe"], error: "the next-keyboard key is named nextKeyboard" },
+        ],
+        spec: ["SPEC.md §16.8", "SPEC.md §9.4", "targets/ios.md §1", "targets/ios.md §2", "targets/androidime.md §2.1"],
+      }).optional(),
+      onLoss: OnLoss.meta({
+        description: "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
+        doc: [
+          "The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `ios.*` and `iosDefault.<rule>`.",
+          "",
+          "- `\"iosDefault.*\": \"error\"` makes the build fail on every choice a default rule made.",
+          "- `ios.noTouchLayout` defaults to `error`; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.",
+        ].join("\n"),
+        examples: [
+          { kinds: { "iosDefault.*": "error" } },
+          { default: "warning", kinds: { "ios.hardwareDropped": "accept", "ios.functionNotSupported": "error" } },
+        ],
+        invalidExamples: [
+          { json: { kinds: { "ios.noSuchKind": "error" } }, error: "a kind must be one of SPEC §17.3 or a prefix wildcard" },
+          { json: { kinds: { "iosDefault.*": "ignore" } }, error: "a policy is error, warning or accept" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/ios.md §0"],
+      }).optional(),
     })
-    .meta({ id: "TargetsIos", description: "iOS keyboard build choices (SPEC §16.8, targets/ios.md)." });
+    .meta({
+      id: "TargetsIos",
+      description:
+        "iOS on-screen keyboard build choices: the sources of one keyboard extension for this layout (SPEC §16.8, targets/ios.md).",
+      examples: [
+        {
+          language: "sv",
+          returnKeyLabels: { done: "Klar" },
+          popupColumns: 5,
+          systemRow: ["nextKeyboard", "layerSwitch", "space", "enter"],
+        },
+      ],
+      invalidExamples: [
+        { json: { bundleId: "org.example.fo-case" }, error: "bundle ids are the developer's build settings, not a member of targets.ios" },
+        { json: { notAMember: true }, error: "targets.ios is a closed object" },
+      ],
+    });
 
 /** ChromeOS, a Manifest V3 input-method extension (SPEC §16.9). */
 const TargetsChromeos =
