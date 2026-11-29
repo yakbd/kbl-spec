@@ -140,8 +140,18 @@ builds (`CODE_SIGNING_ALLOWED=NO`), projects written by `yakbd compile -target i
   keyboard view and tapped there, Backspace, a symbols layer. The first run found that keys laid out at the first
   layout pass with the screen's height stayed there; the runtime now lays out again on every size change.
 
+In the verification run of 2026-11-29 (simulator runs 46208839569 and 46210388827, yakbd-cli `ea2c83c` and
+`00b8234`, the same runner, Xcode and device): 34 of 35 UI cases and all 35 hosted cases pass. Measured: a layout
+with Shift tapped twice for Caps Lock; a layout built by rule `touchFromHardware`; a kbdgen bundle (giellalt `fao`)
+compiled as it is; long press; multi-tap; flicks in all four directions with a drag of 0.6 key heights; transforms
+against the real text document proxy, three of four lines. Two known issues of the iOS runtime prototype:
+- a transform whose `from` ends inside a character of the field (`e`, U+0301, then `s`, with a rule from
+  U+0301 `s` to `ś`) deletes the whole character on a real proxy: it types `ś` where `eś` is expected (the hosted
+  fake proxy and the engine tests pass; the Android runtime types it right);
+- a flick released outside the key's button types nothing (no flick and no tap): on the iPhone 11, whose keys are
+  taller than wide, sideways drags of 0.8 key heights typed nothing, 0.6 typed the flick; up and down at 0.8 typed.
+
 Not yet measured: the `needsInputModeSwitchKey` true branch (no simulated device with a home button was run);
-tablets, landscape and other iOS or Xcode versions; transforms against a real text document proxy (the transforms
-case has not run in a simulator); multi-tap and flicks (engine tests only); Return in a single-line field; the
-Settings path to add a keyboard. What waits for an Apple account: installs on devices beyond 7 days, TestFlight,
-the App Store.
+iPad, landscape and other iOS or Xcode versions with the YAKBD runtime (Xcode 16.4 with iOS 18.5 among them);
+Return in a single-line field; the Settings path to add a keyboard; devices. What waits for an Apple account:
+installs on devices beyond 7 days, TestFlight, the App Store.

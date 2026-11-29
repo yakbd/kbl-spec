@@ -189,6 +189,10 @@ every dead key with its bases, compiled transforms), with `AltRight` reported as
 restart of the service worker between focus and typing, and with a `key` value that no layout types (so a runtime
 that read `key` would fail).
 
+In the verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`) the fake ran 13 layouts, among them the 0.3
+example and builds of a CLDR keyboard, a `.klc`, a kbdgen bundle and a Keyman keyboard: 5028 lines in three modes,
+all passed.
+
 Unmeasured, to be checked on a Chromebook (the steps are in `tools/chromeos-check/README.md`): whether `AltRight`
 and custom modifier positions reach the input method under `us`; whether system shortcuts (Search, Alt+Tab) are taken
 before the input method; Num Lock from `key`; what Chrome does with an uncommitted composition on a click or focus

@@ -30,7 +30,7 @@ source is listed in `CLEAN-ROOM.md` ("Keyman sources").
 | `store(&KEYBOARDVERSION)` | `metadata.version` | — |
 | `store(&COPYRIGHT)` | `metadata.copyright` | — |
 | `store(&MESSAGE)` | `metadata.description` | — |
-| `store(&ETHNOLOGUECODE)` | `metadata.id`: the first code (lower case); the others `metadata.locales`. A package's languages win (§4 item 5) | `kmn.languageUnknown` when neither names a language (`metadata.id` is `und`) |
+| `store(&ETHNOLOGUECODE)` | `metadata.id`: the first code (lower case); the others `metadata.locales`. A package's languages win (§4 item 5) | `kmn.languageUnknown` when neither names a language: `metadata.id` is `und-x-` and the keyboard id (the file name; letters and digits, at most 8 per subtag), else of `&NAME`; `und` when neither has one (D275) |
 | `store(&LAYOUTFILE)` | the touch layout, read from the source's folder (`coverage/keymantouch.md`) | `kmn.touchLayoutMissing` when it cannot be read |
 | `store(&SHIFTFREESCAPS)` | `settings.capsLockOffBy: "shift"` | — |
 | `store(&CASEDKEYS)`, `&CAPSALWAYSOFF`, `&CAPSONONLY` | none | `kmn.capsRuleDropped` |

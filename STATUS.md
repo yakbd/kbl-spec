@@ -24,9 +24,9 @@ iOS, ChromeOS, Keyman, touch geometry) in draft on the branch `spec-0.3`. Last u
   (`coverage/kcm.md`, `coverage/kbdgen.md`, `coverage/kmn.md`, `coverage/keymantouch.md`); ChromeOS has no importer.
 - **0.3 measured** (each target's "Measured and unmeasured" section has the details and run numbers): Android
   physical keyboards on emulators of API 35 and 36 (API 34 does not apply a layout); the Android on-screen keyboard
-  on emulators of API 35 and 36 (install side by side, headless selection, its subtype language, typing by taps and
-  by physical keys); iOS in an iPhone 11 simulator of iOS 26.5 with Xcode 26.6, unsigned (build, install, enable,
-  typing by taps, Xcode's bundle-id prefix rule); Keyman with `kmc` 18.0.255, Keyman for Linux (ibus) and KeymanWeb
+  on emulators of API 35 and 36 (install side by side, headless selection, its subtype language, typing by taps,
+  long press, multi-tap and flicks, and by physical keys); iOS in an iPhone 11 simulator of iOS 26.5 with Xcode 26.6, unsigned (build, install, enable,
+  typing by taps, long press, multi-tap and flicks, Xcode's bundle-id prefix rule); Keyman with `kmc` 18.0.255, Keyman for Linux (ibus) and KeymanWeb
   in headless Chromium, in containers; ChromeOS against a fake of `chrome.input.ime` only. **Not measured**: real
   devices of any of these platforms, a Chromebook, Keyman for Windows, macOS, Android and iOS, iOS devices and
   TestFlight (they need an Apple Developer account), the system settings paths that enable a keyboard by hand.
@@ -111,6 +111,10 @@ is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D
 
 ## Changelog
 
+- 2026-11-29 (branch `spec-0.3`, draft): a `.kmn` without a language gets `und-x-` and its keyboard id as
+  `metadata.id` (D275, `coverage/kmn.md`, SPEC §17.3 `kmn.languageUnknown`); kbdgen imports carry Appendix A scan
+  codes (D276, `coverage/kbdgen.md` §3.1); the "Measured and unmeasured" sections of `targets/android.md`,
+  `androidime.md`, `ios.md`, `keyman.md` and `chromeos.md` hold the verification run of 2026-11-29.
 - 2026-11-29 (branch `spec-0.3`, draft): the Keyman rule `form` is pinned by defining the form in `forms` and
   naming it in `hardware.formId` (D270, `targets/keyman.md` §2, §6).
 - 2026-11-28 (branch `spec-0.3`, draft, follow-ups): SPEC §19 item 1: a placed touch key's `layerId` names a layer

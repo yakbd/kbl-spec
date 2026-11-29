@@ -71,6 +71,8 @@ names → modifier sets: `default` `[]`, `shift` `["shift"]`, `caps` `["caps"]`,
   Command component only as a custom modifier): `kbdgen.layerUnmapped`.
 - macOS `space` (layer → text): the binding of `Space` in that layer.
 - `deadKeys` (layer → list of texts): in that layer, the key whose text is listed is a dead key (§3.3).
+- Every position the import binds gets its scan code from Appendix A in `positions` (kbdgen names keys by ISO position
+  only), as the `.kmn` importer does, so that an import builds for Windows (D276).
 
 ### 3.2 Touch sections
 

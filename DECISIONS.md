@@ -1375,3 +1375,16 @@ file builds the same keyboard source (and the same Windows, macOS, XKB, Android 
 reads a form it does not use). A form the file already defines keeps its rows; only `hardware.formId` is
 written. Reason: the pin must leave no default behind, and the alternatives were weaker: letting `formId` name an undefined implied form would break self-containment for every target, and leaving
 the rule a default would make `"keymanDefault.*": "error"` refuse every pinned file without its own form.
+
+**D275 (2026-11-29). A `.kmn` without a language keeps its keyboard id.** A Keyman source whose `&ETHNOLOGUECODE`
+is empty and that no package source names gets `metadata.id` `und-x-` followed by its keyboard id (the file name
+without `.kmn`, lower case, letters and digits only, each private-use subtag cut to 8 characters; `basic_kbdfr`
+gives `und-x-basic-kbdfr`), else the same of `&NAME`, and `und` only when neither has a letter or digit. It is still
+reported as `kmn.languageUnknown`, now naming the id. Reason: every id a target derives from `metadata.id` (Android
+package names, Keyman and XKB ids) was the same `und` for every such keyboard, so two of them could not be installed
+side by side; `und-x-` keeps the language unknown, as the `.keylayout` and XKB importers already do.
+
+**D276 (2026-11-29). kbdgen imports carry Appendix A scan codes.** The kbdgen importer writes, for every position
+it binds, the scan code of Appendix A into `positions` (`coverage/kbdgen.md` §3.1), as the `.kmn` importer does.
+Reason: kbdgen names keys only by ISO position; without scan codes no import built for Windows
+(`windows.scanCodeMissing`), and the positions are the Appendix A names, so the codes are certain.

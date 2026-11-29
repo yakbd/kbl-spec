@@ -212,7 +212,13 @@ API 35 and 36): it installs, has no `HAS_CODE` flag and its layout is listed; it
 chosen layout: a Caps Lock layer of its own, Shift, and Caps Lock turned off again; a dead diaeresis and a dead
 caron (an accent beyond the five of AOSP's documentation, D168) each compose with the next key.
 
-Not yet measured (the run's harness lost the first keys of a long burst): `map key` lines (a swapped pair,
-`map key 86 PLUS`), AltGr through `ralt`, the other four documented accents through a build of this target, and an
-`android.outputMultiCharacter` key typing nothing. The same key codes (this table) drive the physical-key map of
-the on-screen target, measured typing on API 35 and 36 (`targets/androidime.md` §8).
+Measured with APKs written by this target in the verification run of 2026-11-29 (run 46208698532, yakbd-cli
+`ea2c83c`, API 35 and 36, 15 of 15 cases on each): the `map key` lines (a swapped pair, `map key 86 PLUS`), AltGr
+through `ralt`, the six dead accents of the check layout, and an `android.outputMultiCharacter` key, which types
+nothing, as the build reports; builds of the 0.3 example and of a `.klc` import type their
+expected text. The same key codes (this table) drive the physical-key map of the on-screen target, measured typing
+on API 35 and 36 (`targets/androidime.md` §8).
+
+Not yet measured: real devices and hardware keyboards (emulator only); why API 34 stores a chosen layout but
+never applies it; enabling and choosing a layout through the Settings screens; installs by opening the file
+and under developer verification.

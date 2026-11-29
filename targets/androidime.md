@@ -190,6 +190,13 @@ navigation bar covered the bottom-right key; in one run API 34 did not yet know 
 install). Key events of a `uinput` keyboard reached the input method's `onKeyDown` with their character on API 35
 and 36; on API 34 that case did not pass.
 
-Not yet measured: the next-keyboard key following `shouldOfferSwitchingToNextInputMethod`; long press, multi-tap and
-flicks on a device (unit-tested in the runtime only); the Settings path to enable a keyboard; installs by opening
-the file and under developer verification; real devices.
+In the verification run of 2026-11-29 (emulator runs 46208836456 and 46209965127, yakbd-cli `ea2c83c`, API 35 and
+36, 15 of 15 cases on each; the second run repeated two cases after a harness fix): seven APKs of different layouts
+install side by side; long press types the held default and a choice reached by moving onto the popup; multi-tap
+(also Shift tapped twice for Caps Lock); flicks; transforms, including one whose `from` ends inside a character;
+builds of the 0.3 example, of a kbdgen bundle (giellalt `fao`) and of a Keyman package source (`basic_kbdfr.kps`,
+converted first) type their expected text; with several input methods enabled the runtime shows its next-keyboard key.
+
+Not yet measured: the next-keyboard key hidden when `shouldOfferSwitchingToNextInputMethod` is false (the
+emulator runs always had several input methods enabled); the Settings path to enable a keyboard; installs by
+opening the file and under developer verification; real devices; API 34.

@@ -155,6 +155,9 @@ check on 2026-11-28 with yakbd-cli `6a304ab`; the last: `kmc` 26 of 26, Keyman C
   virtual key to its key code. The build does not report it; it is a limit of Keyman for Linux 18.
 
 Unmeasured: Keyman for Windows and macOS (the same `.kmp`); `IntlYen`; a file's own form; Wayland and fcitx5.
+The verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`, every venue) repeated these results: 1133 cases
+pass, the 40 failures are the ibus limits named here and in `tools/keyman-check/README.md` (`IntlRo`, the number pad
+the target leaves to the system, the Windows features example).
 
 ## 9. Route `kmn`: Keyman's keyboard language (0.3)
 
@@ -185,6 +188,9 @@ Measured **[CHECK]** (local runs on 2026-11-28 with yakbd-cli `6f99740` and `64e
   carries its layer's modifiers, a key on a custom layer none; a pending deadkey is passed over by a key without a
   matching rule; Backspace after a deadkey leaves it pending; `U_` keys type their code
   points and rules on `[U_xxxx]` match. These are the reasons of D251.
+- in the verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`), touch venue 46 of 46: long press to a
+  subkey, multi-tap and flicks (KeymanWeb starts a flick at 0.75 row heights; the check drags 1.2 key heights), and
+  route B of the 0.3 example, of a kbdgen bundle (giellalt `fao`) and of a keymanapp keyboard (`basic_kbdfr`).
 
-Unmeasured: the `.js` in Keyman for Android and iOS themselves, long-press, flicks and multi-tap (not driven), the
-hardware rules of this route on desktop Keyman.
+Unmeasured: the `.js` in Keyman for Android and iOS themselves (KeymanWeb in Chromium stands in), the hardware
+rules of this route on desktop Keyman.
