@@ -1,6 +1,6 @@
 # Open questions for the owner
 
-Q16 is open; the others are closed and the record stays for reference.
+All questions are closed; the record stays for reference.
 
 Short, each with a recommendation. Until an answer comes, the recommendation (or the stated interim) is what the draft
 does.
@@ -121,7 +121,8 @@ measurement decides the sign-in case. Interim: as now; ruling after the rerun.
 version that holds the file: 0.1 unless the file uses `targets.macos`, `targets.xkb`, a `macos`/`xkb` loss kind or a
 0.2 provenance format. The other choice is "always write the newest version the tool implements", which is simpler
 for tools but makes every saved file unreadable by 0.1 tools (the released editor and tool). *Recommendation*: keep
-the lowest-version rule; the check is a short list of members. Interim: as written.
+the lowest-version rule; the check is a short list of members. Interim: as written. *Closed 2026-11-29 by D281*: 0.4
+is the only version, so there is no lower one to write.
 
 **Q17. Default bundle id of a macOS layout.** Rule `bundleId` (`targets/macos.md` §1, D125) gives every layout without
 a pin the bundle id `org.yakbd.keyboardlayout.<slug of metadata.id>`, so layouts made by anyone carry YAKBD's
@@ -156,4 +157,5 @@ used to pass. The other choice is to report it only for 0.3 files, which would b
 (`COMPATIBILITY.md`): the same file would be valid as 0.2 and invalid as 0.3. *Recommendation*: keep it for every
 version. **Answered 2026-11-29 (orchestrator, from `COMPATIBILITY.md`): released versions do not tighten.** The
 conditions of D266 and D267 are errors only for 0.3 files (as their policy says); for 0.1 and 0.2 files they are
-reported as warnings, and validators keep accepting files they accepted before. Closed.
+reported as warnings, and validators keep accepting files they accepted before. Closed. *Superseded 2026-11-29 by
+D281*: 0.1 and 0.2 are withdrawn; in 0.4 both conditions are errors (D266) and warnings (D267) as their policies say.

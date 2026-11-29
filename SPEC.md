@@ -1,13 +1,10 @@
-# The `.kbl.json` keyboard-layout format, version 0.3 (preview)
+# The `.kbl.json` keyboard-layout format, version 0.4
 
-Status: **0.3 preview**, released (tag `v0.3.0-preview`); it holds 0.2 and 0.1 (tags `v0.2.0-preview`,
-`v0.1.0-preview`; §1.1). What stays stable in 0.x is in
-`COMPATIBILITY.md`. Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT
-and MAY are used as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7);
-questions put to the owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schema `schema/0.3/kbl.schema.json` checks
-the structure of a 0.3 file, `schema/0.2/kbl.schema.json` that of a 0.2 file and `schema/0.1/kbl.schema.json` that
-of a 0.1 file (§1.1); this document also states the
-rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
+Status: **0.4** (tag `v0.4.0`; §1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
+behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schema `schema/0.4/kbl.schema.json` checks the structure of a file (§1.1);
+this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
 (D101).
 
 A `.kbl.json` file holds one keyboard layout: a platform-neutral part that can hold every piece of data a CLDR
@@ -37,39 +34,22 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.3"` for this document.
+- The property `kbl` gives the format version, `"0.4"` for this document.
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
-`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D108, D150). This document defines
-**0.3**: `kbl` `"0.3"`, schema `schema/0.3/kbl.schema.json`. Versions 0.1 and 0.2 are released previews; their
-schemas `schema/0.1/kbl.schema.json` and `schema/0.2/kbl.schema.json` are not changed by 0.3 (only by what
-`COMPATIBILITY.md` allows within each version).
+`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
+**0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
-- **A file is valid against the version it names.** A 0.1 file is checked with the 0.1 schema, a 0.2 file with the
-  0.2 schema and a 0.3 file with the 0.3 schema; each schema accepts only its own `kbl` value. A `$schema` member,
-  when present, SHOULD be the `$id` of that version.
-- **Each version holds the ones before it.** 0.2 only adds `targets.macos` and `targets.xkb` (§16), their loss kinds
-  (§17.3) and the provenance formats `keylayout` and `xkb` (§4). 0.3 only adds `targets.android`,
-  `targets.androidime`, `targets.ios`, `targets.chromeos` and `targets.keyman` (§16), the touch members of §8 and
-  §9.4 marked "0.3", their loss kinds (§17.3) and the provenance formats `kcm`, `kbdgen`, `kmn` and `keymantouch`
-  (§4). A valid file of an older version with `kbl` (and `$schema`) changed to a newer one is a valid file of that
-  version and **means the same**: the Windows, macOS and XKB default rules and position tables do not change.
+- **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
+  member, when present, SHOULD be the `$id` of that version.
 - **Reading.** A reader MUST reject a file whose `kbl` names a version it does not implement; it never guesses (D3).
-  So a 0.1 reader rejects every 0.2 and 0.3 file, and a 0.2 reader every 0.3 file. A 0.3 reader MUST accept 0.1 and
-  0.2 files as well, and reads such a file exactly as the 0.3 file it becomes when its `kbl` is changed.
-- **Writing.** A tool SHOULD write the lowest version that holds what it writes, so that a file stays readable by
-  older tools: a file is written as 0.3 when it uses a member or loss kind that only 0.3 has (`targets.android`,
-  `targets.androidime`, `targets.ios`, `targets.chromeos`, `targets.keyman`, a 0.3 touch member of §8 or §9.4
-  (the `function` value `nextKeyboard` included), a kind of a
-  0.3 family (`android`, `androidDefault`, `androidime`, `androidimeDefault`, `ios`, `iosDefault`,
-  `chromeos`, `chromeosDefault`, `keyman`, `keymanDefault`, `kbdgen`, `kmn`, `keymantouch`) or a 0.3 kind of
-  §17.3, or a 0.3 provenance format); otherwise as 0.2 when it uses `targets.macos`, `targets.xkb`, a kind of a 0.2
-  family (`macos`, `macosDefault`, `xkb`, `xkbDefault`) or a 0.2 provenance format; otherwise as 0.1. A tool MAY
-  write a higher version when its user asks for one. Raising the version changes `kbl` and `$schema` and nothing
-  else.
-- What a 0.1, 0.2 or 0.3 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **Earlier versions.** 0.4 is a reset (D281): the previews 0.1, 0.2 and 0.3 are withdrawn, and a reader of 0.4 does
+  not read them. 0.4 has exactly the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
+  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (one exception, in
+  `COMPATIBILITY.md`).
+- What a 0.4 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -124,7 +104,7 @@ escaping: the CLDR text `\u{300}` is written `"\\u{300}"` in the file.
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.3"` | **yes** | format version (§1.1; `"0.1"` or `"0.2"` for a file of those versions) |
+| `kbl` | `"0.4"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -165,7 +145,7 @@ example a dead-key library under construction) but every build reports `general.
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS, 0.2), `xkb` (0.2), `kcm` (Android, 0.3), `kbdgen` (0.3), `kmn` (Keyman, 0.3), `keymantouch` (Keyman touch layout, 0.3), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -276,8 +256,8 @@ Hardware layers may refer to keys (§9.2); touch rows always do.
 | `longPressKeyIds` | array of KeyId | long-press choices, in order (CLDR `key/@longPressKeyIds`) |
 | `longPressDefaultKeyId` | KeyId | the default long-press choice; MUST be in `longPressKeyIds` |
 | `multiTapKeyIds` | array of KeyId | key emitted by 2, 3, … quick taps (CLDR `key/@multiTapKeyIds`); MUST NOT contain the key itself |
-| `function` | `backspace`, `enter`, `tab`, `escape`, `shift`, `capsLock`, `space`; 0.3 also `nextKeyboard` | informative identity of a touch key that CLDR cannot express ("this key is Backspace"). A key with `function: "backspace"` and no `output` performs the backspace action (§14.3); what the other functions do without an `output` is in §14.4. `nextKeyboard` (0.3) is the key that switches to the next keyboard or input method of the system (the globe key) |
-| `hint` | Text | 0.3: a small secondary label on the touch key cap (in a corner, as phones show the long-press default or a digit); display only, never typed. No default: without it there is no hint |
+| `function` | `backspace`, `enter`, `tab`, `escape`, `shift`, `capsLock`, `space`, `nextKeyboard` | informative identity of a touch key that CLDR cannot express ("this key is Backspace"). A key with `function: "backspace"` and no `output` performs the backspace action (§14.3); what the other functions do without an `output` is in §14.4. `nextKeyboard` (0.3) is the key that switches to the next keyboard or input method of the system (the globe key) |
+| `hint` | Text | A small secondary label on the touch key cap (in a corner, as phones show the long-press default or a digit); display only, never typed. No default: without it there is no hint |
 
 A key with none of `output`, `deadKey`, `gap`, `layerId`, `function` is an error (CLDR requires one of the first
 four).
@@ -350,7 +330,7 @@ for unlisted keys sets its `fallback` (or `settings.capsLockFallback`) to `false
 ### 9.4 `touch`
 
 Array of TouchLayerSet, each a touch layout for devices at least `minDeviceWidth` millimetres wide (CLDR
-`layers formId="touch"`). At most one set may omit `minDeviceWidth`; widths are distinct. In 0.3, where sets may
+`layers formId="touch"`). At most one set may omit `minDeviceWidth`; widths are distinct. Since sets may
 name an `orientation`, the rule is per orientation: no two sets have the same `minDeviceWidth` (or both none) and
 the same `orientation` (or both none).
 
@@ -358,32 +338,32 @@ the same `orientation` (or both none).
 |---|---|---|---|
 | `minDeviceWidth` | integer 1–999 | no | the minimum width of the touch surface, in millimetres, from which the set applies (CLDR's meaning; §14.4) |
 | `layers` | array of TouchLayer | **yes** | one of them has `id` `base` |
-| `orientation` | `portrait`, `landscape` | no | 0.3: the set is only for this screen orientation. Default: both |
-| `deviceClass` | `phone`, `tablet` | no | 0.3: a label naming the kind of device the set is for, for formats and targets that sort layouts by device class (kbdgen, Keyman). It never changes which set is chosen (§14.4). No default in the file; a writer that needs a class and finds none derives it (below) |
-| `systemRow` | boolean | no | 0.3: `true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (what that row holds: the target's document). Default `false`: the rows are the whole layout |
+| `orientation` | `portrait`, `landscape` | no | The set is only for this screen orientation. Default: both |
+| `deviceClass` | `phone`, `tablet` | no | A label naming the kind of device the set is for, for formats and targets that sort layouts by device class (kbdgen, Keyman). It never changes which set is chosen (§14.4). No default in the file; a writer that needs a class and finds none derives it (below) |
+| `systemRow` | boolean | no | `true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (what that row holds: the target's document). Default `false`: the rows are the whole layout |
 | `cldrSpecial` | array of string | no | |
 
 TouchLayer: `id` (LayerId, **required**), `modifiers` (array of modifier set, optional), `rows` (**required**:
-array of rows, each an array of KeyId), `cldrSpecial`, and in 0.3:
+array of rows, each an array of KeyId), `cldrSpecial`, and:
 
 | property | type | meaning |
 |---|---|---|
 | `rowHeights` | array of number 0.01–100 | the height of each row, in order, relative to the others (a row of height 2 is twice as tall as one of height 1). Exactly one entry per row (§19, `general.rowHeightsMismatch`). Default: every row 1 |
 | `returnLayerId` | LayerId of the same set | after a key of this layer that has no `layerId` of its own is pressed, the layout switches to this layer: a one-shot layer, such as the shift layer that returns to `base` after one letter (§14.4). Default: none, the layer stays |
 
-Layer switching is by keys with `layerId` (and, in 0.3, a layer's `returnLayerId`). Caps lock on a touch layout is
+Layer switching is by keys with `layerId` (and a layer's `returnLayerId`). Caps lock on a touch layout is
 written with what keys already have (§14.4): the shift key switches to the shift layer and lists, as its
 `multiTapKeyIds`, a key with `function: "capsLock"` whose `layerId` is a caps layer without `returnLayerId`.
 When no touch set fits, an implementation MAY show the hardware layers as a touch layout, with the layer whose
 modifier set is empty as the base layer (CLDR rule).
 
-**Key heights and widths** (0.3). Widths are in key units (§8). The widest row of a layer fills the width the
+**Key heights and widths**. Widths are in key units (§8). The widest row of a layer fills the width the
 keyboard has, so one key unit is that width divided by the widest row's total; in a shorter row the space left over
 goes to its `stretch` keys in proportion to their widths, or, when it has none, is split equally before and after
 the row. Heights are relative only: the target chooses the keyboard's height (the platform's own, or what the user
 set), and the rows share it in proportion to `rowHeights`. A key never spans several rows.
 
-**Device class** (0.3). Where a writer needs a device class and the set has no `deviceClass`, it takes `tablet`
+**Device class**. Where a writer needs a device class and the set has no `deviceClass`, it takes `tablet`
 when `minDeviceWidth` is 90 or more, otherwise `phone` (90 mm is about the narrow side of a 7-inch tablet), and
 reports `general.deviceClassDerived`. The rule is knowingly simple; a file that cares sets `deviceClass`.
 
@@ -526,13 +506,12 @@ U+0008 to the application instead (Windows) is equivalent for applications that 
 ### 14.4 Touch
 
 A touch key press emits the Key's output or dead key, then switches layers if `layerId` is set. Flicks, long-presses
-and multi-taps emit the chosen Key the same way. In full (the steps spell out that rule and CLDR's set choice for every version;
-what is marked 0.3 applies to 0.3 files only):
+and multi-taps emit the chosen Key the same way. In full (the steps spell out that rule and CLDR's set choice):
 
 1. **Choosing the set.** Let W be the width of the touch surface in millimetres as it is now (CLDR: the set with the
-   greatest width that W meets is chosen) and, in 0.3, O the current orientation. The candidates are the sets whose
-   `minDeviceWidth` is at most W or absent and (0.3) whose `orientation` is O or absent. The set with the largest
-   `minDeviceWidth` wins (absent counts as 0); (0.3) of two with the same width, the one that names O wins. A file
+   greatest width that W meets is chosen) and O the current orientation. The candidates are the sets whose
+   `minDeviceWidth` is at most W or absent and whose `orientation` is O or absent. The set with the largest
+   `minDeviceWidth` wins (absent counts as 0); of two with the same width, the one that names O wins. A file
    that wants a phone turned to landscape to keep its phone layout gives that set `orientation` values rather than
    relying on width. With no candidate, the hardware layers may be shown (§9.4). The set is chosen again when W or O
    changes; the layer then starts again at `base`.
@@ -552,7 +531,7 @@ what is marked 0.3 applies to 0.3 files only):
    choice presses that key (step 3); releasing outside presses nothing.
 5. **Multi-tap.** Quick taps on the same key form one sequence: the second tap presses `multiTapKeyIds[0]`, the third
    `multiTapKeyIds[1]`, and so on, each replacing the text the previous tap of the sequence emitted. When the first
-   tap switched layers, a tap at the same place on the new layer still continues the sequence (0.3). So a shift key with
+   tap switched layers, a tap at the same place on the new layer still continues the sequence. So a shift key with
    `layerId: "shift"` and `multiTapKeyIds: ["capsLock"]` gives one-shot shift on one tap (the shift layer has
    `returnLayerId: "base"`) and caps lock on a double tap (the key `capsLock` has `function: "capsLock"` and
    `layerId: "caps"`, a layer without `returnLayerId`). How quick a quick tap is, is the target's choice.
@@ -596,13 +575,13 @@ so that the build no longer depends on those rules (`targets/windows.md` §10).
 | `windows` | §16.1 (fields) and `targets/windows.md` (default rules) |
 | `klc` | §16.2 |
 | `cldr` | §16.3 |
-| `macos` | §16.4 (fields) and `targets/macos.md` (default rules); 0.2 |
-| `xkb` | §16.5 (fields) and `targets/xkb.md` (default rules); 0.2 |
-| `android` | §16.6 (fields) and `targets/android.md` (default rules); 0.3 |
-| `androidime` | §16.7 (fields) and `targets/androidime.md` (default rules); 0.3 |
-| `ios` | §16.8 (fields) and `targets/ios.md` (default rules); 0.3 |
-| `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules); 0.3 |
-| `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules); 0.3 |
+| `macos` | §16.4 (fields) and `targets/macos.md` (default rules) |
+| `xkb` | §16.5 (fields) and `targets/xkb.md` (default rules) |
+| `android` | §16.6 (fields) and `targets/android.md` (default rules) |
+| `androidime` | §16.7 (fields) and `targets/androidime.md` (default rules) |
+| `ios` | §16.8 (fields) and `targets/ios.md` (default rules) |
+| `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules) |
+| `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules) |
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -621,9 +600,9 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `windows` | `targets/windows-default-vk.tsv` (Table A) | virtual key, scan-code flags |
 | `macos` | `targets/macos-default-keycode.tsv` | `.keylayout` key code |
 | `xkb` | `targets/xkb-default-keyname.tsv` | XKB key name |
-| `android` | `targets/android-default-keycode.tsv` (0.3) | Android `KEYCODE_*` name |
-| `chromeos` | `targets/chromeos-default-code.tsv` (0.3) | DOM `KeyboardEvent.code` |
-| `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2; 0.3) | Keyman key name |
+| `android` | `targets/android-default-keycode.tsv` | Android `KEYCODE_*` name |
+| `chromeos` | `targets/chromeos-default-code.tsv` | DOM `KeyboardEvent.code` |
+| `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
 
 **Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
@@ -695,7 +674,7 @@ Windows layout).
 | `carryInSpecial` | boolean | write kbl-only data into a `<special>` element (`coverage/cldr-keyboard3.md` §4) so a round trip loses nothing. Default `true` |
 | `onLoss` | OnLoss | |
 
-### 16.4 `targets.macos` (0.2)
+### 16.4 `targets.macos`
 
 macOS keyboard layouts: a `.keylayout` file in a `.bundle` (`targets/macos.md`, `coverage/macos.md`). As for Windows
 (§16.1), the default rules are few and mechanical, every one can be overridden by the field it names, and every
@@ -723,7 +702,7 @@ use is reported as `macosDefault.<rule>`.
 | `deadKeys` | object DeadKeyId → `{ "state"?: string }` | the `.keylayout` state name of each dead key, an XML NMTOKEN of 1–64 characters (rule `stateName`; `none` is the base state, so a pin of `none` reports `macos.stateNameDuplicate`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-### 16.5 `targets.xkb` (0.2)
+### 16.5 `targets.xkb`
 
 Linux keyboard layouts for Wayland and X11: an XKB symbols file, an entry of the layout registry `rules/evdev.xml`
 and a Compose file for the dead keys (`targets/xkb.md`, `coverage/xkb.md`). As for Windows (§16.1), the default
@@ -745,7 +724,7 @@ rules are few and mechanical, every one can be overridden by the field it names,
 | `compose` | `{ "write"?: boolean, "includeLocale"?: boolean }` | whether the build writes a Compose file (default: when the file has dead keys) and whether it begins with `include "%L"`, which keeps the system's sequences (default `true`) (rule `compose`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-### 16.6 `targets.android` (0.3)
+### 16.6 `targets.android`
 
 Android physical keyboards: a `.kcm` key character map and the resources that offer it, for a developer to build into their own app, whose layout the system lists under its physical-keyboard settings (`targets/android.md`, `coverage/kcm.md`). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `androidDefault.<rule>`. One file builds one layout (D150); the app, its name, version and signing are the developer's (D277).
@@ -761,7 +740,7 @@ names, and every use is reported as `androidDefault.<rule>`. One file builds one
 | `deadKeys` | object DeadKeyId → `{ "accent"?: string }` | the combining character Android composes the dead key with, one of `targets/android.md` §4 (rule `deadKeyAccent`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-### 16.7 `targets.androidime` (0.3)
+### 16.7 `targets.androidime`
 
 An Android on-screen keyboard: the sources of one input method for this one layout, for a developer to build into their own app, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout and writes it with the input method's Kotlin sources, which the tool carries (D277); the form of the compiled layout is the tool's, not this format's (D280). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `androidimeDefault.<rule>`. It has no position table (§16).
@@ -776,7 +755,7 @@ names, and every use is reported as `androidimeDefault.<rule>`. It has no positi
 | `systemRow` | array, each `layerSwitch`, `nextKeyboard`, `space`, `enter` or `{ "keyId": KeyId }` | the keys of the bottom row the target adds to a touch set with `systemRow` (§9.4), left to right (rule `systemRow`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-### 16.8 `targets.ios` (0.3)
+### 16.8 `targets.ios`
 
 An iOS on-screen keyboard: the sources of one keyboard extension for this one layout, for a developer to add to their own app, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout and writes it with the extension's Swift sources and `Info.plist`, which the tool carries; the app, its bundle ids, version and signing are the developer's, not the file's (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `iosDefault.<rule>`. It has no position table (§16).
@@ -789,7 +768,7 @@ names, and every use is reported as `iosDefault.<rule>`. It has no position tabl
 | `systemRow` | as `targets.androidime.systemRow` | the keys of the bottom row the target adds to a touch set with `systemRow` (rule `systemRow`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-### 16.9 `targets.chromeos` (0.3)
+### 16.9 `targets.chromeos`
 
 ChromeOS: one Manifest V3 extension for this one layout, an input method using `chrome.input.ime`, built from the hardware layers by DOM `code` (`targets/chromeos.md`, `coverage/chromeos.md`). The extension is a fixed runtime written by the tool and the layout as data. As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `chromeosDefault.<rule>`.
@@ -805,7 +784,7 @@ names, and every use is reported as `chromeosDefault.<rule>`.
 | `keys` | object PositionId → `{ "code": string }` | the DOM `KeyboardEvent.code` of each position, `^[A-Za-z][A-Za-z0-9]{0,63}$` (rule `code`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-### 16.10 `targets.keyman` (0.3)
+### 16.10 `targets.keyman`
 
 Keyman: a keyboard package (`.kmp`) holding this one keyboard, compiled by Keyman's own compiler `kmc` from a source the build writes (`targets/keyman.md`). The source is a CLDR keyboard 3.0 file built from the hardware layers, which Keyman for Windows, macOS and Linux install; Keyman for Android, iOS and the web need a source of another kind (`targets/keyman.md` §0). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `keymanDefault.<rule>`.
@@ -828,18 +807,18 @@ The formats a tool converts from and to have fixed names, used by tools on the c
 `metadata.provenance.format` (§4; `dll` is written `windowsDll` there). A tool's reports may spell them its own way. Each has a coverage page (every element with its home or loss kind) and, where it
 loses data, a loss-kind family of its own (§17.3).
 
-| name | format | coverage | loss family | since |
-|---|---|---|---|---|
-| `kbl` | `.kbl.json` (this document) | — | — | 0.1 |
-| `cldr` | CLDR keyboard 3.0 XML | `coverage/cldr-keyboard3.md` | `cldr` | 0.1 |
-| `klc` | MSKLC source `.klc` | `coverage/windows.md` | `klc` | 0.1 |
-| `dll` | Windows layout DLL (`windowsDll` in `provenance.format`) | `coverage/windows.md` | `dll` | 0.1 |
-| `keylayout` | macOS `.keylayout` | `coverage/macos.md` | `macos` | 0.2 |
-| `xkb` | XKB symbols file with Compose | `coverage/xkb.md` | `xkb` | 0.2 |
-| `kcm` | Android key character map `.kcm` | `coverage/kcm.md` | `android` | 0.3 |
-| `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` | 0.3 |
-| `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` | 0.3 |
-| `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` | 0.3 |
+| name | format | coverage | loss family |
+|---|---|---|---|
+| `kbl` | `.kbl.json` (this document) | — | — |
+| `cldr` | CLDR keyboard 3.0 XML | `coverage/cldr-keyboard3.md` | `cldr` |
+| `klc` | MSKLC source `.klc` | `coverage/windows.md` | `klc` |
+| `dll` | Windows layout DLL (`windowsDll` in `provenance.format`) | `coverage/windows.md` | `dll` |
+| `keylayout` | macOS `.keylayout` | `coverage/macos.md` | `macos` |
+| `xkb` | XKB symbols file with Compose | `coverage/xkb.md` | `xkb` |
+| `kcm` | Android key character map `.kcm` | `coverage/kcm.md` | `android` |
+| `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` |
+| `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` |
+| `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` |
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
@@ -857,7 +836,7 @@ Every conversion and build returns a **loss report**: a list of entries
 
 Besides losses, a build reports every **defaulted choice**: an entry whose kind is `<target>Default.<rule>`
 (for Windows `windowsDefault.dllName`, …, the rule names of `targets/windows.md`; for macOS `macosDefault.<rule>` and
-for XKB `xkbDefault.<rule>`, the rule indexes of `targets/macos.md` and `targets/xkb.md`; for the 0.3 targets
+for XKB `xkbDefault.<rule>`, the rule indexes of `targets/macos.md` and `targets/xkb.md`; for the other targets
 `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>` and
 `keymanDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
 `detail.value`. Defaulted entries follow the same policy mechanism; their default policy is `accept`, so a file
@@ -888,9 +867,9 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | kind | default | when |
 |---|---|---|
 | `windowsDefault.<rule>` | accept | a Windows build used the default rule `<rule>` of `targets/windows.md` (one entry per rule, the affected items in `detail`) |
-| `macosDefault.<rule>` | accept | a macOS build used the default rule `<rule>` of `targets/macos.md` (0.2; as for Windows) |
-| `xkbDefault.<rule>` | accept | an XKB build used the default rule `<rule>` of `targets/xkb.md` (0.2; as for Windows) |
-| `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`, `keymanDefault.<rule>` | accept | a build of that target used the default rule `<rule>` of its `targets/<target>.md` (0.3; as for Windows) |
+| `macosDefault.<rule>` | accept | a macOS build used the default rule `<rule>` of `targets/macos.md` (as for Windows) |
+| `xkbDefault.<rule>` | accept | an XKB build used the default rule `<rule>` of `targets/xkb.md` (as for Windows) |
+| `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`, `keymanDefault.<rule>` | accept | a build of that target used the default rule `<rule>` of its `targets/<target>.md` (as for Windows) |
 | `general.noLayers` | warning | the file has neither `hardware` nor `touch` |
 | `general.layerOverlap` | **fatal** | two layers of one set match the same state (§7.3) |
 | `general.unresolvedReference` | **fatal** | a KeyId, DeadKeyId, FlickId, FormId, PositionId, VariableId or component is used but not defined (and not implied) |
@@ -908,8 +887,8 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `general.normalizationNotApplied` | accept | `settings.normalization` is `enabled` and the target does not normalise while typing: each output was NFC-normalised at build time, but text that several keystrokes make together is not (D73) |
 | `general.outputNormalized` | accept | an output was changed by build-time NFC (D72, D73): one entry per changed output, its path and the text before and after in `detail`; a Windows limit the normalised output then exceeds reports its own kind |
 | `general.touchDropped` | accept | touch layer sets, flicks, long-press and multi-tap are not part of the output |
-| `general.deviceClassDerived` | accept | a writer needed a device class for a touch set without `deviceClass` and derived it from `minDeviceWidth` (§9.4; the class in `detail.value`) (0.3) |
-| `general.rowHeightsMismatch` | error | a touch layer's `rowHeights` does not have exactly one entry per row (0.3) |
+| `general.deviceClassDerived` | accept | a writer needed a device class for a touch set without `deviceClass` and derived it from `minDeviceWidth` (§9.4; the class in `detail.value`) |
+| `general.rowHeightsMismatch` | error | a touch layer's `rowHeights` does not have exactly one entry per row |
 | `general.displayDropped` | accept | `displays` not part of the output |
 | `general.testsDropped` | accept | `tests` not part of the output |
 | `general.extensionDropped` | accept | `extensions` or `cldrSpecial` not part of the output |
@@ -984,8 +963,8 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows |
 | `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
 | `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
-| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value, in a file of any version; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (0.3, D267) |
-| `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the layout would hold only the standard keys (0.2) |
+| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (0.3, D267) |
+| `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the layout would hold only the standard keys |
 | `macos.keyCodeMissing` | error | a position with bindings has no key code (no pin, no row of `targets/macos-default-keycode.tsv`) and is not a position of another target's table (`macos.positionWithoutKey`) |
 | `macos.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`, `PrintScreen`, media keys) and this target's table has not: the macOS build has no key for it, and its bindings are left out (`targets/macos.md` §2) |
 | `macos.keyCodeDuplicate` | error | two positions get the same key code (rules `keyCode`, `isoKeys`) |
@@ -1008,7 +987,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `macos.sideModifierDropped` | warning | an imported modifier map gives a right-side state (`rightShift`, `rightOption`, `rightControl`) another table than its left-side state; the left side's table is kept |
 | `macos.rangeActionDropped` | warning | a `when` with `through` or `multiplier` (range actions, for example hex input) has no counterpart in `deadKeys`; dropped |
 | `macos.stateNotExpressible` | warning | an imported state-machine shape the dead-key model cannot say, imported as close as it can: a `when` with both `output` and `next`, a dead key pressed in a state without its own `when` (macOS emits the terminator and starts the new dead key), an action without a `none` state, keys whose actions differ for the same base text (`coverage/macos.md` §4); the shapes in `detail` |
-| `xkb.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): there is nothing to build (0.2) |
+| `xkb.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): there is nothing to build |
 | `xkb.keyNameMissing` | error | a position with bindings has no XKB key name (no pin, no row of `targets/xkb-default-keyname.tsv`) and is not a position of another target's table (`xkb.positionWithoutKey`) |
 | `xkb.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`) and this target's table has not: XKB gives it no key of its own, and its bindings are left out (`targets/xkb.md` §2) |
 | `xkb.keyNameDuplicate` | error | two positions get the same key name (rule `keyName`) |
@@ -1046,7 +1025,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `xkb.actionsDropped` | warning | explicit actions, `virtualMods`, `repeat`, key behaviours (locks, overlays, radio groups) and `modifier_map` entries other than those of the level shifts have no home |
 | `xkb.composeSequenceDropped` | warning | an imported Compose sequence that does not start with a dead keysym of the layout, contains `Multi_key` or a keysym no key types, or has no text result |
 | `xkb.deadKeyNoCompose` | warning | the symbols file has dead keysyms and no Compose file was given; the dead keys are imported without entries |
-| `android.noHardwareLayers` | error | the file has no hardware layers: there is no key character map to build (0.3) |
+| `android.noHardwareLayers` | error | the file has no hardware layers: there is no key character map to build |
 | `android.keyCodeMissing` | warning | a position with bindings has no Android key code (no pin `keys.<p>.keyCode`, no row of `targets/android-default-keycode.tsv`); its bindings are left out |
 | `android.keyCodeUnknown` | error | a pinned key code is not a key code name Android 15 knows (`targets/android.md` §2): the system would refuse the whole key character map |
 | `android.keyCodeDuplicate` | error | two positions get the same key code (rule `keyCode`) |
@@ -1086,76 +1065,74 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `ios.flickPathDropped` | warning | as `androidime.flickPathDropped` |
 | `ios.outputUnencodable` | warning | as `androidime.outputUnencodable` |
 | `ios.functionNotSupported` | warning | a key with `function` `escape` and no output: a keyboard extension cannot send Escape; the key does nothing |
-| `chromeos.noHardwareLayers` | error | the file has no hardware layers: a ChromeOS input method types a physical keyboard (0.3) |
-| `chromeos.codeMissing` | error | a position with bindings has no DOM code (no pin, no row of `targets/chromeos-default-code.tsv`) and is not a position of another target's table (0.3) |
-| `chromeos.positionWithoutCode` | warning | a position with bindings that another target's position table has (`Break`, `SysRq`) and this target's has not; its bindings are left out (0.3) |
-| `chromeos.codeDuplicate` | error | two positions get the same DOM code (rule `code`) (0.3) |
-| `chromeos.modifierUnmapped` | warning | a modifier set needs a fifth or later custom component; the runtime tracks four, so the set is left out (`targets/chromeos.md` §3) (0.3) |
-| `chromeos.shortcutsFollowSystemLayout` | warning | Control and Alt presses that type nothing are passed through as shortcuts to the system layout `us`, and the base layer types another ASCII letter than `us` at some positions: there a shortcut follows the `us` letter, not the layout's; one entry per build listing the positions (0.3) |
-| `chromeos.controlCharacterDropped` | warning | an output with a control character other than the backspace action, Return, Tab, Escape and Delete on their own keys and one control character with Control (a shortcut); it is built as nothing (0.3) |
-| `chromeos.outputUnencodable` | warning | an output or dead-key value that is not text (CodeUnits with a lone surrogate); it is built as nothing, the entry left out (0.3) |
-| `chromeos.settingNotCompiled` | warning | `capsLockOffBy` `shift`: Caps Lock is the system's (0.3) |
-| `chromeos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it (0.3) |
-| `chromeos.transformNotCompiled` | warning | a transform that cannot be expanded into literal rules (`targets/androidime.md` §4.1) or that has a marker; left out (0.3) |
-| `chromeos.reorderNotCompiled` | warning | a `reorders` group; left out (0.3) |
-| `keyman.noHardwareLayers` | error | the file has no hardware layers: the Keyman package of this version types a physical keyboard (0.3) |
-| `keyman.desktopOnly` | accept | every build: the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) (0.3) |
-| `keyman.touchNotCompiled` | warning | the file has touch layer sets or flicks; they are not part of the package (0.3) |
-| `keyman.positionUnreachable` | warning | a position with bindings that is not in the form of the build (`targets/keyman.md` §2: the number pad, the function keys, Backspace, Enter, …); its bindings are left out and Keyman leaves the key to the system; one entry per position (0.3) |
-| `keyman.controlKeyLeftOut` | accept | bindings that type one control character (U+0000–U+001F, U+007F), on any position, are left out and the key is left to the system, which does Backspace, Tab, Enter and Escape on its own keys and keeps Control shortcuts; one entry per build listing the positions (0.3) |
-| `keyman.compilerRejected` | **fatal** | `kmc` ran and failed; its error messages are in `detail` (0.3) |
-| `keyman.kmcVersionUntested` | warning | `kmc` ran and its version is not `kmcVersion` (rule `kmcVersion`) (0.3) |
-| `kbdgen.malformed` | **fatal** | the input is not a readable bundle: a YAML feature outside the subset of `coverage/kbdgen.md` §4, a missing `project.yaml` or `layouts/`, a layout file that is not a mapping (0.3) |
-| `kbdgen.bundleDataDropped` | accept | bundle-level data with no home, reported in the report of every layout: `project.yaml` `dependencies`, store, signing, version and app data of `targets/*.yaml`, kbdgen's own installer data, `resources/` (`coverage/kbdgen.md` §2; never the values) (0.3) |
-| `kbdgen.layoutDataDropped` | accept | layout data with no home: `decimal`, the sections' `config` (speller packages, locale and id overrides) (0.3) |
-| `kbdgen.hardwareSectionsDiffer` | warning | the `windows`, `macOS` and `chromeOS` sections type differently; the file holds the layers of one of them (`coverage/kbdgen.md` §3.1), the differences are in `detail` (0.3) |
-| `kbdgen.layerUnmapped` | warning | a hardware layer with no modifier set of this format: the macOS Command layers (0.3) |
-| `kbdgen.touchSectionDropped` | warning | the layout has `iOS` and `android` sections that type differently; the `iOS` ones are imported (0.3) |
-| `kbdgen.specialKeyDropped` | warning | a special key `\s{…}` without a home: `keyboardMode` and any name `coverage/kbdgen.md` §3.2 does not list; left out (0.3) |
-| `kbdgen.layerUnreachable` | warning | an imported touch layer that no key of its set and no system-row key switches to (kbdgen's iOS `alt` layers, reached by a template key); kept for export (0.3) |
-| `kbdgen.layerNotExpressible` | warning | export: a hardware layer whose modifier set, or a touch layer whose id, has no kbdgen layer name (Android keeps `default` and `shift` only), or a position outside kbdgen's ISO order (0.3) |
-| `kbdgen.setNotExpressible` | warning | export: a touch set beyond the device blocks kbdgen has (`primary`, `tablet-600`, `iPad-9in`, `iPad-12in`), or a set with `orientation` (0.3) |
-| `kbdgen.geometryDropped` | warning | export: `rowHeights`, `stretch`, `hint`, Android widths, a set with `systemRow: false` (kbdgen adds its own bottom row) (0.3) |
-| `kbdgen.gestureDropped` | warning | export: `multiTapKeyIds`, flicks, and long-press lists that differ between keys of the same text (kbdgen's `longpress` is one list per text) (0.3) |
-| `kbdgen.deadKeyNotExpressible` | warning | export: a dead key's `noMatch` other than `emitBoth`, its `name` or `display`, or a cycle of chained dead keys (0.3) |
-| `kbdgen.transformNotExpressible` | warning | export: CLDR `transforms` (kbdgen's transforms are dead-key trees only) (0.3) |
-| `kmn.malformed` | **fatal** | the input is not a keyboard source: an unclosed string or bracket, a line that is neither a statement nor a rule, no `begin`, a begin group that does not exist (`coverage/kmn.md` §4) (0.3) |
-| `kmn.sourceMissing` | error | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported (0.3) |
-| `kmn.touchLayoutMissing` | warning | the touch layout `&LAYOUTFILE` names cannot be read; the layout has no touch sets (0.3) |
-| `kmn.languageUnknown` | warning | neither the source (`&ETHNOLOGUECODE`) nor a package names a language: `metadata.id` is `und-x-` and the keyboard id (D275) (0.3) |
-| `kmn.storeDropped` | accept | system stores without a home: `&VERSION`, `&TARGETS`, `&BITMAP`, `&VISUALKEYBOARD`, `&HOTKEY`, `&DISPLAYMAP`, `&KMW_*`, … (one entry listing them) (0.3) |
-| `kmn.capsRuleDropped` | warning | `&CASEDKEYS`, `&CAPSALWAYSOFF`, `&CAPSONONLY` (0.3) |
-| `kmn.mnemonicLayout` | warning | `&MNEMONICLAYOUT '1'`: keys named by the character of the user's own layout are read as US English positions (0.3) |
-| `kmn.beginDropped` | warning | `begin ANSI` beside `begin Unicode`, `begin NewContext`, `begin PostKeystroke` (0.3) |
-| `kmn.optionFixed` | warning | an option store a rule tests with `if()`, read at its initial value; one entry per store (0.3) |
-| `kmn.ruleNotExpressible` | warning | a rule, or a group, the format cannot hold (`coverage/kmn.md` §3: `notany()`, `nul` contexts, `call()`, `beep`, options set at run time, `baselayout()`, platform names of an operating system or browser, `use()` inside a rule, `nomatch` in the key group, groups nothing reaches); one entry per rule (0.3) |
-| `kmn.deadKeyNotExpressible` | warning | a deadkey rule that is no dead-key entry: the key types nothing (or a marker) without the dead key, or two keys of one text have different results (0.3) |
-| `kmn.passThroughKeys` | accept | import: key states without a rule, where Keyman types the US English character, written as bindings (one entry with the count); export: a layout without hardware layers, where Keyman types US English on a hardware keyboard (0.3) |
-| `kmn.contextRuleAsTransform` | accept | rules with a context became transforms on their key's own output: such a transform also applies when another key types the same text after that context (one entry with the count) (0.3) |
-| `kmn.layerNotExpressible` | warning | export: a hardware layer whose modifier set has a custom modifier (Keyman has none) (0.3) |
-| `kmn.positionNotExpressible` | warning | export: a position with no Keyman virtual key (`coverage/kmn.md` §6) (0.3) |
-| `kmn.outputNotExpressible` | warning | export: CodeUnits that are not text, the backspace action on a key other than Backspace, a variable in an output that is not a string variable (0.3) |
-| `kmn.transformNotExpressible` | warning | export: a transform outside the pattern subset of `coverage/kmn.md` §5, a reorder group, backspace transforms (0.3) |
-| `kmn.transformOrderChanged` | warning | export: a transform longer than an earlier one with a set or marker: Keyman tries longer contexts first, so it may now win (0.3) |
-| `kmn.settingDropped` | warning | export: `settings.bidiMarksOnShiftBackspace` (0.3) |
-| `keymantouch.malformed` | **fatal** | the input is not a touch layout: invalid JSON, or a file the schema named in `coverage/keymantouch.md` §1 rejects (0.3) |
-| `keymantouch.platformDropped` | warning | the `desktop` platform (0.3) |
-| `keymantouch.presentationDropped` | accept | fonts and font sizes, `displayUnderlying`, `defaultHint` `dot`, key styles (`sp` 1, 2, 8, `dk`), special labels other than those of the functions (0.3) |
-| `keymantouch.modifierOverrideDropped` | warning | a key's `layer` (the modifier state its key event carries for the rules) that names a layer without modifiers, so it has none to carry; a `layer` naming a modifier layer is read (`coverage/keymantouch.md` §3) (0.3) |
-| `keymantouch.keyNotExpressible` | warning | a `K_` key without a character or a function of SPEC §8: `K_ROPT` (hide the keyboard), Control, arrows, … (0.3) |
-| `keymantouch.noOutput` | warning | a key whose output only the `.kmn` rules give (`T_` ids, `K_` ids outside the base and Shift layers), imported without them (0.3) |
-| `keymantouch.setNotExpressible` | warning | export: a second touch set of the same device class, or a set with `orientation` (0.3) |
-| `keymantouch.geometryDropped` | warning | export: `rowHeights` and `stretch` (0.3) |
-| `keymantouch.outputNeedsRules` | warning | export without a `.kmn`: dead keys and markers, which a touch layout cannot type by itself (0.3) |
-| `keymantouch.flickPathDropped` | warning | export: a flick of more than one direction (0.3) |
+| `chromeos.noHardwareLayers` | error | the file has no hardware layers: a ChromeOS input method types a physical keyboard |
+| `chromeos.codeMissing` | error | a position with bindings has no DOM code (no pin, no row of `targets/chromeos-default-code.tsv`) and is not a position of another target's table |
+| `chromeos.positionWithoutCode` | warning | a position with bindings that another target's position table has (`Break`, `SysRq`) and this target's has not; its bindings are left out |
+| `chromeos.codeDuplicate` | error | two positions get the same DOM code (rule `code`) |
+| `chromeos.modifierUnmapped` | warning | a modifier set needs a fifth or later custom component; the runtime tracks four, so the set is left out (`targets/chromeos.md` §3) |
+| `chromeos.shortcutsFollowSystemLayout` | warning | Control and Alt presses that type nothing are passed through as shortcuts to the system layout `us`, and the base layer types another ASCII letter than `us` at some positions: there a shortcut follows the `us` letter, not the layout's; one entry per build listing the positions |
+| `chromeos.controlCharacterDropped` | warning | an output with a control character other than the backspace action, Return, Tab, Escape and Delete on their own keys and one control character with Control (a shortcut); it is built as nothing |
+| `chromeos.outputUnencodable` | warning | an output or dead-key value that is not text (CodeUnits with a lone surrogate); it is built as nothing, the entry left out |
+| `chromeos.settingNotCompiled` | warning | `capsLockOffBy` `shift`: Caps Lock is the system's |
+| `chromeos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
+| `chromeos.transformNotCompiled` | warning | a transform that cannot be expanded into literal rules (`targets/androidime.md` §4.1) or that has a marker; left out |
+| `chromeos.reorderNotCompiled` | warning | a `reorders` group; left out |
+| `keyman.noHardwareLayers` | error | the file has no hardware layers: the Keyman package of this version types a physical keyboard |
+| `keyman.desktopOnly` | accept | every build: the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
+| `keyman.touchNotCompiled` | warning | the file has touch layer sets or flicks; they are not part of the package |
+| `keyman.positionUnreachable` | warning | a position with bindings that is not in the form of the build (`targets/keyman.md` §2: the number pad, the function keys, Backspace, Enter, …); its bindings are left out and Keyman leaves the key to the system; one entry per position |
+| `keyman.controlKeyLeftOut` | accept | bindings that type one control character (U+0000–U+001F, U+007F), on any position, are left out and the key is left to the system, which does Backspace, Tab, Enter and Escape on its own keys and keeps Control shortcuts; one entry per build listing the positions |
+| `keyman.compilerRejected` | **fatal** | `kmc` ran and failed; its error messages are in `detail` |
+| `keyman.kmcVersionUntested` | warning | `kmc` ran and its version is not `kmcVersion` (rule `kmcVersion`) |
+| `kbdgen.malformed` | **fatal** | the input is not a readable bundle: a YAML feature outside the subset of `coverage/kbdgen.md` §4, a missing `project.yaml` or `layouts/`, a layout file that is not a mapping |
+| `kbdgen.bundleDataDropped` | accept | bundle-level data with no home, reported in the report of every layout: `project.yaml` `dependencies`, store, signing, version and app data of `targets/*.yaml`, kbdgen's own installer data, `resources/` (`coverage/kbdgen.md` §2; never the values) |
+| `kbdgen.layoutDataDropped` | accept | layout data with no home: `decimal`, the sections' `config` (speller packages, locale and id overrides) |
+| `kbdgen.hardwareSectionsDiffer` | warning | the `windows`, `macOS` and `chromeOS` sections type differently; the file holds the layers of one of them (`coverage/kbdgen.md` §3.1), the differences are in `detail` |
+| `kbdgen.layerUnmapped` | warning | a hardware layer with no modifier set of this format: the macOS Command layers |
+| `kbdgen.touchSectionDropped` | warning | the layout has `iOS` and `android` sections that type differently; the `iOS` ones are imported |
+| `kbdgen.specialKeyDropped` | warning | a special key `\s{…}` without a home: `keyboardMode` and any name `coverage/kbdgen.md` §3.2 does not list; left out |
+| `kbdgen.layerUnreachable` | warning | an imported touch layer that no key of its set and no system-row key switches to (kbdgen's iOS `alt` layers, reached by a template key); kept for export |
+| `kbdgen.layerNotExpressible` | warning | export: a hardware layer whose modifier set, or a touch layer whose id, has no kbdgen layer name (Android keeps `default` and `shift` only), or a position outside kbdgen's ISO order |
+| `kbdgen.setNotExpressible` | warning | export: a touch set beyond the device blocks kbdgen has (`primary`, `tablet-600`, `iPad-9in`, `iPad-12in`), or a set with `orientation` |
+| `kbdgen.geometryDropped` | warning | export: `rowHeights`, `stretch`, `hint`, Android widths, a set with `systemRow: false` (kbdgen adds its own bottom row) |
+| `kbdgen.gestureDropped` | warning | export: `multiTapKeyIds`, flicks, and long-press lists that differ between keys of the same text (kbdgen's `longpress` is one list per text) |
+| `kbdgen.deadKeyNotExpressible` | warning | export: a dead key's `noMatch` other than `emitBoth`, its `name` or `display`, or a cycle of chained dead keys |
+| `kbdgen.transformNotExpressible` | warning | export: CLDR `transforms` (kbdgen's transforms are dead-key trees only) |
+| `kmn.malformed` | **fatal** | the input is not a keyboard source: an unclosed string or bracket, a line that is neither a statement nor a rule, no `begin`, a begin group that does not exist (`coverage/kmn.md` §4) |
+| `kmn.sourceMissing` | error | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported |
+| `kmn.touchLayoutMissing` | warning | the touch layout `&LAYOUTFILE` names cannot be read; the layout has no touch sets |
+| `kmn.languageUnknown` | warning | neither the source (`&ETHNOLOGUECODE`) nor a package names a language: `metadata.id` is `und-x-` and the keyboard id (D275) |
+| `kmn.storeDropped` | accept | system stores without a home: `&VERSION`, `&TARGETS`, `&BITMAP`, `&VISUALKEYBOARD`, `&HOTKEY`, `&DISPLAYMAP`, `&KMW_*`, … (one entry listing them) |
+| `kmn.capsRuleDropped` | warning | `&CASEDKEYS`, `&CAPSALWAYSOFF`, `&CAPSONONLY` |
+| `kmn.mnemonicLayout` | warning | `&MNEMONICLAYOUT '1'`: keys named by the character of the user's own layout are read as US English positions |
+| `kmn.beginDropped` | warning | `begin ANSI` beside `begin Unicode`, `begin NewContext`, `begin PostKeystroke` |
+| `kmn.optionFixed` | warning | an option store a rule tests with `if()`, read at its initial value; one entry per store |
+| `kmn.ruleNotExpressible` | warning | a rule, or a group, the format cannot hold (`coverage/kmn.md` §3: `notany()`, `nul` contexts, `call()`, `beep`, options set at run time, `baselayout()`, platform names of an operating system or browser, `use()` inside a rule, `nomatch` in the key group, groups nothing reaches); one entry per rule |
+| `kmn.deadKeyNotExpressible` | warning | a deadkey rule that is no dead-key entry: the key types nothing (or a marker) without the dead key, or two keys of one text have different results |
+| `kmn.passThroughKeys` | accept | import: key states without a rule, where Keyman types the US English character, written as bindings (one entry with the count); export: a layout without hardware layers, where Keyman types US English on a hardware keyboard |
+| `kmn.contextRuleAsTransform` | accept | rules with a context became transforms on their key's own output: such a transform also applies when another key types the same text after that context (one entry with the count) |
+| `kmn.layerNotExpressible` | warning | export: a hardware layer whose modifier set has a custom modifier (Keyman has none) |
+| `kmn.positionNotExpressible` | warning | export: a position with no Keyman virtual key (`coverage/kmn.md` §6) |
+| `kmn.outputNotExpressible` | warning | export: CodeUnits that are not text, the backspace action on a key other than Backspace, a variable in an output that is not a string variable |
+| `kmn.transformNotExpressible` | warning | export: a transform outside the pattern subset of `coverage/kmn.md` §5, a reorder group, backspace transforms |
+| `kmn.transformOrderChanged` | warning | export: a transform longer than an earlier one with a set or marker: Keyman tries longer contexts first, so it may now win |
+| `kmn.settingDropped` | warning | export: `settings.bidiMarksOnShiftBackspace` |
+| `keymantouch.malformed` | **fatal** | the input is not a touch layout: invalid JSON, or a file the schema named in `coverage/keymantouch.md` §1 rejects |
+| `keymantouch.platformDropped` | warning | the `desktop` platform |
+| `keymantouch.presentationDropped` | accept | fonts and font sizes, `displayUnderlying`, `defaultHint` `dot`, key styles (`sp` 1, 2, 8, `dk`), special labels other than those of the functions |
+| `keymantouch.modifierOverrideDropped` | warning | a key's `layer` (the modifier state its key event carries for the rules) that names a layer without modifiers, so it has none to carry; a `layer` naming a modifier layer is read (`coverage/keymantouch.md` §3) |
+| `keymantouch.keyNotExpressible` | warning | a `K_` key without a character or a function of SPEC §8: `K_ROPT` (hide the keyboard), Control, arrows, … |
+| `keymantouch.noOutput` | warning | a key whose output only the `.kmn` rules give (`T_` ids, `K_` ids outside the base and Shift layers), imported without them |
+| `keymantouch.setNotExpressible` | warning | export: a second touch set of the same device class, or a set with `orientation` |
+| `keymantouch.geometryDropped` | warning | export: `rowHeights` and `stretch` |
+| `keymantouch.outputNeedsRules` | warning | export without a `.kmn`: dead keys and markers, which a touch layout cannot type by itself |
+| `keymantouch.flickPathDropped` | warning | export: a flick of more than one direction |
 
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
-an explanatory `message`, and the gap is a defect of this specification. The kinds of the families `macos` and
-`xkb` (0.2) are the two blocks of rows after the `cldr` rows; a 0.1 file cannot name them, and the 0.1 schema
-does not accept them (§1.1). The 0.3 families (`android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`,
-`kmn`, `keymantouch`, and their `<target>Default` kinds) follow, one block per family, each written by the work on
-that target or format; rows marked "0.3" in an older family are 0.3 kinds too. Neither a 0.1 nor a 0.2 file can name
-them (§1.1); `onLoss` accepts the wildcard `<family>.*` of every 0.3 family from the start.
+an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
+`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn` and
+`keymantouch` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
 
@@ -1176,7 +1153,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component) (0.2), `targets.chromeos.keys` keys (0.3), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (0.3; implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266; in a 0.1 or 0.2 file a key that breaks only this rule is reported with severity warning, not error, since released versions do not tighten);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),
@@ -1184,8 +1161,7 @@ A validator MUST check, and report with the kinds given:
    `multiTapKeyIds` (`general.multiTapSelf`);
 4. no binding on a position that operates a modifier (`general.bindingOnModifier`);
 5. a touch set has a layer `base` (`general.touchBaseMissing`); a layer's `returnLayerId` names a layer of the same
-   set (`general.unresolvedReference`); a layer's `rowHeights` has one entry per row (`general.rowHeightsMismatch`,
-   0.3);
+   set (`general.unresolvedReference`); a layer's `rowHeights` has one entry per row (`general.rowHeightsMismatch`);
 6. a CodeUnits value that is a valid sequence of whole characters should be a Text (`general.codeUnitsAreText`).
 
 ---

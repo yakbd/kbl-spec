@@ -1,4 +1,4 @@
-# Target `windows`: installation (0.1 draft, normative)
+# Target `windows`: installation (normative)
 
 What a `.kbl.json` file says about installing its Windows layout, the default rules where it is silent, and what an
 installer built from it does on each kind of machine and when it is uninstalled. Facts about Windows are cited from

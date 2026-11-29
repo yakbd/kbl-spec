@@ -1,4 +1,4 @@
-# Target `android`: default rules and pinning (0.3, normative)
+# Target `android`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes an Android physical-keyboard layout: one `.kcm` key character map with the resources
 and the receiver that offer it, a folder that a developer builds into their own app (SPEC §16.6, D277), when
@@ -201,7 +201,7 @@ caron (an accent beyond the five of AOSP's documentation, D168) each compose wit
 Measured with APKs written by this target (then still APKs) in the verification run of 2026-11-29 (run
 46208698532, yakbd-cli `ea2c83c`, API 35 and 36, 15 of 15 cases on each): the `map key` lines (a swapped pair, `map key 86 PLUS`), AltGr
 through `ralt`, the six dead accents of the check layout, and an `android.outputMultiCharacter` key, which types
-nothing, as the build reports; builds of the 0.3 example and of a `.klc` import type their
+nothing, as the build reports; builds of the touch example and of a `.klc` import type their
 expected text. The same key codes (this table) drive the physical-key map of the on-screen target, measured typing
 on API 35 and 36 (`targets/androidime.md` §8).
 

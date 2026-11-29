@@ -1,4 +1,4 @@
-# Target `windows`: default rules and pinning (0.1 draft, normative)
+# Target `windows`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes a Windows keyboard-layout DLL when `targets.windows` (SPEC §16.1) is silent. Facts
 about Windows are cited from the reference specification, revision 10: "dll §4.2" = `spec/dll-format/README.md` §4.2,
@@ -325,7 +325,7 @@ the same DLL. Pinning is a starting point: the author then edits the pinned valu
 
 `targets.windows.nls` (`KbdNlsLayerDescriptor`, dll §6.1; filled when a DLL is imported) and
 `targets.windows.dispatcher` (dll §6.3; only written by hand, because a dispatcher's list sits behind code with no
-public prototype, so the importer cannot read it, `dll.dispatcherNotRead`) are kept by `pin`, but the 0.1 build does
+public prototype, so the importer cannot read it, `dll.dispatcherNotRead`) are kept by `pin`, but the build does
 not emit them: `windows.nlsNotCompiled`,
 `windows.dispatcherNotCompiled`.
 

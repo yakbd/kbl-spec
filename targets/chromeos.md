@@ -1,4 +1,4 @@
-# Target `chromeos`: default rules and pinning (0.3, normative)
+# Target `chromeos`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes a ChromeOS input method: one Manifest V3 extension for this one layout, using
 `chrome.input.ime` (SPEC §16.9, coverage `coverage/chromeos.md`), when `targets.chromeos` is silent. The extension
@@ -175,7 +175,7 @@ extension with any later table, and reports no `chromeosDefault.*`.
 ## 7. Carried, not compiled
 
 Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`): an own on-screen keyboard
-(`input_components` `input_view`) is not built in 0.3. `displays` (`general.displayDropped`), `tests`
+(`input_components` `input_view`) is not built. `displays` (`general.displayDropped`), `tests`
 (`general.testsDropped`), extensions and CLDR `special` (`general.extensionDropped`), and metadata beyond the name,
 description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used.
 
@@ -189,7 +189,7 @@ every dead key with its bases, compiled transforms), with `AltRight` reported as
 restart of the service worker between focus and typing, and with a `key` value that no layout types (so a runtime
 that read `key` would fail).
 
-In the verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`) the fake ran 13 layouts, among them the 0.3
+In the verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`) the fake ran 13 layouts, among them the touch
 example and builds of a CLDR keyboard, a `.klc`, a kbdgen bundle and a Keyman keyboard: 5028 lines in three modes,
 all passed.
 

@@ -1426,3 +1426,22 @@ layout author relies on stays here: the set choice by width, compiled key ids, k
 gestures (`targets/androidime.md` §2.4), physical keys (§3) and the literal transform expansion (§4.1, D202).
 Nothing a `.kbl.json` file says or means changes. Reason: one format file; a second schema in the specification
 made an internal build detail look like something users must know, and froze it with the format.
+
+**D281 (owner, 2026-11-29; changes D101, D106, D108, D150, D266, D267, D280; closes Q16, supersedes the answer to
+Q20). Version 0.4 is a reset; the previews 0.1–0.3 are withdrawn.** 0.4 has exactly the shapes of 0.3 (members,
+targets, loss kinds, default rules, position tables); only `kbl` (`"0.4"`), the schema's `$id`
+(`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`), its title and the documentation change. The
+schemas, test cases, tags and releases of 0.1, 0.2 and 0.3 are removed, and a reader of 0.4 does not read them; their
+schema URLs are no longer served (D106 otherwise unchanged: `schema/latest/` follows the newest version). With them
+go the version mechanics of D108 and D150: "each version holds the ones before", the reader that reads older
+versions, and the rule that a tool writes the lowest version that holds the file (Q16). There is no conversion
+command: a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"` to `"0.4"` and `"$schema"` to the 0.4 `$id`,
+and means what it meant before. The one exception is the D266 rule, which was a warning for 0.1 and 0.2 files
+(answer to Q20) and is an error in 0.4, as it was for 0.3; the warning of D267 is the same for every file. `src/schema.ts`
+keeps `versions`, `schemas`, `schemaPath` and `schemaId` keyed by version, so that 0.5 is added beside 0.4. From
+`v0.4.0` on the specification's tags and releases are never moved or deleted (`RELEASES.md`); the tags
+`v0.1.0-preview` to `v0.3.0-preview` are deleted with their releases once 0.4 is released (the copy D280 mentions
+goes with them). A patch version (0.4.1) is a recorded bug fix and keeps `kbl` `"0.4"`; the format's version moves only
+when the format changes, independently of the tool's and the editor's (owner). Reason: the previews have no
+confirmed users, and carrying three frozen versions, their warnings and their writing rules costs every tool and
+every document; a reset now, while it is free, leaves one version to implement, document and test.

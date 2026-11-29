@@ -7,7 +7,7 @@ target-neutral part of the file; "pin" means a field of `targets.windows` (SPEC 
 field when the file is silent is named in `targets/windows.md`.
 
 **Carried, not compiled** marks data the format holds so that nothing is lost when a DLL or `.klc` is read, but
-that the 0.1 tool does not build (reported as a loss when building).
+that the tool does not build (reported as a loss when building).
 
 ## 1. PE container (dll §1)
 
@@ -151,7 +151,7 @@ that the 0.1 tool does not build (reported as a loss when building).
 | enabling for the installing user | `targets.windows.install.enableForUser` (rule `enableForUser`) |
 | uninstall entry: name, version, publisher | `targets.windows.install.productName`, `.productVersion`, `.publisher` (rule `uninstallEntry`) |
 | sign-in (welcome) screen and new users | `targets.windows.install.enableForSignInAndNewUsers` (rule `enableForSignInAndNewUsers`, default off; `targets/windows-install.md` §7.1) |
-| other existing users, default input method | not in 0.1: an installer never changes them (`targets/windows-install.md` §7) |
+| other existing users, default input method | not done: an installer never changes them (`targets/windows-install.md` §7) |
 | what goes where on each machine, upgrade, repair, uninstall | installer behaviour, `targets/windows-install.md` §3–§9 |
 
 ## 9. Windows behaviour that is not data

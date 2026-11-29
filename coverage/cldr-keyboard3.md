@@ -222,12 +222,11 @@ What CLDR elements cannot hold is written, when `targets.cldr.carryInSpecial` is
 `<special>` element in the namespace `https://yakbd.github.io/kbl-spec/ns/0.1` with the JSON of the properties
 concerned (`settings.capsLockOffBy`, `settings.bidiMarksOnShiftBackspace`, `customModifiers` and the layers that use
 them, CodeUnits bindings, `positions` names and `numLock`, `metadata` fields beyond `info`, `targets`,
-`extensions`, and in 0.3 the touch data of `cldr.touchDataDropped`: `function`, `hint`, `rowHeights`, `returnLayerId`,
+`extensions`, and the touch data of `cldr.touchDataDropped`: `function`, `hint`, `rowHeights`, `returnLayerId`,
 `orientation`, `deviceClass`, `systemRow`); a reader of `.kbl.json`-written CLDR files restores them. Every key with
-a `function`, whatever its value and the file's version, is one `cldr.touchDataDropped` entry (D267; in a 0.1 or 0.2
-file always a warning); a key with
+a `function`, whatever its value, is one `cldr.touchDataDropped` entry (D267); a key with
 none of `output`, `deadKey`, `gap`, `layerId` (a Backspace key that only has its function) is written as a `gap` of
 its width, since CLDR requires one of them. Report kinds:
-`cldr.touchDataDropped` (0.3), `cldr.windowsOnlyDropped`,
+`cldr.touchDataDropped`, `cldr.windowsOnlyDropped`,
 `cldr.customModifierDropped` (the layers themselves cannot be written as CLDR layers), `cldr.capsFallbackExpanded`,
 `cldr.positionNotInForm`, `cldr.customForm`, `cldr.keyIdGenerated`, `general.metadataDropped`.

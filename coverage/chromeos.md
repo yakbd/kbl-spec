@@ -28,7 +28,7 @@ service-worker lifecycle and `chrome.storage`. No extension's code was copied.
 | `input_components[0].id` | `targets.chromeos.engineId` |
 | `input_components[0].language` | `targets.chromeos.language` |
 | `input_components[0].layouts` | `targets.chromeos.systemLayout` |
-| `input_components[0].input_view`, `options_page` | not written (no own on-screen keyboard in 0.3: `general.touchDropped`) |
+| `input_components[0].input_view`, `options_page` | not written (no own on-screen keyboard: `general.touchDropped`) |
 | more `input_components` entries | never (one layout, one input method; D150) |
 | `icons`, `default_locale`, `_locales` | not written (localised names: `general.metadataDropped`) |
 
