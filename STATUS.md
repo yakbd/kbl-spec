@@ -114,9 +114,16 @@ is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D
 
 The changelog starts again at 0.4; the history of the withdrawn previews is in `DECISIONS.md` and the git history.
 
-- 2026-11-29 (branch `spec-0.4`): 0.4, a reset (D281). `src/schema.ts` writes one version, 0.4, with exactly the
-  shapes of 0.3; `schema/0.1/`–`schema/0.3/` and their test cases are removed, the examples and test cases are 0.4
-  files. A file of 0.1–0.3 becomes a 0.4 file by changing `kbl` and `$schema`; in a 0.1 or 0.2 file, a touch key
-  whose `layerId` names a layer of another set is now an error (it was a warning, D266). The rule "a tool writes the
-  lowest version" and the "each version holds the ones before" rules are gone (`SPEC.md` §1.1,
-  `COMPATIBILITY.md`).
+- 2026-11-29 (branch `spec-0.4`, commits `56b99e4`, `63b16f2`): 0.4, a reset (D281). `src/schema.ts` writes one
+  version, 0.4, with exactly the shapes of 0.3; `schema/0.1/`–`schema/0.3/` and their test cases are removed, the
+  examples and test cases are 0.4 files. A file of 0.1–0.3 becomes a 0.4 file by changing `kbl` and `$schema`; in a
+  0.1 or 0.2 file, a touch key whose `layerId` names a layer of another set is now an error (it was a warning, D266),
+  and the `cldr.touchDataDropped` entries of a CLDR export follow `onLoss` (they were always warnings, D267). The
+  rule "a tool writes the lowest version" and the "each version holds the ones before" rules are gone (`SPEC.md`
+  §1.1, `COMPATIBILITY.md`).
+- 2026-11-29 (branch `spec-0.4`, commit `ab55f2d`): the object types of the format are named `$defs` entries of
+  the schema (`Key`, `TouchLayerSet`, `TargetsWindows`, …), and the title no longer says "(draft)". The files the
+  schema accepts do not change.
+- 2026-11-29 (branch `spec-0.4`, commit `3b1b042`): documentation keys (`doc`, `examples`, `invalidExamples`,
+  `spec`, `since`) in `src/schema.ts`, left out of the published schema; `npm test` validates every example. No
+  change to the schema file.

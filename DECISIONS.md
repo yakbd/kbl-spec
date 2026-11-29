@@ -1436,8 +1436,9 @@ schema URLs are no longer served (D106 otherwise unchanged: `schema/latest/` fol
 go the version mechanics of D108 and D150: "each version holds the ones before", the reader that reads older
 versions, and the rule that a tool writes the lowest version that holds the file (Q16). There is no conversion
 command: a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"` to `"0.4"` and `"$schema"` to the 0.4 `$id`,
-and means what it meant before. The one exception is the D266 rule, which was a warning for 0.1 and 0.2 files
-(answer to Q20) and is an error in 0.4, as it was for 0.3; the warning of D267 is the same for every file. `src/schema.ts`
+and means what it meant before. The two exceptions are the rules that the answer to Q20 relaxed for 0.1 and 0.2 files and that
+now hold as they did for 0.3: the D266 rule is an error (it was a warning), and the `cldr.touchDataDropped` entries
+of D267 follow the file's `onLoss` (they were always warnings). `src/schema.ts`
 keeps `versions`, `schemas`, `schemaPath` and `schemaId` keyed by version, so that 0.5 is added beside 0.4. From
 `v0.4.0` on the specification's tags and releases are never moved or deleted (`RELEASES.md`); the tags
 `v0.1.0-preview` to `v0.3.0-preview` are deleted with their releases once 0.4 is released (the copy D280 mentions

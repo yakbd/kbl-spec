@@ -88,8 +88,9 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 ## Repository rules
 
 - No Python, anywhere. Tooling is TypeScript here and Go in the tool repository.
-- Visibility, GitHub Pages and tags are the owner's: never change them, never move or delete a tag. Each tag gets a
-  release with its `kbl.schema.json` as `RELEASES.md` says; these releases are never deleted.
+- Visibility and GitHub Pages are the owner's: never change them. From `v0.4.0` on, the specification's tags and
+  releases are never moved or deleted; the release agent tags a version and makes its release as `RELEASES.md` says
+  (the previews before 0.4 were withdrawn with their tags and releases, D281).
 - Licence MIT-0 (`LICENSE`). Third-party material keeps its licence and gets an entry in `NOTICE`; CLDR fixtures
   stay unmodified in `testdata/third_party/` with the Unicode License v3 text.
 - Windows tests run on disposable VMs outside this repository; their results are recorded in
@@ -102,14 +103,14 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - People read the documentation on the website, https://yakbd.github.io/ (repository `yakbd/yakbd.github.io`). It
   fetches this repository's reference files (SPEC.md, `targets/*.md`, `coverage/`, COMPATIBILITY.md, STATUS.md,
   DECISIONS.md) at the commit pinned in its `sources.json`; the format's introduction (`/spec/`) is a page of the
-  website itself. `README.md` stays a short front door: one sentence, the targets table, links to the site's pages.
+  website itself. `README.md` stays a short front door: one sentence, the targets list, links to the site's pages.
   Explanatory text goes into the document it belongs to or a website page, not into the README.
 - **Part of every tagged version** (and of every change on `main` that adds, removes or changes what the format
-  can express): update this repository's documents (README targets table, `STATUS.md`, the documents the change
+  can express): update this repository's documents (README targets list, `STATUS.md`, the documents the change
   touches) and prepare the website change in `yakbd/yakbd.github.io`: re-pin `kbl-spec` in `sources.json` to the
   version's commit, add or update the pages the change needs (a new target gets its spec and coverage pages, a new
   fetched file its entry in `sources.json`), and update the landing page's platform list and `/spec/` page. The
-  owner tags; its release follows `RELEASES.md`. A version is not finished while the website still describes the
+  release agent tags; its release follows `RELEASES.md`. A version is not finished while the website still describes the
   previous one.
 
 ## Schema and checker work

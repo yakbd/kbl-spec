@@ -47,7 +47,7 @@ Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<
 - **Reading.** A reader MUST reject a file whose `kbl` names a version it does not implement; it never guesses (D3).
 - **Earlier versions.** 0.4 is a reset (D281): the previews 0.1, 0.2 and 0.3 are withdrawn, and a reader of 0.4 does
   not read them. 0.4 has exactly the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
-  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (one exception, in
+  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (two exceptions, in
   `COMPATIBILITY.md`).
 - What a 0.4 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 

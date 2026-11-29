@@ -158,4 +158,5 @@ used to pass. The other choice is to report it only for 0.3 files, which would b
 version. **Answered 2026-11-29 (orchestrator, from `COMPATIBILITY.md`): released versions do not tighten.** The
 conditions of D266 and D267 are errors only for 0.3 files (as their policy says); for 0.1 and 0.2 files they are
 reported as warnings, and validators keep accepting files they accepted before. Closed. *Superseded 2026-11-29 by
-D281*: 0.1 and 0.2 are withdrawn; in 0.4 both conditions are errors (D266) and warnings (D267) as their policies say.
+D281*: 0.1 and 0.2 are withdrawn; in 0.4 the D266 condition is an error and the D267 entries follow `onLoss`, as
+they did for 0.3 files.

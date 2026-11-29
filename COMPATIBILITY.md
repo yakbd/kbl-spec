@@ -13,8 +13,12 @@ targets, loss kinds, default rules, position tables). So:
 - **A 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"` to `"0.4"` and `"$schema"` to
   `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.** It then means what it meant before. There is no
   conversion tool; these two strings are the whole change.
-- One exception: in a 0.1 or 0.2 file, a touch key whose `layerId` names a layer of another set (`SPEC.md` §19 item
-  1, D266) was reported as a warning. In 0.4 it is an error, as it already was for 0.3 files.
+- Two exceptions, both rules that were relaxed for 0.1 and 0.2 files and now hold as they did for 0.3 files:
+  - a touch key whose `layerId` names a layer of another set (`SPEC.md` §19 item 1, D266) was a warning in a 0.1
+    or 0.2 file; in 0.4 it is an error;
+  - the `cldr.touchDataDropped` entries of a CLDR export (D267) were always warnings for a 0.1 or 0.2 file,
+    whatever its `onLoss`; in 0.4 its `onLoss` applies, so a policy that makes `cldr.*` an error fails such an
+    export.
 
 ## What 0.4 promises
 
