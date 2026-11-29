@@ -657,7 +657,7 @@ const MetadataProvenance =
         .optional(),
       notes: Text.meta({ description: "Free text." }).optional(),
     })
-    .meta({ description: "Informative record of where the data came from; never changes behaviour." });
+    .meta({ id: "Provenance", description: "Informative record of where the data came from; never changes behaviour." });
 
 const Metadata =
   z
@@ -683,7 +683,7 @@ const Metadata =
               email: z.string().meta({ description: "E-mail address." }).optional(),
               url: z.string().meta({ description: "Web address." }).optional(),
             })
-            .meta({ description: "An author." }),
+            .meta({ id: "Author", description: "An author." }),
         )
         .meta({ description: "Authors of the layout." })
         .optional(),
@@ -703,7 +703,7 @@ const Metadata =
         .optional(),
       provenance: MetadataProvenance.optional(),
     })
-    .meta({ description: "Descriptive data (SPEC §4)." });
+    .meta({ id: "Metadata", description: "Descriptive data (SPEC §4)." });
 
 const Settings = z
   .strictObject({
@@ -727,7 +727,7 @@ const Settings = z
       .meta({ description: "Left/right Shift + Backspace type LRM/RLM (default false)." })
       .optional(),
   })
-  .meta({ description: "Behaviour settings (SPEC §5)." });
+  .meta({ id: "Settings", description: "Behaviour settings (SPEC §5)." });
 
 const PositionsEntry = z
   .strictObject({
@@ -743,7 +743,7 @@ const PositionsEntry = z
       .optional(),
     description: Text.meta({ description: "Free text." }).optional(),
   })
-  .meta({ description: "A physical key (SPEC §6.1)." });
+  .meta({ id: "Position", description: "A physical key (SPEC §6.1)." });
 
 const Positions = z
   .record(PositionId, PositionsEntry)
@@ -757,7 +757,7 @@ const FormsEntry = z
       .meta({ description: "Rows top to bottom, each a list of positions left to right." }),
     cldrSpecial: cldrSpecial("this form").optional(),
   })
-  .meta({ description: "A hardware form (SPEC §6.2)." });
+  .meta({ id: "Form", description: "A hardware form (SPEC §6.2)." });
 
 const Forms = z
   .record(Id.meta({ not: { const: "touch" } }), FormsEntry)
@@ -777,7 +777,7 @@ const CustomModifiersEntry = z
       .optional(),
     description: Text.meta({ description: "Free text." }).optional(),
   })
-  .meta({ description: "A custom modifier component (SPEC §7.2)." });
+  .meta({ id: "CustomModifier", description: "A custom modifier component (SPEC §7.2)." });
 
 /** Names a custom modifier component cannot take (SPEC §7.2). */
 const reservedComponents = ["none", "other", "shift", "ctrl", "ctrlL", "ctrlR", "alt", "altL", "altR", "caps"];
@@ -829,6 +829,7 @@ const KeysEntry =
       path: ["deadKey"],
     })
     .meta({
+      id: "Key",
       description: "A CLDR key: an output with gestures (SPEC §8).",
       anyOf: [
         { required: ["output"] },
@@ -851,7 +852,7 @@ const HardwareLayers = z
       .meta({ description: "Binding per position; an absent position does nothing in this layer." }),
     cldrSpecial: cldrSpecial("this layer").optional(),
   })
-  .meta({ description: "A hardware layer (SPEC §9.1)." });
+  .meta({ id: "HardwareLayer", description: "A hardware layer (SPEC §9.1)." });
 
 const Hardware = z
   .strictObject({
@@ -865,7 +866,7 @@ const Hardware = z
     layers: z.array(HardwareLayers).min(1).meta({ description: "The layers." }),
     cldrSpecial: cldrSpecial("the hardware layers element").optional(),
   })
-  .meta({ description: "The physical keyboard's layers (SPEC §9.1)." });
+  .meta({ id: "Hardware", description: "The physical keyboard's layers (SPEC §9.1)." });
 
 /** A touch layer. */
 const TouchLayers =
@@ -887,7 +888,7 @@ const TouchLayers =
         description: "After a key of this layer without a layerId of its own, switch to this layer.",
       }).optional(),
     })
-    .meta({ description: "A touch layer (SPEC §9.4)." });
+    .meta({ id: "TouchLayer", description: "A touch layer (SPEC §9.4)." });
 
 /** A touch layer set. */
 const Touch =
@@ -909,7 +910,7 @@ const Touch =
         .meta({ description: "true: the rows leave out the bottom row and the target adds its own. Default false." })
         .optional(),
     })
-    .meta({ description: "A touch layer set." });
+    .meta({ id: "TouchLayerSet", description: "A touch layer set." });
 
 const DeadKeysEntry = z
   .strictObject({
@@ -928,7 +929,7 @@ const DeadKeysEntry = z
               .xor([Text, DeadKeyRef, CodeUnits])
               .meta({ description: "The result: text, a chained dead key, or code units." }),
           })
-          .meta({ description: "A dead-key table entry (SPEC §10)." }),
+          .meta({ id: "DeadKeyEntry", description: "A dead-key table entry (SPEC §10)." }),
       )
       .meta({ description: "Composition table in order; first match wins." }),
     noMatch: z
@@ -937,7 +938,7 @@ const DeadKeysEntry = z
       .optional(),
     display: MarkedText.meta({ description: "Key-cap text if different from spacing." }).optional(),
   })
-  .meta({ description: "A dead key (SPEC §10)." });
+  .meta({ id: "DeadKey", description: "A dead key (SPEC §10)." });
 
 const DeadKeys = z.record(Id, DeadKeysEntry).meta({ description: "Dead keys by DeadKeyId (SPEC §10)." });
 
@@ -953,13 +954,13 @@ const FlicksEntry = z
               .meta({ description: "Path of directions." }),
             keyId: Id.meta({ description: "The resulting key." }),
           })
-          .meta({ description: "One flick segment." }),
+          .meta({ id: "FlickSegment", description: "One flick segment." }),
       )
       .min(1)
       .meta({ description: "Flick paths and their results." }),
     cldrSpecial: cldrSpecial("this flick").optional(),
   })
-  .meta({ description: "A flick set (SPEC §11.1)." });
+  .meta({ id: "Flick", description: "A flick set (SPEC §11.1)." });
 
 const Flicks = z.record(Id, FlicksEntry).meta({ description: "Flicks by FlickId (SPEC §11.1)." });
 
@@ -975,6 +976,7 @@ const Displays = z
           })
           .refine((rule) => has(rule, "output") !== has(rule, "keyId"), { error: "a rule has output or keyId" })
           .meta({
+            id: "DisplayRule",
             description: "One rule: for keys with this output, or for the key keyId.",
             oneOf: [{ required: ["output"] }, { required: ["keyId"] }],
           }),
@@ -984,7 +986,7 @@ const Displays = z
     baseCharacter: Text.meta({ description: "Base for combining marks instead of U+25CC." }).optional(),
     cldrSpecial: cldrSpecial("displays").optional(),
   })
-  .meta({ description: "Key-cap display data (SPEC §12)." });
+  .meta({ id: "Displays", description: "Key-cap display data (SPEC §12)." });
 
 const TransformGroup = z
   .strictObject({
@@ -995,13 +997,13 @@ const TransformGroup = z
             from: Pattern.meta({ description: "Match pattern." }),
             to: Pattern.meta({ description: "Replacement; absent deletes." }).optional(),
           })
-          .meta({ description: "A transform." }),
+          .meta({ id: "Transform", description: "A transform." }),
       )
       .min(1)
       .meta({ description: "Rules in order; the first match applies." }),
     cldrSpecial: cldrSpecial("this transformGroup").optional(),
   })
-  .meta({ description: "A group of transforms." });
+  .meta({ id: "TransformGroup", description: "A group of transforms." });
 
 const Reorder = z
   .strictObject({
@@ -1048,14 +1050,14 @@ const Reorder = z
       .meta({ description: "Typed before the base." })
       .optional(),
   })
-  .meta({ description: "A reorder rule." });
+  .meta({ id: "Reorder", description: "A reorder rule." });
 
 const ReorderGroup = z
   .strictObject({
     reorders: z.array(Reorder).min(1).meta({ description: "Reorder rules." }),
     cldrSpecial: cldrSpecial("this transformGroup").optional(),
   })
-  .meta({ description: "A group of reorders." });
+  .meta({ id: "ReorderGroup", description: "A group of reorders." });
 
 const TransformsSpecial = z
   .strictObject({
@@ -1084,7 +1086,7 @@ const Transforms = z
       .optional(),
     cldrSpecial: TransformsSpecial.optional(),
   })
-  .meta({ description: "CLDR transforms (SPEC §13.2)." });
+  .meta({ id: "Transforms", description: "CLDR transforms (SPEC §13.2)." });
 
 const KeyPress = z
   .strictObject({
@@ -1101,7 +1103,8 @@ const KeyPress = z
     error: "at most one of flick, longPress, tapCount",
   })
   .meta({
-    description: "Press a Key.",
+    id: "KeyPress",
+      description: "Press a Key.",
     not: {
       anyOf: [
         { required: ["flick", "longPress"] },
@@ -1124,7 +1127,7 @@ const PositionPress = z
       .meta({ description: "Locks on: caps, custom lock components." })
       .optional(),
   })
-  .meta({ description: "Press a hardware position." });
+  .meta({ id: "PositionPress", description: "Press a hardware position." });
 
 const KeystrokeStep = z
   .strictObject({
@@ -1132,7 +1135,7 @@ const KeystrokeStep = z
       .xor([KeyPress, PositionPress])
       .meta({ description: "A CLDR key press with optional gesture, or a hardware position press." }),
   })
-  .meta({ description: "A keystroke." });
+  .meta({ id: "KeystrokeStep", description: "A keystroke." });
 
 const Test = z
   .strictObject({
@@ -1159,12 +1162,12 @@ const Test = z
               })
               .meta({ description: "Check the context." }),
           ])
-          .meta({ description: "One test step (SPEC §15)." }),
+          .meta({ id: "TestStep", description: "One test step (SPEC §15)." }),
       )
       .meta({ description: "Steps in order." }),
     cldrSpecial: cldrSpecial("this test").optional(),
   })
-  .meta({ description: "A test." });
+  .meta({ id: "Test", description: "A test." });
 
 const TestSuite = z
   .strictObject({
@@ -1172,7 +1175,7 @@ const TestSuite = z
     tests: z.array(Test).min(1).meta({ description: "Tests." }),
     cldrSpecial: cldrSpecial("this suite").optional(),
   })
-  .meta({ description: "A suite." });
+  .meta({ id: "TestSuite", description: "A suite." });
 
 const Tests = z
   .strictObject({
@@ -1194,14 +1197,14 @@ const Tests = z
               .meta({ description: "How the characters must be typeable." })
               .optional(),
           })
-          .meta({ description: "A repertoire test." }),
+          .meta({ id: "Repertoire", description: "A repertoire test." }),
       )
       .meta({ description: "Repertoire tests." })
       .optional(),
     suites: z.array(TestSuite).meta({ description: "Test suites." }).optional(),
     cldrSpecial: cldrSpecial("this test file").optional(),
   })
-  .meta({ description: "A test file (SPEC §15)." });
+  .meta({ id: "TestFile", description: "A test file (SPEC §15)." });
 
 const TargetsWindowsModifiers = z
   .strictObject({
@@ -1245,7 +1248,7 @@ const TargetsWindowsModifiers = z
       .meta({ description: "The custom lock that is Windows' Kana lock (KANALOK)." })
       .optional(),
   })
-  .meta({ description: "MODIFIERS (rules modifierBits, modNumber)." });
+  .meta({ id: "WindowsModifiers", description: "MODIFIERS (rules modifierBits, modNumber)." });
 
 const TargetsWindowsKeysEntry = z
   .strictObject({
@@ -1271,7 +1274,7 @@ const TargetsWindowsKeysEntry = z
       .meta({ description: "Row attributes (rule attributes)." })
       .optional(),
   })
-  .meta({ description: "Windows data of one position." });
+  .meta({ id: "WindowsKey", description: "Windows data of one position." });
 
 const TargetsWindowsKeys = z
   .record(PositionId, TargetsWindowsKeysEntry)
@@ -1298,7 +1301,7 @@ const TargetsWindowsTables = z
       )
       .meta({ description: "Rows in order: a position, or a VK of extraRows." }),
   })
-  .meta({ description: "One table." });
+  .meta({ id: "WindowsTable", description: "One table." });
 
 const TargetsWindowsExtraRows = z
   .strictObject({
@@ -1315,7 +1318,7 @@ const TargetsWindowsExtraRows = z
       .optional(),
     cells: z.array(WinCell).min(1).max(15).meta({ description: "Cells per column." }),
   })
-  .meta({ description: "One row." });
+  .meta({ id: "WindowsExtraRow", description: "One row." });
 
 const TargetsWindowsRegistration = z
   .strictObject({
@@ -1346,7 +1349,7 @@ const TargetsWindowsRegistration = z
       })
       .optional(),
   })
-  .meta({ description: "Registry data for the installer (rule registration)." });
+  .meta({ id: "WindowsRegistration", description: "Registry data for the installer (rule registration)." });
 
 const TargetsWindowsInstall = z
   .strictObject({
@@ -1369,7 +1372,7 @@ const TargetsWindowsInstall = z
       .optional(),
     publisher: Text.meta({ description: "Publisher of the uninstall entry (rule uninstallEntry)." }).optional(),
   })
-  .meta({ description: "Installer choices (targets/windows-install.md)." });
+  .meta({ id: "WindowsInstall", description: "Installer choices (targets/windows-install.md)." });
 
 const TargetsWindowsNlsVkToF = z
   .strictObject({
@@ -1405,7 +1408,7 @@ const TargetsWindowsNlsVkToF = z
       .max(8)
       .meta({ description: "NLSFEProcAlt[8]." }),
   })
-  .meta({ description: "One VK_F entry." });
+  .meta({ id: "WindowsVkF", description: "One VK_F entry." });
 
 const TargetsWindowsNls = z
   .strictObject({
@@ -1429,7 +1432,7 @@ const TargetsWindowsNls = z
       .meta({ description: "pusMouseVKey entries." })
       .optional(),
   })
-  .meta({ description: "KbdNlsLayerDescriptor table: carried, not compiled." });
+  .meta({ id: "WindowsNls", description: "KbdNlsLayerDescriptor table: carried, not compiled." });
 
 const TargetsWindowsDispatcher = z
   .strictObject({
@@ -1448,7 +1451,7 @@ const TargetsWindowsDispatcher = z
       .optional(),
     realDllFile: z.string().meta({ description: "File name returned by KbdLayerRealDllFile." }).optional(),
   })
-  .meta({ description: "Multi-table dispatcher data: carried, not compiled." });
+  .meta({ id: "WindowsDispatcher", description: "Multi-table dispatcher data: carried, not compiled." });
 
 const TargetsWindows =
   z
@@ -1536,7 +1539,7 @@ const TargetsWindows =
       dispatcher: TargetsWindowsDispatcher.optional(),
       onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
     })
-    .meta({ description: "Windows build choices (SPEC §16.1, targets/windows.md)." });
+    .meta({ id: "TargetsWindows", description: "Windows build choices (SPEC §16.1, targets/windows.md)." });
 
 // ---- the other targets ----
 // Each platform target has its own object here (`TargetsMacos`, SPEC §16.4, targets/macos.md; `TargetsXkb`, SPEC
@@ -1688,7 +1691,7 @@ const TargetsMacos =
       .optional(),
     onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
   })
-  .meta({ description: "macOS build choices (SPEC §16.4, targets/macos.md)." });
+  .meta({ id: "TargetsMacos", description: "macOS build choices (SPEC §16.4, targets/macos.md)." });
 
 /** An XKB symbols file or section name (rules symbolsName, variant). */
 const XkbFileName = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/u);
@@ -1821,7 +1824,7 @@ const TargetsXkb =
       .optional(),
     onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
   })
-  .meta({ description: "Linux XKB build choices (SPEC §16.5, targets/xkb.md)." });
+  .meta({ id: "TargetsXkb", description: "Linux XKB build choices (SPEC §16.5, targets/xkb.md)." });
 
 // Android, the Android on-screen keyboard, iOS, ChromeOS and Keyman (SPEC §16.6–§16.10, each its targets/<name>.md),
 // each a closed object of its own. The touch model they read (SPEC §8, §9.4, §14.4) is shared and edited only by the
@@ -1892,7 +1895,7 @@ const TargetsAndroid =
         .optional(),
       onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
     })
-    .meta({ description: "Android physical-keyboard build choices (SPEC §16.6, targets/android.md)." });
+    .meta({ id: "TargetsAndroid", description: "Android physical-keyboard build choices (SPEC §16.6, targets/android.md)." });
 
 // The two on-screen keyboard targets share the shape of their presentation fields (targets/androidime.md, targets/ios.md).
 
@@ -1954,7 +1957,7 @@ const TargetsAndroidime =
       }).optional(),
       onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
     })
-    .meta({ description: "Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md)." });
+    .meta({ id: "TargetsAndroidime", description: "Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md)." });
 
 /** An iOS on-screen keyboard, the sources of one keyboard extension for this layout (SPEC §16.8). */
 const TargetsIos =
@@ -1973,7 +1976,7 @@ const TargetsIos =
       }).optional(),
       onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
     })
-    .meta({ description: "iOS keyboard build choices (SPEC §16.8, targets/ios.md)." });
+    .meta({ id: "TargetsIos", description: "iOS keyboard build choices (SPEC §16.8, targets/ios.md)." });
 
 /** ChromeOS, a Manifest V3 input-method extension (SPEC §16.9). */
 const TargetsChromeos =
@@ -2035,7 +2038,7 @@ const TargetsChromeos =
         .optional(),
       onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
     })
-    .meta({ description: "ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md)." });
+    .meta({ id: "TargetsChromeos", description: "ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md)." });
 
 /** A Keyman keyboard or package id, also a file name (kmc: lower case letters, digits and _, no digit first). */
 const KeymanId = z.string().regex(/^[a-z_][a-z0-9_]*$/u);
@@ -2091,7 +2094,7 @@ const TargetsKeyman =
         .optional(),
       onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
     })
-    .meta({ description: "Keyman package build choices (SPEC §16.10, targets/keyman.md)." });
+    .meta({ id: "TargetsKeyman", description: "Keyman package build choices (SPEC §16.10, targets/keyman.md)." });
 
 // ---- the file ----
 
@@ -2116,7 +2119,7 @@ const Targets = z
         versionLine: z.string().meta({ description: "Text of the VERSION line." }).optional(),
         onLoss: OnLoss.meta({ description: "Loss policy for .klc conversion." }).optional(),
       })
-      .meta({ description: ".klc conversion choices (SPEC §16.2)." })
+      .meta({ id: "TargetsKlc", description: ".klc conversion choices (SPEC §16.2)." })
       .optional(),
     cldr: z
       .strictObject({
@@ -2128,7 +2131,7 @@ const Targets = z
           .optional(),
         onLoss: OnLoss.meta({ description: "Loss policy for CLDR conversion." }).optional(),
       })
-      .meta({ description: "CLDR conversion choices (SPEC §16.3)." })
+      .meta({ id: "TargetsCldr", description: "CLDR conversion choices (SPEC §16.3)." })
       .optional(),
     macos: TargetsMacos.optional(),
     xkb: TargetsXkb.optional(),
@@ -2138,7 +2141,7 @@ const Targets = z
     chromeos: TargetsChromeos.optional(),
     keyman: TargetsKeyman.optional(),
   })
-  .meta({ description: "Per-target choices (SPEC §16)." });
+  .meta({ id: "Targets", description: "Per-target choices (SPEC §16)." });
 
 /** The 0.4 schema. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
 export const KblFile04 = z
@@ -2164,7 +2167,7 @@ export const KblFile04 = z
             type: z.enum(["string", "set", "uset"]).meta({ description: "string, set or uset." }),
             value: Pattern.meta({ description: "Value in CLDR syntax." }),
           })
-          .meta({ description: "A CLDR variable (SPEC §13.1)." }),
+          .meta({ id: "Variable", description: "A CLDR variable (SPEC §13.1)." }),
       )
       .meta({ description: "CLDR variables in order (SPEC §13.1)." })
       .optional(),
@@ -2186,7 +2189,7 @@ export const KblFile04 = z
   })
   .meta({
     $id: schemaId("0.4"),
-    title: ".kbl.json keyboard layout, version 0.4 (draft)",
+    title: ".kbl.json keyboard layout, version 0.4",
     description:
       "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
   });

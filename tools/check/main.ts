@@ -4,7 +4,7 @@
 //
 //  1. schema/V/kbl.schema.json compiles as a JSON Schema draft 2020-12 schema (meta-schema validation included),
 //     has the $id of V, and, once V is released, still has the pinned SHA-256 (`frozen`; COMPATIBILITY.md);
-//  2. every property and every $defs entry of the schema has a description;
+//  2. every property (directly or through the $defs entry it refers to) and every $defs entry has a description;
 //  3. the loss kinds of SPEC.md §17.3 equal the kinds the newest schema accepts in onLoss; for every target of
 //     `targets` below, the default rules of its "Rule index" sections equal the schema's <target>Default.<rule>
 //     kinds; every loss kind named in targets/*.md and coverage/*.md is defined in SPEC.md;
@@ -90,15 +90,19 @@ const glob = (dir: string, suffix: string) => {
 
 // ---- schema checks ----
 
-function checkDescriptions(node: Json, path: string) {
+/** A property is described by its own description or, when it is only a `$ref`, by that of the $defs entry. */
+function checkDescriptions(node: Json, path: string, defs: Obj) {
   if (Array.isArray(node)) {
-    node.forEach((v, i) => checkDescriptions(v, `${path}/${i}`));
+    node.forEach((v, i) => checkDescriptions(v, `${path}/${i}`, defs));
   } else if (isObj(node)) {
     const props = obj(node.properties);
     for (const name of sorted(props)) {
-      if (!has(obj(props[name]), "description")) errf(`schema: property without description: ${path}/${name}`);
+      const p = obj(props[name]);
+      const ref = /^#\/\$defs\/(.+)$/.exec(str(p.$ref))?.[1];
+      if (!has(p, "description") && !(ref !== undefined && has(obj(defs[ref]), "description")))
+        errf(`schema: property without description: ${path}/${name}`);
     }
-    for (const k of sorted(node)) checkDescriptions(node[k], `${path}/${k}`);
+    for (const k of sorted(node)) checkDescriptions(node[k], `${path}/${k}`, defs);
   }
 }
 
@@ -436,7 +440,7 @@ for (const v of versions) {
     process.exit(1);
   }
   jsonSchemas[v] = schema;
-  checkDescriptions(schema, `${path}#`);
+  checkDescriptions(schema, `${path}#`, obj(schema.$defs));
   for (const name of sorted(obj(schema.$defs))) {
     if (!has(obj(obj(schema.$defs)[name]), "description")) errf(`${path}: $defs/${name} without description`);
   }
