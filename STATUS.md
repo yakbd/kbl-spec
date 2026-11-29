@@ -27,7 +27,7 @@ Format version: **0.3 preview** (Android, iOS, ChromeOS, Keyman, touch geometry;
   physical keyboards on emulators of API 35 and 36 (API 34 does not apply a layout); the Android on-screen keyboard
   on emulators of API 35 and 36 (install side by side, headless selection, its subtype language, typing by taps,
   long press, multi-tap and flicks, and by physical keys); iOS in an iPhone 11 simulator of iOS 26.5 with Xcode 26.6, unsigned (build, install, enable,
-  typing by taps, long press, multi-tap and flicks, Xcode's bundle-id prefix rule); Keyman with `kmc` 18.0.255, Keyman for Linux (ibus) and KeymanWeb
+  typing by taps, long press, multi-tap and flicks, in a test host app around the written sources); Keyman with `kmc` 18.0.255, Keyman for Linux (ibus) and KeymanWeb
   in headless Chromium, in containers; ChromeOS against a fake of `chrome.input.ime` only. **Not measured**: real
   devices of any of these platforms, a Chromebook, Keyman for Windows, macOS, Android and iOS, iOS devices and
   TestFlight (they need an Apple Developer account), the system settings paths that enable a keyboard by hand.
