@@ -5160,6 +5160,20 @@ const TargetsChromeos =
         .meta({
           description:
             "The extension's name and the input method's name in the ChromeOS settings: manifest name and input_components name, at most 75 characters (rule name).",
+          doc: [
+            "The name of the extension, written twice into `manifest.json`: as the manifest's `name` and as the `name` of its one `input_components` entry, which is the name the ChromeOS settings list the input method under.",
+            "",
+            "- **Default** (rule `name`, reported as `chromeosDefault.name`): `metadata.name`, cut to its first 75 characters (Unicode scalar values).",
+            "- 1 to 75 characters, no control character (U+0000–U+001F, U+007F); 75 is the manifest's own limit.",
+            "- Localised names are not written (`general.metadataDropped`); the manifest has no `default_locale` or `_locales`.",
+          ].join("\n"),
+          examples: ["Latin AltGr (example)", "Føroyskt"],
+          invalidExamples: [
+            { json: "x".repeat(76), error: "a ChromeOS name has at most 75 characters" },
+            { json: "", error: "a ChromeOS name has at least one character" },
+            { json: "Latin\tAltGr", error: "a ChromeOS name has no control character" },
+          ],
+          spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "targets/chromeos.md §5", "coverage/chromeos.md §2"],
         })
         .optional(),
       engineId: z
@@ -5168,6 +5182,20 @@ const TargetsChromeos =
         .meta({
           description:
             "The input component's id (input_components id), the engine id chrome.input.ime names; not Chrome's extension id (rule engineId).",
+          doc: [
+            "The `id` of the extension's one `input_components` entry: `chrome.input.ime` passes it as `engineID`, and the ChromeOS settings remember the input method by it. The build also names its output folder after it.",
+            "",
+            "- **Default** (rule `engineId`, `chromeosDefault.engineId`): `yakbd-` followed by the slug of `metadata.id` (the slug of `targets/macos.md` §1), cut to 64 characters.",
+            "- 1 to 64 characters: ASCII letters, digits, `.`, `_` and `-`, starting with a letter or digit.",
+            "- It is **not** the extension id: Chrome derives that itself, from the unpacked folder or the key the extension is published with.",
+          ].join("\n"),
+          examples: ["yakbd-en-t-k0-kblcros", "yakbd-fo-fo"],
+          invalidExamples: [
+            { json: "yakbd fo", error: "an engine id has no spaces" },
+            { json: "-yakbd-fo", error: "an engine id starts with a letter or digit" },
+            { json: "y".repeat(65), error: "an engine id has at most 64 characters" },
+          ],
+          spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "targets/chromeos.md §5", "coverage/chromeos.md §2"],
         })
         .optional(),
       version: z
@@ -5176,15 +5204,54 @@ const TargetsChromeos =
         .meta({
           description:
             "The manifest version: one to four dot-separated integers 0-65535 without leading zeros; Chrome also refuses all zeros (rule version).",
+          doc: [
+            "The manifest's `version`. An update of an installed build needs a higher version than the installed one. `metadata.version` is not written as `version_name`.",
+            "",
+            "- **Default** (rule `version`, `chromeosDefault.version`): the leading `a`, `a.b`, `a.b.c` or `a.b.c.d` digits of `metadata.version` when each part is 0–65535, has no leading zero and not every part is 0; otherwise `1.0`.",
+            "- One to four dot-separated integers without leading zeros. The schema checks that form (at most five digits per part); Chrome's limits of 65535 per part and not all parts zero are stated in SPEC §16.9 and `targets/chromeos.md` §1, not enforced by the schema.",
+          ].join("\n"),
+          examples: ["1.2.0", "1.0", "2026.11.29.1"],
+          invalidExamples: [
+            { json: "1.2.3.4.5", error: "a ChromeOS version has at most four parts" },
+            { json: "1.02", error: "a ChromeOS version part has no leading zero" },
+            { json: "1.0-beta", error: "a ChromeOS version holds only digits and dots" },
+          ],
+          spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "coverage/chromeos.md §2"],
         })
         .optional(),
       language: TouchLanguage.meta({
         description: "The input component's language, a BCP 47 tag (rule language).",
+        doc: [
+          "The `language` of the extension's input component, written as a one-item list.",
+          "",
+          "- **Default** (rule `language`, `chromeosDefault.language`): the language subtag of `metadata.id`.",
+          "- Form: letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.",
+        ].join("\n"),
+        examples: ["en", "fo", "da"],
+        invalidExamples: [
+          { json: "en_US", error: "a language tag separates its subtags with -" },
+          { json: "e", error: "a language subtag has at least two letters" },
+        ],
+        spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "targets/chromeos.md §5", "coverage/chromeos.md §2"],
       }).optional(),
       description: z
         .string()
         .regex(/^[^\x00-\x1f\x7f]{1,132}$/u)
-        .meta({ description: "The manifest description, at most 132 characters (rule description)." })
+        .meta({
+          description: "The manifest description, at most 132 characters (rule description).",
+          doc: [
+            "The manifest's `description`.",
+            "",
+            "- **Default** (rule `description`, `chromeosDefault.description`): `metadata.description`, else `metadata.name`, cut to its first 132 characters.",
+            "- 1 to 132 characters, no control character; 132 is the manifest's own limit.",
+          ].join("\n"),
+          examples: ["A small Latin layout with an AltGr layer and an acute dead key."],
+          invalidExamples: [
+            { json: "d".repeat(133), error: "a ChromeOS description has at most 132 characters" },
+            { json: "Line one\nline two", error: "a ChromeOS description has no control character" },
+          ],
+          spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "coverage/chromeos.md §2"],
+        })
         .optional(),
       systemLayout: z
         .string()
@@ -5192,6 +5259,20 @@ const TargetsChromeos =
         .meta({
           description:
             "The input component's layouts entry: the system keyboard layout ChromeOS keeps under the input method, which gives the keys the layout leaves to the system, Control and Alt shortcuts among them (rule systemLayout).",
+          doc: [
+            "The one `layouts` entry of the input component: the system keyboard layout ChromeOS keeps under the input method. The runtime types every key the layout owns itself; the system layout acts only on what the runtime passes through: keys the layout leaves alone, and every Control and Alt shortcut.",
+            "",
+            "- **Default** (rule `systemLayout`, `chromeosDefault.systemLayout`): `us`, which gives shortcuts the US letters.",
+            "- A builder whose users expect shortcuts on other letters pins another value, in ChromeOS's own spelling, written as given; only `us` has been measured.",
+            "- With `us`, positions whose base-layer letter differs from the `us` letter there are listed by `chromeos.shortcutsFollowSystemLayout` (a warning): their shortcuts follow the `us` key caps.",
+            "- 1 to 64 characters: ASCII letters, digits and `:`, `(`, `)`, `_`, `+`, `-`, starting with a letter or digit.",
+          ].join("\n"),
+          examples: ["us", "us(intl)"],
+          invalidExamples: [
+            { json: "us/intl", error: "a system layout has no /" },
+            { json: "", error: "a system layout has at least one character" },
+          ],
+          spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "targets/chromeos.md §3", "coverage/chromeos.md §2"],
         })
         .optional(),
       keys: z
@@ -5202,15 +5283,89 @@ const TargetsChromeos =
               code: z
                 .string()
                 .regex(/^[A-Za-z][A-Za-z0-9]{0,63}$/u)
-                .meta({ description: "The DOM KeyboardEvent code of the position (rule code)." }),
+                .meta({
+                  description: "The DOM KeyboardEvent code that ChromeOS reports for this position's key events; the runtime identifies the position by it (rule code).",
+                  doc: [
+                    "The `code` of the key events of this position: the runtime finds the position from the event's `code`, not from its `key`, which comes from the system layout (read only for Num Lock on `numLock` positions).",
+                    "",
+                    "- **Default** (rule `code`, `chromeosDefault.code`): the code of the position's name in `targets/chromeos-default-code.tsv`; position names are W3C code values, so the table is the identity on the positions it lists.",
+                    "- 1 to 64 ASCII letters and digits, starting with a letter.",
+                    "- Two positions with one code are `chromeos.codeDuplicate`.",
+                  ].join("\n"),
+                  examples: ["KeyA", "IntlBackslash", "Numpad7"],
+                  invalidExamples: [
+                    { json: "1Key", error: "a DOM code starts with a letter" },
+                    { json: "Key_A", error: "a DOM code holds only letters and digits" },
+                  ],
+                  spec: ["targets/chromeos.md §2", "coverage/chromeos.md §3"],
+                }),
             })
-            .meta({ description: "One position's ChromeOS key." }),
+            .meta({ description: "The ChromeOS key of one position: the DOM code that identifies it in key events." }),
         )
-        .meta({ description: "Per position: its DOM code (rule code, targets/chromeos-default-code.tsv)." })
+        .meta({
+          description:
+            "Per position: the DOM KeyboardEvent code its key events carry; positions left out take the table's code (rule code, targets/chromeos-default-code.tsv).",
+          doc: [
+            "A map from position id to the DOM `KeyboardEvent.code` of that position. A pin overrides the position table for that position only.",
+            "",
+            "- **Default** (rule `code`, `chromeosDefault.code`): for a position not in the map, the code of its name in `targets/chromeos-default-code.tsv`; a position named otherwise (not a W3C code value) needs an entry here.",
+            "- A position with a binding and no code is left out of the build: `chromeos.positionWithoutCode` (a warning) when another target's table has a row for it (`SysRq`, `Break`), `chromeos.codeMissing` (an error) otherwise.",
+            "- Two positions with one code: `chromeos.codeDuplicate`. Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
+            "- `pin -target chromeos` writes the code of every built position.",
+          ].join("\n"),
+          examples: [
+            { KeyQ: { code: "KeyQ" }, KeyA: { code: "KeyA" }, Quote: { code: "Quote" } },
+            { IntlBackslash: { code: "IntlBackslash" }, extraKey: { code: "IntlRo" } },
+          ],
+          invalidExamples: [
+            { json: { KeyA: { code: "1Key" } }, error: "a DOM code starts with a letter" },
+            { json: { KeyA: "KeyA" }, error: "each entry is an object with a code" },
+            { json: { KeyA: {} }, error: "each entry needs code" },
+            { json: { KeyA: { code: "KeyA", vk: "41" } }, error: "an entry holds only code" },
+            { json: { "1Key": { code: "KeyA" } }, error: "a position id starts with a letter" },
+          ],
+          spec: ["SPEC.md §16", "SPEC.md §16.9", "SPEC.md §19", "targets/chromeos.md §1", "targets/chromeos.md §2", "coverage/chromeos.md §3"],
+        })
         .optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+      onLoss: OnLoss.meta({
+        description: "Loss policy for the ChromeOS build: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+        doc: [
+          "The loss policy of the ChromeOS build (SPEC §17.2), for its `chromeos.*` losses, its defaulted choices `chromeosDefault.*` and the `general.*` losses it reports.",
+          "",
+          "- Precedence for a kind K (SPEC §17.2): `kinds[K]` here, then the file's `onLoss.kinds[K]`, then `<prefix>.*` here and in the file, then `default` here and in the file, then the default policy of K in SPEC §17.3. `accept` still lists the entry in the report.",
+          "- Every use of a default rule is reported as `chromeosDefault.<rule>` with policy `accept` by default; `\"chromeosDefault.*\": \"error\"` makes the build fail unless every choice is pinned.",
+          "- Kinds this target reports, with their default policies (SPEC §17.3): `chromeos.noHardwareLayers`, `chromeos.codeMissing` and `chromeos.codeDuplicate` (errors); `chromeos.positionWithoutCode`, `chromeos.shortcutsFollowSystemLayout`, `chromeos.modifierUnmapped`, `chromeos.controlCharacterDropped`, `chromeos.outputUnencodable`, `chromeos.settingNotCompiled`, `chromeos.markerNotCompiled`, `chromeos.transformNotCompiled` and `chromeos.reorderNotCompiled` (warnings); and `general.touchDropped` for touch layer sets.",
+        ].join("\n"),
+        examples: [
+          { default: "warning", kinds: { "chromeosDefault.*": "error", "general.metadataDropped": "accept" } },
+          { kinds: { "chromeos.shortcutsFollowSystemLayout": "accept", "chromeos.transformNotCompiled": "error" } },
+        ],
+        invalidExamples: [
+          { json: { kinds: { "chromeos.noSuchKind": "error" } }, error: "chromeos.noSuchKind is not a loss kind" },
+          { json: { kinds: { "chromeos.codeMissing": "ignore" } }, error: "a policy is error, warning or accept" },
+          { json: { policy: "accept" }, error: "onLoss holds only default and kinds" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/chromeos.md §0", "targets/chromeos.md §2", "targets/chromeos.md §3", "targets/chromeos.md §4"],
+      }).optional(),
     })
-    .meta({ id: "TargetsChromeos", description: "ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md)." });
+    .meta({
+      id: "TargetsChromeos",
+      description: "ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md).",
+      doc: "The choices of the ChromeOS build: one Manifest V3 extension with one input component, a fixed runtime and the layout as data, built from the hardware layers by DOM `code`. Every member is optional; where one is absent its rule in `targets/chromeos.md` §1 decides and the build reports `chromeosDefault.<rule>`. `pin -target chromeos` writes every decided value, so the file no longer depends on the rules or the position table. Touch layer sets, displays and tests are not built (`targets/chromeos.md` §7).",
+      examples: [
+        {
+          name: "Latin AltGr (example)",
+          engineId: "yakbd-en-t-k0-kblcros",
+          version: "1.2.0",
+          language: "en",
+          description: "A small Latin layout with an AltGr layer and an acute dead key.",
+          systemLayout: "us",
+          keys: { KeyQ: { code: "KeyQ" }, KeyA: { code: "KeyA" } },
+          onLoss: { kinds: { "chromeosDefault.*": "error" } },
+        },
+      ],
+      spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "coverage/chromeos.md §2"],
+    });
 
 /** A Keyman keyboard or package id, also a file name (kmc: lower case letters, digits and _, no digit first). */
 const KeymanId = z.string().regex(/^[a-z_][a-z0-9_]*$/u);
@@ -5222,14 +5377,56 @@ const TargetsKeyman =
       keyboardId: KeymanId.meta({
         description:
           "The Keyman keyboard id: the base name of the keyboard source and of the compiled .kmx, the keyboard ID of the package; lower case letters, digits and _, not starting with a digit (rule keyboardId).",
+        doc: [
+          "The id Keyman knows the keyboard by: the base name of the keyboard source `source/<keyboardId>.xml`, of the compiled `build/<keyboardId>.kmx` and `.kvk`, the name of the build's folder, and the `ID` of the package's one `Keyboard`. Keyman installs and lists the keyboard by the `.kmx`.",
+          "",
+          "- **Default** (rule `keyboardId`, `keymanDefault.keyboardId`): `yakbd_` + the slug of `metadata.id`: lower case, each run of characters other than `a`–`z` and `0`–`9` becomes one `_`, no `_` at the start or end (`fo-FO` gives `yakbd_fo_fo`). The prefix keeps it clear of the ids of Keyman's own keyboard repository.",
+          "- Lower case letters, digits and `_`, not starting with a digit; `kmc` warns (KM0400E) about a package name of another form, and both ids follow it.",
+          "- The same on both routes.",
+        ].join("\n"),
+        examples: ["yakbd_fo_fo", "yakbd_und_latn_t_k0_kbldemo", "_fo_basic2"],
+        invalidExamples: [
+          { json: "fo-basic", error: "a Keyman id has no hyphen" },
+          { json: "Fo_basic", error: "a Keyman id is lower case" },
+          { json: "1fo", error: "a Keyman id does not start with a digit" },
+          { json: "", error: "a Keyman id has at least one character" },
+        ],
+        spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5"],
       }).optional(),
       packageId: KeymanId.meta({
-        description: "The base name of the package source (.kps) and of the package (.kmp) (rule packageId).",
+        description:
+          "The base name of the package source (.kps) and of the compiled package (.kmp); lower case letters, digits and _, not starting with a digit (rule packageId).",
+        doc: [
+          "The base name of the package source `source/<packageId>.kps` and of the package `build/<packageId>.kmp`. On Linux the installed keyboard lives under `…/<packageId>/<keyboardId>.kmx`.",
+          "",
+          "- **Default** (rule `packageId`, `keymanDefault.packageId`): the keyboard id (`keyboardId` or its default).",
+          "- Same form as `keyboardId`: lower case letters, digits and `_`, not starting with a digit.",
+        ].join("\n"),
+        examples: ["yakbd_fo_fo", "fo_basic"],
+        invalidExamples: [
+          { json: "1fo", error: "a Keyman id does not start with a digit" },
+          { json: "fo.basic", error: "a Keyman id holds only lower case letters, digits and _" },
+        ],
+        spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5"],
       }).optional(),
       name: z
         .string()
         .regex(/^[^\x00-\x1f\x7f]+$/u)
-        .meta({ description: "The name of the keyboard and of its package (rule name)." })
+        .meta({
+          description: "The name of the keyboard and of its package, as Keyman shows it; no control character (rule name).",
+          doc: [
+            "The keyboard's name in Keyman: the `name` of the Keyman copy's keyboard source, the package's `Info` `Name` and its `Keyboard` `Name`.",
+            "",
+            "- **Default** (rule `name`, `keymanDefault.name`): `metadata.name`.",
+            "- At least one character, no control character (U+0000–U+001F, U+007F); no length limit.",
+          ].join("\n"),
+          examples: ["Nordic Latin (example)", "Føroyskt & co"],
+          invalidExamples: [
+            { json: "a\tb", error: "a Keyman name has no control character" },
+            { json: "", error: "a Keyman name has at least one character" },
+          ],
+          spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §3", "targets/keyman.md §5"],
+        })
         .optional(),
       version: z
         .string()
@@ -5237,17 +5434,59 @@ const TargetsKeyman =
         .meta({
           description:
             "The keyboard and package version, major.minor.patch: three integers without leading zeros, as kmc requires (rule version).",
+          doc: [
+            "The version of the keyboard (in its source) and of the package (`Info` `Version` and the `Keyboard`'s `Version`). `kmc` wants `major.minor.patch` (KM0000D otherwise).",
+            "",
+            "- **Default** (rule `version`, `keymanDefault.version`): the leading one, two or three dot-separated integers of `metadata.version`, written without leading zeros and padded with `.0` to three (`2.1` gives `2.1.0`, `01.2` gives `1.2.0`); `1.0.0` when it has none.",
+            "- Exactly three integers without leading zeros.",
+          ].join("\n"),
+          examples: ["2.1.0", "0.10.0", "1.0.0"],
+          invalidExamples: [
+            { json: "1.0", error: "a Keyman version has three parts" },
+            { json: "1.01.0", error: "a Keyman version part has no leading zero" },
+            { json: "1.0.0.0", error: "a Keyman version has three parts" },
+          ],
+          spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §3"],
         })
         .optional(),
       copyright: z
         .string()
         .regex(/^[^\x00-\x1f\x7f]+$/u)
-        .meta({ description: "The package copyright line (rule copyright)." })
+        .meta({
+          description: "The package's copyright line (Info Copyright of the .kps); no control character (rule copyright).",
+          doc: [
+            "The `Copyright` of the package source's `Info`. The keyboard source carries none: the copyright moves to the package.",
+            "",
+            "- **Default** (rule `copyright`, `keymanDefault.copyright`): `metadata.copyright`; without one the package has no copyright line.",
+            "- At least one character, no control character. There is no way to pin \"no line\": a pin leaves the default in place when `metadata.copyright` is empty.",
+          ].join("\n"),
+          examples: ["© 2026 The YAKBD contributors"],
+          invalidExamples: [
+            { json: "", error: "a copyright line has at least one character" },
+            { json: "© 2026\nSomeone", error: "a copyright line has no control character" },
+          ],
+          spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5", "targets/keyman.md §6"],
+        })
         .optional(),
       languages: z
-        .array(TouchLanguage)
+        .array(TouchLanguage.meta({ description: "A BCP 47 tag the package lists for the keyboard." }))
         .min(1)
-        .meta({ description: "The BCP 47 tags the package lists for the keyboard, in order (rule languages)." })
+        .meta({
+          description: "The BCP 47 tags the package lists for the keyboard, in order, at least one (rule languages).",
+          doc: [
+            "The `Languages` of the package's `Keyboard`, in order.",
+            "",
+            "- **Default** (rule `languages`, `keymanDefault.languages`): the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` cut the same way, without repeats.",
+            "- At least one tag; each of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.",
+          ].join("\n"),
+          examples: [["fo", "da"], ["fo", "fo-Latn-FO", "en"]],
+          invalidExamples: [
+            { json: [], error: "a Keyman package lists at least one language" },
+            { json: "fo", error: "languages is an array" },
+            { json: ["fo_FO"], error: "a language tag separates its subtags with -" },
+          ],
+          spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5"],
+        })
         .optional(),
       kmcVersion: z
         .string()
@@ -5255,6 +5494,18 @@ const TargetsKeyman =
         .meta({
           description:
             "The version of Keyman's compiler kmc the build was tested with; a build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion).",
+          doc: [
+            "The `kmc` version the layout was tested with, a record rather than a choice of compiler: when a build runs `kmc` and `kmc --version` says another version, it reports `keyman.kmcVersionUntested` (a warning) and builds.",
+            "",
+            "- **Default** (rule `kmcVersion`, `keymanDefault.kmcVersion`): `18.0.255`, the version `targets/keyman.md` was measured with.",
+            "- `major.minor.patch`, three integers without leading zeros; no pre-release suffix.",
+          ].join("\n"),
+          examples: ["18.0.255"],
+          invalidExamples: [
+            { json: "19.0.326-beta", error: "a kmc version has no pre-release suffix" },
+            { json: "18.0", error: "a kmc version has three parts" },
+          ],
+          spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §6"],
         })
         .optional(),
       route: z
@@ -5262,11 +5513,60 @@ const TargetsKeyman =
         .meta({
           description:
             "The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman only) or kmn (a Keyman keyboard source with its touch layout, every Keyman platform) (rule route, targets/keyman.md §9).",
+          doc: [
+            "Which source the build writes for `kmc`; the package rules (ids, name, version, copyright, languages, `kmcVersion`) are the same on both routes.",
+            "",
+            "- `ldml`: the CLDR keyboard 3.0 file of a Keyman copy of the layout, from the hardware layers. `kmc` makes a `.kmx` and `.kvk` for Keyman for Windows, macOS and Linux only (`keyman.desktopOnly`); touch layer sets are left out (`keyman.touchNotCompiled`); a file without hardware layers is `keyman.noHardwareLayers` (an error). The CLDR writer's `cldr.*` losses are this build's.",
+            "- `kmn`: a `.kmn` source and, with touch sets, a touch layout, as `convert -to kmn` writes them; `kmc` makes a `.kmx` and a KeymanWeb `.js` (Keyman for Android, iOS and the web). The `kmn.*` and `keymantouch.*` losses are this build's; `keyman.desktopOnly`, `keyman.touchNotCompiled` and `keyman.noHardwareLayers` are not reported.",
+            "- **Default** (rule `route`, `keymanDefault.route`): `kmn` when the file has touch layer sets, else `ldml`. The command line's `-route` overrides both.",
+          ].join("\n"),
+          examples: ["ldml", "kmn"],
+          invalidExamples: [
+            { json: "cldr", error: "a Keyman route is ldml or kmn" },
+            { json: "KMN", error: "route values are lower case" },
+          ],
+          spec: ["SPEC.md §16.10", "targets/keyman.md §0", "targets/keyman.md §1", "targets/keyman.md §9", "coverage/kmn.md §5", "coverage/keymantouch.md §5"],
         })
         .optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+      onLoss: OnLoss.meta({
+        description: "Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source; its entries come before the file's onLoss (SPEC §17.2).",
+        doc: [
+          "The loss policy of the Keyman build (SPEC §17.2), for its `keyman.*` losses and defaulted choices `keymanDefault.*`, and for the losses of the source it writes: the CLDR writer's `cldr.*` kinds on route `ldml`, the `kmn.*` and `keymantouch.*` kinds on route `kmn`.",
+          "",
+          "- Precedence for a kind K (SPEC §17.2): `kinds[K]` here, then the file's `onLoss.kinds[K]`, then `<prefix>.*` here and in the file, then `default` here and in the file, then the default policy of K in SPEC §17.3. `keyman.compilerRejected` is fatal: always `error`.",
+          "- Every use of a default rule is reported as `keymanDefault.<rule>` with policy `accept` by default; `\"keymanDefault.*\": \"error\"` makes the build fail unless every choice is pinned. The form (`keymanDefault.form`) is pinned in `forms` and `hardware.formId`, not here.",
+          "- Kinds this target reports, with their default policies (SPEC §17.3): `keyman.noHardwareLayers` (error, route `ldml`), `keyman.compilerRejected` (fatal), `keyman.touchNotCompiled`, `keyman.positionUnreachable` and `keyman.kmcVersionUntested` (warnings), `keyman.desktopOnly` (accept, route `ldml`) and `keyman.controlKeyLeftOut` (accept).",
+        ].join("\n"),
+        examples: [
+          { default: "warning", kinds: { "keymanDefault.*": "error", "keyman.desktopOnly": "accept", "cldr.*": "accept" } },
+          { kinds: { "keyman.positionUnreachable": "error", "kmn.passThroughKeys": "accept" } },
+        ],
+        invalidExamples: [
+          { json: { kinds: { "keyman.noSuchKind": "error" } }, error: "keyman.noSuchKind is not a loss kind" },
+          { json: { default: "ignore" }, error: "a policy is error, warning or accept" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/keyman.md §0", "targets/keyman.md §2", "targets/keyman.md §3", "targets/keyman.md §9"],
+      }).optional(),
     })
-    .meta({ id: "TargetsKeyman", description: "Keyman package build choices (SPEC §16.10, targets/keyman.md)." });
+    .meta({
+      id: "TargetsKeyman",
+      description: "Keyman package build choices (SPEC §16.10, targets/keyman.md).",
+      doc: "The choices of the Keyman build: one keyboard package `.kmp` with this one keyboard, compiled by Keyman's compiler `kmc` from a source the build writes (a CLDR keyboard on route `ldml`, a `.kmn` with its touch layout on route `kmn`). Every member is optional; where one is absent its rule in `targets/keyman.md` §1 decides and the build reports `keymanDefault.<rule>`. A pin writes every rule's choice here except the form, which goes into `forms`, `positions` and `hardware.formId`, and an empty `metadata.copyright`, which stays a default.",
+      examples: [
+        {
+          keyboardId: "yakbd_fo_fo",
+          packageId: "yakbd_fo_fo",
+          name: "Nordic Latin (example)",
+          version: "2.1.0",
+          copyright: "© 2026 The YAKBD contributors",
+          languages: ["fo", "da"],
+          kmcVersion: "18.0.255",
+          route: "ldml",
+          onLoss: { kinds: { "keymanDefault.*": "error" } },
+        },
+      ],
+      spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5"],
+    });
 
 // ---- the file ----
 
