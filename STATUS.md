@@ -111,6 +111,8 @@ is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D
 
 ## Changelog
 
+- 2026-11-29 (branch `spec-0.3`, draft): the Keyman rule `form` is pinned by defining the form in `forms` and
+  naming it in `hardware.formId` (D270, `targets/keyman.md` §2, §6).
 - 2026-11-28 (branch `spec-0.3`, draft, follow-ups): SPEC §19 item 1: a placed touch key's `layerId` names a layer
   of its set, `targets.androidime.systemRow[].keyId` / `targets.ios.systemRow[].keyId` name a key (D266; checker
   check 10, `testdata/refs/`); every key `function` is `cldr.touchDataDropped` on CLDR export (D267); the ids of

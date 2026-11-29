@@ -36,7 +36,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 | `version` | the leading one, two or three dot-separated integers of `metadata.version`, padded with `.0` to three; `1.0.0` when it has none | `version` | 3 |
 | `copyright` | `metadata.copyright`; without it the package has no copyright line | `copyright` | 5 |
 | `languages` | the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats | `languages` | 5 |
-| `form` | `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` | `hardware.formId` | 2 |
+| `form` | `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` | `hardware.formId`, naming a form of `forms` (SPEC §6.2) | 2 |
 | `kmcVersion` | `18.0.255` | `kmcVersion` | 6 |
 | `route` | `kmn` when the file has touch layer sets, else `ldml` | `route` (or the command line's `-route`) | 9 |
 
@@ -58,7 +58,9 @@ the forms this target writes.
 
 - **`form`**: the form is `hardware.formId` when the file gives one, or when the file defines forms (the CLDR
   writer's choice, SPEC §16.3); otherwise the rule `form` (§1) picks the smallest implied form that holds the
-  positions `IntlBackslash`, `IntlRo` and `IntlYen` the layout binds.
+  positions `IntlBackslash`, `IntlRo` and `IntlYen` the layout binds. Since `hardware.formId` names only a form of
+  `forms` (SPEC §6.2), a file pins the rule by holding the form there (an implied form with the rows of Appendix A,
+  its positions with their scan codes) and naming it in `hardware.formId` (D270).
 - **Control characters.** Every binding that types one control character (U+0000–U+001F, U+007F; what a `.klc`
   import gives Backspace, Tab, Enter, Escape and `Break`, and Control+letter in its Control layer) is left out, on
   any position: the system does those keys itself, and a Control shortcut reaches the application instead of a
@@ -124,9 +126,10 @@ for Windows and macOS. Nothing is signed: Keyman packages carry no signature.
 
 ## 6. Pinning
 
-`pin` is not offered yet; every rule's choice can be written into `targets.keyman` by hand. `kmcVersion` names the
-`kmc` a layout was tested with: when a build runs `kmc` and `kmc --version` says another version, it reports
-`keyman.kmcVersionUntested` (warning) and builds. The default `18.0.255` is the version this page was measured with.
+A pin writes the choice of every rule into `targets.keyman`, except two: the form goes into `forms`, `positions`
+and `hardware.formId` (§2, D270), and an empty `metadata.copyright` stays a default (`copyright` holds a line, and
+the package then has none). `kmcVersion` names the `kmc` a layout was tested with: when a build runs `kmc` and
+`kmc --version` says another version, it reports `keyman.kmcVersionUntested` (warning) and builds. The default `18.0.255` is the version this page was measured with.
 
 ## 7. Carried, not compiled
 

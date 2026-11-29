@@ -1366,3 +1366,12 @@ kept for `.kbl.json` paths); the YAML read includes folded scalars and multi-lin
 is `kbdgen.malformed`; `metadata.description` is the chosen locale's description only (`coverage/kbdgen.md` §2, §4).
 Reason: each is what the importers do after reading the whole public corpus (948 Keyman sources, 78 giellalt
 bundles), and the simplest rule that keeps the reports honest.
+
+**D270 (2026-11-29). The Keyman form is pinned by defining it.** The rule `form` of `targets/keyman.md` §1 is
+overridden by `hardware.formId`, which SPEC §6.2 lets name only a form of `forms`; so a pinned file holds the chosen
+implied form in `forms` (the rows of Appendix A), its positions in `positions` with their scan codes, and names it
+in `hardware.formId`. The CLDR writer writes no `form` element for such a copy of an implied form, so the pinned
+file builds the same keyboard source (and the same Windows, macOS, XKB, Android and ChromeOS builds: no target
+reads a form it does not use). A form the file already defines keeps its rows; only `hardware.formId` is
+written. Reason: the pin must leave no default behind, and the alternatives were weaker: letting `formId` name an undefined implied form would break self-containment for every target, and leaving
+the rule a default would make `"keymanDefault.*": "error"` refuse every pinned file without its own form.
