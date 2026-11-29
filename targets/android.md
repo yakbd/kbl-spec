@@ -1,4 +1,4 @@
-# Target `android`: default rules and pinning (0.3 draft, normative)
+# Target `android`: default rules and pinning (0.3, normative)
 
 How a `.kbl.json` file becomes an Android physical-keyboard layout: one `.kcm` key character map with the resources
 and the receiver that offer it, a folder that a developer builds into their own app (SPEC §16.6, D277), when

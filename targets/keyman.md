@@ -1,4 +1,4 @@
-# Target `keyman`: default rules and pinning (0.3 draft, normative)
+# Target `keyman`: default rules and pinning (0.3, normative)
 
 How a `.kbl.json` file becomes a Keyman keyboard package: one `.kmp` holding this one keyboard (SPEC §16.10), when
 `targets.keyman` is silent. The build writes the sources, a CLDR keyboard 3.0 file and a package source `.kps`, and

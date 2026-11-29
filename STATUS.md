@@ -1,20 +1,20 @@
 # Status
 
-Format version: **0.2 preview** (macOS, Linux XKB; tag `v0.2.0-preview`), holding the **0.1 preview**; 0.3 (Android,
-iOS, ChromeOS, Keyman, touch geometry) in draft on the branch `spec-0.3`. Last update: 2026-11-28.
+Format version: **0.3 preview** (Android, iOS, ChromeOS, Keyman, touch geometry; tag `v0.3.0-preview`), holding the
+**0.2 preview** (macOS, Linux XKB) and the **0.1 preview**. Last update: 2026-11-29.
 
 ## In short
 
-- **What it is**: version 0.2 of the `.kbl.json` format, released as a preview; it holds 0.1 (released as a preview
-  before it). The specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.1/` and `schema/0.2/`
-  and the examples are complete and agree with each other; `npm test` checks that.
-- **What you can rely on**: within 0.1 and within 0.2 a valid file stays valid and keeps its meaning. New minor
+- **What it is**: version 0.3 of the `.kbl.json` format, released as a preview; it holds 0.2 and 0.1 (released as
+  previews before it). The specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.1/`,
+  `schema/0.2/` and `schema/0.3/` and the examples are complete and agree with each other; `npm test` checks that.
+- **What you can rely on**: within each of 0.1, 0.2 and 0.3 a valid file stays valid and keeps its meaning. New minor
   versions get their own schema path. The rules, and when 1.0 comes, are in [`COMPATIBILITY.md`](COMPATIBILITY.md).
 - **Targets**: in 0.1, Windows (layout DLLs for x86, x64, WOW64 and ARM64X, and their installation). In 0.2
   also macOS (`targets/macos.md`: a `.keylayout` file in a layout bundle) and Linux XKB (`targets/xkb.md`: a
   symbols file, its registry entry and a Compose file, installed per user). Conversions to and from `.klc`, CLDR
   Keyboard 3.0 and, in 0.2, `.keylayout` and XKB symbols files are specified.
-- **0.3 (draft, branch `spec-0.3`)**: touch geometry in the core (row heights, widths, one-shot layers, orientation,
+- **0.3**: touch geometry in the core (row heights, widths, one-shot layers, orientation,
   device class, system row, next-keyboard key; SPEC §8, §9.4, §14.4) and five targets, each with its document and
   loss kinds: `android` (physical keyboards: a `.kcm` with its resources; `targets/android.md`), `androidime`
   (the sources of an on-screen input method for one layout; `targets/androidime.md`), `ios` (the sources of one
@@ -52,12 +52,13 @@ numbers refer to `targets/windows-vm-tests.md`, the D numbers to `DECISIONS.md`)
 | `SPEC.md` | complete first draft. **Stable**: file rules, Text / CodeUnits / MarkedText / Pattern, top-level shape, `metadata`, `settings`, `positions`, `forms`, modifier sets and matching, `keys`, `hardware` / `touch` layers and bindings, resolution (§9.3), `deadKeys` and the dead-key machine (§14.2), `variables` / `transforms` (CLDR verbatim), `tests`, `targets.*` field names, loss report and `onLoss` resolution. **May still grow**: the loss-kind list (§17.3: new kinds are added, existing ids keep their meaning) |
 | `targets/windows.md` | complete first draft, following the owner's rule D16 (simple, fixed defaults; each use reported as `windowsDefault.<rule>`). **Stable**: rule names, Table A, cell encoding, Caps Lock attributes, dead-key encoding incl. the multi-unit recipe, pinning, the four builds and where they go (§2.1, D45). **Settled**: Table A = `targets/windows-default-vk.tsv` (D29), LANGID required (D30). **Settled [VM]**: `arm64x` in yakbd's default build set (gate D44 passed, VM-6, D66). **Settled [VM]**: Caps Lock rows hold columns 0 and 1 only (D65, VM-8, D67) |
 | `targets/windows-install.md` | normative: fields and rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`), machine kinds and refusals (D46), KLID / Layout Id allocation (D47), languages, enabling, upgrade, uninstall. **Stable for the tool**: everything; the custom-language route is confirmed for enabling (VM-5), settled with its uninstall (VM-5); the sign-in screen and new users (§7.1, D87, D94, D97–D99) verified on Windows 11 (VM-18 to VM-27). Container and signing settled by the owner (D76): unsigned `.exe` only, behaving like `msiexec`; no MSI |
+| `schema/0.3/kbl.schema.json` | preview, released (D150); generated from the same source, holds 0.2 and 0.1 (`SPEC.md` §1.1); its hash pinned by `npm test` |
 | `schema/0.2/kbl.schema.json` | preview, released (D108); generated from the same source, holds 0.1 (`SPEC.md` §1.1) |
 | `schema/0.1/kbl.schema.json` | stable (see above); frozen, its hash pinned by `npm test`; closed objects, descriptions everywhere; generated from the zod source `src/schema.ts` (D70), checked by `npm test` |
 | `examples/` | (a) `minimal-qwerty`, (b) `latin-altgr-deadkeys`, (c) `cldr-pt-abnt2` (from CLDR release-49), (d) `windows-features` (now with `install`), (e) `dll-import-shape` (the shape the DLL importer writes), (f) `macos-option-deadkeys` (0.2: Option layer, per-key Caps Lock, chained dead keys, ISO key, `targets.macos` pins), (g) `xkb-caps-deadkeys` (0.2: Caps Lock that leaves an AltGr letter alone through a yakbd key type, a dead key, `targets.xkb` pins), (h) `touch-qwerty` (0.3: the touch core: phone and tablet sets, row heights, one-shot shift and caps lock, next-keyboard key, hints, `systemRow`), (i) `touch-onscreen-targets` (0.3: phone set with the target's bottom row, tablet set with its own, dead key on touch and hardware, `targets.androidime` and `targets.ios` pins); all validate |
 | `coverage/cldr-keyboard3.md`, `coverage/windows.md` | complete first drafts; `coverage/windows.md` §11 (DLL import conventions, D53–D55) |
 | `DECISIONS.md` D1–D112, D120–D131, D135–D156, D165–D170, D180–D184, D190–D195, D200–D209, D250–D253, D265–D270, D275–D279; `OPEN-QUESTIONS.md` Q1–Q20 | current |
-| 0.3 target and coverage pages (`targets/android.md`, `androidime.md`, `ios.md`, `touch-runtime.md`, `chromeos.md`, `keyman.md`; `coverage/kcm.md`, `kbdgen.md`, `kmn.md`, `keymantouch.md`, `chromeos.md`) | draft, normative for 0.3 once tagged; each has a "Measured and unmeasured" section (informative) |
+| 0.3 target and coverage pages (`targets/android.md`, `androidime.md`, `ios.md`, `touch-runtime.md`, `chromeos.md`, `keyman.md`; `coverage/kcm.md`, `kbdgen.md`, `kmn.md`, `keymantouch.md`, `chromeos.md`) | preview, released, normative for 0.3; each has a "Measured and unmeasured" section (informative) |
 | CI | `.github/workflows/validate.yml`: push to `main` (paths filter) and manual runs only; Node 22, `npm ci`, `npm test` |
 
 **Verified on Windows** (yakbd VM runs 1 to 5, `targets/windows-vm-tests.md`; disposable guests: Windows 11 25H2
@@ -111,6 +112,10 @@ Round 2: the installer per `targets/windows-install.md` (stable; VM-5 settled); 
 is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D67). Q11 (container) and Q12 (signing) closed by the owner (D76).
 
 ## Changelog
+
+- 2026-11-29: 0.3 preview, tag `v0.3.0-preview` (branch `spec-0.3` merged into `main`). No change to the format's shape;
+  `COMPATIBILITY.md` states what 0.3 promises, `schema/0.3/` is published and `schema/latest/` is now 0.3; the checker
+  pins the hash of `schema/0.3/kbl.schema.json`; the touch runtime file version 1 is frozen.
 
 - 2026-11-29 (branch `spec-0.3`, draft, owner): the Android and iOS targets write a keyboard for a developer's own
   app, not an app (D277). Removed from 0.3: `targets.android` `versionCode`, `versionName`; `targets.androidime`

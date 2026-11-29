@@ -2243,7 +2243,7 @@ export const KblFile01 = kblFile("0.1");
 /** The 0.2 schema. Frozen as published: tools/check pins the SHA-256 of its generated JSON Schema. */
 export const KblFile02 = kblFile("0.2");
 
-/** The 0.3 schema (draft until it is tagged). */
+/** The 0.3 schema. Frozen as published: tools/check pins the SHA-256 of its generated JSON Schema. */
 export const KblFile03 = kblFile("0.3");
 
 /** The schema of each version. */

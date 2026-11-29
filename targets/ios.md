@@ -1,4 +1,4 @@
-# Target `ios`: default rules and pinning (0.3 draft, normative)
+# Target `ios`: default rules and pinning (0.3, normative)
 
 How a `.kbl.json` file becomes an iOS on-screen keyboard: the sources of one keyboard extension for this one layout
 (SPEC §16.8), when `targets.ios` is silent. The build compiles the layout into a touch runtime file

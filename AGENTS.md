@@ -29,11 +29,10 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D108, D150): this branch writes **0.3** (draft: Android, iOS, ChromeOS, Keyman, touch
-  geometry). 0.1 and 0.2 are released and frozen: the checker pins the hashes of their schema files. Work on 0.3
-  stays on the branch `spec-0.3` until the owner merges it; fixes to 0.2 arrive by merging `main` into `spec-0.3`, never by
-  rebase. Pages publishes `main`, and `schema/latest/` is the newest `schema/<version>/` there: it must not move to an
-  unfinished 0.3.
+- Versions (SPEC §1.1, D108, D150): `main` writes **0.3** (preview: Android, iOS, ChromeOS, Keyman, touch geometry;
+  tag `v0.3.0-preview`). 0.1, 0.2 and 0.3 are released and frozen: the checker pins the hashes of their schema files.
+  Pages publishes `main`, and `schema/latest/` is the newest `schema/<version>/` there: work on a next minor version
+  stays on its own branch until the owner merges it.
 - Record every format design decision as the next numbered entry of `DECISIONS.md`, with its reason; a later
   entry that changes an earlier one says so. Entries are never renumbered. Questions for the owner go to
   `OPEN-QUESTIONS.md`, each with a recommendation.

@@ -3,7 +3,7 @@
 // src/schema.ts (0.1, 0.2, 0.3) it checks that
 //
 //  1. schema/V/kbl.schema.json compiles as a JSON Schema draft 2020-12 schema (meta-schema validation included),
-//     has the $id of V, and, for 0.1 and 0.2, still has the pinned SHA-256 (both are frozen; COMPATIBILITY.md);
+//     has the $id of V, and, for 0.1, 0.2 and 0.3, still has the pinned SHA-256 (all are frozen; COMPATIBILITY.md);
 //  2. every property and every $defs entry of the schema has a description;
 //  3. the loss kinds of SPEC.md §17.3 equal the kinds the newest schema accepts in onLoss, and each older schema's
 //     kinds are exactly those outside the families and kinds that later versions add; for every target of `targets` below, the default
@@ -45,6 +45,7 @@ import {
 const frozen: Partial<Record<Version, string>> = {
   "0.1": "9011b8c6bfbe98801a54c98ad75392ca63f2aa07c500308d395cf88270e5ec3e",
   "0.2": "b3a9c236925beb301d1c569c24a7264a4727a923ce6ca0bc81f5c800acd4f992",
+  "0.3": "2ee2889c265ebd3b678f559d7613f383e890a4ec3f2397df9f7f68b2789e7bd7",
 };
 
 /** The build targets: the files of their rule indexes and their position tables (SPEC §16). A new target adds a

@@ -1,4 +1,4 @@
-# Target `androidime`: default rules and pinning (0.3 draft, normative)
+# Target `androidime`: default rules and pinning (0.3, normative)
 
 How a `.kbl.json` file becomes an Android on-screen keyboard: the sources of one input method for this one layout
 (SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout into a touch runtime file

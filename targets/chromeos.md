@@ -1,4 +1,4 @@
-# Target `chromeos`: default rules and pinning (0.3 draft, normative)
+# Target `chromeos`: default rules and pinning (0.3, normative)
 
 How a `.kbl.json` file becomes a ChromeOS input method: one Manifest V3 extension for this one layout, using
 `chrome.input.ime` (SPEC §16.9, coverage `coverage/chromeos.md`), when `targets.chromeos` is silent. The extension

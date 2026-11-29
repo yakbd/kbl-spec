@@ -1,4 +1,4 @@
-# The touch runtime file (`touchRuntime` 1; 0.3 draft, normative)
+# The touch runtime file (`touchRuntime` 1; 0.3, normative)
 
 `yakbd compile -target androidime` and `yakbd compile -target ios` compile one `.kbl.json` file into one **touch
 runtime file** and write it with the keyboard's sources, for a developer's own app: an Android input method
@@ -22,7 +22,7 @@ no pattern engine and no knowledge of the `.kbl.json` format.
   manifest does not list the version it writes (D200).
 - Any change to the shape or meaning of the file is a new version: there are no optional additions within a version,
   so a runtime never meets a member it does not know. A runtime MAY read several versions.
-- While spec 0.3 is a draft, version 1 is a draft too and may still change; it is frozen when 0.3 is tagged.
+- Version 1 is frozen since 0.3 was released (tag `v0.3.0-preview`).
 
 ## 2. The file and its sets
 

@@ -9,13 +9,13 @@ other keyboard formats. The format is a superset of Unicode CLDR Keyboard 3.0.
 | Windows (layout DLL, `.klc`) | 0.1, released |
 | macOS (`.keylayout` bundle) | 0.2 preview, released |
 | Linux (XKB and Compose, Wayland and X11) | 0.2 preview, released |
-| Android (physical keyboards; on-screen keyboard) | 0.3 draft |
-| iOS (on-screen keyboard) | 0.3 draft |
-| ChromeOS (input-method extension) | 0.3 draft |
-| Keyman (`.kmp` package; `.kmn` and touch layouts) | 0.3 draft |
+| Android (physical keyboards; on-screen keyboard) | 0.3 preview, released |
+| iOS (on-screen keyboard) | 0.3 preview, released |
+| ChromeOS (input-method extension) | 0.3 preview, released |
+| Keyman (`.kmp` package; `.kmn` and touch layouts) | 0.3 preview, released |
 
 0.3 also adds touch layers (rows, key sizes, long-press, multi-tap, flicks) and reads `.kcm`, `.kmn`, Keyman touch
-layouts and kbdgen bundles. It is a draft on the branch `spec-0.3` until it is tagged.
+layouts and kbdgen bundles.
 
 ## Documentation
 
@@ -32,7 +32,7 @@ The documentation is on the website:
 - [Design decisions](https://yakbd.github.io/spec/decisions)
 
 The JSON Schema is in [`schema/`](schema/), published at
-`https://yakbd.github.io/kbl-spec/schema/0.2/kbl.schema.json` (0.1 at `.../schema/0.1/`, the newest version also
+`https://yakbd.github.io/kbl-spec/schema/0.3/kbl.schema.json` (0.2 and 0.1 at `.../schema/0.2/` and `.../schema/0.1/`, the newest version also
 at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
 
 ## Contributing

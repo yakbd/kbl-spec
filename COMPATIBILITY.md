@@ -1,9 +1,9 @@
 # Compatibility of `.kbl.json` 0.x
 
-The format is released as **0.2 preview** (tag `v0.2.0-preview`), which adds macOS and Linux (XKB) targets to the
-**0.1 preview** (tag `v0.1.0-preview`). Both are complete enough to implement and to write layouts in, and neither is
-frozen. 0.3, which adds Android, iOS, ChromeOS and Keyman targets and touch geometry, is in draft on the
-branch `spec-0.3`. This page says what you can rely on before 1.0.
+The format is released as **0.3 preview** (tag `v0.3.0-preview`), which adds Android, iOS, ChromeOS and Keyman
+targets and touch geometry to the **0.2 preview** (tag `v0.2.0-preview`, macOS and Linux XKB) and the **0.1 preview**
+(tag `v0.1.0-preview`, Windows). All three are complete enough to implement and to write layouts in, and none is
+frozen. This page says what you can rely on before 1.0.
 
 ## What 0.1 promises
 
@@ -36,10 +36,14 @@ And, from D108:
 - **Tools write the lowest version that holds the file** (`SPEC.md` §1.1), so a file that uses nothing new stays
   readable by 0.1 tools.
 
-## What 0.3 promises (draft)
+## What 0.3 promises
 
-0.3 is being written. Until it is tagged it may still change in any way, and its schema path is not published.
-What it already promises, and keeps when it is released (D150):
+- **A valid 0.3 file stays valid and keeps its meaning** for as long as the format is 0.3, as "What 0.1 promises"
+  says for 0.1: the texts may be clarified and corrected, `schema/0.3/` changes only to fix bugs and to add loss
+  kinds, and the default rules of the 0.3 targets keep their names and results within 0.3, except to fix a bug.
+  The touch runtime file version 1 (`targets/touch-runtime.md`) is frozen with it.
+
+And, from D150:
 
 - **0.3 does not change 0.1 or 0.2.** Their schema files change only as "What 0.1 promises" allows for each (the
   checker pins both hashes), and those rules still hold for 0.1 and 0.2 files.
@@ -72,7 +76,7 @@ What it already promises, and keeps when it is released (D150):
 - Every change to the shape of the format (schema, `targets.windows`, loss kinds, default rules) gets a line in the
   changelog at the end of [`STATUS.md`](STATUS.md), naming the commit.
 - The reason for each change is a numbered entry in [`DECISIONS.md`](DECISIONS.md).
-- Versions are marked by git tags (`v0.1.0-preview`, `v0.2.0-preview`, then `v0.2.1`, `v0.3.0`, …).
+- Versions are marked by git tags (`v0.1.0-preview`, `v0.2.0-preview`, `v0.3.0-preview`, then `v0.3.1`, `v0.4.0`, …).
 
 ## When 1.0 comes
 
