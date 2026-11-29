@@ -2917,54 +2917,181 @@ const TargetsWindowsRegistration = z
     klid: z
       .string()
       .regex(/^[0-9A-Fa-f]{8}$/u)
-      .meta({ description: "KLID, 8 hex digits." })
+      .meta({
+        description:
+          "A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5).",
+        doc: "The keyboard layout identifier the installer registers the layout under, 8 hex digits.\n\n- **Absent** (the usual case): no default rule; the installer picks one on the machine at install time, the first free `<high word><langId>` with the high word counting up from `A000`. Nothing is reported or pinned for it, because it cannot be known when the file is built.\n- **Given**: a demand, not a preference. The installer uses exactly this KLID (an existing key with this product's `productCode` is an upgrade) and refuses when the key exists for another product. Fixed values collide on machines that already use them, so most files leave it out.\n- Its low word must equal `langId`; otherwise the build fails with `windows.registrationInvalid` (a cross-field check, not a schema rule). A high word in `A000`–`AFFF` is the recommended range.",
+        examples: ["A0010438", "A0000C00"],
+        invalidExamples: [
+          { json: "0438", error: "A KLID is 8 hex digits, not a LANGID of 4." },
+          { json: "0xA0010438", error: "Written without a 0x prefix: exactly 8 hex digits." },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §5"],
+      })
       .optional(),
     langId: z
       .string()
       .regex(/^[0-9A-Fa-f]{4}$/u)
-      .meta({ description: "LANGID, 4 hex digits (no default)." })
+      .meta({
+        description:
+          "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing).",
+        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default** (D30): a Windows build without it fails with `windows.langIdMissing`. It is the one member of `registration` a Windows build needs.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
+        examples: ["0438", "0409", "0C00"],
+        invalidExamples: [
+          { json: "438", error: "A LANGID is exactly 4 hex digits." },
+          { json: "0x0438", error: "Written without a 0x prefix." },
+          { json: "fo", error: "A LANGID is a hex number, not a language tag." },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §6"],
+      })
       .optional(),
     layoutId: z
       .string()
       .regex(/^[0-9A-Fa-f]{4}$/u)
-      .meta({ description: "Layout Id, 4 hex digits." })
+      .meta({
+        description:
+          "A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5).",
+        doc: "The `Layout Id` value written under the layout's KLID; only 12 bits of it reach the keyboard layout handle.\n\n- **Absent** (the usual case): no default rule; the installer takes the highest id from `00FF` down to `00C0` that no layout of any language uses. Nothing is reported or pinned.\n- **Given**: a demand. The installer uses it unless another KLID of the same LANGID already has it, and then refuses. Most files leave it out.\n- `0000` and values above `0FFF` fail the build with `windows.registrationInvalid`.\n- Upgrade and repair keep the id that was recorded at the first install.",
+        examples: ["00C5", "00FF"],
+        invalidExamples: [
+          { json: "C5", error: "A Layout Id is exactly 4 hex digits." },
+          { json: "0x00C5", error: "Written without a 0x prefix." },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §5"],
+      })
       .optional(),
-    layoutText: Text.meta({ description: "Layout Text." }).optional(),
-    localeName: z.string().meta({ description: "Layout Locale Name (custom locales)." }).optional(),
-    customLanguageName: Text.meta({ description: "Custom Language Name." }).optional(),
+    layoutText: Text.meta({
+      description:
+        "The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name).",
+      doc: "The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. The name Windows shows comes from `Layout Display Name`, which points at string 1000 of the DLL (`strings.layoutName`) and has no field.",
+      examples: ["Faroese (example)", "Reference sample (example)"],
+      spec: ["SPEC.md §16.1", "targets/windows.md §9", "targets/windows-install.md §2"],
+    }).optional(),
+    localeName: z
+      .string()
+      .meta({
+        description:
+          "The Layout Locale Name registry value and the language tag enabled for a 0C00 layout (rule registration: strings.localeName).",
+        doc: "For a layout of a language without an LCID (`langId` `0C00`): the `Layout Locale Name` value, and the language tag the installer adds to the installing user's language list before it enables the layout under the transient LANGID Windows gives that tag. The installer removes the tag again on uninstall when it added it.\n\n**Default** (rule `registration`, `windowsDefault.registration`): `strings.localeName`. For a layout with an ordinary LANGID it plays no part.",
+        examples: ["qaa-Latn"],
+        spec: ["SPEC.md §16.1", "targets/windows.md §9", "targets/windows-install.md §6"],
+      })
+      .optional(),
+    customLanguageName: Text.meta({
+      description:
+        "The Custom Language Name registry value of a 0C00 layout, the language's name (rule registration: the languageName string).",
+      doc: "For a layout of a language without an LCID (`langId` `0C00`): the `Custom Language Name` value. The installer also writes `Custom Language Display Name`, which points at string 1100 of the DLL (`strings.languageName`) and has no field.\n\n**Default** (rule `registration`, `windowsDefault.registration`): the `languageName` string.",
+      examples: ["Sample language"],
+      spec: ["SPEC.md §16.1", "targets/windows.md §9", "targets/windows-install.md §6"],
+    }).optional(),
     productCode: z
       .string()
       .regex(/^\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}$/u)
       .meta({
         description:
           "Product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: ownership marker, uninstall-entry key, upgrade identity (rule productCode, targets/windows-install.md §2).",
+        doc: "The product's identity on the machine: the `Layout Product Code` value that marks the KLID as this product's, the key of the uninstall entry, and what an installer looks for to upgrade in place.\n\n- **Default** (rule `productCode`, reported as `windowsDefault.productCode`): a name-based UUID (version 5) of a fixed namespace and `<metadata.id> <dllName>` in lower case, written in upper case in braces. Every rebuild of the same file gets the same code, so a new version upgrades the installed one without a pin, and two layouts whose default DLL names collide get different codes.\n- Changing `metadata.id` or `dllName` therefore makes a new product. A file that renames either and wants to keep upgrading the installed layout pins this value first (`yakbd pin` writes it).",
+        examples: ["{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}", "{706CBB9E-9327-5859-A4F1-8241F5A4002A}"],
+        invalidExamples: [
+          { json: "2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79", error: "The GUID is written in braces." },
+          { json: "{2BC7A0C6F16B5CCE9C634360BD88AF79}", error: "The GUID has hyphens between its 8-4-4-4-12 groups." },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §8"],
       })
       .optional(),
   })
-  .meta({ id: "WindowsRegistration", description: "Registry data for the installer (rule registration)." });
+  .meta({
+    id: "WindowsRegistration",
+    description:
+      "The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2).",
+    doc: "What the installer writes under the layout's key in the registry. Only `langId` is needed: a Windows build without it fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.\n\nThe build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.",
+    examples: [
+      { langId: "0438" },
+      { langId: "0438", layoutText: "Faroese (example)", productCode: "{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}" },
+      {
+        langId: "0C00",
+        klid: "A0000C00",
+        layoutId: "00C5",
+        layoutText: "Sample language (example)",
+        localeName: "qaa-Latn",
+        customLanguageName: "Sample language",
+      },
+    ],
+    invalidExamples: [
+      { json: { langId: "0438", layoutName: "Faroese" }, error: "Unknown member: the DLL's names are in strings, the registry's in layoutText." },
+    ],
+    spec: ["SPEC.md §16.1", "targets/windows.md §9", "targets/windows-install.md §2", "coverage/windows.md §8"],
+  });
 
 const TargetsWindowsInstall = z
   .strictObject({
     enableForUser: z
       .boolean()
-      .meta({ description: "Add the layout to the installing user's input list (rule enableForUser, default true)." })
+      .meta({
+        description: "Add the layout to the installing user's input list (rule enableForUser, default true).",
+        doc: "Whether the installer, after registering the layout, adds it to the input list of the user who runs the installer, in that user's own session. **Default** `true` (rule `enableForUser`, reported as `windowsDefault.enableForUser`): the person who installs a layout wants to type with it.\n\nOnly that user: other existing accounts are never changed, and the layout never becomes the default input method. `false` installs the layout so that users add it themselves in Settings. A failed enabling keeps the installed layout and ends the run with a result of its own. A tool may let the person running the installer override this value.",
+        examples: [true, false],
+        invalidExamples: [{ json: "true", error: "A boolean, not a string." }],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §7"],
+      })
       .optional(),
     enableForSignInAndNewUsers: z
       .boolean()
       .meta({
         description:
           "Also add the layout to the sign-in screen and to accounts created later (rule enableForSignInAndNewUsers, default false; targets/windows-install.md §7.1).",
+        doc: "Whether the installer also puts the layout on the sign-in screen and into the profile that new accounts are made from. **Default** `false` (rule `enableForSignInAndNewUsers`, reported as `windowsDefault.enableForSignInAndNewUsers`): a layout that fails to load on the sign-in screen is risky, so this is opt-in.\n\n- Independent of `enableForUser`, except that a language those profiles lack must be taken from a user who has it.\n- `true` with `registration.langId` `0C00` fails the build (`windows.registrationInvalid`): a transient LANGID is per user.\n- Not applied on ARM64 machines; the run says so and records the option as off.\n- The field decides a fresh install only; upgrade and repair keep the recorded state unless a run-time override says otherwise. Uninstall always removes the layout from these places.",
+        examples: [false, true],
+        invalidExamples: [{ json: "yes", error: "A boolean, not a string." }],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §7.1", "targets/windows-install.md §9"],
       })
       .optional(),
-    productName: Text.meta({ description: "Display name of the uninstall entry (rule uninstallEntry)." }).optional(),
+    productName: Text.meta({
+      description: "Display name of the uninstall entry (rule uninstallEntry: metadata.name).",
+      doc: "The name the uninstall entry shows in the list of installed programs. **Default** (rule `uninstallEntry`, reported as `windowsDefault.uninstallEntry`): `metadata.name`.",
+      examples: ["Faroese (example)", "Reference sample keyboard"],
+      spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §8"],
+    }).optional(),
     productVersion: z
       .string()
       .min(1)
-      .meta({ description: "Version shown in the uninstall entry, free text (rule uninstallEntry)." })
+      .meta({
+        description:
+          "Version shown in the uninstall entry, free text (rule uninstallEntry: the resolved versionInfo.productVersion).",
+        doc: "The version the uninstall entry shows, free text of at least one character. **Default** (rule `uninstallEntry`, `windowsDefault.uninstallEntry`): the resolved `versionInfo.productVersion` of the DLL (`targets/windows.md` §2), a four-part `a.b.c.d`.\n\nAn installer never installs an older version over a newer one of the same product (`registration.productCode`).",
+        examples: ["1.0.0.0", "2.1"],
+        invalidExamples: [{ json: "", error: "At least one character." }],
+        spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §8"],
+      })
       .optional(),
-    publisher: Text.meta({ description: "Publisher of the uninstall entry (rule uninstallEntry)." }).optional(),
+    publisher: Text.meta({
+      description: "Publisher of the uninstall entry (rule uninstallEntry: metadata.organization; none when that is absent).",
+      doc: "The publisher the uninstall entry shows. **Default** (rule `uninstallEntry`, `windowsDefault.uninstallEntry`): `metadata.organization`; when that is absent the entry has no publisher (never another vendor's name).",
+      examples: ["Example Keyboards"],
+      spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §8"],
+    }).optional(),
   })
-  .meta({ id: "WindowsInstall", description: "Installer choices (targets/windows-install.md)." });
+  .meta({
+    id: "WindowsInstall",
+    description:
+      "Installer choices: whom the layout is enabled for, and the uninstall entry's name, version and publisher (targets/windows-install.md).",
+    doc: "What an installer built from the file does beyond registering the layout. Every member is optional and has a default rule: `enableForUser` (`true`), `enableForSignInAndNewUsers` (`false`), and `uninstallEntry` for `productName`, `productVersion` and `publisher`. Each default used is reported as `windowsDefault.<rule>`, and `yakbd pin` writes them into the file.\n\nThe install itself (files per machine kind, registration, upgrade, repair, uninstall) is installer behaviour, not data: `targets/windows-install.md` §3–§9.",
+    examples: [
+      {},
+      { enableForUser: true, enableForSignInAndNewUsers: false },
+      {
+        enableForUser: true,
+        enableForSignInAndNewUsers: true,
+        productName: "Faroese (example)",
+        productVersion: "1.2.3.0",
+        publisher: "Example Keyboards",
+      },
+    ],
+    invalidExamples: [
+      { json: { enableForAllUsers: true }, error: "Unknown member: the option is enableForSignInAndNewUsers." },
+    ],
+    spec: ["SPEC.md §16.1", "targets/windows-install.md §1", "targets/windows-install.md §2", "coverage/windows.md §8"],
+  });
 
 const TargetsWindowsNlsVkToF = z
   .strictObject({
@@ -4138,39 +4265,186 @@ export const schemaId = (v: Version) => `https://yakbd.github.io/kbl-spec/schema
 
 const Targets = z
   .strictObject({
-    windows: TargetsWindows.optional(),
+    windows: TargetsWindows.optional().meta({
+      doc: "Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default and a Windows build needs it. The `.klc` export also takes its values from here (`klc`).",
+      examples: [
+        { registration: { langId: "0438" } },
+        { dllName: "kbldoc", builds: ["x64", "wow64"], registration: { langId: "0438" }, install: { enableForUser: true } },
+      ],
+      invalidExamples: [
+        { json: { install: { enableForSignInAndNewUsers: "yes" } }, error: "enableForSignInAndNewUsers is a boolean." },
+        { json: { dllName: "kbl.doc" }, error: "A DLL name is a letter and up to 7 letters, digits or underscores, without .dll." },
+      ],
+      spec: ["SPEC.md §16.1", "targets/windows.md §1", "targets/windows-install.md §1"],
+    }),
     klc: z
       .strictObject({
         msklcEditorCompatible: z
           .boolean()
-          .meta({ description: "Write only what the MSKLC editor keeps (default false)." })
+          .meta({
+            description:
+              "Write only what the MSKLC editor keeps, reporting the rest as klc.editorDropped (default false).",
+            doc: "`true`: the `.klc` writer keeps to what the MSKLC editor itself keeps, and reports everything else (chained dead keys, E0 scan codes, 5-unit ligatures, keywords in texts) as `klc.editorDropped` (warning by default). **Default** `false`: no such restriction.",
+            examples: [true, false],
+            invalidExamples: [{ json: "true", error: "A boolean, not a string." }],
+            spec: ["SPEC.md §16.2", "SPEC.md §17.3", "coverage/windows.md §7"],
+          })
           .optional(),
-        versionLine: z.string().meta({ description: "Text of the VERSION line." }).optional(),
-        onLoss: OnLoss.meta({ description: "Loss policy for .klc conversion." }).optional(),
+        versionLine: z
+          .string()
+          .meta({
+            description: "The text of the .klc VERSION line, kept from a read file so that a round trip writes it back.",
+            doc: "The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`.",
+            examples: ["1.0"],
+            invalidExamples: [{ json: 1.0, error: "The line's text is a string." }],
+            spec: ["SPEC.md §16.2", "coverage/windows.md §7"],
+          })
+          .optional(),
+        onLoss: OnLoss.meta({
+          description: "Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file's own onLoss.",
+          doc: "Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` (warning), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.",
+          examples: [
+            { kinds: { "klc.editorDropped": "error" } },
+            { default: "warning", kinds: { "klc.impliedRows": "accept" } },
+          ],
+          invalidExamples: [
+            { json: { kinds: { "klc.dropped": "error" } }, error: "Not a loss kind of SPEC §17.3." },
+            { json: { default: "ignore" }, error: "A policy is error, warning or accept." },
+          ],
+          spec: ["SPEC.md §16.2", "SPEC.md §17.2", "SPEC.md §17.3"],
+        }).optional(),
       })
-      .meta({ id: "TargetsKlc", description: ".klc conversion choices (SPEC §16.2)." })
+      .meta({
+        id: "TargetsKlc",
+        description:
+          "Choices for writing an MSKLC .klc source file (SPEC §16.2); every other .klc value comes from targets.windows and its default rules.",
+        doc: "A `.klc` file describes a Windows layout, so the writer takes every value it needs (DLL name, LANGID, strings, modifiers, keys) from `targets.windows` and the Windows default rules. This object holds only what is particular to the `.klc` form: the MSKLC-editor mode, the `VERSION` line and a loss policy.",
+        examples: [{ msklcEditorCompatible: true }, { versionLine: "1.0", onLoss: { kinds: { "klc.*": "error" } } }],
+        invalidExamples: [{ json: { dllName: "kbldoc" }, error: "Unknown member: the DLL name is targets.windows.dllName." }],
+        spec: ["SPEC.md §16.2", "coverage/windows.md §7"],
+      })
       .optional(),
     cldr: z
       .strictObject({
-        conformsTo: z.int().min(45).meta({ description: "keyboard3/@conformsTo to write." }).optional(),
-        locale: z.string().meta({ description: "keyboard3/@locale if different from metadata.id." }).optional(),
+        conformsTo: z
+          .int()
+          .min(45)
+          .meta({
+            description:
+              "The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data.",
+            doc: "The CLDR release the written keyboard file says it conforms to (`keyboard3/@conformsTo`); the writer derives the namespace and the DTD version from it. **Default**: the lowest value that supports the data, at least 45. When a CLDR file is read, its value goes to `metadata.provenance.cldrConformsTo`, not here.",
+            examples: [45, 46],
+            invalidExamples: [
+              { json: 44, error: "CLDR keyboard 3.0 starts at 45." },
+              { json: "45", error: "An integer, not a string." },
+            ],
+            spec: ["SPEC.md §16.3", "coverage/cldr-keyboard3.md §2.1"],
+          })
+          .optional(),
+        locale: z
+          .string()
+          .meta({
+            description: "The keyboard3/@locale to write when it must differ from metadata.id (default: metadata.id).",
+            doc: "The BCP 47 id written as `keyboard3/@locale`, primary language first. **Default**: `metadata.id`. Set it only when a CLDR export needs another id than the file's own.",
+            examples: ["fo-t-k0-kbldoc", "fo"],
+            spec: ["SPEC.md §16.3", "coverage/cldr-keyboard3.md §2.1"],
+          })
+          .optional(),
         carryInSpecial: z
           .boolean()
-          .meta({ description: "Carry kbl-only data in a <special> element (default true)." })
+          .meta({
+            description:
+              "Write kbl-only data into a root <special> element so that a round trip loses nothing (default true).",
+            doc: "`true` (**default**): what CLDR elements cannot hold (custom modifiers, CodeUnits outputs, position names, `targets`, `extensions`, touch data a CLDR key has no attribute for, …) is written as JSON into one root-level `<special>` element in the kbl namespace, and a reader of such files restores it. The losses are still reported (`cldr.windowsOnlyDropped`, `cldr.touchDataDropped`, …). `false`: no such element is written.",
+            examples: [true, false],
+            invalidExamples: [{ json: "false", error: "A boolean, not a string." }],
+            spec: ["SPEC.md §16.3", "coverage/cldr-keyboard3.md §4"],
+          })
           .optional(),
-        onLoss: OnLoss.meta({ description: "Loss policy for CLDR conversion." }).optional(),
+        onLoss: OnLoss.meta({
+          description: "Loss policy for the CLDR conversion: per cldr.* kind or wildcard, before the file's own onLoss.",
+          doc: "Loss policy for writing a CLDR keyboard file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `cldr` family: `cldr.customModifierDropped` and `cldr.positionNotInForm` (error by default), `cldr.windowsOnlyDropped`, `cldr.customForm` and `cldr.touchDataDropped` (warning), `cldr.capsFallbackExpanded` and `cldr.keyIdGenerated` (accept); `cldr.*` sets them all.",
+          examples: [
+            { kinds: { "cldr.windowsOnlyDropped": "accept" } },
+            { default: "error", kinds: { "cldr.keyIdGenerated": "accept" } },
+          ],
+          invalidExamples: [
+            { json: { kinds: { "cldr.specialDropped": "warning" } }, error: "Not a loss kind of SPEC §17.3." },
+            { json: { kinds: { "cldr.*": "ignore" } }, error: "A policy is error, warning or accept." },
+          ],
+          spec: ["SPEC.md §16.3", "SPEC.md §17.2", "SPEC.md §17.3"],
+        }).optional(),
       })
-      .meta({ id: "TargetsCldr", description: "CLDR conversion choices (SPEC §16.3)." })
+      .meta({
+        id: "TargetsCldr",
+        description:
+          "Choices for writing a CLDR keyboard 3.0 file (SPEC §16.3): conformsTo, locale, the <special> carrier and a loss policy.",
+        doc: "Choices for the CLDR keyboard 3.0 writer. The keyboard data itself comes from the rest of the file; this object picks the CLDR version, the locale id, whether kbl-only data travels in a `<special>` element, and the loss policy.",
+        examples: [{ conformsTo: 45 }, { conformsTo: 46, locale: "fo", carryInSpecial: false }],
+        invalidExamples: [{ json: { version: 46 }, error: "Unknown member: the CLDR version is conformsTo." }],
+        spec: ["SPEC.md §16.3", "coverage/cldr-keyboard3.md §4"],
+      })
       .optional(),
-    macos: TargetsMacos.optional(),
-    xkb: TargetsXkb.optional(),
-    android: TargetsAndroid.optional(),
-    androidime: TargetsAndroidime.optional(),
-    ios: TargetsIos.optional(),
-    chromeos: TargetsChromeos.optional(),
-    keyman: TargetsKeyman.optional(),
+    macos: TargetsMacos.optional().meta({
+      doc: "macOS: a `.keylayout` file in a `.bundle`. Every member overrides one default rule of `targets/macos.md`; each default used is reported as `macosDefault.<rule>`.",
+      examples: [{ layoutName: "Faroese (example)", bundleId: "org.example.keyboards.fo", language: "fo" }],
+      invalidExamples: [{ json: { layoutName: "Faroese/Example" }, error: "A layout name has no / or : or control character." }],
+      spec: ["SPEC.md §16.4", "targets/macos.md §1"],
+    }),
+    xkb: TargetsXkb.optional().meta({
+      doc: "Linux (XKB, Wayland and X11): a symbols file, a registry entry and a Compose file. Every member overrides one default rule of `targets/xkb.md`; each default used is reported as `xkbDefault.<rule>`.",
+      examples: [{ symbolsName: "fo_example", description: "Faroese (example)", languages: ["fao"] }],
+      invalidExamples: [{ json: { symbolsName: "Fo_Example" }, error: "A symbols name is lower case." }],
+      spec: ["SPEC.md §16.5", "targets/xkb.md §1"],
+    }),
+    android: TargetsAndroid.optional().meta({
+      doc: "Android physical keyboards: a `.kcm` key character map and its resources, for a developer's own app. Every member overrides one default rule of `targets/android.md`; each default used is reported as `androidDefault.<rule>`. Its `keys` pins also serve `androidime` for a physical keyboard.",
+      examples: [
+        { packageName: "org.example.keyboards", label: "Faroese (example)", layoutName: "faroese_example", keyboardLocale: ["fo"] },
+      ],
+      invalidExamples: [{ json: { versionCode: 1 }, error: "Unknown member: the app's version is the developer's, not the file's." }],
+      spec: ["SPEC.md §16.6", "targets/android.md §1"],
+    }),
+    androidime: TargetsAndroidime.optional().meta({
+      doc: "An Android on-screen keyboard: the sources of one input method, built from the touch layers. Every member overrides one default rule of `targets/androidime.md`; each default used is reported as `androidimeDefault.<rule>`. No position table and no `keys` member.",
+      examples: [{ packageName: "org.example.keyboards.fo", language: "fo", popupColumns: 5 }],
+      invalidExamples: [{ json: { appName: "Faroese" }, error: "Unknown member: the app and its name are the developer's." }],
+      spec: ["SPEC.md §16.7", "targets/androidime.md §1"],
+    }),
+    ios: TargetsIos.optional().meta({
+      doc: "An iOS on-screen keyboard: the sources of one keyboard extension, built from the touch layers. Every member overrides one default rule of `targets/ios.md`; each default used is reported as `iosDefault.<rule>`. No position table and no `keys` member.",
+      examples: [{ language: "fo", popupColumns: 5, returnKeyLabels: { default: "Enter" } }],
+      invalidExamples: [{ json: { bundleId: "org.example.fo" }, error: "Unknown member: bundle ids are the developer's." }],
+      spec: ["SPEC.md §16.8", "targets/ios.md §1"],
+    }),
+    chromeos: TargetsChromeos.optional().meta({
+      doc: "ChromeOS: one Manifest V3 input-method extension, built from the hardware layers by DOM `code`. Every member overrides one default rule of `targets/chromeos.md`; each default used is reported as `chromeosDefault.<rule>`.",
+      examples: [{ name: "Faroese (example)", engineId: "fo-example", version: "1.0", language: "fo" }],
+      invalidExamples: [{ json: { version: "1.0.0.0.1" }, error: "A version has one to four parts." }],
+      spec: ["SPEC.md §16.9", "targets/chromeos.md §1"],
+    }),
+    keyman: TargetsKeyman.optional().meta({
+      doc: "Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build writes. Every member overrides one default rule of `targets/keyman.md`; each default used is reported as `keymanDefault.<rule>`.",
+      examples: [{ keyboardId: "fo_example", name: "Faroese (example)", version: "1.0.0", languages: ["fo"], route: "ldml" }],
+      invalidExamples: [{ json: { keyboardId: "fo-example" }, error: "A keyboard id has only lower-case letters, digits and underscores." }],
+      spec: ["SPEC.md §16.10", "targets/keyman.md §1"],
+    }),
   })
-  .meta({ id: "Targets", description: "Per-target choices (SPEC §16)." });
+  .meta({
+    id: "Targets",
+    description:
+      "Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules.",
+    doc: "One member per build target (`windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`) and per conversion format with choices of its own (`klc`, `cldr`). Every property of a target is optional: where it is silent the target's default rules apply, and each use of a default rule is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`) so that a build no longer depends on the rules. A target's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).",
+    examples: [
+      { windows: { registration: { langId: "0438" } } },
+      { windows: { dllName: "kbldoc", registration: { langId: "0438" } }, klc: { versionLine: "1.0" }, cldr: { conformsTo: 45 } },
+    ],
+    invalidExamples: [
+      { json: { notATarget: {} }, error: "Unknown target: the members are the targets and formats of SPEC §16." },
+      { json: { Windows: { registration: { langId: "0438" } } }, error: "Target names are lower case." },
+    ],
+    spec: ["SPEC.md §16", "SPEC.md §17.2"],
+  });
 
 /** The 0.4 schema. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
 export const KblFile04 = z
