@@ -17,7 +17,11 @@
 //  7. every testdata/schema/V/valid/*.kbl.json is accepted and every testdata/schema/V/invalid/*.kbl.json is
 //     rejected, by the zod schema and by the JSON Schema of V alike;
 //  8. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6, and every
-//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them (SPEC §19 item 1).
+//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them (SPEC §19 item 1);
+//  9. the documentation keys of src/schema.ts (tools/schema-json.ts `docKeys`) are absent from the published schema;
+//     every `examples` value is accepted, and every `invalidExamples` value rejected, both by the zod schema of its
+//     node and by the published JSON Schema at that node's pointer; every `spec` reference names an existing
+//     section; every `since` is a version of src/schema.ts.
 //
 // Check 6 also covers the touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
 // The SPEC §19 rules are checked here, not in the schema: they relate parts of a file to each other.
@@ -25,6 +29,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import * as z from "zod";
+import { annotated, docKeys, schemaNodes } from "../schema-json.ts";
 import { schemaId, schemaPath, schemas, versions, type Version } from "../../src/schema.ts";
 
 /** SHA-256 of the frozen schema files as published. A version gets its pin when it is released (RELEASES.md); change
@@ -605,8 +610,50 @@ for (const [kind, files] of Object.entries({
   }
 }
 
+// 9. documentation keys and their examples
+let nExamples = 0;
+/** "SPEC.md §9.4", "targets/windows.md §1", "coverage/kmn.md §3": a numbered heading of that file. */
+const specRefOK = (ref: string) => {
+  const m = /^(SPEC\.md|targets\/[a-z0-9-]+\.md|coverage\/[a-z0-9-]+\.md) §([0-9]+(?:\.[0-9]+)*)$/.exec(ref);
+  if (!m || !existsSync(m[1])) return false;
+  const num = m[2].replaceAll(".", "\\.");
+  return new RegExp(`^#{2,4} ${num}(?:\\. | )`, "m").test(read(m[1]));
+};
+const pointerRef = (v: Version, pointer: string) =>
+  `${schemaId(v)}#${pointer.split("/").map(encodeURIComponent).join("/")}`;
+for (const v of versions) {
+  for (const { pointer, json } of schemaNodes(jsonSchemas[v])) {
+    for (const k of docKeys) if (has(json, k)) errf(`${schemaPath(v)}#${pointer}: documentation key ${k} in the published schema`);
+  }
+  for (const { pointer, json, zod } of annotated(v).nodes) {
+    const where = `${schemaPath(v)}#${pointer}`;
+    const cases = [
+      ...arr(json.examples).map((ex) => ({ ex, want: true, note: "" })),
+      ...arr(json.invalidExamples).map((it) => ({ ex: obj(it).json, want: false, note: str(obj(it).error) })),
+    ];
+    if (has(json, "examples") && !Array.isArray(json.examples)) errf(`${where}: examples is not an array`);
+    for (const it of arr(json.invalidExamples)) {
+      if (!has(obj(it), "json") || str(obj(it).error) === "") errf(`${where}: an invalidExamples entry needs json and error`);
+    }
+    if (cases.length > 0 && zod === undefined) errf(`${where}: examples on a node that no zod schema made`);
+    if (cases.length > 0) {
+      const atPointer = ajv.getSchema(pointerRef(v, pointer)) ?? ajv.compile({ $ref: pointerRef(v, pointer) });
+      for (const { ex, want, note } of cases) {
+        nExamples++;
+        const json1 = atPointer(ex) === true;
+        const zod1 = zod?.safeParse(ex).success;
+        const what = `${want ? "example" : "invalid example"} ${JSON.stringify(ex)}${note ? ` (${note})` : ""}`;
+        if (json1 !== want) errf(`${where}: ${what} is ${json1 ? "accepted" : "rejected"} by the JSON Schema`);
+        if (zod1 !== want) errf(`${where}: ${what} is ${zod1 ? "accepted" : "rejected"} by zod`);
+      }
+    }
+    for (const ref of arr(json.spec)) if (!specRefOK(str(ref))) errf(`${where}: spec reference ${JSON.stringify(ref)} names no section`);
+    if (has(json, "since") && !versions.some((w) => w === json.since)) errf(`${where}: since ${JSON.stringify(json.since)} is not a version`);
+  }
+}
+
 for (const e of errs) console.log("ERROR", e);
 console.log(
-  `${versions.length} schema versions, ${examples.length} example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRefs} reference case(s), ${errs.length} error(s)`,
+  `${versions.length} schema versions, ${examples.length} example(s), ${nExamples} field example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRefs} reference case(s), ${errs.length} error(s)`,
 );
 if (errs.length > 0) process.exit(1);

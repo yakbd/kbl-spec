@@ -53,6 +53,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The checker reads those tables and headings by their text shape: reformatting a loss-kind row of SPEC §17.3 or
   the `## 1. Rule index` heading breaks `npm test` (formats in `tools/AGENTS.md`).
 - Added a schema property -> mention its name in `SPEC.md` (checked) and give it a description (checked).
+- Documenting a field -> the documentation keys `doc`, `examples`, `invalidExamples`, `spec`, `since` in its `.meta()`
+  (`src/AGENTS.md`); they are not part of the published schema, and every example is validated by `npm test`.
 - Changed the shape of the format (schema, `targets.*`, loss kinds, default rules) -> add a line to the
   changelog at the end of `STATUS.md` naming the commit; the tool repository follows that changelog.
 - New example in `examples/` -> it must pass zod, the JSON Schema and the checker's §19 subset; list it in `STATUS.md`.

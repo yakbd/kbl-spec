@@ -13,6 +13,25 @@
 
 import * as z from "zod";
 
+// Documentation metadata (src/AGENTS.md "Documentation keys"). `description` is part of the published schema; the
+// keys below are not (tools/schema-json.ts leaves them out), so they can be improved after a version is released.
+declare module "zod" {
+  interface GlobalMeta {
+    /** Markdown: what the field means, its default, how it interacts with others, the SPEC §19 rules about it. */
+    doc?: string;
+    /** Values valid at this position (a whole value of this schema, never a fragment). Checked by zod and ajv. */
+    examples?: unknown[];
+    /** Values a writer might try that this schema rejects, each with the rule it breaks. Checked as rejected. */
+    invalidExamples?: { json: unknown; error: string }[];
+    /** Sections that define the field: "SPEC.md §8", "targets/windows.md §1". Checked to exist. */
+    spec?: string[];
+    /** The format version that added the field; absent means 0.4. */
+    since?: string;
+    /** The field is still accepted but should not be written; kept in the published schema (JSON Schema keyword). */
+    deprecated?: boolean;
+  }
+}
+
 /** True when no two items are equal (JSON Schema `uniqueItems`; the items here are strings). */
 const allDifferent = (items: readonly unknown[]) => new Set(items.map((i) => JSON.stringify(i))).size === items.length;
 
@@ -105,6 +124,9 @@ export const PositionId = z
   .meta({
     id: "PositionId",
     description: "A position id (SPEC §2.5, §6.1); W3C UI Events code values are recommended.",
+    examples: ["KeyA", "IntlBackslash", "Numpad7"],
+    invalidExamples: [{ json: "1Key", error: "a position id starts with a letter" }],
+    spec: ["SPEC.md §2.5", "SPEC.md §6.1"],
   });
 
 /** A modifier component; not a $defs entry because the old schema inlined it. */
@@ -664,6 +686,9 @@ const Metadata =
     .strictObject({
       id: z.string().min(1).meta({
         description: "BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale.",
+        examples: ["fr-t-k0-azerty", "pt-t-k0-abnt2"],
+        invalidExamples: [{ json: "", error: "the id is not empty" }],
+        spec: ["SPEC.md §4"],
       }),
       locales: z
         .array(z.string().min(1).meta({ description: "A BCP 47 tag." }))
@@ -805,7 +830,15 @@ const KeysEntry =
         .number()
         .min(0.01)
         .max(100)
-        .meta({ description: "Width in key units, default 1 (CLDR key/@width)." })
+        .meta({
+          description: "Width in key units, default 1 (CLDR key/@width).",
+          examples: [1.5, 0.5],
+          invalidExamples: [
+            { json: 0, error: "the width is at least 0.01" },
+            { json: 101, error: "the width is at most 100" },
+          ],
+          spec: ["SPEC.md §8", "SPEC.md §9.4"],
+        })
         .optional(),
       stretch: z.literal(true).meta({ description: "May be stretched in a touch row (CLDR key/@stretch)." }).optional(),
       layerId: Id.meta({ description: "Switches the touch layout to this layer (CLDR key/@layerId)." }).optional(),
@@ -831,6 +864,12 @@ const KeysEntry =
     .meta({
       id: "Key",
       description: "A CLDR key: an output with gestures (SPEC §8).",
+      examples: [{ output: "a", longPressKeyIds: ["a-acute"] }, { function: "shift", layerId: "shift" }],
+      invalidExamples: [
+        { json: { output: "a", deadKey: "acute" }, error: "a key has output or deadKey, not both" },
+        { json: { width: 2 }, error: "a key needs output, deadKey, gap, layerId or function" },
+      ],
+      spec: ["SPEC.md §8"],
       anyOf: [
         { required: ["output"] },
         { required: ["deadKey"] },
@@ -2147,7 +2186,13 @@ const Targets = z
 export const KblFile04 = z
   .strictObject({
     $schema: z.string().meta({ description: "Schema URL; informative." }).optional(),
-    kbl: z.literal("0.4").meta({ description: "Format version." }),
+    kbl: z.literal("0.4").meta({
+      description: "Format version.",
+      doc: 'The format version of the file, `"0.4"`. A reader rejects a file whose version it does not implement. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.',
+      examples: ["0.4"],
+      invalidExamples: [{ json: "0.3", error: "0.4 reads only 0.4 files" }],
+      spec: ["SPEC.md §1.1"],
+    }),
     metadata: Metadata,
     settings: Settings.optional(),
     positions: Positions.optional(),
