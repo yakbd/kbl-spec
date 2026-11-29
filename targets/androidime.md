@@ -1,9 +1,10 @@
 # Target `androidime`: default rules and pinning (0.3 draft, normative)
 
-How a `.kbl.json` file becomes an Android on-screen keyboard: one input-method APK for this one layout (SPEC §16.7),
-when `targets.androidime` is silent. The build compiles the layout into a touch runtime file
-(`targets/touch-runtime.md`) and repackages a prebuilt YAKBD runtime APK around it: the file as an asset, the package
-name and app label from this page's rules, signed with the builder's own key. This target has no position table:
+How a `.kbl.json` file becomes an Android on-screen keyboard: the sources of one input method for this one layout
+(SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout into a touch runtime file
+(`targets/touch-runtime.md`) and writes it, with the Kotlin sources of the YAKBD input method that the tool carries,
+into a folder that a developer builds into their own app (D277): the app, its application id, name, version and
+signing are the developer's, never the file's. This target has no position table:
 touch keys are KeyIds; its physical-key mode uses the table of `android` (SPEC §16, D151). Android facts are cited
 as **[AOSP]** (Android's public developer documentation and AOSP source, recorded in `CLEAN-ROOM.md`, "Android") or
 **unmeasured** (this specification's choice, the Android behaviour behind it not yet measured; §8).
@@ -15,8 +16,8 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
 2. **Every rule can be overridden** by the field named in its row; the field always wins.
 3. **Every use of a rule is reported** as `androidimeDefault.<rule>` (SPEC §17.1) with what it decided in
    `detail.value`; policy `accept` by default, `"androidimeDefault.*": "error"` makes a file fully explicit.
-4. **One layout, one APK** (D150): every build takes one `.kbl.json` file and writes one APK holding one input method
-   with one subtype. Two layouts give two APKs with two package names, installable side by side.
+4. **One layout, one keyboard** (D150): every build takes one `.kbl.json` file and writes the sources of one input
+   method with one subtype. Two layouts give two folders with two package names, which one app can carry side by side.
 5. What the touch model says (SPEC §9.4, §14.4) is compiled as the touch runtime file can say it; the rest is a loss
    of a kind of SPEC §17.3.
 
@@ -25,10 +26,7 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
 | rule | decides | overridden by | § |
 |---|---|---|---|
 | `packageName` | `org.yakbd.keyboard.` + package slug of `metadata.id` + `.ime` | `packageName` | 5 |
-| `appName` | `metadata.name` | `appName` | 5 |
 | `language` | the language subtag of `metadata.id` | `language` | 5 |
-| `versionCode` | from the leading `a.b.c` digits of `metadata.version`: a × 10000 + b × 100 + c (b and c at most 99); 1 if that gives 0 or there are none | `versionCode` | 5 |
-| `versionName` | `metadata.version`, cut to 64 characters; `1.0` if there is none | `versionName` | 5 |
 | `touchFromHardware` | a file without touch layer sets gets one, derived from its hardware layers (§2.2) | `touch` in the file | 2 |
 | `systemRow` | the bottom row of a set with `systemRow`: `layerSwitch`, `nextKeyboard`, `space`, `enter` (§2.1) | `systemRow` | 2 |
 | `returnKeyLabels` | `default` ⏎ (U+23CE), `go` Go, `search` Search, `send` Send, `next` Next, `done` Done, `previous` Previous | `returnKeyLabels` (per action) | 2 |
@@ -38,18 +36,13 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
 
 **Package slug** (rule `packageName`): `metadata.id` in lower case, every run of characters outside `a`–`z`, `0`–`9`
 replaced by one `_`, leading and trailing `_` removed, `layout` if nothing is left, and `l` put in front when it
-starts with a digit: `fo-t-k0-windows` → `org.yakbd.keyboard.fo_t_k0_windows.ime`. An Android application id has at
-least two segments, each starting with a letter, of the characters `a`–`z`, `A`–`Z`, `0`–`9` and `_` **[AOSP]**
-(developer.android.com/build/configure-app-module); a hyphen is not allowed, so
-the slug of `targets/macos.md` does not fit. The suffix `.ime` keeps the APK apart from the physical-keyboard APK of
-the same layout (`targets/android.md`), so both install side by side.
-
-**Who owns a package name.** Android identifies an app by its package name and signing key. Under Android's developer
-verification, a package name belongs to the verified developer who registers it with its key's fingerprint first
-(**unmeasured** here; developer.android.com/developer-verification). An organisation that publishes keyboards sets its own
-reverse-DNS `packageName` and registers it; the default `org.yakbd.keyboard.` names are for one's own builds and
-tests. The build report names the package name and the SHA-256 fingerprint of the signing certificate, the two
-values a builder registers.
+starts with a digit, and `_` put after it when it is a Java or Kotlin keyword (`is` → `is_`): `fo-t-k0-windows` →
+`org.yakbd.keyboard.fo_t_k0_windows.ime`. The package name is the Kotlin package of the sources: segments of
+`a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a `packageName` with
+such a segment is refused, `androidime.settingNotCompiled`); a hyphen is not allowed, so the slug of
+`targets/macos.md` does not fit. The package also names the input method's resources and asset (§5), so one app can
+hold several keyboards; the suffix `.ime` keeps it apart from the receiver package of the same layout's
+physical-keyboard build (`targets/android.md`), so one app can hold both.
 
 ## 2. Touch layout
 
@@ -102,7 +95,7 @@ layer, the digits always in the first row.
 
 ## 3. Physical keys
 
-With `physicalKeys` (default: when the file has hardware layers), the APK also types the hardware layers when a
+With `physicalKeys` (default: when the file has hardware layers), the keyboard also types the hardware layers when a
 physical keyboard is used while this input method is active: the runtime receives the key events before the
 application and types what the file's layers say, as the touch runtime file's `hardware` map gives it
 (`targets/touch-runtime.md` §6). This lifts the limits of a `.kcm` (strings, every dead key, characters outside the
@@ -130,28 +123,30 @@ literal rules, and `reorders`, report `androidime.transformNotCompiled`; markers
 
 ## 5. Files and installation
 
-- **Input:** one `.kbl.json` file and a runtime APK (`-runtime runtime.apk`) whose manifest
-  (`assets/yakbd/runtime.json`, `targets/touch-runtime.md` §7) lists the touch runtime version the build writes.
-- **Output:** one APK: the runtime with the touch runtime file as `assets/yakbd/layout.json`, the package name
-  `packageName` (also in names derived from it, such as permissions and provider authorities), the label `appName`,
-  `versionCode` and `versionName`, signed (APK signature schemes v2 and v3) with the builder's key (`-key`), or with a
-  generated test key and a warning. The input method's one subtype has the locale `language`: the runtime declares
-  it in its input-method declaration (`method.xml`, locale `und`) and the build rewrites its `languageTag` and
-  `imeSubtypeLocale`; the runtime does not register subtypes when it starts
-  (`InputMethodManager.setAdditionalInputMethodSubtypes`, deprecated since API 29 **[AOSP]**). Measured: that
-  subtype, with the language the build wrote, is the current subtype (§8). No network permission, no data collection.
-- **Install**: `adb install` (measured, §8; two APKs of different layouts install side by side); or the file
-  opened on the device, with installs from unknown sources allowed (**unmeasured**). Under developer verification, installs through `adb` stay possible; other installs on certified
-  devices need a package name registered with the key's fingerprint, by an organisation (Android Developer Console)
-  or an end user (a free limited-distribution account, or the device's advanced flow) (**unmeasured** here).
+- **Input:** one `.kbl.json` file. The input method's sources are part of the tool (D277).
+- **Output:** a folder `<name>-androidime/` for the developer's app module:
+  - `src/main/kotlin/<package>/`: the service `<package>.YakbdIme` (an `InputMethodService`), its keyboard view and
+    the engine (`<package>.engine`), Kotlin with the Android framework and the Kotlin standard library only;
+  - `src/main/res/xml/yakbd_<package with _ for .>.xml`: the input-method declaration with its one subtype, whose
+    locale is `language` (`languageTag` and `imeSubtypeLocale`);
+  - `src/main/assets/yakbd/<package>.json`: the touch runtime file;
+  - `service.xml`: the `<service>` element the developer pastes into `<application>` of their manifest
+    (`android.permission.BIND_INPUT_METHOD`, the intent filter `android.view.InputMethod`, the meta-data
+    `android.view.im` naming the declaration) **[AOSP]**;
+  - `README.md`: those steps. The sources need Kotlin and minSdk 35 in the app module.
+  The input method asks for no permission: no network, no data collection. The `<service>` has no label of its own, so the
+  system settings name the input method by the app's label (**unmeasured**); the app's application id, name,
+  version and signing are the developer's.
+- **Install**: the developer's app, built and installed as they choose; the measured runs of §8 used `adb install`.
 - **Enable and select**: Settings → System → Keyboard → On-screen keyboard, switch it on, then choose
-  it with the keyboard switch key or the system's keyboard picker; headless: `adb shell ime enable <package>/<service>`
-  and `adb shell ime set <package>/<service>` (the headless commands measured, §8; the Settings path **unmeasured**).
+  it with the keyboard switch key or the system's keyboard picker; headless: `adb shell ime enable
+  <applicationId>/<package>.YakbdIme` and `adb shell ime set …` (the headless commands measured, §8; the Settings path
+  **unmeasured**).
 
 ## 6. Pinning
 
 `yakbd pin -target androidime` writes into `targets.androidime` the value of every rule that has a field:
-`packageName`, `appName`, `language`, `versionCode`, `versionName`, `systemRow`, `returnKeyLabels`, `popupColumns`,
+`packageName`, `language`, `systemRow`, `returnKeyLabels`, `popupColumns`,
 `physicalKeys`; the `keyCode` rule pins into `targets.android.keys`; rule `touchFromHardware` pins by writing the
 derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`,
 `hw.backspace`; §2.2).
@@ -164,9 +159,10 @@ flick paths of more than one direction (`androidime.flickPathDropped`); `tests` 
 
 ## 8. Measured and unmeasured (informative)
 
-Measured with layouts built by `yakbd compile -target androidime` around the YAKBD input-method runtime, on emulator
-images of API 35 and 36 (GitHub Linux runners, emulator runs 46177742516, 46178904953 and 46180043063 of
-2026-11-28; the last passed all eight cases on both levels):
+Measured with layouts built by `yakbd compile -target androidime` around the YAKBD input-method runtime, when the
+build still wrote an APK (the same Kotlin sources, now written as a folder, D277), on emulator images of API 35
+and 36 (GitHub Linux runners, emulator runs 46177742516, 46178904953 and 46180043063 of 2026-11-28; the last
+passed all eight cases on both levels):
 
 - three APKs with different package names (a file's own `packageName` and the default
   `org.yakbd.keyboard.<slug>.ime`) install side by side with `adb install` and are listed as input methods;
@@ -197,6 +193,7 @@ install side by side; long press types the held default and a choice reached by 
 builds of the 0.3 example, of a kbdgen bundle (giellalt `fao`) and of a Keyman package source (`basic_kbdfr.kps`,
 converted first) type their expected text; with several input methods enabled the runtime shows its next-keyboard key.
 
-Not yet measured: the next-keyboard key hidden when `shouldOfferSwitchingToNextInputMethod` is false (the
-emulator runs always had several input methods enabled); the Settings path to enable a keyboard; installs by
-opening the file and under developer verification; real devices; API 34.
+Not yet measured: the folder built into a host app on an emulator (the check of `tools/androidime-check` in
+`yakbd/yakbd-cli`, run once per release); the next-keyboard key hidden when
+`shouldOfferSwitchingToNextInputMethod` is false (the emulator runs always had several input methods enabled); the
+Settings path to enable a keyboard; real devices; API 34.

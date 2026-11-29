@@ -36,10 +36,7 @@
   "targets": {
     "androidime": {
       "packageName": "org.example.keyboard.fo_case.ime",
-      "appName": "Føroyskt",
       "language": "fo-FO",
-      "versionCode": 2100000000,
-      "versionName": "1.2.3-beta",
       "physicalKeys": false,
       "returnKeyLabels": {
         "default": "↵",
@@ -68,11 +65,7 @@
       }
     },
     "ios": {
-      "appName": "Føroyskt",
-      "bundleId": "org.example.keyboard.fo-case",
-      "extensionBundleId": "org.example.keyboard.fo-case.extension",
       "language": "fo",
-      "bundleVersion": "1.2.3",
       "returnKeyLabels": {
         "default": "↵",
         "emergencyCall": "SOS",

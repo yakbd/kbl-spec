@@ -1,11 +1,11 @@
 # The touch runtime file (`touchRuntime` 1; 0.3 draft, normative)
 
 `yakbd compile -target androidime` and `yakbd compile -target ios` compile one `.kbl.json` file into one **touch
-runtime file** and embed it in the app they build: an input-method APK (`targets/androidime.md`) or an Xcode project
-with one keyboard extension (`targets/ios.md`). The on-screen keyboard runtimes of YAKBD read it. The file is an
-internal contract between the compiler and a runtime of a pinned version: users never write or carry it, and it is
-not a `.kbl.json` file. Its schema is `schema/touch-runtime/1/touch-runtime.schema.json` (source
-`src/touch-runtime.ts`); the runtime manifest of §7 has `schema/touch-runtime/runtime-manifest.schema.json`. This
+runtime file** and write it with the keyboard's sources, for a developer's own app: an Android input method
+(`targets/androidime.md`) or an iOS keyboard extension (`targets/ios.md`). The on-screen keyboard runtimes of YAKBD,
+whose sources the tool carries and writes next to it (D277), read it. The file is an internal contract between the
+compiler and the runtime sources of the same tool version: users never write it, and it is not a `.kbl.json` file.
+Its schema is `schema/touch-runtime/1/touch-runtime.schema.json` (source `src/touch-runtime.ts`). This
 document is the normative text; where it and the schemas accept different files, this document wins.
 
 The split (D200): **the compiler resolves, the runtime runs.** Everything that can be decided from the layout file is
@@ -209,19 +209,14 @@ or `altL` on, the `["other"]` layer does not apply. A position's key code is the
 becomes an Input as §3.1 says for keys (`{"key": id}` as that key's input; the backspace text U+0008 as action
 `backspace`; CodeUnits as text when they are well-formed UTF-16, otherwise `androidime.outputUnencodable`).
 
-## 7. Runtime manifest and file places
+## 7. File places
 
-Every runtime carries a manifest `{ touchRuntime, target, version, layoutPath }` (schema
-`schema/touch-runtime/runtime-manifest.schema.json`): the touch runtime versions it reads, its target, its own
-version, and where the compiler puts the touch runtime file.
+The runtime sources and the touch runtime file come from the same tool, so no manifest pairs them (D277).
 
-| runtime | manifest | touch runtime file |
-|---|---|---|
-| Android input-method APK (`-runtime runtime.apk`) | asset `assets/yakbd/runtime.json` | asset at `layoutPath`, `assets/yakbd/layout.json` |
-| iOS runtime source folder (`-runtime <dir>`) | `yakbd-runtime.json` at the folder's root | `layoutPath`, inside the folder `Keyboard/` (D268), a resource of the keyboard extension |
-
-The compiler reads the manifest first and stops with an error when the runtime's `target` is not the build's or its
-`touchRuntime` list lacks the version it writes. The build report names the runtime's `version`.
+| target | touch runtime file |
+|---|---|
+| `androidime` | the asset `src/main/assets/yakbd/<package>.json` of the folder, read by the input method of that package |
+| `ios` | `Keyboard/layout.json`, inside the folder `Keyboard/` (D268), a resource of the keyboard extension |
 
 ## 8. Reference rules
 

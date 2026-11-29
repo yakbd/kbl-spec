@@ -434,8 +434,6 @@ const lossKindsAndroid = [
   "androidDefault.layoutName",
   "androidDefault.packageName",
   "androidDefault.scanCode",
-  "androidDefault.versionCode",
-  "androidDefault.versionName",
 ] as const;
 
 /** 0.3: the Android on-screen keyboard target (targets/androidime.md). Owner: the touch-target work. */
@@ -452,7 +450,6 @@ const lossKindsAndroidime = [
   "androidime.tooManyMarkers",
   "androidime.transformNotCompiled",
   "androidimeDefault.*",
-  "androidimeDefault.appName",
   "androidimeDefault.keyCode",
   "androidimeDefault.language",
   "androidimeDefault.packageName",
@@ -461,14 +458,11 @@ const lossKindsAndroidime = [
   "androidimeDefault.returnKeyLabels",
   "androidimeDefault.systemRow",
   "androidimeDefault.touchFromHardware",
-  "androidimeDefault.versionCode",
-  "androidimeDefault.versionName",
 ] as const;
 
 /** 0.3: the iOS on-screen keyboard target (targets/ios.md). Owner: the touch-target work. */
 const lossKindsIos = [
   "ios.*",
-  "ios.extensionBundleIdNotPrefixed",
   "ios.flickPathDropped",
   "ios.functionNotSupported",
   "ios.hardwareDropped",
@@ -478,10 +472,6 @@ const lossKindsIos = [
   "ios.tooManyMarkers",
   "ios.transformNotCompiled",
   "iosDefault.*",
-  "iosDefault.appName",
-  "iosDefault.bundleId",
-  "iosDefault.bundleVersion",
-  "iosDefault.extensionBundleId",
   "iosDefault.language",
   "iosDefault.nextKeyboardKey",
   "iosDefault.popupColumns",
@@ -1862,7 +1852,7 @@ const targetsXkb = (OnLoss: OnLossSchema) =>
 // work on that target adds its fields here (SPEC §16.6–§16.10, its targets/<name>.md) and nowhere else. The touch
 // model they read (SPEC §8, §9.4, §14.4) is shared and edited only by the spec core.
 
-/** 0.3: Android physical keyboards, a `.kcm` key character map in a code-free APK (SPEC §16.6). */
+/** 0.3: Android physical keyboards, a `.kcm` key character map and its resources for the developer's app (SPEC §16.6). */
 const targetsAndroid = (OnLoss: OnLossSchema) =>
   z
     .strictObject({
@@ -1870,10 +1860,10 @@ const targetsAndroid = (OnLoss: OnLossSchema) =>
         .string()
         .regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/u)
         .max(255)
-        .meta({ description: "The APK's package name, the application id a builder registers (rule packageName)." })
+        .meta({ description: "The Java package of the layout's receiver class (rule packageName)." })
         .optional(),
       label: Text.meta({
-        description: "The layout's name in the physical-keyboard settings, also the app's label (rule label).",
+        description: "The layout's name in the physical-keyboard settings (rule label).",
       }).optional(),
       layoutName: z
         .string()
@@ -1888,17 +1878,6 @@ const targetsAndroid = (OnLoss: OnLossSchema) =>
       keyboardLayoutType: z
         .enum(["qwerty", "qwertz", "azerty", "dvorak", "colemak", "workman", "turkish_q", "turkish_f", "extended"])
         .meta({ description: "android:keyboardLayoutType (no default: not written)." })
-        .optional(),
-      versionCode: z
-        .int()
-        .min(1)
-        .max(2100000000)
-        .meta({ description: "android:versionCode; a newer build of the same package needs a higher one (rule versionCode)." })
-        .optional(),
-      versionName: z
-        .string()
-        .regex(/^[^\x00-\x1f\x7f]{1,64}$/u)
-        .meta({ description: "android:versionName, shown to users (rule versionName)." })
         .optional(),
       keys: z
         .record(
@@ -1970,7 +1949,7 @@ const returnKeyLabels = (actions: readonly [string, ...string[]], what: string) 
     .partialRecord(z.enum(actions).meta({ description: `${what} of the text field.` }), Text)
     .meta({ description: "The Return key's label per action of the text field (rule returnKeyLabels)." });
 
-/** 0.3: an Android on-screen keyboard, one input-method APK for this layout (SPEC §16.7). */
+/** 0.3: an Android on-screen keyboard, the sources of one input method for this layout (SPEC §16.7). */
 const targetsAndroidime = (OnLoss: OnLossSchema) =>
   z
     .strictObject({
@@ -1978,25 +1957,11 @@ const targetsAndroidime = (OnLoss: OnLossSchema) =>
         .string()
         .regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/u)
         .max(255)
-        .meta({ description: "The APK's package name, the application id a builder registers (rule packageName)." })
+        .meta({ description: "The Kotlin package of the input method's sources (rule packageName)." })
         .optional(),
-      appName: Text.meta({
-        description: "The app label and the input method's name in the system settings (rule appName).",
-      }).optional(),
       language: TouchLanguage.meta({
         description: "The language of the input method's one subtype, a BCP 47 tag (rule language).",
       }).optional(),
-      versionCode: z
-        .int()
-        .min(1)
-        .max(2100000000)
-        .meta({ description: "android:versionCode; a newer build of the same package needs a higher one (rule versionCode)." })
-        .optional(),
-      versionName: z
-        .string()
-        .regex(/^[^\x00-\x1f\x7f]{1,64}$/u)
-        .meta({ description: "android:versionName, shown to users (rule versionName)." })
-        .optional(),
       physicalKeys: z
         .boolean()
         .meta({
@@ -2016,28 +1981,13 @@ const targetsAndroidime = (OnLoss: OnLossSchema) =>
     })
     .meta({ description: "Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md)." });
 
-/** 0.3: an iOS bundle identifier. */
-const IosBundleId = z.string().regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/u).max(155);
-
-/** 0.3: an iOS on-screen keyboard, one app with one keyboard extension for this layout (SPEC §16.8). */
+/** 0.3: an iOS on-screen keyboard, the sources of one keyboard extension for this layout (SPEC §16.8). */
 const targetsIos = (OnLoss: OnLossSchema) =>
   z
     .strictObject({
-      appName: Text.meta({
-        description: "CFBundleDisplayName of the app and of the keyboard extension, the keyboard's name in Settings (rule appName).",
-      }).optional(),
-      bundleId: IosBundleId.meta({ description: "The app's CFBundleIdentifier (rule bundleId)." }).optional(),
-      extensionBundleId: IosBundleId.meta({
-        description: "The keyboard extension's CFBundleIdentifier; begins with bundleId and a dot (rule extensionBundleId).",
-      }).optional(),
       language: TouchLanguage.meta({
         description: "PrimaryLanguage of the keyboard extension, a BCP 47 tag (rule language).",
       }).optional(),
-      bundleVersion: z
-        .string()
-        .regex(/^[0-9]{1,9}(\.[0-9]{1,9}){0,2}$/u)
-        .meta({ description: "CFBundleShortVersionString and CFBundleVersion of app and extension (rule bundleVersion)." })
-        .optional(),
       returnKeyLabels: returnKeyLabels(
         ["default", "go", "google", "join", "next", "route", "search", "send", "yahoo", "done", "emergencyCall", "continue"],
         "An iOS return key type (UIReturnKeyType)",

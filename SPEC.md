@@ -609,7 +609,7 @@ Every build target follows the same pattern (D16, D109): a document `targets/<ta
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
 family `<target>`, a coverage page that gives every element of the native format a home (`coverage/<target>.md`, or named after
 the native format where it has a name of its own: `coverage/kcm.md` for `android`), and a position table. A
-target without a native file format (`androidime`, `ios`: the build writes an app that reads the touch model)
+target without a native file format (`androidime`, `ios`: the build writes the sources of a keyboard that reads the touch model)
 has no coverage page of its own, and a touch-only target has no position table (below).
 
 **Position tables** (D109). Position names (§6.1) are the format's one way to name a physical key. A target whose
@@ -748,34 +748,29 @@ rules are few and mechanical, every one can be overridden by the field it names,
 
 ### 16.6 `targets.android` (0.3)
 
-Android physical keyboards: a `.kcm` key character map in an APK without code, which the system lists under its physical-keyboard settings (`targets/android.md`, `coverage/kcm.md`). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
-names, and every use is reported as `androidDefault.<rule>`. One file builds one APK with one layout (D150).
+Android physical keyboards: a `.kcm` key character map and the resources that offer it, for a developer to build into their own app, whose layout the system lists under its physical-keyboard settings (`targets/android.md`, `coverage/kcm.md`). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+names, and every use is reported as `androidDefault.<rule>`. One file builds one layout (D150); the app, its name, version and signing are the developer's (D277).
 
 | property | type | meaning (default rule in `targets/android.md`) |
 |---|---|---|
-| `packageName` | Android package name, as `targets.androidime.packageName` | the APK's package name, what a builder registers for developer verification (rule `packageName`) |
-| `label` | Text | the layout's name in the physical-keyboard settings and the app's label (rule `label`) |
+| `packageName` | Android package name, as `targets.androidime.packageName` | the Java package of the layout's receiver class (part of the layout's descriptor; rule `packageName`) |
+| `label` | Text | the layout's name in the physical-keyboard settings (rule `label`) |
 | `layoutName` | string `^[a-z][a-z0-9_]{0,99}$` | the keyboard layout's `android:name` (part of its descriptor `<package>/<receiver>/<layoutName>`) and the resource `res/raw/<layoutName>.kcm` (rule `layoutName`) |
 | `keyboardLocale` | array of BCP 47 tags, at least one | `android:keyboardLocale`: the languages the layout is for; the system offers and may choose the layout by them (rule `keyboardLocale`) |
 | `keyboardLayoutType` | `qwerty`, `qwertz`, `azerty`, `dvorak`, `colemak`, `workman`, `turkish_q`, `turkish_f`, `extended` | `android:keyboardLayoutType`; no default (not written) |
-| `versionCode` | integer 1–2100000000 | `android:versionCode`; an update of an installed build needs a higher one (rule `versionCode`) |
-| `versionName` | string, 1–64 characters, no control character | `android:versionName` (rule `versionName`) |
 | `keys` | object PositionId → `{ "keyCode"?: string, "scanCode"?: integer 0–1023 }` | per position: the Android key code, a `KEYCODE_` name of `KeyEvent` (rule `keyCode`), and the Linux input scan code of the key (rule `scanCode`); together they decide the `map key` lines (`targets/android.md` §2) |
 | `deadKeys` | object DeadKeyId → `{ "accent"?: string }` | the combining character Android composes the dead key with, one of `targets/android.md` §4 (rule `deadKeyAccent`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ### 16.7 `targets.androidime` (0.3)
 
-An Android on-screen keyboard: one input-method APK for this one layout, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout into a touch runtime file (`targets/touch-runtime.md`) and puts it into a prebuilt runtime APK. As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+An Android on-screen keyboard: the sources of one input method for this one layout, for a developer to build into their own app, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout into a touch runtime file (`targets/touch-runtime.md`) and writes it with the input method's Kotlin sources, which the tool carries (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `androidimeDefault.<rule>`. It has no position table (§16).
 
 | property | type | meaning (default rule in `targets/androidime.md`) |
 |---|---|---|
-| `packageName` | Android package name: two or more segments `[A-Za-z][A-Za-z0-9_]*` joined by `.`, at most 255 characters | the APK's package name, which identifies the app on a device and is what a builder registers for developer verification (rule `packageName`) |
-| `appName` | Text | the app's label and the input method's name in the system settings (rule `appName`) |
+| `packageName` | Android package name: two or more segments `[A-Za-z][A-Za-z0-9_]*` joined by `.`, at most 255 characters | the Kotlin package of the input method's sources, so one app can hold several keyboards; no segment may be a Java or Kotlin keyword (rule `packageName`) |
 | `language` | BCP 47 tag | the language of the input method's one subtype (rule `language`) |
-| `versionCode` | integer 1–2100000000 | `android:versionCode`; an update of an installed build needs a higher one (rule `versionCode`) |
-| `versionName` | string, 1–64 characters, no control character | `android:versionName` (rule `versionName`) |
 | `physicalKeys` | boolean | `true`: while this input method is active, a physical keyboard types the hardware layers (`targets/androidime.md` §3; rule `physicalKeys`) |
 | `returnKeyLabels` | object action → Text, actions `default`, `go`, `search`, `send`, `next`, `done`, `previous` | the Return key's label for each action a text field asks for (rule `returnKeyLabels`) |
 | `popupColumns` | integer 1–16 | long-press choices per row of the popup (rule `popupColumns`) |
@@ -784,16 +779,12 @@ names, and every use is reported as `androidimeDefault.<rule>`. It has no positi
 
 ### 16.8 `targets.ios` (0.3)
 
-An iOS on-screen keyboard: one app with one keyboard extension for this one layout, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout into a touch runtime file (`targets/touch-runtime.md`) and writes an Xcode project around the runtime's sources; the builder signs it with their own Apple team, which is a choice of the build, not of the file. As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+An iOS on-screen keyboard: the sources of one keyboard extension for this one layout, for a developer to add to their own app, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout into a touch runtime file (`targets/touch-runtime.md`) and writes it with the extension's Swift sources and `Info.plist`, which the tool carries; the app, its bundle ids, version and signing are the developer's, not the file's (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `iosDefault.<rule>`. It has no position table (§16).
 
 | property | type | meaning (default rule in `targets/ios.md`) |
 |---|---|---|
-| `appName` | Text | `CFBundleDisplayName` of the app and of the keyboard extension: the keyboard's name in Settings and in the keyboard list (rule `appName`) |
-| `bundleId` | bundle identifier: two or more segments `[A-Za-z0-9-]+` joined by `.`, at most 155 characters | the app's `CFBundleIdentifier` (rule `bundleId`) |
-| `extensionBundleId` | the same | the keyboard extension's `CFBundleIdentifier`; it MUST begin with `bundleId` followed by `.` (`ios.extensionBundleIdNotPrefixed`; rule `extensionBundleId`) |
 | `language` | BCP 47 tag | `PrimaryLanguage` of the keyboard extension (rule `language`) |
-| `bundleVersion` | `a`, `a.b` or `a.b.c` (digits) | `CFBundleShortVersionString` and `CFBundleVersion` of app and extension (rule `bundleVersion`) |
 | `returnKeyLabels` | object action → Text, actions `default`, `go`, `google`, `join`, `next`, `route`, `search`, `send`, `yahoo`, `done`, `emergencyCall`, `continue` | the Return key's label for each return key type a text field asks for (rule `returnKeyLabels`) |
 | `popupColumns` | integer 1–16 | long-press choices per row of the popup (rule `popupColumns`) |
 | `systemRow` | as `targets.androidime.systemRow` | the keys of the bottom row the target adds to a touch set with `systemRow` (rule `systemRow`) |
@@ -1087,7 +1078,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `androidime.keyCodeMissing` | warning | physical-key mode: a position with bindings has no Android key code (no pin in `targets.android.keys`, no row of the table of `android`); it is left to the system |
 | `androidime.modifierUnmapped` | warning | physical-key mode: a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and left and right Alt only, so the layer is not compiled |
 | `androidime.sideModifierWidened` | warning | physical-key mode: a layer for `ctrlL` or `ctrlR` is built for either Control |
-| `androidime.settingNotCompiled` | warning | physical-key mode: `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace |
+| `androidime.settingNotCompiled` | warning | physical-key mode: `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace. Also, as an error, a `packageName` the sources cannot use (a segment that is a Java or Kotlin keyword) |
 | `ios.noTouchLayout` | error | as `androidime.noTouchLayout` |
 | `ios.layerNotDerived` | warning | as `androidime.layerNotDerived` (iOS has no physical-key mode, so those layers are lost) |
 | `ios.hardwareDropped` | accept | the file has touch layer sets and hardware layers; an iOS keyboard extension cannot serve a physical keyboard, so the hardware layers are not part of the build |
@@ -1096,7 +1087,6 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `ios.flickPathDropped` | warning | as `androidime.flickPathDropped` |
 | `ios.outputUnencodable` | warning | as `androidime.outputUnencodable` |
 | `ios.functionNotSupported` | warning | a key with `function` `escape` and no output: a keyboard extension cannot send Escape; the key does nothing |
-| `ios.extensionBundleIdNotPrefixed` | error | `extensionBundleId` does not begin with `bundleId` and a dot; iOS refuses to install such an app |
 | `chromeos.noHardwareLayers` | error | the file has no hardware layers: a ChromeOS input method types a physical keyboard (0.3) |
 | `chromeos.codeMissing` | error | a position with bindings has no DOM code (no pin, no row of `targets/chromeos-default-code.tsv`) and is not a position of another target's table (0.3) |
 | `chromeos.positionWithoutCode` | warning | a position with bindings that another target's position table has (`Break`, `SysRq`) and this target's has not; its bindings are left out (0.3) |
@@ -1117,7 +1107,7 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 | `keyman.compilerRejected` | **fatal** | `kmc` ran and failed; its error messages are in `detail` (0.3) |
 | `keyman.kmcVersionUntested` | warning | `kmc` ran and its version is not `kmcVersion` (rule `kmcVersion`) (0.3) |
 | `kbdgen.malformed` | **fatal** | the input is not a readable bundle: a YAML feature outside the subset of `coverage/kbdgen.md` §4, a missing `project.yaml` or `layouts/`, a layout file that is not a mapping (0.3) |
-| `kbdgen.bundleDataDropped` | accept | bundle-level data with no home, reported in the report of every layout: `project.yaml` `dependencies`, store and signing data of `targets/*.yaml`, kbdgen's own installer data, `resources/` (`coverage/kbdgen.md` §2; never the values) (0.3) |
+| `kbdgen.bundleDataDropped` | accept | bundle-level data with no home, reported in the report of every layout: `project.yaml` `dependencies`, store, signing, version and app data of `targets/*.yaml`, kbdgen's own installer data, `resources/` (`coverage/kbdgen.md` §2; never the values) (0.3) |
 | `kbdgen.layoutDataDropped` | accept | layout data with no home: `decimal`, the sections' `config` (speller packages, locale and id overrides) (0.3) |
 | `kbdgen.hardwareSectionsDiffer` | warning | the `windows`, `macOS` and `chromeOS` sections type differently; the file holds the layers of one of them (`coverage/kbdgen.md` §3.1), the differences are in `detail` (0.3) |
 | `kbdgen.layerUnmapped` | warning | a hardware layer with no modifier set of this format: the macOS Command layers (0.3) |

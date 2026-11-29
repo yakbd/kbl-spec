@@ -34,8 +34,8 @@
     ]
   },
   "targets": {
-    "ios": {
-      "bundleId": "org.example.fo_case"
+    "androidime": {
+      "appName": "Case"
     }
   }
 }

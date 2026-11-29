@@ -1,7 +1,8 @@
 # Target `android`: default rules and pinning (0.3 draft, normative)
 
-How a `.kbl.json` file becomes an Android physical-keyboard layout: one `.kcm` key character map in one APK without
-code (SPEC §16.6), when `targets.android` is silent. Android facts are cited as **[AOSP]** (Android's public
+How a `.kbl.json` file becomes an Android physical-keyboard layout: one `.kcm` key character map with the resources
+and the receiver that offer it, a folder that a developer builds into their own app (SPEC §16.6, D277), when
+`targets.android` is silent. Android facts are cited as **[AOSP]** (Android's public
 documentation and the AOSP sources, read for facts only and listed in `CLEAN-ROOM.md`, "Android"; the parser and
 lookup in `frameworks/native` `libs/input/KeyCharacterMap.cpp`, the dead keys in `frameworks/base`
 `core/java/android/view/KeyCharacterMap.java`, both at the tag `android-15.0.0_r1`), **[AND]** (measured on
@@ -16,7 +17,8 @@ measured; §8).
 2. **Every rule can be overridden** by the field named in its row; the field always wins.
 3. **Every use of a rule is reported** as `androidDefault.<rule>` (SPEC §17.1) with what it decided in
    `detail.value`; policy `accept` by default, `"androidDefault.*": "error"` makes a file fully explicit.
-4. **One layout, one APK** (D150): every build takes one `.kbl.json` file and writes one APK with one keyboard layout.
+4. **One layout, one keyboard layout** (D150): every build takes one `.kbl.json` file and writes one keyboard layout;
+   the app that carries it, its application id, name, version and signing are the developer's (D277).
 5. What the hardware layers say (SPEC §9.3, §14) is compiled as far as a `.kcm` can express it; the rest is a loss of a
    kind of SPEC §17.3. A `.kcm` types **one UTF-16 unit** per key and modifier state: no strings, nothing outside the
    BMP, and dead keys only through Android's own accents (§4).
@@ -34,25 +36,18 @@ measured; §8).
 | `label` | `metadata.name` (`metadata.id` when empty) | `label` | 5 |
 | `layoutName` | the package slug of `metadata.id` | `layoutName` | 5 |
 | `keyboardLocale` | the language subtag of `metadata.id`, then `metadata.locales`, without repeats | `keyboardLocale` | 5 |
-| `versionCode` | as `targets/androidime.md` rule `versionCode`: a × 10000 + b × 100 + c from the leading `a.b.c` digits of `metadata.version`; 1 if that gives 0 or there are none | `versionCode` | 5 |
-| `versionName` | `metadata.version`, cut to 64 characters; `1.0` if there is none | `versionName` | 5 |
 | `keyCode` | key code per position from `targets/android-default-keycode.tsv` | `keys.<p>.keyCode` | 2 |
 | `scanCode` | scan code per position from `targets/android-default-keycode.tsv` | `keys.<p>.scanCode` | 2 |
 | `deadKeyAccent` | the combining character of each dead key: the one whose spacing accent is the dead key's `spacing`, else the one that composes the most entries (the lowest on a tie) | `deadKeys.<id>.accent` | 4 |
 
 **Package slug** (rules `packageName`, `layoutName`): as in `targets/androidime.md` §1: `metadata.id` in lower case,
 every run of characters outside `a`–`z`, `0`–`9` one `_`, leading and trailing `_` removed, `layout` if nothing is
-left, `l` in front of a leading digit: `fo-t-k0-windows` → `org.yakbd.keyboard.fo_t_k0_windows.kcm`. The suffix `.kcm`
-keeps this APK apart from the input-method APK of the same layout (`.ime`), so both install side by side.
+left, `l` in front of a leading digit; for `packageName` also `_` after a Java or Kotlin keyword: `fo-t-k0-windows` →
+`org.yakbd.keyboard.fo_t_k0_windows.kcm`. The package name is the Java package of the receiver class (§5); a
+`packageName` with a segment that is a keyword is refused (`android.nameInvalid`). The suffix `.kcm` keeps it apart
+from the on-screen keyboard's package of the same layout (`.ime`), so one app can hold both.
 
 No rule exists for `keyboardLayoutType`: absent unless given (Android then treats the type as undefined **[AOSP]**).
-
-**Who owns a package name.** As for `androidime` (`targets/androidime.md` §1): Android identifies an app by its package
-name and signing key; under developer verification a package name belongs to the verified developer who registers it
-with its key's fingerprint first **[AOSP]** (developer.android.com/developer-verification). An organisation sets its
-own reverse-DNS `packageName`; the `org.yakbd.keyboard.` names are for one's own builds and tests. The build report
-names the package name and the SHA-256 fingerprint of the signing certificate (`apk.signed`), the two values a builder
-registers.
 
 ## 2. Position table
 
@@ -152,46 +147,37 @@ a dead key is pending, and the composition itself, are the work of the applicati
 
 ## 5. Files and installation
 
-- **Input:** one `.kbl.json` file. **Output:** one APK (`compile -target android`; `installer -target android`
-  writes the same APK, which is its own installer). It holds:
-  - `AndroidManifest.xml`: `package` = `packageName`, `versionCode`, `versionName`, `uses-sdk` minimum 34, target 35;
-    an `application` with `android:label` = `label` and `android:hasCode="false"`; one `receiver` (`<package>.Layouts`,
-    exported, a class that does not exist) with an intent filter for
-    `android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS` and the meta-data
-    `android.hardware.input.metadata.KEYBOARD_LAYOUTS` naming `res/xml/keyboard_layouts.xml` **[AOSP]**;
-  - `res/xml/keyboard_layouts.xml`: one `keyboard-layout` with `android:name` = `layoutName`, `android:label` =
-    `label`, `android:keyboardLayout` = `@raw/<layoutName>`, `android:keyboardLocale` = the tags of `keyboardLocale`
-    joined by `|`, and `android:keyboardLayoutType` when given **[AOSP]**;
-  - `res/raw/<layoutName>.kcm` (`type OVERLAY`, then the `map key` lines, then the key blocks in key-code order);
-  - `resources.arsc`; signed with APK signature schemes v1, v2 and v3 with the builder's key (`-key`), or a generated
-    test key with a warning (`apk.testKey`).
-  The system never runs the receiver: it reads only its meta-data, so the APK needs no code; without
-  `android:hasCode="false"` an APK without code is refused **[AND run 46135619206]**.
-- **Install:** `adb install <file>.apk`, or open the file on the device with installs from unknown sources allowed.
+- **Input:** one `.kbl.json` file. **Output:** a folder `<name>-android/` for the developer's app module (D277):
+  - `src/main/res/raw/<layoutName>.kcm` (`type OVERLAY`, then the `map key` lines, then the key blocks in key-code
+    order);
+  - `src/main/res/xml/yakbd_layouts_<layoutName>.xml`: one `keyboard-layout` with `android:name` = `layoutName`,
+    `android:label` = `label`, `android:keyboardLayout` = `@raw/<layoutName>`, `android:keyboardLocale` = the tags of
+    `keyboardLocale` joined by `|`, and `android:keyboardLayoutType` when given **[AOSP]**;
+  - `src/main/java/<package>/Layouts.java`: an empty `BroadcastReceiver` `<package>.Layouts`. The system never runs
+    it, it reads only its meta-data; the class exists so that the receiver the developer's manifest declares names a
+    real class;
+  - `receiver.xml`: the `<receiver>` element the developer pastes into `<application>` of their manifest (exported,
+    with an intent filter for `android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS` and the meta-data
+    `android.hardware.input.metadata.KEYBOARD_LAYOUTS` naming the resource above) **[AOSP]**;
+  - `README.md`: those steps.
+  The app's application id, label, version, `uses-sdk` and signing are the developer's.
+- **Install:** the developer's app, built and installed as they choose.
 - **Select:** Settings → System → Keyboard → Physical keyboard → the keyboard → the layout (its `label`). Android 15
   and later store the choice per keyboard, user and on-screen keyboard subtype, and may choose the layout themselves
   when a `keyboardLocale` matches the language of the current on-screen keyboard subtype **[AND run 46135619206]**.
-  The layout's descriptor is `<packageName>/<packageName>.Layouts/<layoutName>`.
-- **Developer verification.** From 2026 Android checks on certified devices that an app's package name is registered,
-  with its signing key's fingerprint, by a verified developer; enforcement started 2026-09-30 in four countries for
-  installs from participating stores, and is to reach other installs and all regions from 2027 **[AOSP]**
-  (developer.android.com/developer-verification). For a builder of this APK that means: `adb install` stays possible;
-  an **organisation** verifies itself (Android Developer Console), registers its own `packageName` with the
-  fingerprint the build reports, and its APKs install normally; an **end user** with their own key installs with
-  `adb`, through the device's one-time advanced flow, or registers the package under a free limited-distribution
-  account. YAKBD registers nothing and signs nothing for anyone.
+  The layout's descriptor is `<applicationId>/<packageName>.Layouts/<layoutName>`.
 
 ## 6. Pinning
 
 `yakbd pin -target android` writes into `targets.android` the value of every rule: `packageName`, `label`,
-`layoutName`, `keyboardLocale`, `versionCode`, `versionName`, `keys.<p>.keyCode` and `keys.<p>.scanCode` of every
+`layoutName`, `keyboardLocale`, `keys.<p>.keyCode` and `keys.<p>.scanCode` of every
 position the build uses, and `deadKeys.<id>.accent` of every dead key a key reaches.
 
 ## 7. Carried, not compiled
 
 Touch layer sets and flicks (`general.touchDropped`: target `androidime` builds them); `displays`
 (`general.displayDropped`); `tests` (`general.testsDropped`); `extensions` and `cldrSpecial`
-(`general.extensionDropped`); metadata other than the names, `locales` and `version` (`general.metadataDropped`);
+(`general.extensionDropped`); metadata other than the names and `locales` (`general.metadataDropped`);
 `transforms` (`android.transformNotCompiled`); with normalisation enabled, outputs are normalised at build time only
 (`general.normalizationNotApplied`). The `label` of each key block is derived, not carried: the spacing accent of a
 dead key, else the upper case of the base character.
@@ -204,21 +190,21 @@ layout is listed and offered for a keyboard on all three; on **API 35 and 36** a
 (by the settings' own route, by the language of the on-screen keyboard subtype, or written into the system's state
 file) types through its `.kcm`: a remapped letter, an AltGr (`ralt`) character and a dead acute composed with the next
 key. On **API 34** every route stores the choice but no layout is ever applied (the keyboard keeps the generic map);
-the cause is not known. **The tested floor is Android 15 (API 35)**; the APK still declares minimum 34, where it installs
-and is listed but, as measured, does not type.
+the cause is not known. **The tested floor is Android 15 (API 35)**; those APKs declared minimum 34, where they
+installed and were listed but, as measured, did not type.
 
-Measured with an APK written by this target (`yakbd compile -target android`, no Android SDK; run 46155692254,
-API 35 and 36): it installs, has no `HAS_CODE` flag and its layout is listed; its key blocks type through the
+Measured with an APK written by this target, when it still wrote a code-free APK (`yakbd compile -target android`,
+no Android SDK; D277; run 46155692254, API 35 and 36): it installs, has no `HAS_CODE` flag and its layout is listed; its key blocks type through the
 chosen layout: a Caps Lock layer of its own, Shift, and Caps Lock turned off again; a dead diaeresis and a dead
 caron (an accent beyond the five of AOSP's documentation, D168) each compose with the next key.
 
-Measured with APKs written by this target in the verification run of 2026-11-29 (run 46208698532, yakbd-cli
-`ea2c83c`, API 35 and 36, 15 of 15 cases on each): the `map key` lines (a swapped pair, `map key 86 PLUS`), AltGr
+Measured with APKs written by this target (then still APKs) in the verification run of 2026-11-29 (run
+46208698532, yakbd-cli `ea2c83c`, API 35 and 36, 15 of 15 cases on each): the `map key` lines (a swapped pair, `map key 86 PLUS`), AltGr
 through `ralt`, the six dead accents of the check layout, and an `android.outputMultiCharacter` key, which types
 nothing, as the build reports; builds of the 0.3 example and of a `.klc` import type their
 expected text. The same key codes (this table) drive the physical-key map of the on-screen target, measured typing
 on API 35 and 36 (`targets/androidime.md` §8).
 
 Not yet measured: real devices and hardware keyboards (emulator only); why API 34 stores a chosen layout but
-never applies it; enabling and choosing a layout through the Settings screens; installs by opening the file
-and under developer verification.
+never applies it; enabling and choosing a layout through the Settings screens; the folder built into a host app
+on an emulator (`tools/android-check` of `yakbd/yakbd-cli`, run once per release).

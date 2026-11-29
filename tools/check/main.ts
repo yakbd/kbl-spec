@@ -21,8 +21,7 @@
 //     changed to a later version, is accepted by both schemas of that version;
 //  9. the touch runtime schemas of src/touch-runtime.ts (targets/touch-runtime.md) compile, have their $id and
 //     descriptions; every testdata/touch-runtime/<N>/valid/*.json is accepted (and passes the reference rules of
-//     targets/touch-runtime.md §8) and every invalid/*.json rejected by zod and the JSON Schema alike; the same for
-//     the runtime manifest under testdata/touch-runtime/manifest/.
+//     targets/touch-runtime.md §8) and every invalid/*.json rejected by zod and the JSON Schema alike.
 // 10. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6, every
 //     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them, and every
 //     testdata/refs/warning/*.kbl.json (0.1/0.2) passes with exactly one warning (SPEC §19 item 1, D266).
@@ -35,9 +34,6 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import * as z from "zod";
 import { lossKindsCore03, schemaId, schemaPath, schemas, versions, type Version } from "../../src/schema.ts";
 import {
-  manifestId,
-  manifestPath,
-  RuntimeManifest,
   touchRuntimeId,
   touchRuntimePath,
   touchRuntimeSchemas,
@@ -713,7 +709,6 @@ const runtimeSets: { dir: string; path: string; id: string; zod: z.ZodType; refs
     zod: touchRuntimeSchemas[n] as z.ZodType,
     refsOf: runtimeRefs,
   })),
-  { dir: "testdata/touch-runtime/manifest", path: manifestPath, id: manifestId, zod: RuntimeManifest },
 ];
 for (const r of runtimeSets) {
   const schema = obj(decode(read(r.path), r.path));

@@ -1,9 +1,8 @@
-// The touch runtime file and the runtime manifest, in zod 4 (targets/touch-runtime.md is the normative text). This
-// file is the source of schema/touch-runtime/<N>/touch-runtime.schema.json and
-// schema/touch-runtime/runtime-manifest.schema.json (`npm run gen` writes them with the .kbl.json schemas).
+// The touch runtime file, in zod 4 (targets/touch-runtime.md is the normative text). This file is the source of
+// schema/touch-runtime/<N>/touch-runtime.schema.json (`npm run gen` writes them with the .kbl.json schemas).
 //
 // The touch runtime file is not a .kbl.json file: `yakbd compile -target androidime|ios` writes it from one layout and
-// embeds it in the app it builds; the on-screen keyboard runtimes read it. Its version is the integer `touchRuntime`,
+// puts it into the keyboard sources it writes; the on-screen keyboard runtimes read it. Its version is the integer `touchRuntime`,
 // independent of the format version (D200). Conventions as in src/schema.ts: every object strict, every exclusive
 // choice a z.xor, every schema and property with a description.
 
@@ -16,8 +15,6 @@ export type TouchRuntimeVersion = (typeof touchRuntimeVersions)[number];
 export const touchRuntimePath = (n: TouchRuntimeVersion) => `schema/touch-runtime/${n}/touch-runtime.schema.json`;
 export const touchRuntimeId = (n: TouchRuntimeVersion) =>
   `https://yakbd.github.io/kbl-spec/schema/touch-runtime/${n}/touch-runtime.schema.json`;
-export const manifestPath = "schema/touch-runtime/runtime-manifest.schema.json";
-export const manifestId = "https://yakbd.github.io/kbl-spec/schema/touch-runtime/runtime-manifest.schema.json";
 
 const Targets = z.enum(["androidime", "ios"]).meta({ description: "The build target: androidime or ios." });
 
@@ -187,7 +184,7 @@ export function touchRuntimeFile(n: TouchRuntimeVersion) {
       layout: z
         .strictObject({
           id: z.string().min(1).meta({ description: "metadata.id of the layout." }),
-          name: Str.min(1).meta({ description: "The keyboard's name as the app shows it (the target's appName)." }),
+          name: Str.min(1).meta({ description: "The keyboard's name, metadata.name of the layout." }),
           language: z.string().min(1).meta({ description: "BCP 47 tag of the keyboard's language (the target's language)." }),
           version: z.string().meta({ description: "metadata.version, if any." }).optional(),
         })
@@ -241,26 +238,5 @@ export function touchRuntimeFile(n: TouchRuntimeVersion) {
         "What yakbd compile -target androidime|ios embeds for the on-screen keyboard runtime. Normative text: targets/touch-runtime.md.",
     });
 }
-
-/** The runtime manifest: how a runtime APK or runtime source folder says which touch runtime versions it reads. */
-export const RuntimeManifest = z
-  .strictObject({
-    touchRuntime: z
-      .array(z.int().min(1).meta({ description: "A touch runtime file version." }))
-      .min(1)
-      .refine((m) => new Set(m).size === m.length, { error: "items must be unique" })
-      .meta({ uniqueItems: true, description: "The touch runtime file versions this runtime reads." }),
-    target: Targets,
-    version: z.string().min(1).meta({ description: "The runtime's own version." }),
-    layoutPath: z
-      .string()
-      .min(1)
-      .meta({ description: "Where the compiler puts the touch runtime file, relative to the APK root or the source folder." }),
-  })
-  .meta({
-    $id: manifestId,
-    title: "YAKBD on-screen keyboard runtime manifest",
-    description: "assets/yakbd/runtime.json in a runtime APK, yakbd-runtime.json in a runtime source folder (targets/touch-runtime.md §7).",
-  });
 
 export const touchRuntimeSchemas = { 1: touchRuntimeFile(1) } as const;

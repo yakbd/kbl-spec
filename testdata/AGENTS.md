@@ -13,8 +13,8 @@
 - `third_party/cldr-release-49/` holds unmodified CLDR files under the Unicode License v3 (its `LICENSE` and
   `README.md`). Never edit them. New third-party files go in a folder of their own with their licence text and
   an entry in `NOTICE`.
-- `touch-runtime/<N>/{valid,invalid}/*.json` and `touch-runtime/manifest/{valid,invalid}/*.json`: cases of the touch
-  runtime schemas (`src/touch-runtime.ts`); valid runtime files must also meet `targets/touch-runtime.md` §8.
+- `touch-runtime/<N>/{valid,invalid}/*.json`: cases of the touch
+  runtime schema (`src/touch-runtime.ts`); valid runtime files must also meet `targets/touch-runtime.md` §8.
   They are schema cases written by hand, not compiler output (their geometry does not follow §3.1).
 - `refs/{valid,invalid}/*.kbl.json`: schema-valid files for the reference checks of SPEC §19 item 1 (check 10);
   each invalid case has exactly one unresolved reference; `refs/warning/` holds 0.1/0.2 files with exactly one

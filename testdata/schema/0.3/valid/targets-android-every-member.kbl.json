@@ -54,8 +54,6 @@
         "en-Latn-US"
       ],
       "keyboardLayoutType": "qwerty",
-      "versionCode": 2100000000,
-      "versionName": "1.0 beta",
       "keys": {
         "KeyA": {
           "keyCode": "KEYCODE_A",

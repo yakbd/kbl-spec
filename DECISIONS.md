@@ -1388,3 +1388,28 @@ side by side; `und-x-` keeps the language unknown, as the `.keylayout` and XKB i
 it binds, the scan code of Appendix A into `positions` (`coverage/kbdgen.md` §3.1), as the `.kmn` importer does.
 Reason: kbdgen names keys only by ISO position; without scan codes no import built for Windows
 (`windows.scanCodeMissing`), and the positions are the Appendix A names, so the codes are certain.
+
+**D277 (2026-11-29; changes D150, D165, D200, D204). The Android and iOS targets write a keyboard, not an app.** The
+owner decided on 2026-11-29 that YAKBD makes keyboards for other developers to put into their own apps, with no apps,
+libraries or extra repositories of its own: `android`, `androidime` and `ios` write a folder of sources and
+resources (the `.kcm` with its resources and an empty receiver class; the Kotlin input method; the Swift keyboard
+extension with its `Info.plist`) and a README naming what the developer pastes into their own project, and the tool
+carries the keyboard sources itself. Since 0.3 is not released, the app fields are removed, not deprecated:
+`targets.android` `versionCode`, `versionName`; `targets.androidime` `appName`, `versionCode`, `versionName`;
+`targets.ios` `appName`, `bundleId`, `extensionBundleId`, `bundleVersion`; with them the default rules of those
+names and `ios.extensionBundleIdNotPrefixed`. A 0.3 file with one of them fails schema validation like any unknown
+member. `packageName` is now the Java or Kotlin package of the written sources (no segment a keyword; the default
+appends `_` to one), the iOS keyboard's name is `metadata.name`, and the app's id, name, version and signing are the
+developer's. Reason: the owner's decision; and a field nothing reads would only mislead an author.
+
+**D278 (2026-11-29; changes the kbdgen rows of D207). kbdgen app data has no home.** A kbdgen bundle's
+`targets/android.yaml` `version` and `build` and `targets/ios.yaml` `packageId`, `bundleName` and `version` are
+reported as `kbdgen.bundleDataDropped`; `targets/android.yaml` `packageId` stays `targets.androidime.packageName`
+when it is a package the sources can use. An export writes `targets/android.yaml` from `packageName` with version
+`1.0.0` and build 1, and no `targets/ios.yaml`. Reason: the fields they mapped to are gone (D277).
+
+**D279 (2026-11-29; changes D200). No runtime manifest.** The runtime manifest (`assets/yakbd/runtime.json`,
+`yakbd-runtime.json`) and its schema `schema/touch-runtime/runtime-manifest.schema.json` are removed, before any
+release published them; the touch runtime file and the keyboard sources come from the same tool version. Reason: a
+manifest paired a prebuilt runtime with the compiler; with the sources inside the tool (D277) there is nothing to
+pair.

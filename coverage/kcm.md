@@ -1,6 +1,6 @@
 # Coverage: Android `.kcm` key character maps → `.kbl.json`
 
-Every element of the `.kcm` format and of its APK, with its home in `.kbl.json` or the loss kind that reports it (target
+Every element of the `.kcm` format and of the resources that offer it, with its home in `.kbl.json` or the loss kind that reports it (target
 `android`, `targets/android.md`). The format is read as Android 15's own parser reads it (AOSP `frameworks/native`
 `libs/input/KeyCharacterMap.cpp` at `android-15.0.0_r1`; `CLEAN-ROOM.md`, "Android"): a file it would refuse is refused
 here too.
@@ -20,7 +20,7 @@ here too.
 | element | home | notes |
 |---|---|---|
 | `#` comments, blank lines, white space | none | not kept |
-| `type OVERLAY` | none | a layout in an APK must say it; every written file says it |
+| `type OVERLAY` | none | a layout in an app must say it; every written file says it |
 | `type FULL`, `ALPHA`, `NUMERIC`, `PREDICTIVE`, `SPECIAL_FUNCTION` | none | a device's base map; imported as an overlay (`android.kcmNotOverlay`) |
 | `map key <scan code> <key code>` | the position of the scan code (table, else `Scan<n>` with a `targets.android.keys.<p>.scanCode` pin) and, when its key code is not the table's, a `targets.android.keys.<p>.keyCode` pin | rebuilt by the `map key` rule of `targets/android.md` §2 |
 | `map key usage <usage> <key code>` | none | `android.kcmUsageMapDropped` |
@@ -33,19 +33,19 @@ here too.
 | `none` | no binding in that state (`settings.capsLockFallback` is `false`) | |
 | `fallback <key code>`, `replace <key code>` | none | `android.kcmFallbackDropped`, except those a build writes itself (`SPACE`'s, the number pad's) |
 
-## 3. The APK
+## 3. The resources and the receiver
 
 | element | home |
 |---|---|
-| `manifest@package` | `targets.android.packageName` |
-| `versionCode`, `versionName` | `targets.android.versionCode`, `versionName` |
-| `application@label`, `keyboard-layout@label` | `targets.android.label` |
+| the receiver class's package (`<package>.Layouts`) | `targets.android.packageName` |
+| the app's `package`, `versionCode`, `versionName`, `application@label` | none: the developer's app (D277) |
+| `keyboard-layout@label` | `targets.android.label` |
 | `keyboard-layout@name`, `res/raw/<name>.kcm` | `targets.android.layoutName` |
 | `keyboard-layout@keyboardLocale` | `targets.android.keyboardLocale` (split at `|` and `,`) |
 | `keyboard-layout@keyboardLayoutType` | `targets.android.keyboardLayoutType` |
 | `keyboard-layout@vendorId`, `productId` (hidden attributes) | none |
 | several `keyboard-layout` elements | one file per layout (D150) |
-| the signature | none: the builder signs |
+| the signature | none: the developer signs their app |
 
 The tool reads `.kcm` files; it has no APK importer (an APK's `.kcm` can be taken out of the zip and read).
 

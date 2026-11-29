@@ -6,8 +6,6 @@ import { dirname } from "node:path";
 import * as z from "zod";
 import { schemaPath, schemas, versions, type Version } from "../src/schema.ts";
 import {
-  manifestPath,
-  RuntimeManifest,
   touchRuntimePath,
   touchRuntimeSchemas,
   touchRuntimeVersions,
@@ -40,7 +38,6 @@ let stale = false;
 const outputs: [string, () => string][] = [
   ...versions.map((v): [string, () => string] => [schemaPath(v), () => generate(v)]),
   ...touchRuntimeVersions.map((n): [string, () => string] => [touchRuntimePath(n), () => generateFrom(touchRuntimeSchemas[n])]),
-  [manifestPath, () => generateFrom(RuntimeManifest)],
 ];
 for (const [path, make] of outputs) {
   const text = make();

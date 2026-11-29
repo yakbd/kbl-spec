@@ -35,7 +35,7 @@
   },
   "targets": {
     "ios": {
-      "bundleVersion": "1.2.3.4"
+      "bundleId": "org.example.fo-case"
     }
   }
 }
