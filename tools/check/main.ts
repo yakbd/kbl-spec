@@ -23,8 +23,9 @@
 //     descriptions; every testdata/touch-runtime/<N>/valid/*.json is accepted (and passes the reference rules of
 //     targets/touch-runtime.md §8) and every invalid/*.json rejected by zod and the JSON Schema alike; the same for
 //     the runtime manifest under testdata/touch-runtime/manifest/.
-// 10. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6 and every
-//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them (SPEC §19 item 1).
+// 10. every testdata/refs/valid/*.kbl.json passes the reference checks of check 6, every
+//     testdata/refs/invalid/*.kbl.json (schema-valid) fails exactly one of them, and every
+//     testdata/refs/warning/*.kbl.json (0.1/0.2) passes with exactly one warning (SPEC §19 item 1, D266).
 //
 // Check 6 also covers the 0.3 touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
 // The SPEC §19 rules are checked here, not in the schema: they relate parts of a file to each other.
@@ -180,7 +181,15 @@ const builtin = new Set(["shift", "ctrl", "ctrlL", "ctrlR", "alt", "altL", "altR
 // Loss kinds of every family SPEC §17.3 or the schema knows; set in main once the families are read.
 let reKindInText = /$^/g;
 
-function refs(doc: Obj, name: string, specKinds: Set<string>, err: (msg: string) => void = errf) {
+function refs(
+  doc: Obj,
+  name: string,
+  specKinds: Set<string>,
+  err: (msg: string) => void = errf,
+  warn: (msg: string) => void = () => {},
+) {
+  // D266: rules a released version did not have are warnings for its files (0.1, 0.2), errors from 0.3 on
+  const tightened = doc.kbl === "0.1" || doc.kbl === "0.2" ? warn : err;
   const keyBag = obj(doc.keys);
   const dks = obj(doc.deadKeys);
   const pos = obj(doc.positions);
@@ -264,7 +273,7 @@ function refs(doc: Obj, name: string, specKinds: Set<string>, err: (msg: string)
           // §19 item 1: a placed key's layerId names a layer of this set
           const to = obj(keyBag[str(k)]).layerId;
           if (to !== undefined && !ids.has(str(to)))
-            err(`${name}: touch layer ${id} places key ${str(k)}, whose layerId ${str(to)} is not a layer of its set`);
+            tightened(`${name}: touch layer ${id} places key ${str(k)}, whose layerId ${str(to)} is not a layer of its set`);
         }
       }
       const back = obj(l).returnLayerId;
@@ -740,6 +749,7 @@ let nRefs = 0;
 for (const [kind, files] of Object.entries({
   valid: glob("testdata/refs/valid", ".kbl.json"),
   invalid: glob("testdata/refs/invalid", ".kbl.json"),
+  warning: glob("testdata/refs/warning", ".kbl.json"),
 })) {
   if (files.length === 0) errf(`no reference cases in testdata/refs/${kind}`);
   for (const path of files) {
@@ -754,9 +764,12 @@ for (const [kind, files] of Object.entries({
     const r = verdicts(v, doc);
     if (!r.json || !r.zod) errf(`${path}: a reference case must be schema-valid`);
     const found: string[] = [];
-    refs(obj(doc), path, specKinds, (m) => found.push(m));
-    if (kind === "valid") found.forEach(errf);
-    else if (found.length !== 1) errf(`${path}: want exactly one reference error, got ${found.length}: ${found.join("; ")}`);
+    const warned: string[] = [];
+    refs(obj(doc), path, specKinds, (m) => found.push(m), (m) => warned.push(m));
+    if (kind === "valid" && warned.length > 0) errf(`${path}: unexpected warning: ${warned.join("; ")}`);
+    if (kind !== "invalid") found.forEach(errf);
+    if (kind === "warning" && warned.length !== 1) errf(`${path}: want exactly one warning, got ${warned.length}`);
+    if (kind === "invalid" && found.length !== 1) errf(`${path}: want exactly one reference error, got ${found.length}: ${found.join("; ")}`);
   }
 }
 

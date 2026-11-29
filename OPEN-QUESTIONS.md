@@ -154,4 +154,6 @@ placed in a set must switch to a layer of that set, and applies it to files of e
 switch could never happen, and the compilers already refuse it. A validator therefore rejects some 0.1/0.2 files it
 used to pass. The other choice is to report it only for 0.3 files, which would break "0.3 holds 0.2"
 (`COMPATIBILITY.md`): the same file would be valid as 0.2 and invalid as 0.3. *Recommendation*: keep it for every
-version. Interim: as written.
+version. **Answered 2026-11-29 (orchestrator, from `COMPATIBILITY.md`): released versions do not tighten.** The
+conditions of D266 and D267 are errors only for 0.3 files (as their policy says); for 0.1 and 0.2 files they are
+reported as warnings, and validators keep accepting files they accepted before. Closed.

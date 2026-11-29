@@ -135,6 +135,14 @@ key and the keys typing its text become dead keys.
    scalars (tabs inside them are text), and comments; an importer MAY refuse anything else as `kbdgen.malformed`.
    A mapping with a duplicate key is refused (`kbdgen.malformed`), as kbdgen's own YAML reader refuses it; two of the
    78 giellalt bundles read on 2026-11-28 have one.
+5. macOS `space` gives the binding of `Space` in whichever section the hardware layers come from (only macOS
+   names Space).
+6. `longpress` texts that no touch key types, `keyNames` in a layout without touch sections, empty touch layers and
+   members this page does not name are `kbdgen.layoutDataDropped` (in `project.yaml` and `targets/*.yaml`:
+   `kbdgen.bundleDataDropped`).
+7. Hardware layers are written in the order of §3.1's layer names, whatever the bundle's order.
+8. Not modelled: kbdgen's Windows build makes Caps Lock act as Shift for letters when there is no `caps` layer; the
+   import gives no Caps Lock layer then (SPEC §9.3 resolves Caps Lock as the file says).
 
 ## 5. Writing a bundle
 
@@ -153,6 +161,11 @@ one `layouts/<tag>.yaml`. Adding it to an existing multi-layout bundle is the au
 | `transforms` (CLDR) | none | `kbdgen.transformNotExpressible` |
 | `systemRow: false` sets | the rows as they are; kbdgen's templates add their own bottom row below | `kbdgen.geometryDropped` |
 | everything else (`tests`, `displays` other than space/return, `variables`, `extensions`) | none | the `general.*` kinds of SPEC §17.3 |
+
+Notes on the writer: a bundle always gets `resources/` (kbdgen needs it, even empty; its macOS build needs
+`resources/macos`); a touch set that only Android sections can hold comes back on re-import through `iPad-9in`
+(`minDeviceWidth` 95 becomes 100); kbdgen's `.klc` writer fails on characters outside the BMP, so the `windows`
+section gets `\u{0}` for them and the export reports `kbdgen.layerNotExpressible`.
 
 A pinned kbdgen (this page's commit, unmodified) building the Android APK from an exported bundle in CI is the check
 of this page (`yakbd/yakbd-cli`, `docs/kbdgen.md`; run 46178184373 of 2026-11-28 passed). At this commit kbdgen's

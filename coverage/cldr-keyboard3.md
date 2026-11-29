@@ -224,7 +224,8 @@ concerned (`settings.capsLockOffBy`, `settings.bidiMarksOnShiftBackspace`, `cust
 them, CodeUnits bindings, `positions` names and `numLock`, `metadata` fields beyond `info`, `targets`,
 `extensions`, and in 0.3 the touch data of `cldr.touchDataDropped`: `function`, `hint`, `rowHeights`, `returnLayerId`,
 `orientation`, `deviceClass`, `systemRow`); a reader of `.kbl.json`-written CLDR files restores them. Every key with
-a `function`, whatever its value and the file's version, is one `cldr.touchDataDropped` entry (D267); a key with
+a `function`, whatever its value and the file's version, is one `cldr.touchDataDropped` entry (D267; in a 0.1 or 0.2
+file always a warning); a key with
 none of `output`, `deadKey`, `gap`, `layerId` (a Backspace key that only has its function) is written as a `gap` of
 its width, since CLDR requires one of them. Report kinds:
 `cldr.touchDataDropped` (0.3), `cldr.windowsOnlyDropped`,

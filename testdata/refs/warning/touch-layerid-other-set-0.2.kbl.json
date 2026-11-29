@@ -1,0 +1,21 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.2/kbl.schema.json",
+  "kbl": "0.2",
+  "metadata": { "id": "en-t-k0-case", "name": "Reference test case" },
+  "keys": {
+    "toSymbols": { "layerId": "symbols" },
+    "toLetters": { "layerId": "base" }
+  },
+  "touch": [
+    {
+      "layers": [
+        { "id": "base", "rows": [["a", "b", "toSymbols"]] },
+        { "id": "symbols", "rows": [["1", "2", "toLetters"]] }
+      ]
+    },
+    {
+      "minDeviceWidth": 100,
+      "layers": [{ "id": "base", "rows": [["a", "b", "toSymbols"]] }]
+    }
+  ]
+}

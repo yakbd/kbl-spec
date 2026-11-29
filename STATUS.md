@@ -114,9 +114,8 @@ is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D
 - 2026-11-28 (branch `spec-0.3`, draft, follow-ups): SPEC §19 item 1: a placed touch key's `layerId` names a layer
   of its set, `targets.androidime.systemRow[].keyId` / `targets.ios.systemRow[].keyId` name a key (D266; checker
   check 10, `testdata/refs/`); every key `function` is `cldr.touchDataDropped` on CLDR export (D267); the ids of
-  compiler-made touch keys (D265, `targets/touch-runtime.md` §3.1). D266 and D267 also apply to 0.1 and 0.2 files:
-  a validator rejects a placed key switching to a layer of another set, and CLDR export reports every `function`
-  (Q20). Then: the iOS runtime's `layoutPath` inside `Keyboard/` (D268); importer conventions of Keyman touch
+  compiler-made touch keys (D265, `targets/touch-runtime.md` §3.1). For 0.1 and 0.2 files the conditions of D266 and
+  D267 are warnings only (released versions do not tighten; Q20 closed; checker cases `testdata/refs/warning/`). Then: the iOS runtime's `layoutPath` inside `Keyboard/` (D268); importer conventions of Keyman touch
   layouts (a key's `layer` read, `keymantouch.modifierOverrideDropped` narrowed) and kbdgen bundles (D269). No schema
   change.
 

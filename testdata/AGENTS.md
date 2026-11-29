@@ -17,4 +17,5 @@
   runtime schemas (`src/touch-runtime.ts`); valid runtime files must also meet `targets/touch-runtime.md` §8.
   They are schema cases written by hand, not compiler output (their geometry does not follow §3.1).
 - `refs/{valid,invalid}/*.kbl.json`: schema-valid files for the reference checks of SPEC §19 item 1 (check 10);
-  each invalid case has exactly one unresolved reference.
+  each invalid case has exactly one unresolved reference; `refs/warning/` holds 0.1/0.2 files with exactly one
+  condition that is a warning for released versions (D266).
