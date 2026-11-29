@@ -3720,108 +3720,357 @@ const TargetsMacos =
   .strictObject({
     layoutName: MacosFileName.meta({
       description:
-        "Layout name: keyboard/@name, the .keylayout and .icns file names, the KLInfo_<name> key (rule layoutName).",
+        "The layout name: keyboard/@name, the .keylayout and .icns file names and the KLInfo_<name> key of Info.plist (rule layoutName).",
+      doc:
+        "The name of the layout inside its bundle: the `name` attribute of `<keyboard>`, the file names `Resources/<layoutName>.keylayout` and `Resources/<layoutName>.icns`, the `KLInfo_<layoutName>` dictionary of `Info.plist` and the key of every `InfoPlist.strings` line.\n\n" +
+        "- Default (rule `layoutName`): `metadata.name` with `/`, `:` and control characters removed, cut to 128 characters; `metadata.id` when nothing is left. Reported as `macosDefault.layoutName`.\n" +
+        "- 1–128 characters, no `/`, `:` or control character, because it is a file name.\n" +
+        "- It is also the default of `bundleName`, and its slug is part of the default `inputSourceId`.",
+      examples: ["Nordic Extended", "Nordic Extended (ISO)"],
+      invalidExamples: [
+        { json: "a/b", error: "a layout name is a file name and holds no slash" },
+        { json: "Nordic: Extended", error: "a layout name holds no colon" },
+        { json: "", error: "a layout name has at least one character" },
+      ],
+      spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
     }).optional(),
     bundleName: MacosFileName.meta({
-      description: "Bundle folder name without .bundle, and CFBundleName (rule bundleName).",
+      description: "The bundle folder name <bundleName>.bundle (without .bundle) and CFBundleName of Info.plist (rule bundleName).",
+      doc:
+        "The name of the bundle folder, `<bundleName>.bundle`, and the `CFBundleName` of its `Info.plist`.\n\n" +
+        "- Default (rule `bundleName`): the layout name (`layoutName`, pinned or by its rule). Reported as `macosDefault.bundleName`.\n" +
+        "- The same form as `layoutName`: 1–128 characters, no `/`, `:` or control character; written without `.bundle`.",
+      examples: ["Nordic Extended", "Nordic Layouts"],
+      invalidExamples: [
+        { json: "Nordic/Extended", error: "a bundle name is a folder name and holds no slash" },
+        { json: "x".repeat(129), error: "a bundle name has at most 128 characters" },
+      ],
+      spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
     }).optional(),
-    bundleId: MacosReverseDns.meta({ description: "CFBundleIdentifier (rule bundleId)." }).optional(),
+    bundleId: MacosReverseDns.meta({
+      description: "CFBundleIdentifier of Info.plist, a reverse-DNS name of at least two labels (rule bundleId).",
+      doc:
+        "The bundle's `CFBundleIdentifier`, a reverse-DNS name: two or more dot-separated labels of ASCII letters, digits and `-`, at most 255 characters.\n\n" +
+        "- Default (rule `bundleId`): `org.yakbd.keyboardlayout.` followed by the slug of `metadata.id` (lower case, every run of other characters than `a`–`z`, `0`–`9` replaced by one `-`). Reported as `macosDefault.bundleId`.\n" +
+        "- An author who owns a domain pins it (D125).\n" +
+        "- The default `inputSourceId` extends it.",
+      examples: ["org.example.keyboardlayout.nordic", "org.yakbd.keyboardlayout.fo-t-k0-macref"],
+      invalidExamples: [
+        { json: "layout", error: "a bundle id has at least two dot-separated labels" },
+        { json: "org.example.keyboard_layout", error: "a label holds only ASCII letters, digits and hyphens" },
+        { json: "org..example", error: "a label is not empty" },
+      ],
+      spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
+    }).optional(),
     inputSourceId: MacosReverseDns.meta({
-      description: "TISInputSourceID, the input-source id the system selects by (rule inputSourceId).",
+      description: "TISInputSourceID in KLInfo_<layoutName>, the reverse-DNS id the system enables and selects the layout by (rule inputSourceId).",
+      doc:
+        "The `TISInputSourceID` of the layout's `KLInfo_<layoutName>` dictionary: the id by which the system enables and selects the layout.\n\n" +
+        "- Default (rule `inputSourceId`): the bundle id (`bundleId`), `.` and the slug of the layout name. Reported as `macosDefault.inputSourceId`.\n" +
+        "- The same form as `bundleId`.\n" +
+        "- Rule `keyboardId` hashes it (FNV-1a over its UTF-8 bytes) to give the default `id`, so changing it changes the default `id`.",
+      examples: ["org.example.keyboardlayout.nordic.nordic-extended"],
+      invalidExamples: [
+        { json: "nordic-extended", error: "an input-source id has at least two dot-separated labels" },
+        { json: "org.example.nordic extended", error: "a label holds no space" },
+      ],
+      spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
     }).optional(),
     language: z
       .string()
       .regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/u)
-      .meta({ description: "TISIntendedLanguage, a BCP 47 tag (rule language)." })
+      .meta({
+        description: "TISIntendedLanguage in KLInfo_<layoutName>: the BCP 47 tag of the language the layout is for (rule language).",
+        doc:
+          "The `TISIntendedLanguage` of the layout's `KLInfo_<layoutName>` dictionary, a BCP 47 tag.\n\n" +
+          "- Default (rule `language`): the language subtag of `metadata.id` (`fo` for `fo-t-k0-macref`). Reported as `macosDefault.language`.",
+        examples: ["fo", "en-US", "und"],
+        invalidExamples: [
+          { json: "f", error: "a language subtag has 2–8 letters" },
+          { json: "fo_FO", error: "BCP 47 subtags are separated by hyphens" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
+      })
       .optional(),
     localizedNames: z
       .record(
         z
           .string()
           .regex(/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/u)
-          .meta({ description: "A BCP 47 tag: the <tag>.lproj folder." }),
-        Text,
+          .meta({ description: "A BCP 47 tag: the folder Resources/<tag>.lproj that holds the name." }),
+        Text.meta({ description: "The layout name shown in that language (one InfoPlist.strings line)." }),
       )
-      .meta({ description: "Localised layout names, one InfoPlist.strings per language (rule localizedNames)." })
+      .meta({
+        description: "The layout name per language, each written as Resources/<tag>.lproj/InfoPlist.strings (rule localizedNames).",
+        doc:
+          "The name the system shows for the layout, per language. Each entry becomes `Resources/<tag>.lproj/InfoPlist.strings` holding the one line `\"<layoutName>\" = \"<name>\";` (UTF-8, `\"` and `\\` escaped).\n\n" +
+          "- Default (rule `localizedNames`): `metadata.localizedNames`. Reported as `macosDefault.localizedNames`.\n" +
+          "- Keys are BCP 47 tags; a hyphenated tag (`en-US`) and names with letters outside ASCII were both measured to be used (D130).",
+        examples: [{ en: "Nordic Extended", de: "Nordisch erweitert" }, { "en-US": "Nordic Extended" }],
+        invalidExamples: [
+          { json: { en_US: "Nordic Extended" }, error: "a key is a BCP 47 tag with hyphens" },
+          { json: { en: 1 }, error: "a localised name is a string" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
+      })
       .optional(),
     bundleVersion: z
       .string()
       .regex(/^[0-9]{1,9}(\.[0-9]{1,9}){0,2}$/u)
-      .meta({ description: "CFBundleShortVersionString and CFBundleVersion (rule bundleVersion)." })
+      .meta({
+        description: "CFBundleShortVersionString and CFBundleVersion of Info.plist: a, a.b or a.b.c in digits (rule bundleVersion).",
+        doc:
+          "The bundle version, written both as `CFBundleShortVersionString` and as `CFBundleVersion`: one to three dot-separated numbers of up to 9 digits.\n\n" +
+          "- Default (rule `bundleVersion`): the leading `a`, `a.b` or `a.b.c` digits of `metadata.version`; `1.0` when there are none. Reported as `macosDefault.bundleVersion`.",
+        examples: ["1.0", "0.2.0", "3"],
+        invalidExamples: [
+          { json: "1.2.3.4", error: "a bundle version has at most three parts" },
+          { json: "1.0-beta", error: "a bundle version holds only digits and dots" },
+          { json: "v1.0", error: "a bundle version starts with a digit" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
+      })
       .optional(),
     icon: z
       .strictObject({
         icns: z
           .string()
           .regex(/^[A-Za-z0-9+/]+={0,2}$/u)
-          .meta({ description: "The .icns file, base64 (RFC 4648 §4, no line breaks)." }),
+          .meta({
+            description: "The bytes of the .icns file, base64 (RFC 4648 §4, no line breaks), written as Resources/<layoutName>.icns.",
+            doc:
+              "The icon file itself, base64-encoded with the standard alphabet and no line breaks; the build decodes it into `Resources/<layoutName>.icns`. The file holds the icon because a `.kbl.json` file is self-contained (SPEC §1, D120).",
+            examples: ["aWNucwAAAAg="],
+            invalidExamples: [
+              { json: "aWNu cwAAAAg=", error: "base64 without spaces or line breaks" },
+              { json: "data:image/icns;base64,aWNucwAAAAg=", error: "the bare base64 text, not a data URL" },
+              { json: "", error: "the icon is not empty" },
+            ],
+            spec: ["SPEC.md §16.4", "targets/macos.md §5", "coverage/macos.md §5"],
+          }),
         template: z
           .boolean()
-          .meta({ description: "TISIconIsTemplate: the icon is a template image the system tints. Default false." })
+          .meta({
+            description: "TISIconIsTemplate in KLInfo_<layoutName>: the icon is a template image that the system tints. Default false.",
+            doc:
+              "Written as `TISIconIsTemplate` in the layout's `KLInfo_<layoutName>` dictionary. `true`: the icon is a template image the system tints. Absent: `false`.",
+            examples: [true, false],
+            invalidExamples: [{ json: "true", error: "template is a JSON boolean" }],
+            spec: ["SPEC.md §16.4", "targets/macos.md §5", "coverage/macos.md §5"],
+          })
           .optional(),
       })
-      .meta({ description: "The layout's icon, Resources/<layoutName>.icns (no default: the system's generic icon)." })
+      .meta({
+        description: "The layout's icon, written as Resources/<layoutName>.icns; without it the system shows its generic icon.",
+        doc:
+          "The layout's icon, held in the file. No default rule: without `icon` the bundle has no `.icns` file and the system shows its generic icon.\n\n" +
+          "- `icns` is required in it; `template` defaults to `false`.",
+        examples: [{ icns: "aWNucwAAAAg=", template: true }, { icns: "aWNucwAAAAg=" }],
+        invalidExamples: [
+          { json: { template: true }, error: "an icon needs its icns data" },
+          { json: { png: "aWNucwAAAAg=" }, error: "an icon has only icns and template" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "coverage/macos.md §5"],
+      })
       .optional(),
     group: z
       .int()
       .min(0)
       .max(32767)
-      .meta({ description: "keyboard/@group, the script code; 126 = Unicode (rule group)." })
+      .meta({
+        description: "keyboard/@group, the script code of the layout, 0–32767; 126 is Unicode (rule group).",
+        doc:
+          "The `group` attribute of `<keyboard>`, the layout's script code.\n\n" +
+          "- Default (rule `group`): `126` (Unicode). Reported as `macosDefault.group`.\n" +
+          "- `group` 126 with a negative `id` marks a Unicode layout (TN2056).",
+        examples: [126],
+        invalidExamples: [
+          { json: 32768, error: "a group is at most 32767" },
+          { json: -1, error: "a group is not negative" },
+          { json: 126.5, error: "a group is an integer" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5"],
+      })
       .optional(),
     id: z
       .int()
       .min(-2147483648)
       .max(2147483647)
-      .meta({ description: "keyboard/@id; Unicode layouts use negative ids (rule keyboardId)." })
+      .meta({
+        description: "keyboard/@id, a 32-bit signed integer; Unicode layouts use negative ids (rule keyboardId).",
+        doc:
+          "The `id` attribute of `<keyboard>`, also the `KeyboardLayout ID` of the enabled-input-sources entry an installer writes.\n\n" +
+          "- Default (rule `keyboardId`): −2 − (FNV-1a 32 of the UTF-8 input-source id, mod 32767), a number from −32768 to −2, so the same file always gets the same id. Reported as `macosDefault.keyboardId`.\n" +
+          "- Unicode layouts (`group` 126) use negative ids; the system renumbers on a clash (TN2056).",
+        examples: [-5205, -32768],
+        invalidExamples: [
+          { json: 2147483648, error: "an id is a 32-bit signed integer" },
+          { json: -1.5, error: "an id is an integer" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5"],
+      })
       .optional(),
     maxout: z
       .int()
       .min(1)
       .max(65535)
-      .meta({ description: "keyboard/@maxout: most UTF-16 units of one output; a terminator and a key output count separately (rule maxout)." })
+      .meta({
+        description: "keyboard/@maxout: the most UTF-16 units of any one output; a terminator and the key output after it count separately (rule maxout).",
+        doc:
+          "The `maxout` attribute of `<keyboard>`, the longest output of the layout in UTF-16 units.\n\n" +
+          "- Default (rule `maxout`): the longest single output (a terminator, a key output or a `when` output), at least 1. Reported as `macosDefault.maxout`.\n" +
+          "- macOS applies it to each output on its own: a terminator and the key output typed after it in the same press count separately (measured, D128).\n" +
+          "- An output longer than a pinned value reports `macos.outputBeyondMaxout` (an error by default).",
+        examples: [1, 2],
+        invalidExamples: [
+          { json: 0, error: "maxout is at least 1" },
+          { json: 65536, error: "maxout is at most 65535" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §5", "SPEC.md §17.3"],
+      })
       .optional(),
     hardwareRanges: z
       .array(
         z
           .strictObject({
-            first: z.int().min(0).max(255).meta({ description: "layout/@first, first hardware keyboard type." }),
-            last: z.int().min(0).max(255).meta({ description: "layout/@last, last hardware keyboard type." }),
+            first: z
+              .int()
+              .min(0)
+              .max(255)
+              .meta({
+                description: "layout/@first: the first hardware keyboard type, 0–255, of the range this <layout> serves.",
+                doc: "The `first` attribute of one `<layout>` element: the lowest hardware keyboard type of the range, 0–255.",
+                examples: [0, 18],
+                invalidExamples: [{ json: 256, error: "a hardware keyboard type is at most 255" }],
+                spec: ["SPEC.md §16.4", "targets/macos.md §3"],
+              }),
+            last: z
+              .int()
+              .min(0)
+              .max(255)
+              .meta({
+                description: "layout/@last: the last hardware keyboard type, 0–255, of the range this <layout> serves.",
+                doc: "The `last` attribute of one `<layout>` element: the highest hardware keyboard type of the range, 0–255.",
+                examples: [255, 17],
+                invalidExamples: [{ json: -1, error: "a hardware keyboard type is not negative" }],
+                spec: ["SPEC.md §16.4", "targets/macos.md §3"],
+              }),
           })
-          .meta({ description: "One <layout> element." }),
+          .meta({ description: "One <layout first last> element: a range of hardware keyboard types served by the key map set." }),
       )
       .min(1)
-      .meta({ description: "The <layout> elements, in order, all selecting the one key map set (rule hardwareRanges)." })
+      .meta({
+        description: "The <layout> elements, in order, each a range of hardware keyboard types, all selecting the one key map set (rule hardwareRanges).",
+        doc:
+          "The `<layouts>` element: one `<layout first last>` per entry, in this order. Every range gets the build's one modifier map and one key map set, so the ranges only say which hardware keyboard types the layout claims.\n\n" +
+          "- Default (rule `hardwareRanges`): one range `0`–`255`, so every hardware keyboard type gets the same tables; TN2056 has the first `<layout>` also serve types no range names (measured). Reported as `macosDefault.hardwareRanges`.\n" +
+          "- At least one range; both ends 0–255.\n" +
+          "- An importer keeps only the first `<layout>`'s key map set (`macos.keyMapSetDropped` for the others).",
+        examples: [[{ first: 0, last: 255 }], [{ first: 0, last: 17 }, { first: 18, last: 255 }]],
+        invalidExamples: [
+          { json: [], error: "hardwareRanges has at least one range" },
+          { json: [{ first: 0 }], error: "a range needs first and last" },
+          { json: [{ first: 0, last: 256 }], error: "a hardware keyboard type is at most 255" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §3", "coverage/macos.md §3"],
+      })
       .optional(),
     keys: z
       .record(
         PositionId,
         z
           .strictObject({
-            keyCode: z.int().min(0).max(255).meta({ description: "Virtual key code, key/@code (rule keyCode)." }),
+            keyCode: z
+              .int()
+              .min(0)
+              .max(255)
+              .meta({
+                description: "The position's macOS virtual key code, key/@code, 0–255 (rules keyCode, isoKeys).",
+                doc:
+                  "The `code` attribute of the position's `<key>` elements, a macOS virtual key code 0–255.\n\n" +
+                  "- Default (rule `keyCode`): the code of `targets/macos-default-keycode.tsv` for the position's name (the codes of ANSI hardware), with rule `isoKeys` giving `Backquote` 10 and `IntlBackslash` 50 when a hardware layer binds `IntlBackslash`. Reported as `macosDefault.keyCode` and `macosDefault.isoKeys`.\n" +
+                  "- A pin on `Backquote` or `IntlBackslash` turns rule `isoKeys` off for both.\n" +
+                  "- Two positions with one code report `macos.keyCodeDuplicate` (error).",
+                examples: [0, 10, 50],
+                invalidExamples: [
+                  { json: 256, error: "a key code is at most 255" },
+                  { json: "0x32", error: "a key code is a decimal JSON integer" },
+                ],
+                spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §2"],
+              }),
           })
-          .meta({ description: "macOS data of one position." }),
+          .meta({ description: "The macOS data of one position: its virtual key code." }),
       )
-      .meta({ description: "macOS data per position." })
+      .meta({
+        description: "The macOS virtual key code per position, overriding the position table (rules keyCode, isoKeys).",
+        doc:
+          "Pins of the key code of positions, by PositionId. A position not listed takes its code from the position table `targets/macos-default-keycode.tsv` (rules `keyCode`, `isoKeys`).\n\n" +
+          "- Every key is a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`).\n" +
+          "- A position with bindings and no code: `macos.positionWithoutKey` (a warning) when another target's position table has it, else `macos.keyCodeMissing` (an error); a pin builds it.\n" +
+          "- Positions that operate Shift, Option, Control, Caps Lock or Command need no code: macOS reads those keys itself.\n" +
+          "- `yakbd pin` writes a code for every position of the layout.",
+        examples: [
+          { Backquote: { keyCode: 10 }, IntlBackslash: { keyCode: 50 } },
+          { KeyA: { keyCode: 0 }, MacKey93: { keyCode: 93 } },
+        ],
+        invalidExamples: [
+          { json: { KeyA: { keyCode: 256 } }, error: "a key code is at most 255" },
+          { json: { KeyA: {} }, error: "a key entry needs keyCode" },
+          { json: { KeyA: { code: 0 } }, error: "the member is keyCode" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §2", "SPEC.md §19"],
+      })
       .optional(),
     standardKeys: z
       .boolean()
       .meta({
         description:
-          "true: unbound standard keys (Return, Tab, arrows, …) get the outputs of the position table (rule standardKeys, default true).",
+          "true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true).",
+        doc:
+          "Whether the build fills in the standard keys. `true` (the default, rule `standardKeys`): in every key map, a key code whose table row has an `output` (Return, Tab, Delete, Escape, Clear, the number pad, Help, Home, End, Page Up, Page Down, Forward Delete, the arrows, the function keys) and to which the key map gives nothing gets that output, whether or not the file has the position. `false`: no such outputs.\n\n" +
+          "- An explicit nothing (`{\"output\": \"\"}`) is not filled; a binding always wins.\n" +
+          "- Reported as `macosDefault.standardKeys` when absent.",
+        examples: [true, false],
+        invalidExamples: [{ json: "true", error: "standardKeys is a JSON boolean" }],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §2", "targets/macos.md §3"],
       })
       .optional(),
     commandMap: z
       .enum(["withoutCommand", "base"])
       .meta({
         description:
-          "States with Command that no layer serves: the table of the same state without Command, or the base table (rule commandMap).",
+          "What a state with Command that no layer serves types: withoutCommand, the key map of the same state without Command, or base, the base key map (rule commandMap).",
+        doc:
+          "Fills the states with Command that no layer serves (a state with Command is served only through a modifier set that holds `modifiers.command`, so without that component every Command state is filled by this rule).\n\n" +
+          "- `withoutCommand` (the default, rule `commandMap`): the key map of the same state without Command (Command-Option-E types what Option-E types; programs read shortcuts from it).\n" +
+          "- `base`: the key map of the base state.\n" +
+          "- For a state with Control too, `controlMap` then builds the state without Command if no layer serves it.\n" +
+          "- Reported as `macosDefault.commandMap` when absent.",
+        examples: ["withoutCommand", "base"],
+        invalidExamples: [
+          { json: "optionToo", error: "commandMap is withoutCommand or base" },
+          { json: "WithoutCommand", error: "the values are case-sensitive" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §3"],
       })
       .optional(),
     controlMap: z
       .enum(["controlCharacters", "withoutControl", "nothing"])
       .meta({
         description:
-          "States with Control that no layer serves: the table without Control with ASCII letters turned into U+0001–U+001A, that table unchanged, or no output (rule controlMap).",
+          "What a state with Control that no layer serves types: the key map without Control with A–Z, a–z turned into U+0001–U+001A, that key map unchanged, or nothing (rule controlMap).",
+        doc:
+          "Fills the states with Control that no layer serves.\n\n" +
+          "- `controlCharacters` (the default, rule `controlMap`): the key map of the same state without Control, where each output that is exactly one letter `A`–`Z` or `a`–`z` becomes the control character U+0001–U+001A of that letter (Control-C types U+0003, as on Windows).\n" +
+          "- `withoutControl`: that key map unchanged.\n" +
+          "- `nothing`: no output.\n" +
+          "- A layer that serves the state always wins. Reported as `macosDefault.controlMap` when absent.",
+        examples: ["controlCharacters", "withoutControl", "nothing"],
+        invalidExamples: [
+          { json: "control", error: "controlMap is controlCharacters, withoutControl or nothing" },
+          { json: "none", error: "the value for no output is nothing" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §3"],
       })
       .optional(),
     modifiers: z
@@ -3829,25 +4078,101 @@ const TargetsMacos =
         command: z
           .string()
           .regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/u)
-          .meta({ description: "The custom held component that is the Command key." })
+          .meta({
+            description: "The custom held component (SPEC §7.2) that is the Command key; layers that use it serve the Command states.",
+            doc:
+              "Names a custom `held` component of `customModifiers` (SPEC §7.2) as macOS's Command key. Its layers serve the states with Command; every other Command state is filled by `commandMap`.\n\n" +
+              "- No default: without it no layer is reached with Command.\n" +
+              "- It must be a component of `customModifiers` (SPEC §19 item 1, `general.unresolvedReference`).\n" +
+              "- Any other custom `held` component a layer needs reports `macos.modifierUnmapped`.",
+            examples: ["cmd", "command"],
+            invalidExamples: [
+              { json: "1cmd", error: "a component name starts with a letter" },
+              { json: "cmd-left", error: "a component name holds only letters and digits" },
+            ],
+            spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §3", "SPEC.md §7.2"],
+          })
           .optional(),
       })
-      .meta({ description: "Which custom components are macOS modifier keys." })
+      .meta({
+        description: "Which custom components are macOS modifier keys: command, the custom component that is the Command key.",
+        doc:
+          "Maps custom components (SPEC §7.2) to macOS modifier keys. Shift, Option (`alt`), Control (`ctrl`) and Caps Lock (`caps`) are built in; only Command needs a custom component. No default (no rule exists for it).",
+        examples: [{ command: "cmd" }],
+        invalidExamples: [
+          { json: { option: "opt" }, error: "modifiers has only command" },
+          { json: { command: "" }, error: "a component name is not empty" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §3"],
+      })
       .optional(),
     deadKeys: z
       .record(
-        z.string(),
+        z.string().meta({ description: "The id of a dead key of the file's deadKeys (SPEC §10)." }),
         z
           .strictObject({
-            state: MacosStateName.meta({ description: "The dead key's state name (rule stateName)." }).optional(),
+            state: MacosStateName.meta({
+              description: "The dead key's .keylayout state name, an XML NMTOKEN of 1–64 characters other than none (rule stateName).",
+              doc:
+                "The name of the `.keylayout` state the dead key puts the machine in (the `state`/`next` of its `<when>` elements and its terminator).\n\n" +
+                "- Default (rule `stateName`): the dead key's id when that is an XML NMTOKEN of at most 64 characters other than `none`, else `dk<n>` (n = its 1-based place in ascending id order). Reported as `macosDefault.stateName`.\n" +
+                "- `none` is the base state: a pin of `none`, or two dead keys with one name, report `macos.stateNameDuplicate` (an error).",
+              examples: ["acute", "acute-circumflex", "dk1"],
+              invalidExamples: [
+                { json: "acute circumflex", error: "a state name is an XML NMTOKEN, without spaces" },
+                { json: "", error: "a state name has at least one character" },
+                { json: "x".repeat(65), error: "a state name has at most 64 characters" },
+              ],
+              spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §4"],
+            }).optional(),
           })
-          .meta({ description: "macOS data of one dead key." }),
+          .meta({ description: "The macOS data of one dead key: its .keylayout state name." }),
       )
-      .meta({ description: "macOS data per dead key." })
+      .meta({
+        description: "The .keylayout state name per dead key, by dead-key id (rule stateName).",
+        doc:
+          "Pins of the state names of dead keys, by dead-key id. A dead key not listed gets its name by rule `stateName`.\n\n" +
+          "- Every key is a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`).\n" +
+          "- State names must differ from each other and from `none` (`macos.stateNameDuplicate`).",
+        examples: [{ acute: { state: "acute" }, acuteCircumflex: { state: "acute-circumflex" } }],
+        invalidExamples: [
+          { json: { acute: { state: "acute circumflex" } }, error: "a state name is an XML NMTOKEN, without spaces" },
+          { json: { acute: { name: "acute" } }, error: "a dead-key entry has only state" },
+        ],
+        spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §4", "SPEC.md §19"],
+      })
       .optional(),
-    onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+    onLoss: OnLoss.meta({
+      description: "The loss policy of macOS builds, applied before the file-wide onLoss (SPEC §17.2).",
+      doc:
+        "Policies for the loss kinds and defaulted choices of macOS builds and `.keylayout` imports. A kind is looked up here first, then in the file-wide `onLoss`, then by its `macos.*` wildcard here and there, then the `default`s, then its default policy (SPEC §17.2).\n\n" +
+        "- The kinds are `macos.*` (SPEC §17.3) and `macosDefault.<rule>` (the rule index of `targets/macos.md`, default policy `accept`); `\"macosDefault.*\": \"error\"` makes the file fully explicit.\n" +
+        "- `macos.malformed` is fatal whatever the file says.",
+      examples: [
+        { kinds: { "macos.sideModifierWidened": "error", "macos.deadKeyEndedByEmptyKey": "accept" } },
+        { default: "warning", kinds: { "macosDefault.*": "error" } },
+      ],
+      invalidExamples: [
+        { json: { kinds: { "macos.controlMapUsed": "accept" } }, error: "macos.controlMapUsed is not a loss kind" },
+        { json: { kinds: { "macos.keyCodeMissing": "ignore" } }, error: "a policy is error, warning or accept" },
+      ],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/macos.md §0"],
+    }).optional(),
   })
-  .meta({ id: "TargetsMacos", description: "macOS build choices (SPEC §16.4, targets/macos.md)." });
+  .meta({
+    id: "TargetsMacos",
+    description: "macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.md).",
+    doc:
+      "The choices of a macOS build: a `.keylayout` file in a `.bundle`. Every member is optional; where the file is silent a default rule of `targets/macos.md` §1 decides, and each such choice is reported as `macosDefault.<rule>`. `yakbd pin -target macos` writes those choices into the file. Every member is compiled; none is only carried.",
+    examples: [
+      {
+        bundleId: "org.example.keyboardlayout.nordic",
+        modifiers: { command: "cmd" },
+        onLoss: { kinds: { "macos.sideModifierWidened": "error" } },
+      },
+    ],
+    spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §6", "targets/macos.md §7"],
+  });
 
 /** An XKB symbols file or section name (rules symbolsName, variant). */
 const XkbFileName = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/u);
@@ -3869,7 +4194,7 @@ const XkbKeyType = z
         "EIGHT_LEVEL_ALPHABETIC",
         "EIGHT_LEVEL_SEMIALPHABETIC",
       ])
-      .meta({ description: "A stock key type of xkeyboard-config (targets/xkb.md §3)." }),
+      .meta({ description: "A stock key type of xkeyboard-config that the build uses (targets/xkb.md §3)." }),
     z
       .string()
       .regex(/^YAKBD_[1-8]{8}([1-8]{8})?$/u)
@@ -3878,7 +4203,7 @@ const XkbKeyType = z
           "A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, Lock always consumed (targets/xkb.md §3).",
       }),
   ])
-  .meta({ description: "An XKB key type name (rule keyType)." });
+  .meta({ description: "An XKB key type name: a stock type or a yakbd type YAKBD_<levels> (rule keyType)." });
 
 /** A modifier component that drives an XKB level shift (a built-in Alt component or a custom held one). */
 const XkbLevelComponent = z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/u);
@@ -3888,32 +4213,101 @@ const TargetsXkb =
   z
   .strictObject({
     symbolsName: XkbFileName.meta({
-      description: "The symbols file name and the layout name in rules/evdev.xml (rule symbolsName).",
+      description: "The symbols file symbols/<symbolsName> and the layout's name in rules/evdev.xml, the name a user selects (rule symbolsName).",
+      doc:
+        "The name of the symbols file (`xkb/symbols/<symbolsName>`) and of the layout in the registry `rules/evdev.xml`: the name a user selects (`xkb_layout`, `setxkbmap -layout`). It also names the types file and the Compose file of the build and the install blocks.\n\n" +
+        "- Default (rule `symbolsName`): `yakbd-` and the slug of `metadata.id`, cut to 64 characters. Reported as `xkbDefault.symbolsName`.\n" +
+        "- 1–64 characters: lower-case ASCII letters, digits, `_` and `-`, starting with a letter or digit.\n" +
+        "- A user file with a system file's name hides that file; the `yakbd-` prefix avoids that. A `variant` other than `basic` with a name that does not begin with `yakbd-` reports `xkb.systemLayoutShadowed`.",
+      examples: ["yakbd-fo-t-k0-windows", "yakbd-nordic", "fo"],
+      invalidExamples: [
+        { json: "Yakbd", error: "a symbols name is lower case" },
+        { json: "a".repeat(65), error: "a symbols name has at most 64 characters" },
+        { json: "-nordic", error: "a symbols name starts with a letter or digit" },
+        { json: "nordic.ext", error: "a symbols name holds only a–z, 0–9, _ and -" },
+      ],
+      spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §5", "coverage/xkb.md §5"],
     }).optional(),
     variant: XkbFileName.meta({
       description:
         "The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant).",
+      doc:
+        "The name of the one `xkb_symbols` section the build writes.\n\n" +
+        "- `basic` (the default, rule `variant`): the section is marked `default`, and the registry lists the layout `symbolsName` itself. Reported as `xkbDefault.variant`.\n" +
+        "- Any other name: the section is the variant `<variant>` of the layout `symbolsName`, which may be a system layout; users select it as `symbolsName(variant)`. With a symbols name that does not begin with `yakbd-` the build reports `xkb.systemLayoutShadowed`.\n" +
+        "- A build with levels of several keysyms adds the section `<variant>-x11` for X11.\n" +
+        "- The same form as `symbolsName`.",
+      examples: ["basic", "extended"],
+      invalidExamples: [
+        { json: "Basic", error: "a section name is lower case" },
+        { json: "basic(x11)", error: "a section name holds only a–z, 0–9, _ and -" },
+      ],
+      spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "targets/xkb.md §5", "coverage/xkb.md §6"],
     }).optional(),
     description: Text.meta({
-      description: "The layout's name: name[Group1] and the registry's <description> (rule description).",
+      description: "The layout's name as the settings apps show it: name[Group1] in the symbols file and the registry's <description> (rule description).",
+      doc:
+        "The layout's human-readable name: `name[Group1]` of the symbols section and the `description` of its registry entry, which the settings apps show.\n\n" +
+        "- Default (rule `description`): `metadata.name`. Reported as `xkbDefault.description`.\n" +
+        "- Written as a string literal with `\"` and `\\` escaped.",
+      examples: ["Nordic Extended (yakbd)", "Føroyskt (yakbd)"],
+      invalidExamples: [{ json: 42, error: "the description is a string" }],
+      spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "targets/xkb.md §5", "coverage/xkb.md §5"],
     }).optional(),
     shortDescription: z
       .string()
       .regex(/^[^\x00-\x1f\x7f]{1,16}$/u)
-      .meta({ description: "The registry's <shortDescription>, the short label of the layout (rule shortDescription)." })
+      .meta({
+        description: "The registry's <shortDescription>, the short label of the active layout: 1–16 characters, no control character (rule shortDescription).",
+        doc:
+          "The `shortDescription` of the registry entry, the short label a desktop shows for the active layout.\n\n" +
+          "- Default (rule `shortDescription`): the language subtag of `metadata.id`. Reported as `xkbDefault.shortDescription`.\n" +
+          "- 1–16 characters, no control character.",
+        examples: ["fo", "nor"],
+        invalidExamples: [
+          { json: "x".repeat(17), error: "a short description has at most 16 characters" },
+          { json: "", error: "a short description has at least one character" },
+          { json: "fo\tx", error: "a short description holds no control character" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §5", "coverage/xkb.md §5"],
+      })
       .optional(),
     languages: unique(
       z
-        .array(z.string().regex(/^[a-z]{3}$/u).meta({ description: "An ISO 639-2 or 639-3 language code." }))
+        .array(z.string().regex(/^[a-z]{3}$/u).meta({ description: "An ISO 639-2 or 639-3 language code: three lower-case letters." }))
         .min(1),
     )
-      .meta({ description: "The registry's <languageList>, three-letter codes; no default (none written)." })
+      .meta({
+        description: "The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each; no default (no list is written).",
+        doc:
+          "The languages of the registry entry, each written as an `iso639Id` element of its `languageList`. Codes are ISO 639-2 or 639-3, three lower-case letters, at least one, each once.\n\n" +
+          "- No default rule: without `languages` no list is written.",
+        examples: [["fao"], ["fao", "dan"]],
+        invalidExamples: [
+          { json: ["en"], error: "a language code has three letters" },
+          { json: ["eng", "eng"], error: "the codes are unique" },
+          { json: [], error: "the list has at least one code" },
+          { json: ["ENG"], error: "a language code is lower case" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §5", "coverage/xkb.md §5"],
+      })
       .optional(),
     characters: z
       .enum(["keysyms", "utf8"])
       .meta({
         description:
           "How characters are written in the symbols file: keysym names and Uxxxx (any libxkbcommon, xkbcomp) or UTF-8 strings (libxkbcommon 1.9 and later only) (rule characters).",
+        doc:
+          "How the symbols file spells a level's characters.\n\n" +
+          "- `keysyms` (the default, rule `characters`): the keysym libxkbcommon itself gives each character, a name of `keysymdef.h` or `U` + hex (`oe`, `U1E9E`); every libxkbcommon and `xkbcomp` read it. Reported as `xkbDefault.characters`.\n" +
+          "- `utf8`: each level of printable characters as a UTF-8 string (`\"æ\"`), which only libxkbcommon 1.9 and later read; reports `xkb.utf8Characters`.\n" +
+          "- The Compose file always uses keysyms.",
+        examples: ["keysyms", "utf8"],
+        invalidExamples: [
+          { json: "names", error: "characters is keysyms or utf8" },
+          { json: "UTF8", error: "the values are case-sensitive" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "SPEC.md §17.3"],
       })
       .optional(),
     keys: z
@@ -3924,63 +4318,230 @@ const TargetsXkb =
             keyName: z
               .string()
               .regex(/^[0-9A-Za-z_+-]{1,4}$/u)
-              .meta({ description: "The XKB key name, without the angle brackets (rule keyName)." })
+              .meta({
+                description: "The position's XKB key name, 1–4 characters without the angle brackets (rule keyName).",
+                doc:
+                  "The XKB key name of the position, written `<name>` in the symbols file.\n\n" +
+                  "- Default (rule `keyName`): the name of `targets/xkb-default-keyname.tsv` for the position's name. Reported as `xkbDefault.keyName`.\n" +
+                  "- 1–4 characters of ASCII letters, digits, `_`, `+` and `-`, without the angle brackets.\n" +
+                  "- Two positions with one name report `xkb.keyNameDuplicate` (error). An importer pins the names of positions it had to call `Xkb…`.",
+                examples: ["AC01", "LSGT", "KP1"],
+                invalidExamples: [
+                  { json: "ABCDE", error: "a key name has at most 4 characters" },
+                  { json: "<AC01>", error: "a key name is written without the angle brackets" },
+                ],
+                spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §2"],
+              })
               .optional(),
-            type: XkbKeyType.meta({ description: "The key type of this key (rule keyType)." }).optional(),
+            type: XkbKeyType.meta({
+              description: "The key type of the position's key: a stock type of targets/xkb.md §3 or a yakbd type YAKBD_<levels> (rule keyType).",
+              doc:
+                "The XKB key type of the position's key, which maps each state (Shift, Lock, LevelThree, LevelFive) to a level.\n\n" +
+                "- Default (rule `keyType`): the first stock type of `targets/xkb.md` §3 that gives every state its output; when none fits, the closest one (`xkb.capsLockNotExpressible`), or with `customTypes` a yakbd type. Reported as `xkbDefault.keyType`.\n" +
+                "- A yakbd type is `YAKBD_` and one level digit 1–8 per state: 8 digits, or 16 with LevelFive. Writing one reports `xkb.customKeyType`.\n" +
+                "- A pinned type that does not give some state its output reports `xkb.keyTypeNotExact`.\n" +
+                "- Does not apply to `numLock` positions with a keypad keysym, which always get `KEYPAD`.",
+              examples: ["FOUR_LEVEL_SEMIALPHABETIC", "CTRL+ALT", "YAKBD_12213434", "YAKBD_1221343456657878"],
+              invalidExamples: [
+                { json: "KEYPAD", error: "KEYPAD is not a type a file can pin" },
+                { json: "YAKBD_12345679", error: "a yakbd type has levels 1–8 only" },
+                { json: "YAKBD_123412341234", error: "a yakbd type has 8 or 16 level digits" },
+                { json: "four_level", error: "stock type names are upper case" },
+              ],
+              spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3"],
+            }).optional(),
           })
-          .meta({ description: "XKB data of one position." }),
+          .meta({ description: "The XKB data of one position: its key name and its key type." }),
       )
-      .meta({ description: "XKB data per position." })
+      .meta({
+        description: "The XKB key name and key type per position, overriding the position table and rule keyType.",
+        doc:
+          "Pins of the key name and key type of positions, by PositionId. A member left out is decided by its rule (`keyName`, `keyType`).\n\n" +
+          "- Every key is a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`).\n" +
+          "- A position with bindings and no key name: `xkb.positionWithoutKey` (a warning) when another target's position table has it, else `xkb.keyNameMissing` (an error); a pinned `keyName` builds it.\n" +
+          "- `yakbd pin` writes the key name of every position the build writes and the type of every key.",
+        examples: [
+          { KeyA: { keyName: "AC01", type: "FOUR_LEVEL_ALPHABETIC" }, KeyT: { keyName: "AD05", type: "YAKBD_12213434" } },
+          { XkbI120: { keyName: "I120" } },
+        ],
+        invalidExamples: [
+          { json: { KeyA: { keyName: "ABCDE" } }, error: "a key name has at most 4 characters" },
+          { json: { KeyA: { name: "AC01" } }, error: "the members are keyName and type" },
+          { json: { KeyA: { type: "KEYPAD" } }, error: "KEYPAD is not a type a file can pin" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §2", "targets/xkb.md §3", "SPEC.md §19"],
+      })
       .optional(),
     customTypes: z
       .boolean()
       .meta({
         description:
-          "true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13 or a types option on X11); default false (rule keyType).",
+          "true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11); default false (rule keyType).",
+        doc:
+          "What rule `keyType` does for a key no stock type fits.\n\n" +
+          "- `false` (the default): the stock type that gives the most states their output, and `xkb.capsLockNotExpressible`.\n" +
+          "- `true`: a yakbd type, written to `xkb/types/<symbolsName>-types` with a `rules/evdev.post` rule set; reports `xkb.customKeyType`. libxkbcommon reads `.post` rules since 1.13; older versions and `xkbcomp` without the types fall back to another type. More than 8 levels: `xkb.tooManyLevels`.\n" +
+          "- A pinned yakbd type in `keys.<p>.type` is written whatever this says.",
+        examples: [true, false],
+        invalidExamples: [{ json: "true", error: "customTypes is a JSON boolean" }],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "targets/xkb.md §5"],
       })
       .optional(),
     modifiers: z
       .strictObject({
         levelThree: XkbLevelComponent.meta({
-          description: "The component that is the level-3 shift: altR, alt or a custom held component (rule levelThree).",
+          description: "The component that is the level-3 shift (ISO_Level3_Shift): altR, alt or a custom held component (rule levelThree).",
+          doc:
+            "The component (SPEC §7) whose keys type `ISO_Level3_Shift`.\n\n" +
+            "- Default (rule `levelThree`): `altR`, the right Alt key (AltGr). Reported as `xkbDefault.levelThree`.\n" +
+            "- `altR`: `<RALT>` is the shift; `alt`: `<LALT>` and `<RALT>` both are; a custom `held` component: each of its positions is.\n" +
+            "- The shift keys are written only when a compiled layer uses the component. A layer with an Alt component other than this one is left out (`xkb.controlAltLayerDropped`).\n" +
+            "- Must be `altR`, `alt` or a `held` component of `customModifiers` (SPEC §19 item 1).",
+          examples: ["altR", "alt", "iso3"],
+          invalidExamples: [
+            { json: "alt-r", error: "a component name holds only letters and digits" },
+            { json: "", error: "a component name is not empty" },
+          ],
+          spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "SPEC.md §19"],
         }).optional(),
         levelFive: XkbLevelComponent.meta({
-          description: "The component that is the level-5 shift: a custom held component or altR; no default (no level 5).",
+          description: "The component that is the level-5 shift (ISO_Level5_Shift): altR or a custom held component; no default, so no level 5.",
+          doc:
+            "The component (SPEC §7) whose keys type `ISO_Level5_Shift`, which works like the level-3 shift.\n\n" +
+            "- No default rule: without it the build has no LevelFive and at most 8 states.\n" +
+            "- `altR` or a custom `held` component of `customModifiers`.\n" +
+            "- With it, and a compiled layer that uses it, the build has 16 states, and yakbd types have 16 digits.",
+          examples: ["lvl5", "altR"],
+          invalidExamples: [
+            { json: "level_5", error: "a component name holds only letters and digits" },
+            { json: "5th", error: "a component name starts with a letter" },
+          ],
+          spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3"],
         }).optional(),
       })
-      .meta({ description: "Which components shift XKB levels." })
+      .meta({
+        description: "Which components shift XKB levels: levelThree (ISO_Level3_Shift) and levelFive (ISO_Level5_Shift).",
+        doc:
+          "Which components (SPEC §7) are XKB's level shifts. A layer that needs a custom `held` component other than these two reports `xkb.modifierUnmapped`; one that needs Control, or an Alt component that is not the level-3 shift, is left out (`xkb.controlAltLayerDropped`).",
+        examples: [{ levelThree: "altR" }, { levelThree: "altR", levelFive: "lvl5" }],
+        invalidExamples: [
+          { json: { levelFour: "altR" }, error: "modifiers has only levelThree and levelFive" },
+          { json: { levelThree: "alt r" }, error: "a component name holds only letters and digits" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §3"],
+      })
       .optional(),
     deadKeys: z
       .record(
-        z.string(),
+        z.string().meta({ description: "The id of a dead key of the file's deadKeys (SPEC §10)." }),
         z
           .strictObject({
             keysym: z
               .string()
               .regex(/^dead_[A-Za-z0-9_]{1,40}$/u)
-              .meta({ description: "The dead_* keysym the dead key's key types (rule deadKeysym)." })
+              .meta({
+                description: "The dead_* keysym that the dead key's keys type and its Compose sequences start with (rule deadKeysym).",
+                doc:
+                  "The `dead_*` keysym of the dead key: the level of every key that is this dead key, and the first keysym of its Compose sequences.\n\n" +
+                  "- Default (rule `deadKeysym`), in ascending id order, the first not already taken: `dead_` + the id when that is a dead keysym of `targets/xkb.md` §4; else the keysym of the dead key's `spacing` (§4 table); else the first free spare (`dead_lowline`, `dead_aboveverticalline`, `dead_belowverticalline`, `dead_longsolidusoverlay`). None left: `xkb.deadKeysymMissing`. Reported as `xkbDefault.deadKeysym`.\n" +
+                  "- `dead_` and 1–40 letters, digits or `_`. Two dead keys with one keysym report `xkb.deadKeysymDuplicate` (error).",
+                examples: ["dead_acute", "dead_lowline"],
+                invalidExamples: [
+                  { json: "acute", error: "a dead-key keysym starts with dead_" },
+                  { json: "dead_", error: "a dead-key keysym has a name after dead_" },
+                  { json: "Dead_acute", error: "the prefix is dead_ in lower case" },
+                ],
+                spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §4"],
+              })
               .optional(),
           })
-          .meta({ description: "XKB data of one dead key." }),
+          .meta({ description: "The XKB data of one dead key: its dead_* keysym." }),
       )
-      .meta({ description: "XKB data per dead key." })
+      .meta({
+        description: "The dead_* keysym per dead key, by dead-key id (rule deadKeysym).",
+        doc:
+          "Pins of the keysyms of dead keys, by dead-key id. A dead key not listed gets its keysym by rule `deadKeysym`; only dead keys that a key types need one.\n\n" +
+          "- Every key is a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`).",
+        examples: [{ acute: { keysym: "dead_acute" }, ring: { keysym: "dead_abovering" } }],
+        invalidExamples: [
+          { json: { acute: { keysym: "acute" } }, error: "a dead-key keysym starts with dead_" },
+          { json: { acute: { state: "acute" } }, error: "a dead-key entry has only keysym" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §4", "SPEC.md §19"],
+      })
       .optional(),
     compose: z
       .strictObject({
         write: z
           .boolean()
-          .meta({ description: "Write a Compose file with the dead-key sequences (default: when the file has dead keys)." })
+          .meta({
+            description: "Whether the build writes a Compose file with the dead-key sequences; default: when the file has dead keys.",
+            doc:
+              "`true`: the build writes `compose/<symbolsName>.XCompose` with the sequences of the dead keys. Default (rule `compose`): `true` when the file has dead keys, else `false`; reported as `xkbDefault.compose`.",
+            examples: [true, false],
+            invalidExamples: [{ json: 1, error: "write is a JSON boolean" }],
+            spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §4"],
+          })
           .optional(),
         includeLocale: z
           .boolean()
-          .meta({ description: 'Start the Compose file with include "%L", keeping the system sequences (default true).' })
+          .meta({
+            description: 'Whether the Compose file starts with include "%L", which keeps the system\'s sequences for the locale; default true.',
+            doc:
+              "`true` (the default, rule `compose`): the Compose file starts with `include \"%L\"`. A user Compose file replaces the system's file for the locale, so without the include every other layout of the user loses its dead keys. With it, the system's sequences for the same dead keysyms also apply (`xkb.systemComposeSequences`).",
+            examples: [true, false],
+            invalidExamples: [{ json: "true", error: "includeLocale is a JSON boolean" }],
+            spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §4"],
+          })
           .optional(),
       })
-      .meta({ description: "The Compose file of the build (rule compose)." })
+      .meta({
+        description: "The Compose file of the build: whether it is written and whether it includes the system's sequences (rule compose).",
+        doc:
+          "The Compose file that carries the dead-key sequences (a keymap holds only the dead keysyms). It is per user, not per layout: its sequences apply in every layout the user selects, and the install script adds them in marked blocks.\n\n" +
+          "- Default (rule `compose`): written when the file has dead keys, starting with `include \"%L\"`.\n" +
+          "- Every build with dead keys reports `xkb.deadKeyStacks`: some stacks do not read the Compose file.",
+        examples: [{ write: true, includeLocale: true }, { write: false }],
+        invalidExamples: [
+          { json: { file: "x" }, error: "compose has only write and includeLocale" },
+          { json: { write: "yes" }, error: "write is a JSON boolean" },
+        ],
+        spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §4", "targets/xkb.md §5"],
+      })
       .optional(),
-    onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+    onLoss: OnLoss.meta({
+      description: "The loss policy of XKB builds, applied before the file-wide onLoss (SPEC §17.2).",
+      doc:
+        "Policies for the loss kinds and defaulted choices of XKB builds and imports. A kind is looked up here first, then in the file-wide `onLoss`, then by its `xkb.*` wildcard here and there, then the `default`s, then its default policy (SPEC §17.2).\n\n" +
+        "- The kinds are `xkb.*` (SPEC §17.3) and `xkbDefault.<rule>` (the rule index of `targets/xkb.md`, default policy `accept`); `\"xkbDefault.*\": \"error\"` makes the file fully explicit.\n" +
+        "- `xkb.malformed` is fatal whatever the file says.",
+      examples: [
+        { kinds: { "xkb.customKeyType": "accept", "xkb.deadKeyStacks": "accept" } },
+        { default: "warning", kinds: { "xkbDefault.*": "error" } },
+      ],
+      invalidExamples: [
+        { json: { kinds: { "xkb.keyTypeMissing": "accept" } }, error: "xkb.keyTypeMissing is not a loss kind" },
+        { json: { kinds: { "xkb.customKeyType": "ignore" } }, error: "a policy is error, warning or accept" },
+      ],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/xkb.md §0"],
+    }).optional(),
   })
-  .meta({ id: "TargetsXkb", description: "Linux XKB build choices (SPEC §16.5, targets/xkb.md)." });
+  .meta({
+    id: "TargetsXkb",
+    description: "Linux XKB build choices: the symbols file, its registry entry and the Compose file (SPEC §16.5, targets/xkb.md).",
+    doc:
+      "The choices of a Linux build for Wayland and X11: an XKB symbols file, an entry of the registry `rules/evdev.xml`, a Compose file for the dead keys and, with yakbd types, a types file. Every member is optional; where the file is silent a default rule of `targets/xkb.md` §1 decides, and each such choice is reported as `xkbDefault.<rule>`. `yakbd pin -target xkb` writes those choices into the file. Every member is compiled; none is only carried.",
+    examples: [
+      {
+        symbolsName: "yakbd-nordic",
+        description: "Nordic Extended (yakbd)",
+        languages: ["fao"],
+        customTypes: true,
+        onLoss: { kinds: { "xkb.customKeyType": "accept" } },
+      },
+    ],
+    spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §6", "targets/xkb.md §7"],
+  });
 
 // Android, the Android on-screen keyboard, iOS, ChromeOS and Keyman (SPEC §16.6–§16.10, each its targets/<name>.md),
 // each a closed object of its own. The touch model they read (SPEC §8, §9.4, §14.4) is shared and edited only by the
