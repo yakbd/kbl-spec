@@ -142,3 +142,8 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   Lock its output, as its note already said (D283); the docs link check ignores code spans as it ignores fenced code.
 - 2026-11-30 (`main`, tag `v0.4.0`): 0.4 released; the hash of `schema/0.4/kbl.schema.json` is pinned in `frozen`
   (`tools/check/main.ts`), so the file can no longer change within 0.4.
+- 2026-11-30 (branch `spec-0.4.1`, for `v0.4.1`; schema file unchanged): `registration.langId` is optional for an
+  installer, `validate` and `pin`, which choose or leave the LANGID for install time; strings without a LANGID use the
+  key `0000`; a `klid` without `langId` is `windows.registrationInvalid` (D284, `targets/windows-install.md` §6.1). Lists
+  of known values with the documentation key `knownValues`, `schema/0.4/kbl.known-values.json` and
+  `reference/known-values.md` (D285). The DLL importer may take the registration from the registry on Windows (D286).

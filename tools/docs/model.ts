@@ -111,6 +111,9 @@ export interface Entry {
   examples: Example[];
   /** Examples of the names of a map (its `propertyNames`). */
   keyExamples: Example[];
+  /** The id of the list of known values of the value (tools/known-values.ts), and of the names of a map. */
+  knownValues?: string;
+  keyKnownValues?: string;
   /** Whether the examples come from the node (or, for a `$ref` property, its entry), not only from alternatives. */
   ownExamples: boolean;
   spec: string[];
@@ -149,7 +152,7 @@ const code = (v: Json) => "`" + visibleJson(JSON.stringify(v)) + "`";
 const name = (n: string) => "`" + n + "`";
 /** A node that only states `required` names (a branch of an anyOf/oneOf/not written by src/schema.ts). */
 const requiredOnly = (n: Json) => isObj(n) && Object.keys(n).every((k) => k === "required" || k === "description");
-const docKeysOf = ["doc", "examples", "invalidExamples", "spec"] as const;
+const docKeysOf = ["doc", "examples", "invalidExamples", "spec", "knownValues"] as const;
 export const hasDocKeys = (n: Obj) => docKeysOf.some((k) => k in n);
 
 /** " (each item)", " (each value of each item)": what the trailing `[]` and `.*` of a path are, so that the anchors of
@@ -373,6 +376,8 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
       ownDoc: docOwn || (bareRef && typeof eff.doc === "string"),
       examples: [...own1, ...fromDef, ...altExamples],
       keyExamples: names,
+      ...(typeof eff.knownValues === "string" ? { knownValues: eff.knownValues } : {}),
+      ...(isObj(eff.propertyNames) && typeof eff.propertyNames.knownValues === "string" ? { keyKnownValues: eff.propertyNames.knownValues } : {}),
       ownExamples: own1.some((e) => e.valid) || fromDef.some((e) => e.valid),
       spec: arr(eff.spec).map(String),
       since: (typeof eff.since === "string" ? eff.since : "0.4") as Version,

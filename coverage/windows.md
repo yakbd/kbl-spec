@@ -290,8 +290,22 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     pattern; otherwise absent (rule `dllName` applies) and listed in `dll.registrationMissing`.
 14. **Registration**: a DLL holds none of it (inst §3: KLID, `Layout Id`, `Layout Text`, product code and the
     custom-language values live in the registry, the language in the KLID). `registration.langId` is written only
-    when the importer is given one; everything missing is listed once in `dll.registrationMissing`. The defaults of
-    `targets/windows.md` §9 and `targets/windows-install.md` then apply.
+    when the importer is given one or finds one in the registry (below); everything missing is listed once in
+    `dll.registrationMissing`. The defaults of `targets/windows.md` §9 and `targets/windows-install.md` then apply;
+    without `langId` an installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1).
+
+    **Registry lookup** (D286). A tool running on Windows MAY read the keys under
+    `HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layouts` (inst §3.2), read only. The candidates are the KLIDs whose
+    `Layout File` equals the input file's name, ignoring case; the file's directory and bytes are not compared (a copy
+    of an installed layout is the same layout; a renamed file matches nothing). Only when **every candidate has the
+    same low word** does the importer take values, from the candidate whose high word is `0000` if there is one, else
+    the lowest KLID: `langId` = that low word (upper case), `layoutText` = its `Layout Text`, and for the low word
+    `0C00` `localeName` = `Layout Locale Name` and `customLanguageName` = `Custom Language Name`, each when present.
+    With candidates of different low words it takes nothing and lists them. It never takes `klid` or `layoutId` (a
+    fixed KLID is a demand that would collide with the installed layout). `layoutText` is taken only together with
+    `langId`. A LANGID given to the importer wins and skips the lookup. Missing keys or denied access skip the lookup.
+    The `dll.registrationMissing` entry says what was taken and from which KLID, lists the candidates, and lists only
+    what is still missing.
 15. **Carried data**: `KbdNlsLayerDescriptor` → `targets.windows.nls` (carried, not compiled, §1); a table behind
     export 2 that cannot be read is dropped and the layout still imported (`dll.nlsUnreadable`). The dispatcher
     exports (3, 5, 6, dll §6.3) are code, not tables, so the importer cannot fill `targets.windows.dispatcher` from

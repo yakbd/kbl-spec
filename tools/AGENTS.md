@@ -8,10 +8,16 @@
   gen`); `--check` only compares and is part of `npm test`. Keep its output byte-stable: root keywords first,
   `$defs` last, two-space JSON, final newline. A released version's file must not change: the checker pins its
   SHA-256 (`frozen` in `check/main.ts`), set when the version is released (RELEASES.md).
-- `check/main.ts` is the repository checker (`npm run check`). Its header lists its nine checks; keep that list
+- `known-values.ts` holds the lists of known values (D285): their shape `KnownValuesFile`, the list files of
+  `data/known-values/`, and `buildLists()`, which makes them from the committed sources (`data/known-values/sources/`,
+  `targets/windows-vk-names.tsv`). `gen-known-values.ts` writes them and prints what changed; with `--iana <file>`
+  it first rewrites the IANA extract from a downloaded registry. Nothing reads the network in `npm test`. A new list
+  is a line in `listFiles`, a builder, and `knownValues: "<id>"` in the `.meta()` of the fields it labels.
+- `check/main.ts` is the repository checker (`npm run check`). Its header lists its ten checks; keep that list
   true when you add one. It runs from the repository root and reads files by relative path.
 - `gen-docs.ts` writes the generated documentation (`npm run docs`; `--check` is part of `npm test`): `reference/<page>.md`,
-  `llm/llms-full.txt`, `llm/llms-small.txt`, `llm/kbl-docs.json` and `llm/kbl-docs.schema.json`. Its header lists its
+  `llm/llms-full.txt`, `llm/llms-small.txt`, `llm/kbl-docs.json`, `llm/kbl-docs.schema.json`, `reference/known-values.md`
+  (one table per list) and `schema/<version>/kbl.known-values.json` (the lists keyed by schema pointer, for editors). Its header lists its
   checks (documented nodes shown, unique anchors, links, SPEC sections linking their page, every example everywhere,
   the bundle against its schema, coverage). `docs/model.ts` places every position of a file on one page under one
   path (`.name`, `[]`, `.*`); a `$defs` entry used more than once is a named type. `docs/render.ts` renders pages,

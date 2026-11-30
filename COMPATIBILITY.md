@@ -67,7 +67,13 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
   `kbl` value differs. A tool that supports several versions says so.
 - Additions are preferred to changes. When a minor version has to change something, the changelog says what, and
   how to update a file.
-- A patch release (`v0.4.1`, …) is a recorded bug fix of 0.4 and keeps `kbl` `"0.4"`. The format's version changes
+- A patch release (`v0.4.1`, …) is a recorded bug fix of 0.4, or a change that leaves the schema file as it is and
+  every valid file valid with the same meaning (a relaxed tool requirement, documentation, data), and keeps `kbl` `"0.4"`.
+  0.4.1 is of the second kind (D284, D285): `schema/0.4/kbl.schema.json` is byte for byte unchanged; an installer can
+  be built without `registration.langId`; a tool that still requires `langId` for installers builds every file it
+  built before. One output changes: a DLL built with `windows.langIdMissing` accepted now gets strings 1000 and 1100
+  under the key `0000` (before: none). The lists of known values (`schema/0.4/kbl.known-values.json`) are data beside
+  the schema, not part of it. The format's version changes
   only when the format changes; the tool and the editor have version numbers of their own.
 
 ## How changes are announced

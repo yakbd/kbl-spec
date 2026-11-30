@@ -60,6 +60,8 @@ const Field = z
       .meta({ description: "The sections that define it (`ref` as in `sections[].specRefs`)." }),
     examples: z.array(Example).meta({ description: "Every example of the field, valid and invalid." }),
     keyExamples: z.array(Example).optional().meta({ description: "For a map: example names of its keys (the schema's `propertyNames`), valid and invalid." }),
+    knownValues: z.string().optional().meta({ description: "The id of its list of known values (`knownValues` of the bundle): labels for values; the schema decides what is valid." }),
+    keyKnownValues: z.string().optional().meta({ description: "For a map: the id of the list of known values of its names." }),
     members: z.array(z.string()).optional().meta({ description: "The paths of its members, items or values that have a field of their own." }),
   })
   .meta({ description: "One documented position of a file, or a type documented under its own name." });
@@ -87,6 +89,19 @@ const LossKind = z
   })
   .meta({ description: "One loss kind." });
 
+const KnownList = z
+  .strictObject({
+    title: z.string().meta({ description: "The list's title." }),
+    url: url.meta({ description: "Its table on the reference page of known values." }),
+    sources: z
+      .array(z.strictObject({ name: z.string(), url: url.optional(), date: z.string().optional() }))
+      .meta({ description: "Where the values and labels come from." }),
+    values: z
+      .array(z.strictObject({ value: z.union([z.string(), z.int()]), label: z.string(), tag: z.string().optional() }))
+      .meta({ description: "The values in order, each with an English label and, for a language, its BCP 47 tag." }),
+  })
+  .meta({ description: "One list of known values." });
+
 export const KblDocs = z
   .strictObject({
     $schema: z.literal(bundleSchemaId).meta({ description: "This schema." }),
@@ -98,6 +113,7 @@ export const KblDocs = z
     fields: z.array(Field).meta({ description: "Every documented position of a file, in the order of the reference." }),
     examples: z.array(FileExample).meta({ description: "Every complete example file." }),
     lossKinds: z.array(LossKind).meta({ description: "Every loss kind of SPEC §17.3 and every default-rule kind of the targets." }),
+    knownValues: z.record(z.string(), KnownList).optional().meta({ description: "The lists of known values by id, as `fields[].knownValues` names them (also published as schema/<version>/kbl.known-values.json)." }),
   })
   .meta({
     title: ".kbl.json documentation bundle",

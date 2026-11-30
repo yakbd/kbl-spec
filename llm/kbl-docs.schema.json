@@ -326,6 +326,14 @@
               "description": "An example value, checked against the schema at this position."
             }
           },
+          "knownValues": {
+            "description": "The id of its list of known values (`knownValues` of the bundle): labels for values; the schema decides what is valid.",
+            "type": "string"
+          },
+          "keyKnownValues": {
+            "description": "For a map: the id of the list of known values of its names.",
+            "type": "string"
+          },
           "members": {
             "description": "The paths of its members, items or values that have a field of their own.",
             "type": "array",
@@ -452,6 +460,91 @@
         "description": "One loss kind."
       },
       "description": "Every loss kind of SPEC §17.3 and every default-rule kind of the targets."
+    },
+    "knownValues": {
+      "description": "The lists of known values by id, as `fields[].knownValues` names them (also published as schema/<version>/kbl.known-values.json).",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The list's title."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Its table on the reference page of known values."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "An absolute URL."
+                },
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Where the values and labels come from."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "tag": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The values in order, each with an English label and, for a language, its BCP 47 tag."
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "sources",
+          "values"
+        ],
+        "additionalProperties": false,
+        "description": "One list of known values."
+      }
     }
   },
   "required": [

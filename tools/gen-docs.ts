@@ -4,7 +4,8 @@
 //  - reference/<page>.md: the reference of every member, with its documentation keys and every example;
 //  - llm/llms-full.txt: SPEC.md, the reference, the target and coverage documents and COMPATIBILITY.md as one Markdown file;
 //  - llm/llms-small.txt: SPEC.md without its two long tables, and one line per member with one example;
-//  - llm/kbl-docs.json: all of it as JSON (tools/docs/bundle.ts), and llm/kbl-docs.schema.json, its JSON Schema.
+//  - llm/kbl-docs.json: all of it as JSON (tools/docs/bundle.ts), and llm/kbl-docs.schema.json, its JSON Schema;
+//  - reference/known-values.md and schema/<version>/kbl.known-values.json: the lists of known values (tools/known-values.ts).
 //
 // With --check it writes nothing and fails when a file differs from what it would write (part of `npm test`), or
 // when a check fails:

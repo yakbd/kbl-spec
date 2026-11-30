@@ -32,6 +32,7 @@
 - [extensions and cldrSpecial reference](https://yakbd.github.io/spec/reference/extensions)
 - [Shared types](https://yakbd.github.io/spec/reference/types)
 - [Example files](https://yakbd.github.io/spec/reference/examples)
+- [Known values](https://yakbd.github.io/spec/reference/known-values)
 - [Target windows: default rules and pinning (normative)](https://yakbd.github.io/spec/windows)
 - [Target windows: installation (normative)](https://yakbd.github.io/spec/windows-install)
 - [Target macos: default rules and pinning (normative)](https://yakbd.github.io/spec/macos)
@@ -740,7 +741,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `deadKeys` | object DeadKeyId → `{ "character": Text or CodeUnits }` | the Windows dead character of each dead key (rule `deadCharacter`) |
 | `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`) |
 | `versionInfo` | `{ "fileVersion"?: "a.b.c.d", "productVersion"?: "a.b.c.d", "companyName"?: Text, "legalCopyright"?: Text, "fileDescription"?: Text }` | the version resource (rule `versionInfo`) |
-| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5) |
+| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5). `langId` absent: a DLL build fails (`windows.langIdMissing`); an installer chooses it at install time (`targets/windows-install.md` §6.1, D284). Known LANGIDs with their names: reference/known-values.md |
 | `install` | `{ "enableForUser"?: bool, "enableForSignInAndNewUsers"?: bool, "productName"?: Text, "productVersion"?: string, "publisher"?: Text }` | installer choices: add the layout to the installing user's list (rule `enableForUser`, default `true`), also to the sign-in screen and to accounts created later (rule `enableForSignInAndNewUsers`, default `false`), the uninstall entry's name, version and publisher (rule `uninstallEntry`); `targets/windows-install.md` |
 | `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
 | `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
@@ -9278,7 +9279,7 @@ Windows build choices (SPEC §16.1, targets/windows.md).
 - **Members:** `dllName`, `builds`, `useTableA`, `localeFlags`, `kbdVersion`, `keyboardType`, `modifiers`, `keys`, `scanCodeTableSize`, `tables`, `extraRows`, `deadKeys`, `strings`, `versionInfo`, `registration`, `install`, `nls`, `dispatcher`, `onLoss`
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §1 Rule index, targets/windows-install §1 Rule index
 
-Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default and a Windows build needs it. The `.klc` export also takes its values from here (`klc`).
+Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).
 
 **Examples**
 
@@ -9635,6 +9636,7 @@ dwType: the keyboard type the layout reports, an unsigned 32-bit integer.
 - **Type:** integer
 - **Rules:** from 0 to 4294967295
 - **Required:** yes
+- **Known values:** Windows keyboard types (dwType) (`windowsKeyboardType`, 4 values with labels; other valid values are allowed)
 - **Specification:** targets/windows §3 Flags, [coverage/windows §2 KBDTABLES (dll §3)](https://yakbd.github.io/spec/coverage/windows#2-kbdtables-dll-3)
 
 Written into the DLL's `KBDTABLES` as `dwType`, the keyboard type reported by `GetKeyboardType`. Default (rule `keyboardType`): `0`.
@@ -9797,6 +9799,7 @@ Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** Windows virtual keys (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §4 Modifiers and columns (dll §4.1, wb §4)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). `SHIFT`, `CONTROL` and `MENU` for the three standard bits; for a custom modifier the VK of its first position (`keys.<p>.vk`), which has no default: without it the build reports `windows.modifierUnmapped`.
@@ -10056,6 +10059,7 @@ The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** no
+- **Known values:** Windows virtual keys (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](https://yakbd.github.io/spec/coverage/windows#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Default (rule `vk`): the VK Table A (`targets/windows-default-vk.tsv`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with `useTableA: false` only this pin. A position with a binding and no VK reports `windows.vkMissing`. `_none_` (VK `FF`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (`windows.sharedVkRowConflict`), and the same VK on two positions is `windows.vkDuplicate` except in the cases of D38, D59 and D86.
@@ -10387,6 +10391,7 @@ The VK of an entry of extraRows, a VK name without VK_ or 0xNN.
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** Windows virtual keys (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §7 Tables (dll §4.2)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). It names the entry of `extraRows` with that `vk`.
@@ -10471,6 +10476,7 @@ The VK of this row, one that no position of the file produces; a VK name without
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** Windows virtual keys (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, [coverage/windows §4 Character tables (dll §4.2, wb §5)](https://yakbd.github.io/spec/coverage/windows#4-character-tables-dll-42-wb-5), [coverage/windows §10 Importer conventions (.klc → .kbl.json)](https://yakbd.github.io/spec/coverage/windows#10-importer-conventions-klc--kbljson)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). The VK must be one that no position of the file produces; for example a `.klc` import keeps the implied row of NumpadDivide's `DIVIDE` here when the file maps that scan code to another VK (`coverage/windows.md` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule `tables`), or where a pinned `tables` lists it as `{"vk"}`.
@@ -10744,7 +10750,7 @@ String 1000 (the layout name) per LANGID.
 - **Required:** no
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §2 Files and strings, [coverage/windows §1 PE container (dll §1)](https://yakbd.github.io/spec/coverage/windows#1-pe-container-dll-1)
 
-Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the build fails (`windows.langIdMissing`). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.
+Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.
 
 **Examples**
 
@@ -10996,9 +11002,9 @@ The registry data an installer writes for the layout: LANGID, KLID, Layout Id, n
 - **Members:** `klid`, `langId`, `layoutId`, `layoutText`, `localeName`, `customLanguageName`, `productCode`
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §9 Registration (inst §3, §6), targets/windows-install §2 What a file says, [coverage/windows §8 Registration and installation (inst §3, §6, §10)](https://yakbd.github.io/spec/coverage/windows#8-registration-and-installation-inst-3-6-10)
 
-What the installer writes under the layout's key in the registry. Only `langId` is needed: a Windows build without it fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.
+What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), and only a bare DLL build fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.
 
-The build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.
+The build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId` (or a `klid` without `langId`), a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.
 
 **Examples**
 
@@ -11079,11 +11085,13 @@ The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the 
 - **Type:** string
 - **Rules:** matches `^[0-9A-Fa-f]{4}$`
 - **Required:** no
+- **Known values:** Windows LANGIDs (`windowsLangId`, 250 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows-install §2 What a file says, targets/windows-install §6 Languages
 
 The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.
 
-- **No default** (D30): a Windows build without it fails with `windows.langIdMissing`. It is the one member of `registration` a Windows build needs.
+- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.
+- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].
 - `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.
 - `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.
 
@@ -11641,6 +11649,7 @@ The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** Windows virtual keys (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §11 Carried, not compiled
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
@@ -12027,6 +12036,7 @@ The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** Windows virtual keys (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §11 Carried, not compiled
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
@@ -12310,6 +12320,7 @@ Text per Windows LANGID (four hex digits).
 - **Rules:** names match `^[0-9A-Fa-f]{4}$`
 - **Values:** `Text`
 - **Used by:** `targets.windows.strings.layoutName`, `targets.windows.strings.languageName`
+- **Known names:** Windows LANGIDs (`windowsLangId`, 250 values with labels; other valid values are allowed)
 - **Specification:** SPEC §16.1 targets.windows
 
 An object from Windows LANGID (four hexadecimal digits) to Text: one string per language, as Windows string resources hold them.
@@ -19430,7 +19441,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.installerMachinesMissing` | warning | an installer lacks the builds for some machine kind (x86, x64, ARM64) and will refuse to install there (`targets/windows-install.md` §3); one entry per installer listing the machine kinds |
 | `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
 | `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins |
-| `windows.langIdMissing` | error | no LANGID for registration or strings, and none can be derived (Q2) |
+| `windows.langIdMissing` | error | a DLL build (not an installer, `targets/windows.md` §9) without `registration.langId`: no LANGID for its strings, and none can be derived (Q2, D284) |
 | `windows.stringLanguageUnmapped` | warning | a localised name whose language has no LANGID |
 | `windows.versionUnrepresentable` | warning | `metadata.version` does not fit four 16-bit numbers |
 | `windows.sizeLimit` | **fatal** | the DLL would exceed 262,144 bytes |
@@ -19467,7 +19478,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `dll.capsCellUnexpressed` | warning | a Caps Lock cell the layers cannot say: a `CAPLOK` / `CAPLOKALTGR` key with one partner column empty, Caps Lock cells beyond column 1, the Caps Lock row of an extra row (`coverage/windows.md` §11 item 5; an SGCAPS `WCH_NONE` cell is the explicit nothing, D64) |
 | `dll.nlsUnreadable` | warning | export 2 (`KbdNlsLayerDescriptor`) points at a table that cannot be read; it is dropped, the layout is imported |
 | `dll.dispatcherNotRead` | warning | the DLL has dispatcher exports (3, 5, 6), which are code; nothing is carried into `targets.windows.dispatcher` |
-| `dll.registrationMissing` | warning | registration data that no DLL contains and the importer was not given: `langId`, and always `klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values; one entry listing them |
+| `dll.registrationMissing` | warning | registration data that no DLL contains and the importer was not given or did not find in the registry (`coverage/windows.md` §11 item 14, D286): `langId`, and always `klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values; one entry listing them |
 
 ### Family `cldr`
 
@@ -25387,6 +25398,549 @@ The complete sample layouts of the specification, each one valid.
 - [`examples/reference/on-loss.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/on-loss.kbl.json): `onLoss` and loss kinds
 - [`examples/reference/extensions.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/extensions.kbl.json): `extensions` and `cldrSpecial`
 
+# Known values
+
+Source: https://yakbd.github.io/spec/reference/known-values
+
+> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.4/kbl.known-values.json).
+
+Labels for the values of some fields, for editors and messages (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.
+
+## `windowsLangId`: Windows LANGIDs
+
+250 values. Fields: `targets.windows.registration.langId`, `LangIdText` (names).
+
+Sources:
+
+- [[MS-LCID] Windows Language Code Identifier (LCID) Reference, revision 16.0, §2.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8), 2024-04-23
+- [IANA Language Subtag Registry (labels)](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry), 2026-11-18
+
+| value | label | tag |
+|---|---|---|
+| `"0401"` | Arabic (Saudi Arabia) | `ar-SA` |
+| `"0402"` | Bulgarian (Bulgaria) | `bg-BG` |
+| `"0403"` | Catalan (Spain) | `ca-ES` |
+| `"0404"` | Chinese (Taiwan, Province of China) | `zh-TW` |
+| `"0405"` | Czech (Czechia) | `cs-CZ` |
+| `"0406"` | Danish (Denmark) | `da-DK` |
+| `"0407"` | German (Germany) | `de-DE` |
+| `"0408"` | Modern Greek (Greece) | `el-GR` |
+| `"0409"` | English (United States) | `en-US` |
+| `"040A"` | Spanish (Spain), traditional sort | `es-ES` |
+| `"040B"` | Finnish (Finland) | `fi-FI` |
+| `"040C"` | French (France) | `fr-FR` |
+| `"040D"` | Hebrew (Israel) | `he-IL` |
+| `"040E"` | Hungarian (Hungary) | `hu-HU` |
+| `"040F"` | Icelandic (Iceland) | `is-IS` |
+| `"0410"` | Italian (Italy) | `it-IT` |
+| `"0411"` | Japanese (Japan) | `ja-JP` |
+| `"0412"` | Korean (Republic of Korea) | `ko-KR` |
+| `"0413"` | Dutch (Netherlands) | `nl-NL` |
+| `"0414"` | Norwegian Bokmål (Norway) | `nb-NO` |
+| `"0415"` | Polish (Poland) | `pl-PL` |
+| `"0416"` | Portuguese (Brazil) | `pt-BR` |
+| `"0417"` | Romansh (Switzerland) | `rm-CH` |
+| `"0418"` | Romanian (Romania) | `ro-RO` |
+| `"0419"` | Russian (Russian Federation) | `ru-RU` |
+| `"041A"` | Croatian (Croatia) | `hr-HR` |
+| `"041B"` | Slovak (Slovakia) | `sk-SK` |
+| `"041C"` | Albanian (Albania) | `sq-AL` |
+| `"041D"` | Swedish (Sweden) | `sv-SE` |
+| `"041E"` | Thai (Thailand) | `th-TH` |
+| `"041F"` | Turkish (Türkiye) | `tr-TR` |
+| `"0420"` | Urdu (Pakistan) | `ur-PK` |
+| `"0421"` | Indonesian (Indonesia) | `id-ID` |
+| `"0422"` | Ukrainian (Ukraine) | `uk-UA` |
+| `"0423"` | Belarusian (Belarus) | `be-BY` |
+| `"0424"` | Slovenian (Slovenia) | `sl-SI` |
+| `"0425"` | Estonian (Estonia) | `et-EE` |
+| `"0426"` | Latvian (Latvia) | `lv-LV` |
+| `"0427"` | Lithuanian (Lithuania) | `lt-LT` |
+| `"0428"` | Tajik (Cyrillic, Tajikistan) | `tg-Cyrl-TJ` |
+| `"0429"` | Persian (Islamic Republic of Iran) | `fa-IR` |
+| `"042A"` | Vietnamese (Viet Nam) | `vi-VN` |
+| `"042B"` | Armenian (Armenia) | `hy-AM` |
+| `"042C"` | Azerbaijani (Latin, Azerbaijan) | `az-Latn-AZ` |
+| `"042D"` | Basque (Spain) | `eu-ES` |
+| `"042E"` | Upper Sorbian (Germany) | `hsb-DE` |
+| `"042F"` | Macedonian (North Macedonia) | `mk-MK` |
+| `"0430"` | Southern Sotho (South Africa) | `st-ZA` |
+| `"0431"` | Tsonga (South Africa) | `ts-ZA` |
+| `"0432"` | Tswana (South Africa) | `tn-ZA` |
+| `"0433"` | Venda (South Africa) | `ve-ZA` |
+| `"0434"` | Xhosa (South Africa) | `xh-ZA` |
+| `"0435"` | Zulu (South Africa) | `zu-ZA` |
+| `"0436"` | Afrikaans (South Africa) | `af-ZA` |
+| `"0437"` | Georgian (Georgia) | `ka-GE` |
+| `"0438"` | Faroese (Faroe Islands) | `fo-FO` |
+| `"0439"` | Hindi (India) | `hi-IN` |
+| `"043A"` | Maltese (Malta) | `mt-MT` |
+| `"043B"` | Northern Sami (Norway) | `se-NO` |
+| `"043D"` | Yiddish (World) | `yi-001` |
+| `"043E"` | Malay (Malaysia) | `ms-MY` |
+| `"043F"` | Kazakh (Kazakhstan) | `kk-KZ` |
+| `"0440"` | Kirghiz (Kyrgyzstan) | `ky-KG` |
+| `"0441"` | Swahili (Kenya) | `sw-KE` |
+| `"0442"` | Turkmen (Turkmenistan) | `tk-TM` |
+| `"0443"` | Uzbek (Latin, Uzbekistan) | `uz-Latn-UZ` |
+| `"0444"` | Tatar (Russian Federation) | `tt-RU` |
+| `"0445"` | Bengali (India) | `bn-IN` |
+| `"0446"` | Panjabi (India) | `pa-IN` |
+| `"0447"` | Gujarati (India) | `gu-IN` |
+| `"0448"` | Oriya (India) | `or-IN` |
+| `"0449"` | Tamil (India) | `ta-IN` |
+| `"044A"` | Telugu (India) | `te-IN` |
+| `"044B"` | Kannada (India) | `kn-IN` |
+| `"044C"` | Malayalam (India) | `ml-IN` |
+| `"044D"` | Assamese (India) | `as-IN` |
+| `"044E"` | Marathi (India) | `mr-IN` |
+| `"044F"` | Sanskrit (India) | `sa-IN` |
+| `"0450"` | Mongolian (Mongolia) | `mn-MN` |
+| `"0451"` | Tibetan (China) | `bo-CN` |
+| `"0452"` | Welsh (United Kingdom) | `cy-GB` |
+| `"0453"` | Khmer (Cambodia) | `km-KH` |
+| `"0454"` | Lao (Lao People's Democratic Republic) | `lo-LA` |
+| `"0455"` | Burmese (Myanmar) | `my-MM` |
+| `"0456"` | Galician (Spain) | `gl-ES` |
+| `"0457"` | Konkani (India) | `kok-IN` |
+| `"045A"` | Syriac (Syrian Arab Republic) | `syr-SY` |
+| `"045B"` | Sinhala (Sri Lanka) | `si-LK` |
+| `"045C"` | Cherokee (Cherokee, United States) | `chr-Cher-US` |
+| `"045D"` | Inuktitut (Unified Canadian Aboriginal Syllabics, Canada) | `iu-Cans-CA` |
+| `"045E"` | Amharic (Ethiopia) | `am-ET` |
+| `"045F"` | Central Atlas Tamazight (Arabic, Morocco) | `tzm-Arab-MA` |
+| `"0461"` | Nepali (Nepal) | `ne-NP` |
+| `"0462"` | Western Frisian (Netherlands) | `fy-NL` |
+| `"0463"` | Pushto (Afghanistan) | `ps-AF` |
+| `"0464"` | Filipino (Philippines) | `fil-PH` |
+| `"0465"` | Dhivehi (Maldives) | `dv-MV` |
+| `"0467"` | Fulah (Nigeria) | `ff-NG` |
+| `"0468"` | Hausa (Latin, Nigeria) | `ha-Latn-NG` |
+| `"046A"` | Yoruba (Nigeria) | `yo-NG` |
+| `"046B"` | Cusco Quechua (Bolivia) | `quz-BO` |
+| `"046C"` | Pedi (South Africa) | `nso-ZA` |
+| `"046D"` | Bashkir (Russian Federation) | `ba-RU` |
+| `"046E"` | Luxembourgish (Luxembourg) | `lb-LU` |
+| `"046F"` | Kalaallisut (Greenland) | `kl-GL` |
+| `"0470"` | Igbo (Nigeria) | `ig-NG` |
+| `"0471"` | Kanuri (Latin, Nigeria) | `kr-Latn-NG` |
+| `"0472"` | Oromo (Ethiopia) | `om-ET` |
+| `"0473"` | Tigrinya (Ethiopia) | `ti-ET` |
+| `"0474"` | Guarani (Paraguay) | `gn-PY` |
+| `"0475"` | Hawaiian (United States) | `haw-US` |
+| `"0476"` | Latin (Holy See) | `la-VA` |
+| `"0477"` | Somali (Somalia) | `so-SO` |
+| `"0478"` | Sichuan Yi (China) | `ii-CN` |
+| `"047A"` | Mapudungun (Chile) | `arn-CL` |
+| `"047C"` | Mohawk (Canada) | `moh-CA` |
+| `"047E"` | Breton (France) | `br-FR` |
+| `"0480"` | Uighur (China) | `ug-CN` |
+| `"0481"` | Maori (New Zealand) | `mi-NZ` |
+| `"0482"` | Occitan (France) | `oc-FR` |
+| `"0483"` | Corsican (France) | `co-FR` |
+| `"0484"` | Swiss German (France) | `gsw-FR` |
+| `"0485"` | Yakut (Russian Federation) | `sah-RU` |
+| `"0487"` | Kinyarwanda (Rwanda) | `rw-RW` |
+| `"0488"` | Wolof (Senegal) | `wo-SN` |
+| `"048C"` | Dari (Afghanistan) | `prs-AF` |
+| `"0491"` | Scottish Gaelic (United Kingdom) | `gd-GB` |
+| `"0492"` | Kurdish (Arabic, Iraq) | `ku-Arab-IQ` |
+| `"0801"` | Arabic (Iraq) | `ar-IQ` |
+| `"0803"` | Catalan (Spain, Valencian) | `ca-ES-valencia` |
+| `"0804"` | Chinese (China) | `zh-CN` |
+| `"0807"` | German (Switzerland) | `de-CH` |
+| `"0809"` | English (United Kingdom) | `en-GB` |
+| `"080A"` | Spanish (Mexico) | `es-MX` |
+| `"080C"` | French (Belgium) | `fr-BE` |
+| `"0810"` | Italian (Switzerland) | `it-CH` |
+| `"0813"` | Dutch (Belgium) | `nl-BE` |
+| `"0814"` | Norwegian Nynorsk (Norway) | `nn-NO` |
+| `"0816"` | Portuguese (Portugal) | `pt-PT` |
+| `"0818"` | Romanian (Moldova) | `ro-MD` |
+| `"0819"` | Russian (Moldova) | `ru-MD` |
+| `"081A"` | Serbian (Latin, Serbia and Montenegro) | `sr-Latn-CS` |
+| `"081D"` | Swedish (Finland) | `sv-FI` |
+| `"0820"` | Urdu (India) | `ur-IN` |
+| `"082E"` | Lower Sorbian (Germany) | `dsb-DE` |
+| `"0832"` | Tswana (Botswana) | `tn-BW` |
+| `"083B"` | Northern Sami (Sweden) | `se-SE` |
+| `"083C"` | Irish (Ireland) | `ga-IE` |
+| `"083E"` | Malay (Brunei Darussalam) | `ms-BN` |
+| `"0845"` | Bengali (Bangladesh) | `bn-BD` |
+| `"0846"` | Panjabi (Arabic, Pakistan) | `pa-Arab-PK` |
+| `"0849"` | Tamil (Sri Lanka) | `ta-LK` |
+| `"0859"` | Sindhi (Arabic, Pakistan) | `sd-Arab-PK` |
+| `"085D"` | Inuktitut (Latin, Canada) | `iu-Latn-CA` |
+| `"085F"` | Central Atlas Tamazight (Latin, Algeria) | `tzm-Latn-DZ` |
+| `"0860"` | Kashmiri (Devanagari, India) | `ks-Deva-IN` |
+| `"0861"` | Nepali (India) | `ne-IN` |
+| `"0867"` | Fulah (Latin, Senegal) | `ff-Latn-SN` |
+| `"086B"` | Cusco Quechua (Ecuador) | `quz-EC` |
+| `"0873"` | Tigrinya (Eritrea) | `ti-ER` |
+| `"0C00"` | Custom language (no LCID; needs localeName) |  |
+| `"0C01"` | Arabic (Egypt) | `ar-EG` |
+| `"0C04"` | Chinese (Hong Kong) | `zh-HK` |
+| `"0C07"` | German (Austria) | `de-AT` |
+| `"0C09"` | English (Australia) | `en-AU` |
+| `"0C0A"` | Spanish (Spain) | `es-ES` |
+| `"0C0C"` | French (Canada) | `fr-CA` |
+| `"0C1A"` | Serbian (Cyrillic, Serbia and Montenegro) | `sr-Cyrl-CS` |
+| `"0C3B"` | Northern Sami (Finland) | `se-FI` |
+| `"0C50"` | Mongolian (Mongolian, Mongolia) | `mn-Mong-MN` |
+| `"0C51"` | Dzongkha (Bhutan) | `dz-BT` |
+| `"0C6B"` | Cusco Quechua (Peru) | `quz-PE` |
+| `"1001"` | Arabic (Libya) | `ar-LY` |
+| `"1004"` | Chinese (Singapore) | `zh-SG` |
+| `"1007"` | German (Luxembourg) | `de-LU` |
+| `"1009"` | English (Canada) | `en-CA` |
+| `"100A"` | Spanish (Guatemala) | `es-GT` |
+| `"100C"` | French (Switzerland) | `fr-CH` |
+| `"101A"` | Croatian (Bosnia and Herzegovina) | `hr-BA` |
+| `"103B"` | Lule Sami (Norway) | `smj-NO` |
+| `"105F"` | Central Atlas Tamazight (Tifinagh, Morocco) | `tzm-Tfng-MA` |
+| `"1401"` | Arabic (Algeria) | `ar-DZ` |
+| `"1404"` | Chinese (Macao) | `zh-MO` |
+| `"1407"` | German (Liechtenstein) | `de-LI` |
+| `"1409"` | English (New Zealand) | `en-NZ` |
+| `"140A"` | Spanish (Costa Rica) | `es-CR` |
+| `"140C"` | French (Luxembourg) | `fr-LU` |
+| `"141A"` | Bosnian (Latin, Bosnia and Herzegovina) | `bs-Latn-BA` |
+| `"143B"` | Lule Sami (Sweden) | `smj-SE` |
+| `"1801"` | Arabic (Morocco) | `ar-MA` |
+| `"1809"` | English (Ireland) | `en-IE` |
+| `"180A"` | Spanish (Panama) | `es-PA` |
+| `"180C"` | French (Monaco) | `fr-MC` |
+| `"181A"` | Serbian (Latin, Bosnia and Herzegovina) | `sr-Latn-BA` |
+| `"183B"` | Southern Sami (Norway) | `sma-NO` |
+| `"1C01"` | Arabic (Tunisia) | `ar-TN` |
+| `"1C09"` | English (South Africa) | `en-ZA` |
+| `"1C0A"` | Spanish (Dominican Republic) | `es-DO` |
+| `"1C0C"` | French (Caribbean) | `fr-029` |
+| `"1C1A"` | Serbian (Cyrillic, Bosnia and Herzegovina) | `sr-Cyrl-BA` |
+| `"1C3B"` | Southern Sami (Sweden) | `sma-SE` |
+| `"2001"` | Arabic (Oman) | `ar-OM` |
+| `"2009"` | English (Jamaica) | `en-JM` |
+| `"200A"` | Spanish (Venezuela) | `es-VE` |
+| `"200C"` | French (Réunion) | `fr-RE` |
+| `"201A"` | Bosnian (Cyrillic, Bosnia and Herzegovina) | `bs-Cyrl-BA` |
+| `"203B"` | Skolt Sami (Finland) | `sms-FI` |
+| `"2401"` | Arabic (Yemen) | `ar-YE` |
+| `"240A"` | Spanish (Colombia) | `es-CO` |
+| `"240C"` | French (The Democratic Republic of the Congo) | `fr-CD` |
+| `"241A"` | Serbian (Latin, Serbia) | `sr-Latn-RS` |
+| `"243B"` | Inari Sami (Finland) | `smn-FI` |
+| `"2801"` | Arabic (Syrian Arab Republic) | `ar-SY` |
+| `"2809"` | English (Belize) | `en-BZ` |
+| `"280A"` | Spanish (Peru) | `es-PE` |
+| `"280C"` | French (Senegal) | `fr-SN` |
+| `"281A"` | Serbian (Cyrillic, Serbia) | `sr-Cyrl-RS` |
+| `"2C01"` | Arabic (Jordan) | `ar-JO` |
+| `"2C09"` | English (Trinidad and Tobago) | `en-TT` |
+| `"2C0A"` | Spanish (Argentina) | `es-AR` |
+| `"2C0C"` | French (Cameroon) | `fr-CM` |
+| `"2C1A"` | Serbian (Latin, Montenegro) | `sr-Latn-ME` |
+| `"3001"` | Arabic (Lebanon) | `ar-LB` |
+| `"3009"` | English (Zimbabwe) | `en-ZW` |
+| `"300A"` | Spanish (Ecuador) | `es-EC` |
+| `"300C"` | French (Côte d'Ivoire) | `fr-CI` |
+| `"301A"` | Serbian (Cyrillic, Montenegro) | `sr-Cyrl-ME` |
+| `"3401"` | Arabic (Kuwait) | `ar-KW` |
+| `"3409"` | English (Philippines) | `en-PH` |
+| `"340A"` | Spanish (Chile) | `es-CL` |
+| `"340C"` | French (Mali) | `fr-ML` |
+| `"3801"` | Arabic (United Arab Emirates) | `ar-AE` |
+| `"380A"` | Spanish (Uruguay) | `es-UY` |
+| `"380C"` | French (Morocco) | `fr-MA` |
+| `"3C01"` | Arabic (Bahrain) | `ar-BH` |
+| `"3C09"` | English (Hong Kong) | `en-HK` |
+| `"3C0A"` | Spanish (Paraguay) | `es-PY` |
+| `"3C0C"` | French (Haiti) | `fr-HT` |
+| `"4001"` | Arabic (Qatar) | `ar-QA` |
+| `"4009"` | English (India) | `en-IN` |
+| `"400A"` | Spanish (Bolivia) | `es-BO` |
+| `"4409"` | English (Malaysia) | `en-MY` |
+| `"440A"` | Spanish (El Salvador) | `es-SV` |
+| `"4809"` | English (Singapore) | `en-SG` |
+| `"480A"` | Spanish (Honduras) | `es-HN` |
+| `"4C09"` | English (United Arab Emirates) | `en-AE` |
+| `"4C0A"` | Spanish (Nicaragua) | `es-NI` |
+| `"500A"` | Spanish (Puerto Rico) | `es-PR` |
+| `"540A"` | Spanish (United States) | `es-US` |
+| `"5C0A"` | Spanish (Cuba) | `es-CU` |
+
+## `windowsVk`: Windows virtual keys
+
+247 values. Fields: [`targets.windows.modifiers.bits[].vk`](targets-windows.md#targetswindowsmodifiersbitsvk), `targets.windows.keys.*.vk`, [`targets.windows.tables[].rows[].vk`](targets-windows.md#targetswindowstablesrowsvk), [`targets.windows.extraRows[].vk`](targets-windows.md#targetswindowsextrarowsvk), [`targets.windows.nls.vkToF[].vk`](targets-windows.md#targetswindowsnlsvktofvk), [`targets.windows.nls.mouseVKeys[].vk`](targets-windows.md#targetswindowsnlsmousevkeysvk).
+
+Sources:
+
+- [targets/windows-vk-names.tsv (VK names without the VK_ prefix; the label is the value)](https://github.com/yakbd/kbl-spec/blob/main/targets/windows-vk-names.tsv)
+
+| value | label |
+|---|---|
+| `"0"` | 0x30 |
+| `"1"` | 0x31 |
+| `"2"` | 0x32 |
+| `"3"` | 0x33 |
+| `"4"` | 0x34 |
+| `"5"` | 0x35 |
+| `"6"` | 0x36 |
+| `"7"` | 0x37 |
+| `"8"` | 0x38 |
+| `"9"` | 0x39 |
+| `"A"` | 0x41 |
+| `"ABNT_C1"` | 0xC1 |
+| `"ABNT_C2"` | 0xC2 |
+| `"ACCEPT"` | 0x1E |
+| `"ADD"` | 0x6B |
+| `"APPS"` | 0x5D |
+| `"ATTN"` | 0xF6 |
+| `"B"` | 0x42 |
+| `"BACK"` | 0x08 |
+| `"BROWSER_BACK"` | 0xA6 |
+| `"BROWSER_FAVORITES"` | 0xAB |
+| `"BROWSER_FORWARD"` | 0xA7 |
+| `"BROWSER_HOME"` | 0xAC |
+| `"BROWSER_REFRESH"` | 0xA8 |
+| `"BROWSER_SEARCH"` | 0xAA |
+| `"BROWSER_STOP"` | 0xA9 |
+| `"C"` | 0x43 |
+| `"CANCEL"` | 0x03 |
+| `"CAPITAL"` | 0x14 |
+| `"CLEAR"` | 0x0C |
+| `"CONTROL"` | 0x11 |
+| `"CONVERT"` | 0x1C |
+| `"CRSEL"` | 0xF7 |
+| `"D"` | 0x44 |
+| `"DBE_ALPHANUMERIC"` | 0xF0 |
+| `"DBE_CODEINPUT"` | 0xFA |
+| `"DBE_DBCSCHAR"` | 0xF4 |
+| `"DBE_DETERMINESTRING"` | 0xFC |
+| `"DBE_ENTERDLGCONVERSIONMODE"` | 0xFD |
+| `"DBE_ENTERIMECONFIGMODE"` | 0xF8 |
+| `"DBE_ENTERWORDREGISTERMODE"` | 0xF7 |
+| `"DBE_FLUSHSTRING"` | 0xF9 |
+| `"DBE_HIRAGANA"` | 0xF2 |
+| `"DBE_KATAKANA"` | 0xF1 |
+| `"DBE_NOCODEINPUT"` | 0xFB |
+| `"DBE_NOROMAN"` | 0xF6 |
+| `"DBE_ROMAN"` | 0xF5 |
+| `"DBE_SBCSCHAR"` | 0xF3 |
+| `"DECIMAL"` | 0x6E |
+| `"DELETE"` | 0x2E |
+| `"DIVIDE"` | 0x6F |
+| `"DOWN"` | 0x28 |
+| `"E"` | 0x45 |
+| `"END"` | 0x23 |
+| `"EREOF"` | 0xF9 |
+| `"ESCAPE"` | 0x1B |
+| `"EXECUTE"` | 0x2B |
+| `"EXSEL"` | 0xF8 |
+| `"F"` | 0x46 |
+| `"F1"` | 0x70 |
+| `"F10"` | 0x79 |
+| `"F11"` | 0x7A |
+| `"F12"` | 0x7B |
+| `"F13"` | 0x7C |
+| `"F14"` | 0x7D |
+| `"F15"` | 0x7E |
+| `"F16"` | 0x7F |
+| `"F17"` | 0x80 |
+| `"F18"` | 0x81 |
+| `"F19"` | 0x82 |
+| `"F2"` | 0x71 |
+| `"F20"` | 0x83 |
+| `"F21"` | 0x84 |
+| `"F22"` | 0x85 |
+| `"F23"` | 0x86 |
+| `"F24"` | 0x87 |
+| `"F3"` | 0x72 |
+| `"F4"` | 0x73 |
+| `"F5"` | 0x74 |
+| `"F6"` | 0x75 |
+| `"F7"` | 0x76 |
+| `"F8"` | 0x77 |
+| `"F9"` | 0x78 |
+| `"FINAL"` | 0x18 |
+| `"G"` | 0x47 |
+| `"GAMEPAD_A"` | 0xC3 |
+| `"GAMEPAD_B"` | 0xC4 |
+| `"GAMEPAD_DPAD_DOWN"` | 0xCC |
+| `"GAMEPAD_DPAD_LEFT"` | 0xCD |
+| `"GAMEPAD_DPAD_RIGHT"` | 0xCE |
+| `"GAMEPAD_DPAD_UP"` | 0xCB |
+| `"GAMEPAD_LEFT_SHOULDER"` | 0xC8 |
+| `"GAMEPAD_LEFT_THUMBSTICK_BUTTON"` | 0xD1 |
+| `"GAMEPAD_LEFT_THUMBSTICK_DOWN"` | 0xD4 |
+| `"GAMEPAD_LEFT_THUMBSTICK_LEFT"` | 0xD6 |
+| `"GAMEPAD_LEFT_THUMBSTICK_RIGHT"` | 0xD5 |
+| `"GAMEPAD_LEFT_THUMBSTICK_UP"` | 0xD3 |
+| `"GAMEPAD_LEFT_TRIGGER"` | 0xC9 |
+| `"GAMEPAD_MENU"` | 0xCF |
+| `"GAMEPAD_RIGHT_SHOULDER"` | 0xC7 |
+| `"GAMEPAD_RIGHT_THUMBSTICK_BUTTON"` | 0xD2 |
+| `"GAMEPAD_RIGHT_THUMBSTICK_DOWN"` | 0xD8 |
+| `"GAMEPAD_RIGHT_THUMBSTICK_LEFT"` | 0xDA |
+| `"GAMEPAD_RIGHT_THUMBSTICK_RIGHT"` | 0xD9 |
+| `"GAMEPAD_RIGHT_THUMBSTICK_UP"` | 0xD7 |
+| `"GAMEPAD_RIGHT_TRIGGER"` | 0xCA |
+| `"GAMEPAD_VIEW"` | 0xD0 |
+| `"GAMEPAD_X"` | 0xC5 |
+| `"GAMEPAD_Y"` | 0xC6 |
+| `"H"` | 0x48 |
+| `"HANGEUL"` | 0x15 |
+| `"HANGUL"` | 0x15 |
+| `"HANJA"` | 0x19 |
+| `"HELP"` | 0x2F |
+| `"HOME"` | 0x24 |
+| `"I"` | 0x49 |
+| `"ICO_00"` | 0xE4 |
+| `"ICO_CLEAR"` | 0xE6 |
+| `"ICO_HELP"` | 0xE3 |
+| `"IME_OFF"` | 0x1A |
+| `"IME_ON"` | 0x16 |
+| `"INSERT"` | 0x2D |
+| `"J"` | 0x4A |
+| `"JUNJA"` | 0x17 |
+| `"K"` | 0x4B |
+| `"KANA"` | 0x15 |
+| `"KANJI"` | 0x19 |
+| `"L"` | 0x4C |
+| `"LAUNCH_APP1"` | 0xB6 |
+| `"LAUNCH_APP2"` | 0xB7 |
+| `"LAUNCH_MAIL"` | 0xB4 |
+| `"LAUNCH_MEDIA_SELECT"` | 0xB5 |
+| `"LBUTTON"` | 0x01 |
+| `"LCONTROL"` | 0xA2 |
+| `"LEFT"` | 0x25 |
+| `"LMENU"` | 0xA4 |
+| `"LSHIFT"` | 0xA0 |
+| `"LWIN"` | 0x5B |
+| `"M"` | 0x4D |
+| `"MBUTTON"` | 0x04 |
+| `"MEDIA_NEXT_TRACK"` | 0xB0 |
+| `"MEDIA_PLAY_PAUSE"` | 0xB3 |
+| `"MEDIA_PREV_TRACK"` | 0xB1 |
+| `"MEDIA_STOP"` | 0xB2 |
+| `"MENU"` | 0x12 |
+| `"MODECHANGE"` | 0x1F |
+| `"MULTIPLY"` | 0x6A |
+| `"N"` | 0x4E |
+| `"NAVIGATION_ACCEPT"` | 0x8E |
+| `"NAVIGATION_CANCEL"` | 0x8F |
+| `"NAVIGATION_DOWN"` | 0x8B |
+| `"NAVIGATION_LEFT"` | 0x8C |
+| `"NAVIGATION_MENU"` | 0x89 |
+| `"NAVIGATION_RIGHT"` | 0x8D |
+| `"NAVIGATION_UP"` | 0x8A |
+| `"NAVIGATION_VIEW"` | 0x88 |
+| `"NEXT"` | 0x22 |
+| `"NONAME"` | 0xFC |
+| `"NONCONVERT"` | 0x1D |
+| `"NUMLOCK"` | 0x90 |
+| `"NUMPAD0"` | 0x60 |
+| `"NUMPAD1"` | 0x61 |
+| `"NUMPAD2"` | 0x62 |
+| `"NUMPAD3"` | 0x63 |
+| `"NUMPAD4"` | 0x64 |
+| `"NUMPAD5"` | 0x65 |
+| `"NUMPAD6"` | 0x66 |
+| `"NUMPAD7"` | 0x67 |
+| `"NUMPAD8"` | 0x68 |
+| `"NUMPAD9"` | 0x69 |
+| `"O"` | 0x4F |
+| `"OEM_1"` | 0xBA |
+| `"OEM_102"` | 0xE2 |
+| `"OEM_2"` | 0xBF |
+| `"OEM_3"` | 0xC0 |
+| `"OEM_4"` | 0xDB |
+| `"OEM_5"` | 0xDC |
+| `"OEM_6"` | 0xDD |
+| `"OEM_7"` | 0xDE |
+| `"OEM_8"` | 0xDF |
+| `"OEM_ATTN"` | 0xF0 |
+| `"OEM_AUTO"` | 0xF3 |
+| `"OEM_AX"` | 0xE1 |
+| `"OEM_BACKTAB"` | 0xF5 |
+| `"OEM_CLEAR"` | 0xFE |
+| `"OEM_COMMA"` | 0xBC |
+| `"OEM_COPY"` | 0xF2 |
+| `"OEM_CUSEL"` | 0xEF |
+| `"OEM_ENLW"` | 0xF4 |
+| `"OEM_FINISH"` | 0xF1 |
+| `"OEM_FJ_JISHO"` | 0x92 |
+| `"OEM_FJ_LOYA"` | 0x95 |
+| `"OEM_FJ_MASSHOU"` | 0x93 |
+| `"OEM_FJ_ROYA"` | 0x96 |
+| `"OEM_FJ_TOUROKU"` | 0x94 |
+| `"OEM_JUMP"` | 0xEA |
+| `"OEM_MINUS"` | 0xBD |
+| `"OEM_NEC_EQUAL"` | 0x92 |
+| `"OEM_PA1"` | 0xEB |
+| `"OEM_PA2"` | 0xEC |
+| `"OEM_PA3"` | 0xED |
+| `"OEM_PERIOD"` | 0xBE |
+| `"OEM_PLUS"` | 0xBB |
+| `"OEM_RESET"` | 0xE9 |
+| `"OEM_WSCTRL"` | 0xEE |
+| `"P"` | 0x50 |
+| `"PA1"` | 0xFD |
+| `"PACKET"` | 0xE7 |
+| `"PAUSE"` | 0x13 |
+| `"PLAY"` | 0xFA |
+| `"PRINT"` | 0x2A |
+| `"PRIOR"` | 0x21 |
+| `"PROCESSKEY"` | 0xE5 |
+| `"Q"` | 0x51 |
+| `"R"` | 0x52 |
+| `"RBUTTON"` | 0x02 |
+| `"RCONTROL"` | 0xA3 |
+| `"RETURN"` | 0x0D |
+| `"RIGHT"` | 0x27 |
+| `"RMENU"` | 0xA5 |
+| `"RSHIFT"` | 0xA1 |
+| `"RWIN"` | 0x5C |
+| `"S"` | 0x53 |
+| `"SCROLL"` | 0x91 |
+| `"SELECT"` | 0x29 |
+| `"SEPARATOR"` | 0x6C |
+| `"SHIFT"` | 0x10 |
+| `"SLEEP"` | 0x5F |
+| `"SNAPSHOT"` | 0x2C |
+| `"SPACE"` | 0x20 |
+| `"SUBTRACT"` | 0x6D |
+| `"T"` | 0x54 |
+| `"TAB"` | 0x09 |
+| `"U"` | 0x55 |
+| `"UP"` | 0x26 |
+| `"V"` | 0x56 |
+| `"VOLUME_DOWN"` | 0xAE |
+| `"VOLUME_MUTE"` | 0xAD |
+| `"VOLUME_UP"` | 0xAF |
+| `"W"` | 0x57 |
+| `"X"` | 0x58 |
+| `"XBUTTON1"` | 0x05 |
+| `"XBUTTON2"` | 0x06 |
+| `"Y"` | 0x59 |
+| `"Z"` | 0x5A |
+| `"ZOOM"` | 0xFB |
+| `"_none_"` | 0xFF |
+
+## `windowsKeyboardType`: Windows keyboard types (dwType)
+
+4 values. Fields: `targets.windows.keyboardType.type`.
+
+Sources:
+
+- [targets/windows.md §3 (dll §6.2 of the reference specification)](https://yakbd.github.io/spec/windows#3-flags)
+
+| value | label |
+|---|---|
+| `0` | Default: Windows reports the attached keyboard's type |
+| `4` | Generic 101/102-key keyboard |
+| `7` | Japanese keyboard |
+| `8` | Korean keyboard |
+
 # Target `windows`: default rules and pinning (normative)
 
 Source: https://yakbd.github.io/spec/windows
@@ -25429,7 +25983,8 @@ about Windows are cited from the reference specification, revision 10: "dll §4.
 | `deadCharacter` | dead character per dead key | `deadKeys.<id>.character` | 8 |
 | `registration` | `Layout Text`, locale and custom-language values | `registration.*` | 9 |
 
-No rule exists for `registration.langId` (Q2), `registration.klid` and `registration.layoutId` (allocated by the
+No rule exists for `registration.langId` (Q2, D284: an installer built without it chooses the LANGID on the machine,
+`targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
 `targets/windows-install.md` §1.
@@ -25445,10 +26000,12 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
   the **file lists** in `builds` and the tool cannot make reports `windows.architectureUnsupported` (error). `x64` or
   `arm64x` without `wow64` reports `windows.wow64Missing` (inst §2.1). What each build is and where it goes: §2.1.
 - **`strings`** (dll §1.6, written into every build):
-  - `layoutName` = `{ <langId>: metadata.name }`, where `<langId>` is `registration.langId`; without a LANGID the
-    build fails with `windows.langIdMissing`. `metadata.localizedNames` are not used (no LANGID table, Q2):
-    `windows.stringLanguageUnmapped` if present.
-  - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`).
+  - `layoutName` = `{ <langId>: metadata.name }`, where `<langId>` is `registration.langId`. Without a LANGID
+    (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `validate` and `pin`, §9)
+    the key is `0000` (LANG_NEUTRAL), so that the strings are found whatever LANGID the installer chooses. A DLL built
+    with `windows.langIdMissing` accepted also gets the key `0000`. `metadata.localizedNames` are not used (no
+    LANGID table, Q2): `windows.stringLanguageUnmapped` if present.
+  - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
 - **`versionInfo`**: `fileVersion` = `productVersion` = the first three dot-separated numbers of `metadata.version`
   followed by `.0` (missing numbers are 0; a part above 65535 or not a number reports
@@ -25694,9 +26251,26 @@ reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `
 ## 9. Registration (inst §3, §6)
 
 **`registration`**: `layoutText` = `metadata.name`. When `langId` is `0C00` (a language without LCID, inst §6):
-`localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `langId` has no default
-(`windows.langIdMissing`, Q2). `klid` and `layoutId` are allocated on the machine when absent, `productCode` comes
-from its own rule; none of them is part of the DLL (`targets/windows-install.md`).
+`localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `klid` and `layoutId` are
+allocated on the machine when absent, `productCode` comes from its own rule; none of them is part of the DLL
+(`targets/windows-install.md`).
+
+`langId` has no default rule (Q2). A file without it (D284):
+
+| command | result |
+|---|---|
+| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). Accepted with `-accept` or `onLoss`, the DLL is written with the strings under `0000` (§2) |
+| an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"` |
+| `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry |
+| `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known |
+
+The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
+carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
+(`targets/windows-install.md` §6.1). A `klid` without `langId` fails the build with `windows.registrationInvalid`
+(a fixed KLID needs the LANGID that is its low word); a `layoutId` without `langId` is allowed.
+
+A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
+wants every choice in the file.
 
 ## 10. Pinning
 
@@ -25709,8 +26283,8 @@ position the DLL contains that the file lacks (with its `scanCode`). It does not
 `registration.layoutId`, which are chosen on the machine (D47). Pinning writes `builds` as the tool decided it: a
 file pinned by a tool that could not make `arm64x` lists no `arm64x` and does not get it later until the author adds
 it (§2.1).
-It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry and gives
-the same DLL. Pinning is a starting point: the author then edits the pinned values.
+It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry, except
+`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values.
 
 ## 11. Carried, not compiled
 
@@ -25751,8 +26325,10 @@ not repeated here. The DLL itself is `targets/windows.md`.
    carries `x86`, for x64 `x64` + `wow64`, for ARM64 `arm64x` + `wow64`.
 3. **Same default discipline as the DLL** (D16): the rules of §1 are one line each, knowingly often wrong, every use
    is reported as `windowsDefault.<rule>` when the installer is built, and `yakbd pin` writes their results into the
-   file. Values that are chosen **on the machine** at install time (KLID, Layout Id, §5) are not rules: they cannot
-   be known when the file is built, so nothing is reported and nothing is pinned for them (D47).
+   file. Values that are chosen **on the machine** at install time (KLID, Layout Id, §5; the LANGID of a file without
+   `registration.langId`, §6.1) are not rules: they cannot be known when the file is built, so nothing is pinned for
+   them (D47, D284). The only report is for the LANGID: the `windowsDefault.registration` entry lists `langId` with
+   `detail.langId` `"atInstall"` (`targets/windows.md` §9).
 4. **Supported Windows**: Windows 10 and later (the range of inst). What an installer does on older versions is not
    specified; it MAY refuse.
 5. **Every step is checked; a failing step fails visibly and undoes the machine part** (inst §7, "Further
@@ -25768,16 +26344,17 @@ not repeated here. The DLL itself is `targets/windows.md`.
 | `uninstallEntry` | product name, version and publisher of the uninstall entry | `install.productName`, `install.productVersion`, `install.publisher` | 8 |
 
 The registry values `Layout Text` and the custom-language values come from rule `registration` of
-`targets/windows.md` §9; `langId` has no default (D30).
+`targets/windows.md` §9; `langId` has no default rule (D30): an installer built without it chooses it on the machine
+(§6.1, D284).
 
 ## 2. What a file says
 
-All fields are in `targets.windows` (SPEC §16.1). Every one is optional except `registration.langId`.
+All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 
 | field | meaning | when absent |
 |---|---|---|
-| `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | build fails, `windows.langIdMissing` |
-| `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId` | allocated on the machine (§5) |
+| `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | chosen when the layout is installed (§6.1); a DLL build fails, `windows.langIdMissing` (`targets/windows.md` §9) |
+| `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId`, so a `klid` needs `langId` | allocated on the machine (§5) |
 | `registration.layoutId` | a fixed `Layout Id` (`0001`–`0FFF`, inst §3.3) | allocated on the machine (§5) |
 | `registration.layoutText` | `Layout Text` (inst §3.2) | rule `registration`: `metadata.name` |
 | `registration.localeName` | `Layout Locale Name` and the language tag enabled for a `0C00` layout (§6) | for a `0C00` layout, rule `registration`: `strings.localeName` (`targets/windows.md` §9); for any other `langId`, nothing is written |
@@ -25803,8 +26380,8 @@ different codes, so the second installer finds the file name taken and refuses (
 the first. Changing `metadata.id` or `dllName` therefore makes a new product; a file that renames either and wants
 to upgrade pins `registration.productCode` first (`yakbd pin` writes it).
 
-**Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`; `layoutId`
-`0000` or above `0FFF` (inst §3.3: only 12 bits reach the HKL); `langId` `1000`, `1400` or a transient LANGID
+**Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`, or a `klid`
+without `langId`; `layoutId` `0000` or above `0FFF` (inst §3.3: only 12 bits reach the HKL); `langId` `1000`, `1400` or a transient LANGID
 (`2000`, `2400`, … `4C00`), which Windows assigns per user and may reassign (inst §6); `install.enableForSignInAndNewUsers`
 `true` with `langId` `0C00` (§7.1: no measured route puts a custom-language layout into those profiles).
 
@@ -25859,8 +26436,9 @@ inst §10 `INSTALL`:
    restart (inst §5, §10) is a refusal too: the user restarts first (D62); the installer never edits the list of
    pending deletions.
 3. **Registration** (inst §3, §10 step 2): KLID and Layout Id by §5; values `Layout File` first, then `Layout Text`,
-   `Layout Display Name`, `Layout Id`, `Layout Product Code` = the product code, and for `langId` `0C00` the
-   values of §6. On any failure the KLID key and then the files are removed (inst §3.4).
+   `Layout Display Name`, `Layout Id`, `Layout Product Code` = the product code, and for the LANGID `0C00` the
+   values of §6. "The LANGID", here and in §5 to §9, is the file's `registration.langId` or the one chosen at install
+   time (§6.1). On any failure the KLID key and then the files are removed (inst §3.4).
 4. **Uninstall entry** (§8), per machine, so that every administrator sees and can remove it (inst §7 M4).
 5. **Enable** for the installing user when `enableForUser` (§7), in that user's process (the elevated process when
    it is that user's account).
@@ -25872,7 +26450,7 @@ inst §10 `INSTALL`:
 
 - **KLID** (inst §3.1, §10): with `registration.klid`, exactly that KLID: if its key exists and carries this
   product code, it is this product's (upgrade); if it exists otherwise, refuse; else create it. Without it: the
-  first `<high word><langId>`, high word ascending from `A000` to `AFFE` (the bound of inst §10), that the installer
+  first `<high word><LANGID>` (the LANGID of §6.1), high word ascending from `A000` to `AFFE` (the bound of inst §10), that the installer
   creates as a new key by an atomic create, skipping KLIDs that any loaded profile still references (inst §3.1,
   §10); none left: refuse.
 - **Layout Id** (inst §3.3, §10): read every subkey's `Layout Id` the way Windows parses it (hex of any length, with
@@ -25910,12 +26488,12 @@ inst §10 `INSTALL`:
 
 ## 6. Languages
 
-- `langId` with an LCID: the KLID's low word is `langId`, and enabling with `<langId>:<KLID>` adds the language to
+- A LANGID with an LCID: the KLID's low word is the LANGID, and enabling with `<LLLL>:<KLID>` adds the language to
   the user's list if it is missing, with the layout as its only input method; removing the layout removes that
   language again (inst §6 item 4 **[VM]**). The installer does nothing else for the language: it adds an **input**
   language and never sets or changes the display (UI) language (D98; VM-25: the display language stayed as it was
   through install, restart and new accounts).
-- `langId` `0C00` (inst §6 requirements 2, 3): the KLID's low word is `0C00`; the values `Layout Locale Name` =
+- The LANGID `0C00` (inst §6 requirements 2, 3): the KLID's low word is `0C00`; the values `Layout Locale Name` =
   `registration.localeName`, `Custom Language Name` = `registration.customLanguageName`, `Custom Language Display
   Name` = `@%SystemRoot%\system32\<dllName>.dll,-1100` are written. `<0C00>:<KLID>` enables nothing (inst §6 item 4
   **[VM]**), so enabling (§7) adds the tag `registration.localeName` to the user's language list by read-modify-write
@@ -25927,6 +26505,61 @@ inst §10 `INSTALL`:
   implement it. Windows also gives a newly added tag its own default input method; the installer leaves it, and it
   goes with the tag on uninstall. Whether uninstall leaves a trace in the user's language settings is still open
   (VM-5).
+
+### 6.1 LANGID chosen at install time
+
+A file without `registration.langId` (D284) makes an installer that chooses the LANGID on the machine. Its strings are
+under `0000` (LANG_NEUTRAL, `targets/windows.md` §2), so they serve whatever LANGID it chooses. The rule is normative;
+the wording of the messages is not.
+
+**Fresh install** (no installed product found, §4 step 1), in this order:
+
+1. **A LANGID given on the command line** (yakbd: the property `LANGID=XXXX`, §10). It is checked as the file's field
+   is: `1000`, `1400` and the transient LANGIDs are refused with nothing changed; one that differs from the low word
+   of a fixed `klid` is refused too. For `0C00`, `localeName` and `customLanguageName` are the values rule
+   `registration` resolved when the installer was built (`targets/windows.md` §9), which the installer carries.
+2. **The file's `registration.langId`**, when present. When both are present, the command line wins and the log says
+   so. Without either, the next step applies.
+3. **The session user's current input language**, read once at the start of the first, unelevated process, before it
+   shows any window: the low word of the keyboard layout of the thread of the foreground window
+   (`GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), NULL))`; with no foreground window,
+   `GetKeyboardLayout(0)`; Microsoft's documentation of `GetKeyboardLayout`: the low word is the input language).
+   This is the language of the window the user started the installer from: Explorer for a double-click, the console
+   for a command line.
+   - An ordinary LANGID is used as it is.
+   - A **transient** LANGID (`2000`, `2400`, … `4C00`, inst §6): the tag of the user's `User Profile` whose
+     `TransientLangId` equals it. The installer then installs as for `0C00` with `localeName` = that tag and
+     `customLanguageName` from rule `registration`. The tag is already in the user's list, so it is recorded as **not
+     added** and stays at uninstall; enabling is the route of §6, which finds the tag present.
+   - `0000`, `1000`, `1400`, or a transient LANGID that no tag of the user carries: **refuse** with nothing changed,
+     saying that the installer could not tell the keyboard language, and that the user switches to the keyboard the
+     layout is for and runs it again, or names the language on the command line.
+4. **The first process passes its choice to the elevated one** (yakbd: `LANGID=XXXX`, and for a transient LANGID the
+   tag, on the command line of the elevated copy, §10). The elevated process never chooses by itself: after
+   "over-the-shoulder" elevation its thread's input language would be another account's (§7).
+5. **Started elevated** (no unelevated first process): when the process runs as the session user's account, step 3
+   runs in it. As **LocalSystem** or another account, with neither a command-line LANGID nor a file LANGID, the
+   installer **refuses** with nothing changed and says that a deployment must name the language. Such a run has no
+   user whose keyboard means anything; the LocalSystem route of §7.1 (D98) is for files and runs that name it.
+
+**Upgrade and repair** (§8) use the **recorded** LANGID (the low word of the recorded KLID): step 3 never runs. A
+command-line LANGID that differs from the record is refused with nothing changed, saying that the installed layout is
+filed under that language and must be uninstalled first. The same check compares a file LANGID with the record.
+**Another user** who runs the installer of an installed product takes the upgrade-in-place path: the recorded LANGID
+is used for that user's enabling too, so one product keeps one KLID and one language.
+
+**What the user sees** (full interface): the question names the language before anything changes, with Windows' own
+name for it in the user's display language (`LCIDToLocaleName`, then `GetLocaleInfoEx` with
+`LOCALE_SLOCALIZEDDISPLAYNAME`; for a tag, the tag; if a call fails, the four hex digits). When the LANGID came from
+step 3, the question says that it is the current keyboard language and that switching to another keyboard first
+installs the layout for that language. The installer offers no list of languages to choose from (D284). The end
+message names the language again. Silent runs (no interface) follow the same rule and show nothing.
+
+A file with `install.enableForSignInAndNewUsers` `true` and no `langId` builds; when the LANGID chosen is `0C00` or a
+transient one, §7.1 is not applied, as for a `0C00` file at run time (§7.1), and that is not a failure.
+
+**Records**: the uninstall entry records the LANGID and where it came from (command line, file, keyboard); the log
+names the LANGID, its tag, its name and its source.
 
 ## 7. Enabling (rule `enableForUser`)
 
@@ -26056,7 +26689,7 @@ measured**: the missing-language shape written by the installer (only Windows' c
 
 - **Uninstall entry** (rule `uninstallEntry`): one per product, per machine, keyed by the product code (inst §10),
   showing `install.productName`, `install.productVersion`, `install.publisher` and a way to start the uninstaller,
-  and recording what the installer chose: KLID, Layout Id, the files it wrote, whether it added a language tag
+  and recording what the installer chose: KLID, Layout Id, the LANGID and its source (§6.1), the files it wrote, whether it added a language tag
   (§6), whether §7.1 was applied, and in which §7.1 places it added a language tag. Its registry value names belong to the container and Microsoft's public documentation of uninstall entries,
   not to this format.
 - **Upgrade in place** (inst §7, §10 `UPGRADE_IN_PLACE`): same product code, the same or a newer version (an older
@@ -26119,6 +26752,11 @@ The run-time override of §7.1 is the property `SIGNIN=0|1` (beside `ENABLE=0|1`
 by `/i` and `/f` and ignored by `/x` (uninstall always cleans the §7.1 places, §9). `SIGNIN=1` on ARM64 or for a
 `0C00` layout is not applied and is not a failure (§7.1, exit code that of the rest of the run); a failed §7.1 step is
 1603 with the machine part kept, as a failed enabling. The uninstall entry records the §7.1 state.
+The LANGID of §6.1 is the property `LANGID=XXXX` (four hex digits, otherwise 1639), read by `/i` and `/f`; its
+refusals (a reserved or transient value, a value other than the fixed `klid`'s or the recorded one, a run as
+LocalSystem without a language, a keyboard language that cannot be used) are 1603 with nothing changed. The first
+process passes its choice to the elevated copy as `LANGID` (and an internal `LOCALE=<tag>` for a transient LANGID,
+accepted only together with the elevated copy's own switch).
 The registry values of the uninstall entry (§8) are those of that document, §9.
 
 # Target `macos`: default rules and pinning (normative)
@@ -27937,7 +28575,13 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
   `kbl` value differs. A tool that supports several versions says so.
 - Additions are preferred to changes. When a minor version has to change something, the changelog says what, and
   how to update a file.
-- A patch release (`v0.4.1`, …) is a recorded bug fix of 0.4 and keeps `kbl` `"0.4"`. The format's version changes
+- A patch release (`v0.4.1`, …) is a recorded bug fix of 0.4, or a change that leaves the schema file as it is and
+  every valid file valid with the same meaning (a relaxed tool requirement, documentation, data), and keeps `kbl` `"0.4"`.
+  0.4.1 is of the second kind (D284, D285): `schema/0.4/kbl.schema.json` is byte for byte unchanged; an installer can
+  be built without `registration.langId`; a tool that still requires `langId` for installers builds every file it
+  built before. One output changes: a DLL built with `windows.langIdMissing` accepted now gets strings 1000 and 1100
+  under the key `0000` (before: none). The lists of known values (`schema/0.4/kbl.known-values.json`) are data beside
+  the schema, not part of it. The format's version changes
   only when the format changes; the tool and the editor have version numbers of their own.
 
 ## How changes are announced

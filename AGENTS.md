@@ -15,6 +15,7 @@ other majors).
     npm run check                    # checker only (examples, schema cases, cross-document checks)
     npm run docs                     # rewrite the generated reference/ and llm/ (after any doc, schema or SPEC edit)
     npx tsx tools/gen-schema.ts --check   # schema freshness only
+    npx tsx tools/gen-known-values.ts     # rewrite data/known-values/*.json from their sources (then npm run docs)
 
 CI (`.github/workflows/validate.yml`) runs `npm ci && npm test` on push to `main` only when a filtered path changes
 (`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `data/`, `targets/`, `coverage/`, `reference/`, `llm/`, `SPEC.md`,
@@ -42,6 +43,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 
 ## Gotchas
 
+- Edited a source of a known-values list (`data/known-values/sources/`, `targets/windows-vk-names.tsv`) without
+  `npx tsx tools/gen-known-values.ts` and `npm run docs` -> `npm test` fails "is not what tools/gen-known-values.ts makes".
 - Edited `src/schema.ts` without `npm run gen` -> `npm test` fails "is not what src/schema.ts generates". Commit
   the source and the generated file together.
 - Edited `src/schema.ts`, SPEC.md, `targets/`, COMPATIBILITY.md or an example without `npm run docs` -> `npm test`
