@@ -7,12 +7,12 @@
   "properties": {
     "$schema": {
       "type": "string",
-      "description": "Schema URL; informative."
+      "description": "The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names."
     },
     "kbl": {
       "type": "string",
       "const": "0.4",
-      "description": "Format version."
+      "description": "The format version, \"0.4\"."
     },
     "metadata": {
       "$ref": "#/$defs/Metadata"
@@ -33,6 +33,7 @@
     "forms": {
       "type": "object",
       "propertyNames": {
+        "description": "A FormId; \"touch\" is reserved, and us, iso, abnt2, jis and ks mean CLDR's implied forms.",
         "not": {
           "const": "touch"
         },
@@ -48,7 +49,7 @@
       "propertyNames": {
         "type": "string",
         "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-        "description": "A modifier component: shift, ctrl, ctrlL, ctrlR, alt, altL, altR, caps, other, or a name declared in customModifiers (SPEC §7).",
+        "description": "The name of a custom component: a letter, then letters or digits; never a built-in name.",
         "not": {
           "enum": [
             "none",
@@ -67,7 +68,7 @@
       "additionalProperties": {
         "$ref": "#/$defs/CustomModifier"
       },
-      "description": "Custom modifier components (SPEC §7.2)."
+      "description": "Custom modifier components by name (SPEC §7.2)."
     },
     "keys": {
       "type": "object",
@@ -87,7 +88,7 @@
       "items": {
         "$ref": "#/$defs/TouchLayerSet"
       },
-      "description": "Touch layouts (SPEC §9.4)."
+      "description": "Touch layouts (SPEC §9.4), one layer set per device width and orientation."
     },
     "deadKeys": {
       "type": "object",
@@ -117,7 +118,7 @@
       "items": {
         "$ref": "#/$defs/Variable"
       },
-      "description": "CLDR variables in order (SPEC §13.1)."
+      "description": "CLDR variables in order (SPEC §13.1); a value refers only to earlier ones."
     },
     "transforms": {
       "$ref": "#/$defs/Transforms"
@@ -127,13 +128,13 @@
       "items": {
         "$ref": "#/$defs/TestFile"
       },
-      "description": "Test files (SPEC §15)."
+      "description": "Test files (SPEC §15), CLDR keyboard tests held in the layout."
     },
     "targets": {
       "$ref": "#/$defs/Targets"
     },
     "onLoss": {
-      "description": "Loss policy for every target (SPEC §17.2).",
+      "description": "Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.",
       "$ref": "#/$defs/OnLoss"
     },
     "extensions": {
@@ -141,7 +142,7 @@
       "propertyNames": {
         "type": "string",
         "pattern": "^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\\.[a-z0-9-]+)+)$",
-        "description": "An absolute URI or reverse-DNS name."
+        "description": "An absolute URI or a reverse-DNS name owned by the writer."
       },
       "additionalProperties": {},
       "description": "Data of other tools, by URI or reverse-DNS name (SPEC §18)."
@@ -150,7 +151,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "description": "The XML text of one <special> element."
+        "description": "The complete XML text of one CLDR <special> element, kept verbatim."
       },
       "description": "Complete XML text of each CLDR <special> element whose parent corresponds to keyboard3 (and keys, flicks, variables with a kbl:parent comment), in document order (SPEC §18)."
     }
@@ -174,26 +175,28 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "description": "A BCP 47 tag."
+            "description": "A BCP 47 tag of a further language the keyboard supports."
           },
-          "description": "Further BCP 47 tags of supported languages, in order (CLDR locales)."
+          "description": "Further BCP 47 tags of languages this keyboard intentionally supports, in order (CLDR locales)."
         },
         "name": {
-          "description": "The keyboard's name (CLDR info/@name).",
+          "description": "The keyboard's name (CLDR info/@name); the default display name everywhere.",
           "$ref": "#/$defs/Text"
         },
         "localizedNames": {
           "type": "object",
           "propertyNames": {
-            "type": "string"
+            "type": "string",
+            "description": "A BCP 47 language tag."
           },
           "additionalProperties": {
+            "description": "The name in that language.",
             "$ref": "#/$defs/Text"
           },
           "description": "The name in further languages, per BCP 47 tag."
         },
         "description": {
-          "description": "Free text.",
+          "description": "Free text describing the keyboard.",
           "$ref": "#/$defs/Text"
         },
         "authors": {
@@ -201,27 +204,27 @@
           "items": {
             "$ref": "#/$defs/Author"
           },
-          "description": "Authors of the layout."
+          "description": "The authors of the layout, in order."
         },
         "attribution": {
-          "description": "Originating entity of the design (CLDR info/@attribution).",
+          "description": "The originating entity of the design, if not the author (CLDR info/@attribution).",
           "$ref": "#/$defs/Text"
         },
         "layoutPattern": {
           "type": "string",
-          "description": "Layout pattern such as QWERTY (CLDR info/@layout)."
+          "description": "The layout pattern, such as QWERTY, AZERTY or INSCRIPT (CLDR info/@layout); not localised."
         },
         "indicator": {
           "type": "string",
-          "description": "Short switcher label (CLDR info/@indicator)."
+          "description": "Short identifier for a layout switcher, such as FR (CLDR info/@indicator)."
         },
         "version": {
           "type": "string",
-          "description": "Version of the layout data; Semantic Versioning recommended (CLDR version/@number)."
+          "description": "Version of the layout data; Semantic Versioning 2.0.0 recommended (CLDR version/@number)."
         },
         "license": {
           "type": "string",
-          "description": "SPDX licence expression for the layout data."
+          "description": "SPDX licence expression for the layout data, such as CC0-1.0 or MIT."
         },
         "copyright": {
           "description": "Copyright statement (.klc COPYRIGHT).",
@@ -239,7 +242,7 @@
             "provisional",
             "unconfirmed"
           ],
-          "description": "CLDR approval status (keyboard3/@draft)."
+          "description": "CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed."
         },
         "provenance": {
           "$ref": "#/$defs/Provenance"
@@ -250,7 +253,7 @@
         "name"
       ],
       "additionalProperties": false,
-      "description": "Descriptive data (SPEC §4)."
+      "description": "Descriptive data (SPEC §4): id, name, authors, licence, version and provenance."
     },
     "Text": {
       "type": "string",
@@ -260,30 +263,30 @@
       "type": "object",
       "properties": {
         "name": {
-          "description": "Name.",
+          "description": "The author's name.",
           "$ref": "#/$defs/Text"
         },
         "email": {
           "type": "string",
-          "description": "E-mail address."
+          "description": "The author's e-mail address."
         },
         "url": {
           "type": "string",
-          "description": "Web address."
+          "description": "The author's web address."
         }
       },
       "required": [
         "name"
       ],
       "additionalProperties": false,
-      "description": "An author."
+      "description": "An author: a name, and optionally an e-mail address and a web address."
     },
     "Provenance": {
       "type": "object",
       "properties": {
         "source": {
           "type": "string",
-          "description": "Source file name or description."
+          "description": "The source the data came from, such as a file name."
         },
         "format": {
           "type": "string",
@@ -300,23 +303,23 @@
             "keymantouch",
             "other"
           ],
-          "description": "Format of the source."
+          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other."
         },
         "cldrConformsTo": {
           "type": "integer",
           "minimum": 45,
-          "description": "conformsTo of the CLDR source."
+          "description": "The keyboard3/@conformsTo of a CLDR source, an integer of at least 45."
         },
         "cldrImports": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "One import path."
+            "description": "One CLDR import path that was inlined."
           },
           "description": "CLDR import paths that were inlined (cldr: prefix for base=cldr)."
         },
         "notes": {
-          "description": "Free text.",
+          "description": "Free text about where the data came from.",
           "$ref": "#/$defs/Text"
         }
       },
@@ -332,7 +335,7 @@
             "enabled",
             "disabled"
           ],
-          "description": "CLDR normalisation: enabled (default) or disabled."
+          "description": "CLDR normalisation: enabled (default; NFC output, NFD matching) or disabled (exact code points)."
         },
         "capsLockFallback": {
           "type": "boolean",
@@ -344,7 +347,7 @@
             "capsLock",
             "shift"
           ],
-          "description": "What turns Caps Lock off: capsLock (default) or shift (Shift Lock)."
+          "description": "What turns Caps Lock off: capsLock (default) or shift (Shift Lock, typewriter rule)."
         },
         "bidiMarksOnShiftBackspace": {
           "type": "boolean",
@@ -352,12 +355,12 @@
         }
       },
       "additionalProperties": false,
-      "description": "Behaviour settings (SPEC §5)."
+      "description": "Behaviour settings (SPEC §5): normalisation, Caps Lock fallback and release, bidi marks."
     },
     "PositionId": {
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
-      "description": "A position id (SPEC §2.5, §6.1); W3C UI Events code values are recommended."
+      "description": "A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _; W3C UI Events code values are recommended."
     },
     "Position": {
       "type": "object",
@@ -365,28 +368,28 @@
         "scanCode": {
           "type": "string",
           "pattern": "^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$",
-          "description": "Set-1 scan code: 2 hex digits, or E0xx / E1xx."
+          "description": "PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; unique among positions."
         },
         "name": {
-          "description": "The key's display name (Windows key names, .klc KEYNAME).",
+          "description": "The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).",
           "$ref": "#/$defs/Text"
         },
         "numLock": {
           "type": "boolean",
-          "description": "The key is a number-pad key subject to Num Lock (SPEC §14.1)."
+          "description": "true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false."
         },
         "description": {
-          "description": "Free text.",
+          "description": "Free text about the position.",
           "$ref": "#/$defs/Text"
         }
       },
       "additionalProperties": false,
-      "description": "A physical key (SPEC §6.1)."
+      "description": "A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour."
     },
     "Id": {
       "type": "string",
       "pattern": "^[^\\s,]{1,64}$",
-      "description": "A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5)."
+      "description": "A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5): 1–64 characters, no blank, no comma."
     },
     "Form": {
       "type": "object",
@@ -399,15 +402,15 @@
             "items": {
               "$ref": "#/$defs/PositionId"
             },
-            "description": "One row."
+            "description": "One row, its positions left to right."
           },
-          "description": "Rows top to bottom, each a list of positions left to right."
+          "description": "Rows top to bottom, each a list of positions left to right; only the non-frame keys."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this form, in document order (SPEC §18)."
         }
@@ -416,7 +419,7 @@
         "rows"
       ],
       "additionalProperties": false,
-      "description": "A hardware form (SPEC §6.2)."
+      "description": "A hardware form (SPEC §6.2): rows of positions (CLDR form)."
     },
     "CustomModifier": {
       "type": "object",
@@ -427,7 +430,7 @@
             "held",
             "lock"
           ],
-          "description": "held: active while held; lock: toggled."
+          "description": "held: active while one of its positions is held (like Shift); lock: toggled by a press (like Caps Lock)."
         },
         "positions": {
           "minItems": 1,
@@ -436,14 +439,14 @@
             "$ref": "#/$defs/PositionId"
           },
           "uniqueItems": true,
-          "description": "The positions that operate it."
+          "description": "The positions that operate the component; at least one, each once."
         },
         "fallback": {
           "type": "boolean",
           "description": "lock only: with the lock on and no binding in the matched layer, resolve again without it (SPEC §9.3). Default true."
         },
         "description": {
-          "description": "Free text.",
+          "description": "Free text about the component.",
           "$ref": "#/$defs/Text"
         }
       },
@@ -452,62 +455,64 @@
         "positions"
       ],
       "additionalProperties": false,
-      "description": "A custom modifier component (SPEC §7.2)."
+      "description": "A custom modifier component (SPEC §7.2): held or lock, and the positions that operate it."
     },
     "Key": {
       "type": "object",
       "properties": {
         "output": {
-          "description": "Emitted text (CLDR key/@output).",
+          "description": "The text emitted when the key is pressed (CLDR key/@output); excludes deadKey.",
           "$ref": "#/$defs/MarkedText"
         },
         "deadKey": {
-          "description": "The key is this dead key.",
+          "description": "The key is this dead key of `deadKeys` (SPEC §10); excludes output.",
           "$ref": "#/$defs/Id"
         },
         "gap": {
           "type": "boolean",
           "const": true,
-          "description": "The key is empty space (CLDR key/@gap)."
+          "description": "true: the key is empty space of its width (CLDR key/@gap); excludes every member except width."
         },
         "width": {
           "type": "number",
           "minimum": 0.01,
           "maximum": 100,
-          "description": "Width in key units, default 1 (CLDR key/@width)."
+          "description": "Width in key units, 0.01–100, default 1 (CLDR key/@width)."
         },
         "stretch": {
           "type": "boolean",
           "const": true,
-          "description": "May be stretched in a touch row (CLDR key/@stretch)."
+          "description": "true: a touch layout may stretch the key to fill its row (CLDR key/@stretch)."
         },
         "layerId": {
-          "description": "Switches the touch layout to this layer (CLDR key/@layerId).",
+          "description": "Pressing switches the touch layout to this layer, after the output if any (CLDR key/@layerId).",
           "$ref": "#/$defs/Id"
         },
         "flickId": {
-          "description": "The key's flicks (CLDR key/@flickId).",
+          "description": "The key's flicks, a FlickId of `flicks` (CLDR key/@flickId).",
           "$ref": "#/$defs/Id"
         },
         "longPressKeyIds": {
           "minItems": 1,
           "type": "array",
           "items": {
+            "description": "A KeyId offered on long press.",
             "$ref": "#/$defs/Id"
           },
-          "description": "Long-press choices in order."
+          "description": "Long-press choices, in order (CLDR key/@longPressKeyIds)."
         },
         "longPressDefaultKeyId": {
-          "description": "Default long-press choice.",
+          "description": "The default long-press choice; MUST be one of longPressKeyIds.",
           "$ref": "#/$defs/Id"
         },
         "multiTapKeyIds": {
           "minItems": 1,
           "type": "array",
           "items": {
+            "description": "The KeyId a further quick tap emits.",
             "$ref": "#/$defs/Id"
           },
-          "description": "Keys for 2, 3, … taps."
+          "description": "Keys emitted by 2, 3, … quick taps (CLDR key/@multiTapKeyIds); never the key itself."
         },
         "function": {
           "type": "string",
@@ -521,15 +526,15 @@
             "space",
             "nextKeyboard"
           ],
-          "description": "Informative identity of a touch key."
+          "description": "The touch key's identity (backspace, enter, tab, escape, shift, capsLock, space, nextKeyboard)."
         },
         "hint": {
-          "description": "A small secondary label on the touch key cap, such as its long-press default.",
+          "description": "A small secondary label on the touch key cap, such as its long-press default; display only.",
           "$ref": "#/$defs/Text"
         }
       },
       "additionalProperties": false,
-      "description": "A CLDR key: an output with gestures (SPEC §8).",
+      "description": "A CLDR key (SPEC §8): an output or dead key with gestures and touch properties.",
       "anyOf": [
         {
           "required": [
@@ -567,7 +572,7 @@
     "VariableId": {
       "type": "string",
       "pattern": "^[0-9A-Za-z_]{1,32}$",
-      "description": "A variable id (SPEC §13.1)."
+      "description": "A variable id (SPEC §13.1): 1–32 ASCII letters, digits or underscores, as CLDR."
     },
     "MarkedText": {
       "oneOf": [
@@ -586,7 +591,7 @@
                 "type": "object",
                 "properties": {
                   "marker": {
-                    "description": "The marker id.",
+                    "description": "The MarkerId of the marker inserted at this point.",
                     "$ref": "#/$defs/Id"
                   }
                 },
@@ -594,13 +599,13 @@
                   "marker"
                 ],
                 "additionalProperties": false,
-                "description": "A CLDR marker (SPEC §13.3)."
+                "description": "A CLDR marker (SPEC §13.3): an invisible item in the input context."
               },
               {
                 "type": "object",
                 "properties": {
                   "variable": {
-                    "description": "The variable id.",
+                    "description": "The id of a string variable whose value is inserted at this point.",
                     "$ref": "#/$defs/VariableId"
                   }
                 },
@@ -608,12 +613,12 @@
                   "variable"
                 ],
                 "additionalProperties": false,
-                "description": "The value of a string variable (SPEC §13.1)."
+                "description": "The value of a string variable (SPEC §13.1), inserted at this point."
               }
             ],
-            "description": "One item."
+            "description": "One item: literal Text, a marker or a string variable."
           },
-          "description": "Items concatenated in order."
+          "description": "Items concatenated in order; at least one."
         }
       ],
       "description": "MarkedText (SPEC §2.3): a Text, or an array of Texts, markers and string variables."
@@ -622,14 +627,14 @@
       "type": "object",
       "properties": {
         "formId": {
-          "description": "The form the layout was designed on (CLDR layers/@formId).",
+          "description": "The form the layout was designed on (CLDR layers/@formId); MUST be in `forms`.",
           "$ref": "#/$defs/Id"
         },
         "minDeviceWidth": {
           "type": "integer",
           "minimum": 1,
           "maximum": 999,
-          "description": "CLDR layers/@minDeviceWidth, millimetres."
+          "description": "CLDR layers/@minDeviceWidth, millimetres, 1–999."
         },
         "layers": {
           "minItems": 1,
@@ -637,13 +642,13 @@
           "items": {
             "$ref": "#/$defs/HardwareLayer"
           },
-          "description": "The layers."
+          "description": "The hardware layers; at least one."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to the hardware layers element, in document order (SPEC §18)."
         }
@@ -652,17 +657,17 @@
         "layers"
       ],
       "additionalProperties": false,
-      "description": "The physical keyboard's layers (SPEC §9.1)."
+      "description": "The physical keyboard's layers (SPEC §9.1), at most one hardware layer set."
     },
     "HardwareLayer": {
       "type": "object",
       "properties": {
         "id": {
-          "description": "Layer id (CLDR layer/@id).",
+          "description": "The layer's id (CLDR layer/@id); optional on hardware.",
           "$ref": "#/$defs/Id"
         },
         "modifiers": {
-          "description": "The modifier sets this layer serves.",
+          "description": "The modifier sets this layer serves; the layer applies when one of them matches.",
           "$ref": "#/$defs/Modifiers"
         },
         "bindings": {
@@ -679,7 +684,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this layer, in document order (SPEC §18)."
         }
@@ -689,14 +694,14 @@
         "bindings"
       ],
       "additionalProperties": false,
-      "description": "A hardware layer (SPEC §9.1)."
+      "description": "A hardware layer (SPEC §9.1): the modifier sets it serves and a binding per position."
     },
     "ModifierSet": {
       "type": "array",
       "items": {
         "type": "string",
         "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-        "description": "A modifier component: shift, ctrl, ctrlL, ctrlR, alt, altL, altR, caps, other, or a name declared in customModifiers (SPEC §7)."
+        "description": "A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one."
       },
       "uniqueItems": true,
       "description": "A modifier set (SPEC §7.1): components active together; [] means none, [\"other\"] means no other layer matches."
@@ -707,20 +712,20 @@
       "items": {
         "$ref": "#/$defs/ModifierSet"
       },
-      "description": "The modifier sets a layer serves (CLDR's comma-separated layer/@modifiers)."
+      "description": "The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers)."
     },
     "Binding": {
       "oneOf": [
         {
           "type": "string",
           "minLength": 1,
-          "description": "Shorthand: the key emits this Text."
+          "description": "Shorthand for {\"output\": text}: the key emits this non-empty Text."
         },
         {
           "type": "object",
           "properties": {
             "output": {
-              "description": "The emitted text.",
+              "description": "The emitted text; \"\" is the explicit nothing, which stops resolution.",
               "$ref": "#/$defs/MarkedText"
             }
           },
@@ -734,7 +739,7 @@
           "type": "object",
           "properties": {
             "key": {
-              "description": "The KeyId.",
+              "description": "The KeyId of a Key of `keys` or an implied key.",
               "$ref": "#/$defs/Id"
             }
           },
@@ -748,7 +753,7 @@
           "type": "object",
           "properties": {
             "deadKey": {
-              "description": "The DeadKeyId.",
+              "description": "The DeadKeyId of a dead key of `deadKeys`.",
               "$ref": "#/$defs/Id"
             }
           },
@@ -762,7 +767,7 @@
           "$ref": "#/$defs/CodeUnits"
         }
       ],
-      "description": "What a position does in a layer (SPEC §9.2)."
+      "description": "What a position does in a layer (SPEC §9.2): text, a Key, a dead key or CodeUnits."
     },
     "CodeUnits": {
       "type": "object",
@@ -773,9 +778,9 @@
           "items": {
             "type": "string",
             "pattern": "^[0-9A-Fa-f]{4}$",
-            "description": "One UTF-16 code unit."
+            "description": "One UTF-16 code unit: exactly four hexadecimal digits, either case."
           },
-          "description": "The UTF-16 code units, each four hex digits."
+          "description": "The UTF-16 code units in order, each four hex digits; at least one."
         }
       },
       "required": [
@@ -791,7 +796,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 999,
-          "description": "Minimum device width in millimetres."
+          "description": "The minimum width of the touch surface in millimetres (1–999) from which the set applies."
         },
         "layers": {
           "minItems": 1,
@@ -799,13 +804,13 @@
           "items": {
             "$ref": "#/$defs/TouchLayer"
           },
-          "description": "The layers."
+          "description": "The set's layers; one of them has the id base."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this layers element, in document order (SPEC §18)."
         },
@@ -815,7 +820,7 @@
             "portrait",
             "landscape"
           ],
-          "description": "The screen orientation this set is for; default both."
+          "description": "The screen orientation the set is for: portrait or landscape; default both."
         },
         "deviceClass": {
           "type": "string",
@@ -823,7 +828,7 @@
             "phone",
             "tablet"
           ],
-          "description": "The device class this set is for, a label for formats that name one."
+          "description": "The device class the set is for (phone or tablet), a label for formats that name one."
         },
         "systemRow": {
           "type": "boolean",
@@ -834,17 +839,17 @@
         "layers"
       ],
       "additionalProperties": false,
-      "description": "A touch layer set."
+      "description": "A touch layer set (SPEC §9.4): the layers of one touch layout for a device width and orientation."
     },
     "TouchLayer": {
       "type": "object",
       "properties": {
         "id": {
-          "description": "Layer id; one layer of a set is base.",
+          "description": "The layer's id; one layer of each set is base.",
           "$ref": "#/$defs/Id"
         },
         "modifiers": {
-          "description": "Optional modifier sets.",
+          "description": "The modifier states the layer stands for; they never change what its keys emit.",
           "$ref": "#/$defs/Modifiers"
         },
         "rows": {
@@ -853,17 +858,18 @@
           "items": {
             "type": "array",
             "items": {
+              "description": "A KeyId placed in this row.",
               "$ref": "#/$defs/Id"
             },
-            "description": "One row."
+            "description": "One row, its KeyIds left to right."
           },
-          "description": "Rows of KeyIds."
+          "description": "The rows, top to bottom, each an array of KeyIds left to right."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this layer, in document order (SPEC §18)."
         },
@@ -874,12 +880,12 @@
             "type": "number",
             "minimum": 0.01,
             "maximum": 100,
-            "description": "Height of one row, relative to the others."
+            "description": "The height of one row relative to the others, 0.01–100."
           },
-          "description": "The height of each row, in order, relative to each other; default 1 each."
+          "description": "The height of each row, in order, relative to the others; exactly one per row; default 1 each."
         },
         "returnLayerId": {
-          "description": "After a key of this layer without a layerId of its own, switch to this layer.",
+          "description": "After a key of this layer without a layerId of its own, switch to this layer (a one-shot layer).",
           "$ref": "#/$defs/Id"
         }
       },
@@ -888,17 +894,17 @@
         "rows"
       ],
       "additionalProperties": false,
-      "description": "A touch layer (SPEC §9.4)."
+      "description": "A touch layer (SPEC §9.4): an id, rows of KeyIds, row heights and an optional return layer."
     },
     "DeadKey": {
       "type": "object",
       "properties": {
         "spacing": {
-          "description": "Text the dead key stands for when it does not combine; default Windows dead character.",
+          "description": "What the dead key stands for when it does not combine; emitted by emitBoth and emitSpacing.",
           "$ref": "#/$defs/TextOrUnits"
         },
         "name": {
-          "description": "Name of the dead key (.klc KEYNAME_DEAD).",
+          "description": "The dead key's name (Windows dead-key names, .klc KEYNAME_DEAD).",
           "$ref": "#/$defs/Text"
         },
         "entries": {
@@ -906,7 +912,7 @@
           "items": {
             "$ref": "#/$defs/DeadKeyEntry"
           },
-          "description": "Composition table in order; first match wins."
+          "description": "The composition table, in order; the first entry whose base matches wins. May be empty."
         },
         "noMatch": {
           "type": "string",
@@ -916,10 +922,10 @@
             "emitSpacing",
             "emitNothing"
           ],
-          "description": "Behaviour when the next input has no entry (default emitBoth)."
+          "description": "What happens when the next input has no entry: emitBoth (default), emitText, emitSpacing or emitNothing."
         },
         "display": {
-          "description": "Key-cap text if different from spacing.",
+          "description": "Key-cap text when it should differ from spacing.",
           "$ref": "#/$defs/MarkedText"
         }
       },
@@ -928,7 +934,7 @@
         "entries"
       ],
       "additionalProperties": false,
-      "description": "A dead key (SPEC §10)."
+      "description": "A dead key (SPEC §10): its spacing text, composition table and no-match behaviour."
     },
     "TextOrUnits": {
       "oneOf": [
@@ -939,7 +945,7 @@
           "$ref": "#/$defs/CodeUnits"
         }
       ],
-      "description": "A Text or a CodeUnits value."
+      "description": "A Text, or a CodeUnits value for what a Text cannot hold."
     },
     "DeadKeyEntry": {
       "type": "object",
@@ -956,7 +962,7 @@
               "$ref": "#/$defs/CodeUnits"
             }
           ],
-          "description": "The input that composes: text, another dead key, or code units."
+          "description": "The input that composes: the text a key produced, another dead key, or code units."
         },
         "result": {
           "oneOf": [
@@ -970,7 +976,7 @@
               "$ref": "#/$defs/CodeUnits"
             }
           ],
-          "description": "The result: text, a chained dead key, or code units."
+          "description": "The result: emitted text of any length, a chained dead key that becomes pending, or code units."
         }
       },
       "required": [
@@ -978,13 +984,13 @@
         "result"
       ],
       "additionalProperties": false,
-      "description": "A dead-key table entry (SPEC §10)."
+      "description": "A dead-key table entry (SPEC §10): a base input and its result."
     },
     "DeadKeyRef": {
       "type": "object",
       "properties": {
         "deadKey": {
-          "description": "The DeadKeyId.",
+          "description": "The DeadKeyId of a dead key of `deadKeys`.",
           "$ref": "#/$defs/Id"
         }
       },
@@ -992,7 +998,7 @@
         "deadKey"
       ],
       "additionalProperties": false,
-      "description": "Another dead key."
+      "description": "A reference to a dead key of `deadKeys`, {\"deadKey\": DeadKeyId}."
     },
     "Flick": {
       "type": "object",
@@ -1003,13 +1009,13 @@
           "items": {
             "$ref": "#/$defs/FlickSegment"
           },
-          "description": "Flick paths and their results."
+          "description": "The flick paths and the keys they emit; at least one."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this flick, in document order (SPEC §18)."
         }
@@ -1018,7 +1024,7 @@
         "segments"
       ],
       "additionalProperties": false,
-      "description": "A flick set (SPEC §11.1)."
+      "description": "A flick set (SPEC §11.1): paths of directions and the keys they emit."
     },
     "FlickSegment": {
       "type": "object",
@@ -1038,12 +1044,12 @@
               "se",
               "sw"
             ],
-            "description": "A direction."
+            "description": "A direction: n, e, s, w, ne, nw, se or sw."
           },
-          "description": "Path of directions."
+          "description": "The flick's path, a non-empty sequence of directions."
         },
         "keyId": {
-          "description": "The resulting key.",
+          "description": "The key a flick along this path emits; its own gestures are ignored.",
           "$ref": "#/$defs/Id"
         }
       },
@@ -1052,7 +1058,7 @@
         "keyId"
       ],
       "additionalProperties": false,
-      "description": "One flick segment."
+      "description": "One flick path and the key it emits."
     },
     "Displays": {
       "type": "object",
@@ -1062,37 +1068,37 @@
           "items": {
             "$ref": "#/$defs/DisplayRule"
           },
-          "description": "Display rules."
+          "description": "The display rules, each for an output or for one key."
         },
         "baseCharacter": {
-          "description": "Base for combining marks instead of U+25CC.",
+          "description": "A hint: show combining marks on this character instead of U+25CC (CLDR displayOptions/@baseCharacter).",
           "$ref": "#/$defs/Text"
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to displays, in document order (SPEC §18)."
         }
       },
       "additionalProperties": false,
-      "description": "Key-cap display data (SPEC §12)."
+      "description": "Key-cap display data (SPEC §12): display rules and a base for combining marks."
     },
     "DisplayRule": {
       "type": "object",
       "properties": {
         "output": {
-          "description": "Output whose keys get this cap.",
+          "description": "Every key whose output equals this gets the cap; excludes keyId.",
           "$ref": "#/$defs/MarkedText"
         },
         "keyId": {
-          "description": "The key that gets this cap.",
+          "description": "The KeyId of the key that gets this cap; excludes output.",
           "$ref": "#/$defs/Id"
         },
         "display": {
-          "description": "Text to show.",
+          "description": "The text to show on the key cap; a non-spacing mark stands on U+25CC.",
           "$ref": "#/$defs/MarkedText"
         }
       },
@@ -1100,7 +1106,7 @@
         "display"
       ],
       "additionalProperties": false,
-      "description": "One rule: for keys with this output, or for the key keyId.",
+      "description": "One display rule: the cap for keys with this output, or for the key keyId.",
       "oneOf": [
         {
           "required": [
@@ -1118,7 +1124,7 @@
       "type": "object",
       "properties": {
         "id": {
-          "description": "Unique id.",
+          "description": "The variable's id, unique across all types (CLDR variable/@id).",
           "$ref": "#/$defs/VariableId"
         },
         "type": {
@@ -1128,10 +1134,10 @@
             "set",
             "uset"
           ],
-          "description": "string, set or uset."
+          "description": "string, set (whitespace-separated strings) or uset (a UnicodeSet)."
         },
         "value": {
-          "description": "Value in CLDR syntax.",
+          "description": "The value in CLDR syntax; may refer only to variables earlier in the array.",
           "$ref": "#/$defs/Pattern"
         }
       },
@@ -1141,7 +1147,7 @@
         "value"
       ],
       "additionalProperties": false,
-      "description": "A CLDR variable (SPEC §13.1)."
+      "description": "A CLDR variable (SPEC §13.1): an id, a type and a value."
     },
     "Pattern": {
       "type": "string",
@@ -1163,7 +1169,7 @@
             ],
             "description": "A transform group: transforms or reorders, never both (SPEC §13.2)."
           },
-          "description": "Groups applied after each input."
+          "description": "Groups run in order after each key event that put text or a marker into the context."
         },
         "backspace": {
           "type": "array",
@@ -1178,7 +1184,7 @@
             ],
             "description": "A transform group: transforms or reorders, never both (SPEC §13.2)."
           },
-          "description": "Groups applied on the backspace action."
+          "description": "Groups run when the backspace action happens; without a match the last character is deleted."
         },
         "cldrSpecial": {
           "type": "object",
@@ -1187,7 +1193,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "description": "The XML text of one <special> element."
+                "description": "The complete XML text of one CLDR <special> element, kept verbatim."
               },
               "description": "Complete XML text of each CLDR <special> element whose parent corresponds to transforms type=simple, in document order (SPEC §18)."
             },
@@ -1195,17 +1201,17 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "description": "The XML text of one <special> element."
+                "description": "The complete XML text of one CLDR <special> element, kept verbatim."
               },
               "description": "Complete XML text of each CLDR <special> element whose parent corresponds to transforms type=backspace, in document order (SPEC §18)."
             }
           },
           "additionalProperties": false,
-          "description": "special children of the transforms elements."
+          "description": "The <special> children of the two CLDR transforms elements, simple and backspace."
         }
       },
       "additionalProperties": false,
-      "description": "CLDR transforms (SPEC §13.2)."
+      "description": "CLDR transforms (SPEC §13.2): the simple and backspace transform groups."
     },
     "TransformGroup": {
       "type": "object",
@@ -1216,13 +1222,13 @@
           "items": {
             "$ref": "#/$defs/Transform"
           },
-          "description": "Rules in order; the first match applies."
+          "description": "Transform rules in order; the first whose from matches applies, then the next group runs."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this transformGroup, in document order (SPEC §18)."
         }
@@ -1231,17 +1237,17 @@
         "transforms"
       ],
       "additionalProperties": false,
-      "description": "A group of transforms."
+      "description": "A group of transforms (CLDR transformGroup); at most one of its rules applies per run."
     },
     "Transform": {
       "type": "object",
       "properties": {
         "from": {
-          "description": "Match pattern.",
+          "description": "The pattern matched at the end of the context (CLDR transform/@from).",
           "$ref": "#/$defs/Pattern"
         },
         "to": {
-          "description": "Replacement; absent deletes.",
+          "description": "The replacement (CLDR transform/@to); absent deletes the match.",
           "$ref": "#/$defs/Pattern"
         }
       },
@@ -1249,7 +1255,7 @@
         "from"
       ],
       "additionalProperties": false,
-      "description": "A transform."
+      "description": "A transform: replace a match of from at the end of the context by to."
     },
     "ReorderGroup": {
       "type": "object",
@@ -1260,13 +1266,13 @@
           "items": {
             "$ref": "#/$defs/Reorder"
           },
-          "description": "Reorder rules."
+          "description": "The group's reorder rules; at least one."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this transformGroup, in document order (SPEC §18)."
         }
@@ -1275,17 +1281,17 @@
         "reorders"
       ],
       "additionalProperties": false,
-      "description": "A group of reorders."
+      "description": "A group of reorders (CLDR transformGroup with reorder children)."
     },
     "Reorder": {
       "type": "object",
       "properties": {
         "from": {
-          "description": "Characters matched.",
+          "description": "The characters matched (CLDR reorder/@from).",
           "$ref": "#/$defs/Pattern"
         },
         "before": {
-          "description": "Required preceding context.",
+          "description": "The context that must precede the match (CLDR reorder/@before).",
           "$ref": "#/$defs/Pattern"
         },
         "order": {
@@ -1294,7 +1300,7 @@
               "type": "integer",
               "minimum": -128,
               "maximum": 127,
-              "description": "One value for all."
+              "description": "One primary weight (−128…127) for every matched element."
             },
             {
               "minItems": 1,
@@ -1303,12 +1309,12 @@
                 "type": "integer",
                 "minimum": -128,
                 "maximum": 127,
-                "description": "A weight."
+                "description": "The primary weight (−128…127) of one matched element."
               },
-              "description": "One value per element; the last repeats."
+              "description": "One primary weight (−128…127) per matched element, in order; the last repeats."
             }
           ],
-          "description": "Primary weights."
+          "description": "Primary weights, −128…127: one for all, or one per matched element (the last repeats)."
         },
         "tertiary": {
           "oneOf": [
@@ -1316,7 +1322,7 @@
               "type": "integer",
               "minimum": -128,
               "maximum": 127,
-              "description": "One value for all."
+              "description": "One tertiary weight (−128…127) for every matched element."
             },
             {
               "minItems": 1,
@@ -1325,55 +1331,55 @@
                 "type": "integer",
                 "minimum": -128,
                 "maximum": 127,
-                "description": "A weight."
+                "description": "The tertiary weight (−128…127) of one matched element."
               },
-              "description": "One value per element; the last repeats."
+              "description": "One tertiary weight (−128…127) per matched element, in order; the last repeats."
             }
           ],
-          "description": "Tertiary weights."
+          "description": "Tertiary weights, −128…127: one for all, or one per matched element (the last repeats)."
         },
         "tertiaryBase": {
           "oneOf": [
             {
               "type": "boolean",
-              "description": "One value for all."
+              "description": "One flag for every matched element."
             },
             {
               "minItems": 1,
               "type": "array",
               "items": {
                 "type": "boolean",
-                "description": "A value."
+                "description": "The flag of one matched element."
               },
-              "description": "One value per element; the last repeats."
+              "description": "One flag per matched element, in order; the last repeats."
             }
           ],
-          "description": "May carry tertiary characters."
+          "description": "Whether the element is a base that tertiary characters may follow: one for all, or one per element."
         },
         "preBase": {
           "oneOf": [
             {
               "type": "boolean",
-              "description": "One value for all."
+              "description": "One flag for every matched element."
             },
             {
               "minItems": 1,
               "type": "array",
               "items": {
                 "type": "boolean",
-                "description": "A value."
+                "description": "The flag of one matched element."
               },
-              "description": "One value per element; the last repeats."
+              "description": "One flag per matched element, in order; the last repeats."
             }
           ],
-          "description": "Typed before the base."
+          "description": "Whether the element is typed before the base it belongs to: one for all, or one per element."
         }
       },
       "required": [
         "from"
       ],
       "additionalProperties": false,
-      "description": "A reorder rule."
+      "description": "A reorder rule (CLDR reorder): the matched characters and their sort weights."
     },
     "TestFile": {
       "type": "object",
@@ -1383,42 +1389,42 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "Name."
+              "description": "The test file's name."
             },
             "author": {
-              "description": "Author.",
+              "description": "The test file's author.",
               "$ref": "#/$defs/Text"
             },
             "keyboard": {
               "type": "string",
-              "description": "File name of the tested keyboard."
+              "description": "The file name of the tested keyboard (CLDR info/@keyboard)."
             }
           },
           "required": [
             "name"
           ],
           "additionalProperties": false,
-          "description": "Test file information."
+          "description": "Test file information (CLDR info): name, author and tested keyboard."
         },
         "repertoires": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Repertoire"
           },
-          "description": "Repertoire tests."
+          "description": "The repertoire tests."
         },
         "suites": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/TestSuite"
           },
-          "description": "Test suites."
+          "description": "The test suites."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this test file, in document order (SPEC §18)."
         }
@@ -1427,18 +1433,18 @@
         "info"
       ],
       "additionalProperties": false,
-      "description": "A test file (SPEC §15)."
+      "description": "A test file (SPEC §15): a CLDR keyboard test file held in the layout, plus hardware keystrokes."
     },
     "Repertoire": {
       "type": "object",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Name."
+          "description": "The repertoire test's name."
         },
         "chars": {
           "type": "string",
-          "description": "UnicodeSet in CLDR test syntax."
+          "description": "A UnicodeSet in CLDR test syntax, verbatim (\\uXXXX escapes, not \\u{…})."
         },
         "type": {
           "type": "string",
@@ -1451,7 +1457,7 @@
             "multiTap",
             "hardware"
           ],
-          "description": "How the characters must be typeable."
+          "description": "How the characters must be typeable: default, simple, gesture, flick, longPress, multiTap or hardware."
         }
       },
       "required": [
@@ -1459,14 +1465,14 @@
         "chars"
       ],
       "additionalProperties": false,
-      "description": "A repertoire test."
+      "description": "A repertoire test (CLDR repertoire): a set of characters that must be typeable."
     },
     "TestSuite": {
       "type": "object",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Name."
+          "description": "The suite's name."
         },
         "tests": {
           "minItems": 1,
@@ -1474,13 +1480,13 @@
           "items": {
             "$ref": "#/$defs/Test"
           },
-          "description": "Tests."
+          "description": "The suite's tests; at least one."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this suite, in document order (SPEC §18)."
         }
@@ -1490,17 +1496,17 @@
         "tests"
       ],
       "additionalProperties": false,
-      "description": "A suite."
+      "description": "A test suite (CLDR tests): a name and its tests."
     },
     "Test": {
       "type": "object",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Name."
+          "description": "The test's name."
         },
         "startContext": {
-          "description": "Text before the insertion point.",
+          "description": "The text before the insertion point when the test starts.",
           "$ref": "#/$defs/Text"
         },
         "steps": {
@@ -1508,13 +1514,13 @@
           "items": {
             "$ref": "#/$defs/TestStep"
           },
-          "description": "Steps in order."
+          "description": "The steps, in order, with cumulative effect."
         },
         "cldrSpecial": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "The XML text of one <special> element."
+            "description": "The complete XML text of one CLDR <special> element, kept verbatim."
           },
           "description": "Complete XML text of each CLDR <special> element whose parent corresponds to this test, in document order (SPEC §18)."
         }
@@ -1524,7 +1530,7 @@
         "steps"
       ],
       "additionalProperties": false,
-      "description": "A test."
+      "description": "A test (CLDR test): a name, a start context and steps."
     },
     "TestStep": {
       "oneOf": [
@@ -1535,7 +1541,7 @@
           "type": "object",
           "properties": {
             "emit": {
-              "description": "The text.",
+              "description": "The text input as if a key produced it.",
               "$ref": "#/$defs/Text"
             }
           },
@@ -1543,7 +1549,7 @@
             "emit"
           ],
           "additionalProperties": false,
-          "description": "Input text directly."
+          "description": "Input this text as if a key produced it (CLDR emit)."
         },
         {
           "type": "object",
@@ -1558,13 +1564,13 @@
             "backspace"
           ],
           "additionalProperties": false,
-          "description": "The backspace action."
+          "description": "The backspace action (SPEC §14.3)."
         },
         {
           "type": "object",
           "properties": {
             "check": {
-              "description": "Expected text before the insertion point.",
+              "description": "The text that must be before the insertion point.",
               "$ref": "#/$defs/Text"
             }
           },
@@ -1572,10 +1578,10 @@
             "check"
           ],
           "additionalProperties": false,
-          "description": "Check the context."
+          "description": "Check that the text before the insertion point (with startContext) equals this."
         }
       ],
-      "description": "One test step (SPEC §15)."
+      "description": "One test step (SPEC §15): a keystroke, emit, backspace or check."
     },
     "KeystrokeStep": {
       "type": "object",
@@ -1589,20 +1595,20 @@
               "$ref": "#/$defs/PositionPress"
             }
           ],
-          "description": "A CLDR key press with optional gesture, or a hardware position press."
+          "description": "A CLDR key press with an optional gesture, or a hardware position press."
         }
       },
       "required": [
         "keystroke"
       ],
       "additionalProperties": false,
-      "description": "A keystroke."
+      "description": "A keystroke step: press a Key or a hardware position."
     },
     "KeyPress": {
       "type": "object",
       "properties": {
         "key": {
-          "description": "KeyId.",
+          "description": "The KeyId of the key pressed.",
           "$ref": "#/$defs/Id"
         },
         "flick": {
@@ -1620,26 +1626,26 @@
               "se",
               "sw"
             ],
-            "description": "A direction."
+            "description": "A direction: n, e, s, w, ne, nw, se or sw."
           },
-          "description": "Flick path."
+          "description": "Flick the key along this path of directions."
         },
         "longPress": {
           "type": "integer",
           "minimum": 0,
-          "description": "Long-press choice; 0 = default."
+          "description": "Long-press the key and choose this item; 0 = the default choice."
         },
         "tapCount": {
           "type": "integer",
           "minimum": 2,
-          "description": "Number of taps, at least 2."
+          "description": "Tap the key this many times quickly, at least 2."
         }
       },
       "required": [
         "key"
       ],
       "additionalProperties": false,
-      "description": "Press a Key.",
+      "description": "Press a Key (CLDR keystroke), with at most one gesture: flick, longPress or tapCount.",
       "not": {
         "anyOf": [
           {
@@ -1667,7 +1673,7 @@
       "type": "object",
       "properties": {
         "position": {
-          "description": "The position.",
+          "description": "The hardware position pressed.",
           "$ref": "#/$defs/PositionId"
         },
         "modifiers": {
@@ -1675,7 +1681,7 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-            "description": "A modifier component: shift, ctrl, ctrlL, ctrlR, alt, altL, altR, caps, other, or a name declared in customModifiers (SPEC §7)."
+            "description": "A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one."
           },
           "uniqueItems": true,
           "description": "Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components."
@@ -1685,17 +1691,17 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-            "description": "A modifier component: shift, ctrl, ctrlL, ctrlR, alt, altL, altR, caps, other, or a name declared in customModifiers (SPEC §7)."
+            "description": "A lock that is on: caps or a custom lock component."
           },
           "uniqueItems": true,
-          "description": "Locks on: caps, custom lock components."
+          "description": "Locks on during the press: caps, custom lock components."
         }
       },
       "required": [
         "position"
       ],
       "additionalProperties": false,
-      "description": "Press a hardware position."
+      "description": "Press a hardware position with these modifiers held and these locks on (kbl extension)."
     },
     "Targets": {
       "type": "object",
@@ -2146,7 +2152,7 @@
         },
         {
           "type": "null",
-          "description": "No character."
+          "description": "No character (WCH_NONE)."
         }
       ],
       "description": "A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE)."
@@ -2156,7 +2162,7 @@
       "propertyNames": {
         "type": "string",
         "pattern": "^[0-9A-Fa-f]{4}$",
-        "description": "A LANGID."
+        "description": "A Windows LANGID: four hexadecimal digits."
       },
       "additionalProperties": {
         "$ref": "#/$defs/Text"
@@ -2446,7 +2452,7 @@
       "type": "object",
       "properties": {
         "default": {
-          "description": "Policy for kinds not listed in `kinds`.",
+          "description": "Policy for every kind that `kinds` does not name, directly or by its prefix wildcard.",
           "$ref": "#/$defs/Policy"
         },
         "kinds": {
@@ -2821,7 +2827,7 @@
               "keymantouch.presentationDropped",
               "keymantouch.setNotExpressible"
             ],
-            "description": "A loss kind of SPEC §17.3, a prefix wildcard, or <target>Default.<rule>."
+            "description": "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>."
           },
           "additionalProperties": {
             "$ref": "#/$defs/Policy"
@@ -2830,7 +2836,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Loss policy (SPEC §17.2)."
+      "description": "Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard."
     },
     "TargetsKlc": {
       "type": "object",

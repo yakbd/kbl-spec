@@ -45,13 +45,29 @@ const has = (o: object, key: string) => Object.hasOwn(o, key);
 
 /** The CLDR <special> elements kept verbatim for one parent element (SPEC §18). */
 const cldrSpecial = (parent: string) =>
-  z.array(z.string().meta({ description: "The XML text of one <special> element." })).meta({
-    description: `Complete XML text of each CLDR <special> element whose parent corresponds to ${parent}, in document order (SPEC §18).`,
-  });
+  z
+    .array(
+      z.string().meta({
+        description: "The complete XML text of one CLDR <special> element, kept verbatim.",
+        examples: ['<special xmlns:ex="https://example.org/ns"><ex:note>kept verbatim</ex:note></special>'],
+      }),
+    )
+    .meta({
+      description: `Complete XML text of each CLDR <special> element whose parent corresponds to ${parent}, in document order (SPEC §18).`,
+      doc: `The CLDR \`<special>\` elements of the CLDR element that corresponds to ${parent}, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports \`general.extensionDropped\`. Data of other tools belongs in \`extensions\`.`,
+      examples: [['<special xmlns:ex="https://example.org/ns"><ex:note>kept verbatim</ex:note></special>']],
+      invalidExamples: [{ json: "<special/>", error: "cldrSpecial is an array of strings, even for one element" }],
+      spec: ["SPEC.md §18"],
+    });
 
-export const Text = z
-  .string()
-  .meta({ id: "Text", description: "Text (SPEC §2.1): a JSON string of Unicode scalar values; no lone surrogates." });
+export const Text = z.string().meta({
+  id: "Text",
+  description: "Text (SPEC §2.1): a JSON string of Unicode scalar values; no lone surrogates.",
+  doc: "A JSON string holding Unicode scalar values. It must not contain a lone surrogate (an unpaired `\\uD800`–`\\uDFFF` escape): many JSON readers silently replace one by U+FFFD. Control characters, U+0000 and noncharacters are allowed, written with JSON escapes. A Text has no escape syntax of its own: `\\` and `$` are ordinary characters (unlike a Pattern). A value a Text cannot hold is written as CodeUnits.",
+  examples: ["é", "ß", "\u0000"],
+  invalidExamples: [{ json: 233, error: "a Text is a JSON string, not a code point number" }],
+  spec: ["SPEC.md §2.1"],
+});
 
 export const CodeUnits = z
   .strictObject({
@@ -60,29 +76,74 @@ export const CodeUnits = z
         z
           .string()
           .regex(/^[0-9A-Fa-f]{4}$/u)
-          .meta({ description: "One UTF-16 code unit." }),
+          .meta({
+            description: "One UTF-16 code unit: exactly four hexadecimal digits, either case.",
+            examples: ["D800", "f000"],
+            invalidExamples: [
+              { json: "E9", error: "a code unit has exactly four hex digits" },
+              { json: "1F600", error: "a code unit is 16 bits; a character above U+FFFF is two units" },
+            ],
+          }),
       )
       .min(1)
-      .meta({ description: "The UTF-16 code units, each four hex digits." }),
+      .meta({
+        description: "The UTF-16 code units in order, each four hex digits; at least one.",
+        doc: "The exact UTF-16 code units, in order, each written as four hexadecimal digits (either case). Use it only for what a Text cannot hold, such as a lone surrogate or `F000`–`F002`.",
+        examples: [["D800"], ["F000"], ["0041", "DC00"]],
+        invalidExamples: [{ json: [], error: "CodeUnits holds at least one unit" }],
+      }),
   })
   .meta({
     id: "CodeUnits",
     description: "CodeUnits (SPEC §2.2): exact UTF-16 code units, for values a Text cannot hold (Windows).",
+    doc: "Exact UTF-16 code units, `{\"utf16\": [...]}`, for the Windows targets, which can emit sequences that are not valid Unicode text: a lone surrogate, or the values `F000`–`F002`. Write anything a Text can hold as a Text: a CodeUnits value that is a valid sequence of whole characters (such as the surrogate pair `D83D DE00`) is reported as `general.codeUnitsAreText` (SPEC §19). CodeUnits are never normalised.",
+    examples: [{ utf16: ["D800"] }, { utf16: ["F000"] }],
+    invalidExamples: [
+      { json: { utf16: [] }, error: "CodeUnits holds at least one unit" },
+      { json: { utf16: ["12G4"] }, error: "a code unit is four hexadecimal digits" },
+      { json: { utf16: "D800" }, error: "utf16 is an array of units" },
+    ],
+    spec: ["SPEC.md §2.2", "SPEC.md §19"],
   });
 
-export const TextOrUnits = z
-  .xor([Text, CodeUnits])
-  .meta({ id: "TextOrUnits", description: "A Text or a CodeUnits value." });
+export const TextOrUnits = z.xor([Text, CodeUnits]).meta({
+  id: "TextOrUnits",
+  description: "A Text, or a CodeUnits value for what a Text cannot hold.",
+  doc: "A Text (SPEC §2.1), or CodeUnits (SPEC §2.2) for a value only the Windows targets can emit. Prefer the Text form whenever it can hold the value.",
+  examples: ["´", { utf16: ["F000"] }],
+  spec: ["SPEC.md §2.1", "SPEC.md §2.2"],
+});
 
 export const Id = z
   .string()
   .regex(/^[^\s,]{1,64}$/u)
-  .meta({ id: "Id", description: "A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5)." });
+  .meta({
+    id: "Id",
+    description: "A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5): 1–64 characters, no blank, no comma.",
+    doc: "The identifier of a key, flick, layer, dead key, marker or form: 1 to 64 characters, none of them white space or a comma (CLDR uses XML NMTOKENs; any such token is accepted). Ids are case-sensitive. Where an id refers to something, it must be defined, or be an implied key (SPEC §8), or SPEC §19 reports `general.unresolvedReference`.",
+    examples: ["acute", "a-acute", "shift", "ü"],
+    invalidExamples: [
+      { json: "dead acute", error: "an id contains no white space" },
+      { json: "a,b", error: "an id contains no comma" },
+      { json: "", error: "an id has at least one character" },
+    ],
+    spec: ["SPEC.md §2.5"],
+  });
 
 export const VariableId = z
   .string()
   .regex(/^[0-9A-Za-z_]{1,32}$/u)
-  .meta({ id: "VariableId", description: "A variable id (SPEC §13.1)." });
+  .meta({
+    id: "VariableId",
+    description: "A variable id (SPEC §13.1): 1–32 ASCII letters, digits or underscores, as CLDR.",
+    doc: "The id of a CLDR variable: 1 to 32 ASCII letters, digits or underscores. Ids are unique across all variable types (`general.duplicateVariableId`), and a use must name a defined variable (`general.unresolvedReference`).",
+    examples: ["vowels", "virama", "c_1"],
+    invalidExamples: [
+      { json: "dead-key", error: "a variable id has no hyphen: letters, digits and _ only" },
+      { json: "é", error: "a variable id is ASCII only" },
+    ],
+    spec: ["SPEC.md §2.5", "SPEC.md §13.1"],
+  });
 
 export const MarkedText = z
   .xor([
@@ -94,28 +155,61 @@ export const MarkedText = z
             Text,
             z
               .strictObject({
-                marker: Id.meta({ description: "The marker id." }),
+                marker: Id.meta({
+                  description: "The MarkerId of the marker inserted at this point.",
+                  doc: "The id of the marker inserted here. Transforms match it with `\\m{id}` (or any marker with `\\m{.}`); it never reaches the application.",
+                  examples: ["acute", "m1"],
+                }),
               })
-              .meta({ description: "A CLDR marker (SPEC §13.3)." }),
+              .meta({
+                description: "A CLDR marker (SPEC §13.3): an invisible item in the input context.",
+                examples: [{ marker: "acute" }],
+              }),
             z
               .strictObject({
-                variable: VariableId.meta({ description: "The variable id." }),
+                variable: VariableId.meta({
+                  description: "The id of a string variable whose value is inserted at this point.",
+                  doc: "The id of a variable of type `string` in `variables`, whose value is inserted here. It must be defined (`general.unresolvedReference`).",
+                  examples: ["virama"],
+                }),
               })
-              .meta({ description: "The value of a string variable (SPEC §13.1)." }),
+              .meta({
+                description: "The value of a string variable (SPEC §13.1), inserted at this point.",
+                examples: [{ variable: "virama" }],
+              }),
           ])
-          .meta({ description: "One item." }),
+          .meta({
+            description: "One item: literal Text, a marker or a string variable.",
+            examples: ["a", { marker: "acute" }, { variable: "virama" }],
+          }),
       )
       .min(1)
-      .meta({ description: "Items concatenated in order." }),
+      .meta({
+        description: "Items concatenated in order; at least one.",
+        examples: [["a", { marker: "acute" }], [{ variable: "virama" }]],
+        invalidExamples: [{ json: [], error: "the array form has at least one item; write \"\" for no text" }],
+      }),
   ])
   .meta({
     id: "MarkedText",
     description: "MarkedText (SPEC §2.3): a Text, or an array of Texts, markers and string variables.",
+    doc: "A Text, or an array whose items are Texts, markers `{\"marker\": id}` (SPEC §13.3) and string variables `{\"variable\": id}` (SPEC §13.1), concatenated in order. The array form exists because CLDR allows markers and variables inside key outputs and displays. An array of only Texts equals their concatenation: write the plain Text then.",
+    examples: ["é", ["e", { marker: "acute" }], [{ variable: "virama" }]],
+    invalidExamples: [
+      { json: [], error: "the array form has at least one item" },
+      { json: [{ variable: "dead-key" }], error: "a variable id has letters, digits and _ only" },
+      { json: [{ marker: "m", variable: "v" }], error: "an item is a Text, a marker or a variable, one at a time" },
+    ],
+    spec: ["SPEC.md §2.3"],
   });
 
 export const Pattern = z.string().meta({
   id: "Pattern",
   description: "A CLDR transform/reorder pattern or variable value, verbatim in CLDR syntax (SPEC §2.4).",
+  doc: "A string in CLDR's transform syntax (UTS #35 Part 7: the regular-expression subset, `\\u{…}` escapes, `\\m{…}` markers, `${…}` and `$[…]` variables, `$1`–`$9`), or the `from`/`before` syntax of a reorder. Kept verbatim so that a CLDR file round-trips (D6). The file adds only JSON escaping: the CLDR text `\\u{300}` is written `\"\\\\u{300}\"` in JSON. Variable values are Patterns too.",
+  examples: ["\\u{300}", "a\\m{acute}", "$[vowels]", "(${consonant})\\u{94D}"],
+  invalidExamples: [{ json: ["a", "b"], error: "a pattern is one string" }],
+  spec: ["SPEC.md §2.4"],
 });
 
 export const PositionId = z
@@ -123,9 +217,13 @@ export const PositionId = z
   .regex(/^[A-Za-z][A-Za-z0-9_]{0,63}$/u)
   .meta({
     id: "PositionId",
-    description: "A position id (SPEC §2.5, §6.1); W3C UI Events code values are recommended.",
+    description: "A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _; W3C UI Events code values are recommended.",
+    doc: "The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them; other names are allowed. Position names are the format's one way to name a physical key.",
     examples: ["KeyA", "IntlBackslash", "Numpad7"],
-    invalidExamples: [{ json: "1Key", error: "a position id starts with a letter" }],
+    invalidExamples: [
+      { json: "1Key", error: "a position id starts with a letter" },
+      { json: "Key-A", error: "a position id has letters, digits and _ only" },
+    ],
     spec: ["SPEC.md §2.5", "SPEC.md §6.1"],
   });
 
@@ -136,50 +234,119 @@ const ModifierComponent = z
   .meta({
     description:
       "A modifier component: shift, ctrl, ctrlL, ctrlR, alt, altL, altR, caps, other, or a name declared in customModifiers (SPEC §7).",
+    doc: "A modifier component: one of the built-in components `shift`, `ctrl`, `ctrlL`, `ctrlR`, `alt`, `altL`, `altR`, `caps` and the special value `other`, or a name declared in `customModifiers`. An ASCII letter, then up to 31 letters or digits.",
+    spec: ["SPEC.md §7.1", "SPEC.md §7.2"],
   });
 
-export const ModifierSet = unique(z.array(ModifierComponent)).meta({
+export const ModifierSet = unique(
+  z.array(
+    ModifierComponent.meta({
+      description: "A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one.",
+      examples: ["shift", "altR", "caps"],
+      invalidExamples: [{ json: "alt-gr", error: "a component has letters and digits only" }],
+    }),
+  ),
+).meta({
   id: "ModifierSet",
   description:
     'A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches.',
+  doc: "The modifier components that must be active together; every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active); `[\"other\"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.",
+  examples: [[], ["shift"], ["ctrlR", "altR"], ["caps", "shift"], ["other"]],
+  invalidExamples: [
+    { json: ["shift", "shift"], error: "a component appears once in a set" },
+    { json: "shift", error: "a modifier set is an array of components" },
+  ],
+  spec: ["SPEC.md §7.1", "SPEC.md §7.3"],
 });
 
 export const Modifiers = z.array(ModifierSet).min(1).meta({
   id: "Modifiers",
-  description: "The modifier sets a layer serves (CLDR's comma-separated layer/@modifiers).",
+  description: "The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers).",
+  doc: "The modifier sets a layer serves: the layer applies when any one of them matches the modifier state (SPEC §7.3). This is CLDR's comma-separated `layer/@modifiers` list, so it is an array of arrays even for one set. Within one layer set no two layers may match the same state (`general.layerOverlap`, fatal).",
+  examples: [[[]], [["shift"]], [["ctrl", "alt"], ["altR"]], [["caps"]]],
+  invalidExamples: [
+    { json: ["shift"], error: "modifiers is an array of sets; write [[\"shift\"]]" },
+    { json: [], error: "a layer serves at least one set; [[]] is the set with nothing held" },
+  ],
+  spec: ["SPEC.md §7.1", "SPEC.md §9.1"],
 });
 
 export const Binding = z
   .xor([
-    z.string().min(1).meta({ description: "Shorthand: the key emits this Text." }),
+    z.string().min(1).meta({
+      description: "Shorthand for {\"output\": text}: the key emits this non-empty Text.",
+      examples: ["a", "\b"],
+      invalidExamples: [{ json: "", error: "the shorthand is non-empty; the explicit nothing is {\"output\": \"\"}" }],
+    }),
     z
       .strictObject({
-        output: MarkedText.meta({ description: "The emitted text." }),
+        output: MarkedText.meta({
+          description: "The emitted text; \"\" is the explicit nothing, which stops resolution.",
+          doc: "The text the key emits, a MarkedText. `\"\"` is the explicit nothing: resolution stops, so Caps Lock and lock fallback do not apply, and a pending dead key stays pending (SPEC §9.2).",
+          examples: ["é", "", ["e", { marker: "acute" }]],
+        }),
       })
-      .meta({ description: "The key emits this MarkedText." }),
+      .meta({ description: "The key emits this MarkedText.", examples: [{ output: "" }, { output: ["e", { marker: "acute" }] }] }),
     z
       .strictObject({
-        key: Id.meta({ description: "The KeyId." }),
+        key: Id.meta({
+          description: "The KeyId of a Key of `keys` or an implied key.",
+          doc: "The position behaves as this Key: a KeyId of `keys`, or an implied key (`a`, `1`, `space`, …). It must resolve (`general.unresolvedReference`).",
+          examples: ["a-acute", "space"],
+        }),
       })
-      .meta({ description: "The key behaves as this Key of `keys` (or an implied key)." }),
+      .meta({
+        description: "The key behaves as this Key of `keys` (or an implied key).",
+        examples: [{ key: "a-acute" }, { key: "space" }],
+      }),
     z
       .strictObject({
-        deadKey: Id.meta({ description: "The DeadKeyId." }),
+        deadKey: Id.meta({
+          description: "The DeadKeyId of a dead key of `deadKeys`.",
+          doc: "The position is this dead key of `deadKeys`: pressing it makes the dead key pending (SPEC §14.2). It must be defined (`general.unresolvedReference`).",
+          examples: ["acute"],
+        }),
       })
-      .meta({ description: "The key is this dead key." }),
+      .meta({ description: "The key is this dead key.", examples: [{ deadKey: "acute" }] }),
     CodeUnits,
   ])
-  .meta({ id: "Binding", description: "What a position does in a layer (SPEC §9.2)." });
+  .meta({
+    id: "Binding",
+    description: "What a position does in a layer (SPEC §9.2): text, a Key, a dead key or CodeUnits.",
+    doc: "What a position does in one hardware layer. A non-empty Text is shorthand for `{\"output\": text}`; `{\"output\": MarkedText}` emits text with markers or variables; `{\"key\": KeyId}` behaves as that Key of `keys` (or an implied key, SPEC §8); `{\"deadKey\": DeadKeyId}` is that dead key; CodeUnits emit exact UTF-16 units (Windows only). `{\"output\": \"\"}` is the **explicit nothing**: resolution stops there, so Caps Lock and lock fallback do not apply and a pending dead key is not disturbed; where fallback should apply, leave the position out instead (D64). A text of exactly U+0008 is the backspace action (SPEC §14.3). A position that operates a modifier may not have a binding (`general.bindingOnModifier`).",
+    examples: ["a", { output: "" }, { key: "a-acute" }, { deadKey: "acute" }, { utf16: ["F000"] }, "\b"],
+    invalidExamples: [
+      { json: "", error: "the shorthand is non-empty; the explicit nothing is {\"output\": \"\"}" },
+      { json: { key: "a", deadKey: "acute" }, error: "a binding is one of its forms, never two at once" },
+      { json: null, error: "an absent position does nothing; there is no null binding" },
+    ],
+    spec: ["SPEC.md §9.2", "SPEC.md §9.3"],
+  });
 
 export const DeadKeyRef = z
   .strictObject({
-    deadKey: Id.meta({ description: "The DeadKeyId." }),
+    deadKey: Id.meta({
+      description: "The DeadKeyId of a dead key of `deadKeys`.",
+      doc: "The id of the dead key referred to, a key of `deadKeys`. It must be defined (`general.unresolvedReference`).",
+      examples: ["acute"],
+    }),
   })
-  .meta({ id: "DeadKeyRef", description: "Another dead key." });
+  .meta({
+    id: "DeadKeyRef",
+    description: "A reference to a dead key of `deadKeys`, {\"deadKey\": DeadKeyId}.",
+    doc: "Names a dead key of `deadKeys` where a value may be either text or a dead key: a dead-key entry's `base` (that dead key pressed while another is pending) or `result` (a chained dead key, now pending), and a Windows table cell. The id must be defined (`general.unresolvedReference`).",
+    examples: [{ deadKey: "acute" }],
+    invalidExamples: [{ json: "acute", error: "a dead-key reference is an object {\"deadKey\": id}" }],
+    spec: ["SPEC.md §10"],
+  });
 
 export const Policy = z.enum(["error", "warning", "accept"]).meta({
   id: "Policy",
   description: "error: the build or conversion fails; warning: reported; accept: reported as accepted.",
+  doc: "What a loss or defaulted choice does: `error` makes the build or conversion fail (it writes nothing), `warning` reports it, `accept` still lists it in the report with severity `accept` (it never hides it). Kinds marked fatal in SPEC §17.3 are always `error`.",
+  examples: ["error", "warning", "accept"],
+  invalidExamples: [{ json: "ignore", error: "the policies are error, warning and accept" }],
+  spec: ["SPEC.md §17.2"],
 });
 
 /** The loss kinds of the core families and of Windows, .klc and CLDR (SPEC §17.3), their prefix wildcards and the
@@ -615,38 +782,104 @@ const lossKinds = [
 
 export const OnLoss = z
   .strictObject({
-    default: Policy.meta({ description: "Policy for kinds not listed in `kinds`." }).optional(),
+    default: Policy.meta({
+      description: "Policy for every kind that `kinds` does not name, directly or by its prefix wildcard.",
+      doc: "The policy for a kind that no entry of `kinds` names, by its full name or by its `<prefix>.*` wildcard. Without it, each kind keeps its default policy of SPEC §17.3. In a target's `onLoss`, `default` comes after both `kinds` maps (step 4 of SPEC §17.2).",
+      examples: ["warning", "error"],
+      spec: ["SPEC.md §17.2"],
+    }).optional(),
     kinds: z
       .partialRecord(
-        z.enum(lossKinds).meta({ description: "A loss kind of SPEC §17.3, a prefix wildcard, or <target>Default.<rule>." }),
+        z.enum(lossKinds).meta({
+          description: "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>.",
+          examples: ["windows.altOnlyLayer", "general.*", "windowsDefault.dllName", "windowsDefault.*"],
+          invalidExamples: [
+            { json: "windows.notAKind", error: "only the kinds of SPEC §17.3 (and their wildcards) are accepted" },
+            { json: "*", error: "a wildcard names its family: <family>.*" },
+          ],
+        }),
         Policy,
       )
       .meta({
         description: "Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.",
+        doc: "A policy per loss kind (SPEC §17.3), per family wildcard `<family>.*` (the part before the dot), or per defaulted-choice kind `<target>Default.<rule>`. A full name wins over a wildcard, and a target's own entry over the file's (SPEC §17.2). Only kinds defined for this version are accepted. A file that wants every Windows choice explicit sets `\"windowsDefault.*\": \"error\"`.",
+        examples: [
+          { "windows.altOnlyLayer": "accept" },
+          { "general.*": "warning", "general.noLayers": "error" },
+          { "windowsDefault.*": "error" },
+        ],
+        invalidExamples: [
+          { json: { "windows.altOnlyLayer": "ignore" }, error: "a policy is error, warning or accept" },
+          { json: { "general.notAKind": "error" }, error: "the key is a defined loss kind or wildcard" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3"],
       })
       .optional(),
   })
-  .meta({ id: "OnLoss", description: "Loss policy (SPEC §17.2)." });
+  .meta({
+    id: "OnLoss",
+    description: "Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard.",
+    doc: "How the losses and defaulted choices of a build or conversion are treated. The policy of a kind K in target T is the first that applies: `targets.T.onLoss.kinds[K]`, `onLoss.kinds[K]`, `targets.T.onLoss.kinds[\"<prefix>.*\"]`, `onLoss.kinds[\"<prefix>.*\"]`, `targets.T.onLoss.default`, `onLoss.default`, and finally the kind's default policy in SPEC §17.3. Kinds marked fatal are always `error`, whatever the file says. A build fails, writing nothing, when any entry has severity `error`.",
+    examples: [
+      { default: "warning" },
+      { default: "error", kinds: { "general.metadataDropped": "accept" } },
+      { kinds: { "windowsDefault.*": "error" } },
+    ],
+    invalidExamples: [
+      { json: { policy: "error" }, error: "OnLoss has only default and kinds" },
+      { json: "error", error: "OnLoss is an object; write {\"default\": \"error\"}" },
+    ],
+    spec: ["SPEC.md §17.1", "SPEC.md §17.2", "SPEC.md §17.3"],
+  });
 
 export const Version4 = z
   .string()
   .regex(/^\d{1,5}\.\d{1,5}\.\d{1,5}\.\d{1,5}$/u)
-  .meta({ id: "Version4", description: "A Windows four-part version a.b.c.d (each 0–65535)." });
+  .meta({
+    id: "Version4",
+    description: "A Windows four-part version a.b.c.d (each 0–65535).",
+    doc: "A version as Windows version resources hold it: four dot-separated decimal numbers `a.b.c.d`, each 0–65535.",
+    examples: ["1.0.0.0", "2.3.1.0"],
+    invalidExamples: [{ json: "1.0.0", error: "a Windows version has four parts" }],
+    spec: ["SPEC.md §16.1"],
+  });
 
 export const LangIdText = z
   .record(
     z
       .string()
       .regex(/^[0-9A-Fa-f]{4}$/u)
-      .meta({ description: "A LANGID." }),
+      .meta({
+        description: "A Windows LANGID: four hexadecimal digits.",
+        examples: ["0409", "040C"],
+        invalidExamples: [{ json: "en-US", error: "a LANGID is four hex digits, not a BCP 47 tag" }],
+      }),
     Text,
   )
-  .meta({ id: "LangIdText", description: "Text per Windows LANGID (four hex digits)." });
+  .meta({
+    id: "LangIdText",
+    description: "Text per Windows LANGID (four hex digits).",
+    doc: "An object from Windows LANGID (four hexadecimal digits) to Text: one string per language, as Windows string resources hold them.",
+    examples: [{ "0409": "Example layout", "040C": "Disposition d’exemple" }],
+    invalidExamples: [{ json: { "en-US": "French" }, error: "keys are LANGIDs, four hex digits" }],
+    spec: ["SPEC.md §16.1"],
+  });
 
-export const WinCell = z.xor([Text, CodeUnits, DeadKeyRef, z.null().meta({ description: "No character." })]).meta({
-  id: "WinCell",
-  description: "A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE).",
-});
+export const WinCell = z
+  .xor([
+    Text,
+    CodeUnits,
+    DeadKeyRef,
+    z.null().meta({ description: "No character (WCH_NONE).", examples: [null] }),
+  ])
+  .meta({
+    id: "WinCell",
+    description: "A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE).",
+    doc: "One cell of a Windows character row that no position produces (`targets.windows.extraRows`): a Text, CodeUnits, a dead key `{\"deadKey\": id}`, or `null` for no character (`WCH_NONE`).",
+    examples: ["a", { utf16: ["F000"] }, { deadKey: "acute" }, null],
+    invalidExamples: [{ json: 97, error: "a cell is Text, CodeUnits, a dead key or null" }],
+    spec: ["SPEC.md §16.1"],
+  });
 
 /** The source formats of `metadata.provenance.format`. */
 const formats = [
@@ -667,142 +900,459 @@ const formats = [
 const MetadataProvenance =
   z
     .strictObject({
-      source: z.string().meta({ description: "Source file name or description." }).optional(),
+      source: z
+        .string()
+        .meta({
+          description: "The source the data came from, such as a file name.",
+          doc: "The source the layout data came from, for example the name of the imported file. Informative only.",
+          examples: ["kbdfr.klc", "pt-t-k0-abnt2.xml"],
+          spec: ["SPEC.md §4"],
+        })
+        .optional(),
       format: z
         .enum(formats)
-        .meta({ description: "Format of the source." })
+        .meta({
+          description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other.",
+          doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout) or `other`. Informative only.",
+          examples: ["cldr", "klc", "other"],
+          invalidExamples: [{ json: "json", error: "the format is one of the listed source formats; use other" }],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
-      cldrConformsTo: z.int().min(45).meta({ description: "conformsTo of the CLDR source." }).optional(),
+      cldrConformsTo: z
+        .int()
+        .min(45)
+        .meta({
+          description: "The keyboard3/@conformsTo of a CLDR source, an integer of at least 45.",
+          doc: "For a CLDR source: its `keyboard3/@conformsTo` value (the CLDR release it conforms to). Informative only.",
+          examples: [45, 49],
+          invalidExamples: [
+            { json: "45", error: "conformsTo is an integer, not a string" },
+            { json: 44, error: "Keyboard 3.0 files conform to 45 or later" },
+          ],
+          spec: ["SPEC.md §4"],
+        })
+        .optional(),
       cldrImports: z
-        .array(z.string().meta({ description: "One import path." }))
-        .meta({ description: "CLDR import paths that were inlined (cldr: prefix for base=cldr)." })
+        .array(
+          z.string().meta({
+            description: "One CLDR import path that was inlined.",
+            examples: ["cldr:45/keys-Zyyy-punctuation.xml"],
+          }),
+        )
+        .meta({
+          description: "CLDR import paths that were inlined (cldr: prefix for base=cldr).",
+          doc: "The CLDR `import` paths whose data an importer inlined into this file (a file is self-contained, SPEC §1); `cldr:` marks an import with `base=\"cldr\"`. Informative only: the data itself is in the file.",
+          examples: [["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
-      notes: Text.meta({ description: "Free text." }).optional(),
+      notes: Text.meta({
+        description: "Free text about where the data came from.",
+        doc: "Free text about the origin of the data, such as how it was converted or checked. Informative only.",
+        examples: ["Imported from a .klc file and checked by hand."],
+        spec: ["SPEC.md §4"],
+      }).optional(),
     })
-    .meta({ id: "Provenance", description: "Informative record of where the data came from; never changes behaviour." });
+    .meta({
+      id: "Provenance",
+      description: "Informative record of where the data came from; never changes behaviour.",
+      doc: "An informative record of where the layout data came from: the source, its format, CLDR details and notes. Importers fill it; it never changes what the file means or what any build does. Outputs without a field for it report `general.metadataDropped`.",
+      examples: [{ source: "kbdfr.klc", format: "klc" }, { format: "cldr", cldrConformsTo: 45, cldrImports: ["cldr:45/keys-Zyyy-punctuation.xml"] }],
+      invalidExamples: [{ json: { tool: "yakbd" }, error: "provenance has only source, format, cldrConformsTo, cldrImports and notes" }],
+      spec: ["SPEC.md §4"],
+    });
 
 const Metadata =
   z
     .strictObject({
       id: z.string().min(1).meta({
         description: "BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale.",
-        examples: ["fr-t-k0-azerty", "pt-t-k0-abnt2"],
+        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. CLDR's keyboard tags use the `-t-k0-` extension to name the layout (`fr-t-k0-azerty`). Required.",
+        examples: ["fr-t-k0-azerty", "pt-t-k0-abnt2", "en"],
         invalidExamples: [{ json: "", error: "the id is not empty" }],
         spec: ["SPEC.md §4"],
       }),
       locales: z
-        .array(z.string().min(1).meta({ description: "A BCP 47 tag." }))
-        .meta({ description: "Further BCP 47 tags of supported languages, in order (CLDR locales)." })
+        .array(
+          z.string().min(1).meta({
+            description: "A BCP 47 tag of a further language the keyboard supports.",
+            examples: ["br", "oc"],
+            invalidExamples: [{ json: "", error: "a tag is not empty" }],
+          }),
+        )
+        .meta({
+          description: "Further BCP 47 tags of languages this keyboard intentionally supports, in order (CLDR locales).",
+          doc: "Further languages the keyboard intentionally supports beyond the language of `metadata.id`, as BCP 47 tags in order of preference (CLDR `locales/locale/@id`).",
+          examples: [["br", "oc"], ["de-CH"]],
+          invalidExamples: [{ json: "br oc", error: "locales is an array of tags" }],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
-      name: Text.meta({ description: "The keyboard's name (CLDR info/@name)." }),
+      name: Text.meta({
+        description: "The keyboard's name (CLDR info/@name); the default display name everywhere.",
+        doc: "The keyboard's name (CLDR `info/@name`), the default display name in every target. Required. Names in further languages go in `localizedNames`.",
+        examples: ["French (AZERTY)", "Føroyskt"],
+        invalidExamples: [{ json: { en: "French" }, error: "name is one Text; translations go in localizedNames" }],
+        spec: ["SPEC.md §4"],
+      }),
       localizedNames: z
-        .record(z.string(), Text)
-        .meta({ description: "The name in further languages, per BCP 47 tag." })
+        .record(
+          z.string().meta({ description: "A BCP 47 language tag.", examples: ["fr", "de-CH"] }),
+          Text.meta({ description: "The name in that language.", examples: ["Français (AZERTY)"] }),
+        )
+        .meta({
+          description: "The name in further languages, per BCP 47 tag.",
+          doc: "The keyboard's name in further languages, an object from BCP 47 tag to Text. `name` stays the default name. Outputs with no field for localised names report `general.metadataDropped`.",
+          examples: [{ fr: "Français (AZERTY)", de: "Französisch (AZERTY)" }],
+          invalidExamples: [{ json: [{ fr: "Français" }], error: "localizedNames is one object from tag to name" }],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
-      description: Text.meta({ description: "Free text." }).optional(),
+      description: Text.meta({
+        description: "Free text describing the keyboard.",
+        doc: "Free text describing the keyboard: what it is for, what is special about it. Outputs without such a field report `general.metadataDropped`.",
+        examples: ["AZERTY with the dead keys of the French typewriter tradition."],
+        spec: ["SPEC.md §4"],
+      }).optional(),
       authors: z
         .array(
           z
             .strictObject({
-              name: Text.meta({ description: "Name." }),
-              email: z.string().meta({ description: "E-mail address." }).optional(),
-              url: z.string().meta({ description: "Web address." }).optional(),
+              name: Text.meta({
+                description: "The author's name.",
+                doc: "The author's name, a person or a group. Required for each author.",
+                examples: ["The YAKBD contributors", "Ana Silva"],
+                spec: ["SPEC.md §4"],
+              }),
+              email: z
+                .string()
+                .meta({
+                  description: "The author's e-mail address.",
+                  doc: "The author's e-mail address, a plain string.",
+                  examples: ["ana@example.org"],
+                  spec: ["SPEC.md §4"],
+                })
+                .optional(),
+              url: z
+                .string()
+                .meta({
+                  description: "The author's web address.",
+                  doc: "A web address for the author or the project.",
+                  examples: ["https://example.org/keyboards"],
+                  spec: ["SPEC.md §4"],
+                })
+                .optional(),
             })
-            .meta({ id: "Author", description: "An author." }),
+            .meta({
+              id: "Author",
+              description: "An author: a name, and optionally an e-mail address and a web address.",
+              doc: "One author of the layout: `name` (required), and optionally `email` and `url`. CLDR's `info/@author` is one string.",
+              examples: [{ name: "Ana Silva", email: "ana@example.org" }, { name: "The YAKBD contributors" }],
+              invalidExamples: [
+                { json: "Ana Silva", error: "an author is an object with a name" },
+                { json: { email: "ana@example.org" }, error: "an author needs a name" },
+              ],
+              spec: ["SPEC.md §4"],
+            }),
         )
-        .meta({ description: "Authors of the layout." })
+        .meta({
+          description: "The authors of the layout, in order.",
+          doc: "The authors of the layout, in order. Outputs that hold only one author keep the first and report `general.metadataDropped` for the others.",
+          examples: [[{ name: "Ana Silva", email: "ana@example.org", url: "https://example.org/keyboards" }]],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
-      attribution: Text.meta({ description: "Originating entity of the design (CLDR info/@attribution)." }).optional(),
-      layoutPattern: z.string().meta({ description: "Layout pattern such as QWERTY (CLDR info/@layout)." }).optional(),
-      indicator: z.string().meta({ description: "Short switcher label (CLDR info/@indicator)." }).optional(),
+      attribution: Text.meta({
+        description: "The originating entity of the design, if not the author (CLDR info/@attribution).",
+        doc: "The entity the design originates from, when that is not the author: a standards body or the maker of the original layout (CLDR `info/@attribution`).",
+        examples: ["AFNOR"],
+        spec: ["SPEC.md §4"],
+      }).optional(),
+      layoutPattern: z
+        .string()
+        .meta({
+          description: "The layout pattern, such as QWERTY, AZERTY or INSCRIPT (CLDR info/@layout); not localised.",
+          doc: "The layout pattern the keyboard follows, such as `QWERTY`, `AZERTY` or `INSCRIPT` (CLDR `info/@layout`). Not localised.",
+          examples: ["QWERTY", "AZERTY", "INSCRIPT"],
+          spec: ["SPEC.md §4"],
+        })
+        .optional(),
+      indicator: z
+        .string()
+        .meta({
+          description: "Short identifier for a layout switcher, such as FR (CLDR info/@indicator).",
+          doc: "A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`).",
+          examples: ["FR", "FO"],
+          spec: ["SPEC.md §4"],
+        })
+        .optional(),
       version: z
         .string()
-        .meta({ description: "Version of the layout data; Semantic Versioning recommended (CLDR version/@number)." })
+        .meta({
+          description: "Version of the layout data; Semantic Versioning 2.0.0 recommended (CLDR version/@number).",
+          doc: "The version of the layout data, a string that SHOULD follow Semantic Versioning 2.0.0 (CLDR `version/@number`). It versions the layout, not the format (`kbl`). Targets derive their own version numbers from its leading numbers (for example Windows `versionInfo`, the macOS bundle version); one that cannot hold it reports a loss such as `windows.versionUnrepresentable`.",
+          examples: ["1.0.0", "2.1.0-beta.1"],
+          invalidExamples: [{ json: 1, error: "the version is a string" }],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
-      license: z.string().meta({ description: "SPDX licence expression for the layout data." }).optional(),
-      copyright: Text.meta({ description: "Copyright statement (.klc COPYRIGHT)." }).optional(),
-      organization: Text.meta({ description: "Publishing organisation (.klc COMPANY)." }).optional(),
+      license: z
+        .string()
+        .meta({
+          description: "SPDX licence expression for the layout data, such as CC0-1.0 or MIT.",
+          doc: "The licence of the layout data as an SPDX licence expression, for example `CC0-1.0`, `MIT` or `Unicode-3.0`.",
+          examples: ["CC0-1.0", "MIT", "MIT-0"],
+          spec: ["SPEC.md §4"],
+        })
+        .optional(),
+      copyright: Text.meta({
+        description: "Copyright statement (.klc COPYRIGHT).",
+        doc: "The copyright statement of the layout (`.klc` `COPYRIGHT`). Targets that carry one (the Windows version resource, the Keyman package) take it from here.",
+        examples: ["© 2026 Ana Silva"],
+        spec: ["SPEC.md §4"],
+      }).optional(),
+      organization: Text.meta({
+        description: "Publishing organisation (.klc COMPANY).",
+        doc: "The organisation that publishes the layout (`.klc` `COMPANY`). Targets that name a publisher or company (the Windows version resource and uninstall entry) take it from here; without it they name none.",
+        examples: ["Example Keyboards"],
+        spec: ["SPEC.md §4"],
+      }).optional(),
       draft: z
         .enum(["approved", "contributed", "provisional", "unconfirmed"])
-        .meta({ description: "CLDR approval status (keyboard3/@draft)." })
+        .meta({
+          description: "CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed.",
+          doc: "The CLDR approval status of the whole file (`keyboard3/@draft`): `approved`, `contributed`, `provisional` or `unconfirmed`.",
+          examples: ["contributed"],
+          invalidExamples: [{ json: "draft", error: "the status is approved, contributed, provisional or unconfirmed" }],
+          spec: ["SPEC.md §4"],
+        })
         .optional(),
       provenance: MetadataProvenance.optional(),
     })
-    .meta({ id: "Metadata", description: "Descriptive data (SPEC §4)." });
+    .meta({
+      id: "Metadata",
+      description: "Descriptive data (SPEC §4): id, name, authors, licence, version and provenance.",
+      doc: "Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types; targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.",
+      examples: [
+        { id: "fr-t-k0-azerty", name: "French (AZERTY)" },
+        { id: "fo", name: "Føroyskt", locales: ["da"], version: "1.0.0", license: "MIT-0", authors: [{ name: "Ana Silva" }] },
+      ],
+      invalidExamples: [
+        { json: { id: "fr-t-k0-azerty" }, error: "metadata needs a name" },
+        { json: { id: "fr", name: "French", title: "French" }, error: "metadata has no member title" },
+      ],
+      spec: ["SPEC.md §4"],
+    });
 
 const Settings = z
   .strictObject({
     normalization: z
       .enum(["enabled", "disabled"])
-      .meta({ description: "CLDR normalisation: enabled (default) or disabled." })
+      .meta({
+        description: "CLDR normalisation: enabled (default; NFC output, NFD matching) or disabled (exact code points).",
+        doc: "CLDR `settings/@normalization`. `enabled` (the default): output, matching and context are normalised as CLDR describes (NFC output, NFD matching), using UAX #15 for Unicode 18.0.0. `disabled`: exact code points everywhere. A target that does not normalise while typing normalises each output at build time instead (`general.outputNormalized`, `general.normalizationNotApplied`); CodeUnits are never normalised.",
+        examples: ["enabled", "disabled"],
+        invalidExamples: [{ json: "NFC", error: "the values are enabled and disabled" }],
+        spec: ["SPEC.md §5"],
+      })
       .optional(),
     capsLockFallback: z
       .boolean()
       .meta({
         description:
           "With Caps Lock on and no binding in the matched layer, resolve again without Caps Lock (default true).",
+        doc: "With Caps Lock on, when the layer for the full modifier state has no binding for the key, resolve the key again without Caps Lock (SPEC §9.3). Default `true`: Caps Lock layers need only the keys Caps Lock changes. CLDR has no such rule, so a file imported from CLDR has `false`. The explicit nothing `{\"output\": \"\"}` stops the fallback for one key.",
+        examples: [true, false],
+        invalidExamples: [{ json: "true", error: "the value is a JSON boolean" }],
+        spec: ["SPEC.md §5", "SPEC.md §9.3"],
       })
       .optional(),
     capsLockOffBy: z
       .enum(["capsLock", "shift"])
-      .meta({ description: "What turns Caps Lock off: capsLock (default) or shift (Shift Lock)." })
+      .meta({
+        description: "What turns Caps Lock off: capsLock (default) or shift (Shift Lock, typewriter rule).",
+        doc: "What turns Caps Lock off: `capsLock` (the default), pressing Caps Lock again; or `shift`, pressing Shift (\"Shift Lock\", the typewriter rule; Windows `KLLF_SHIFTLOCK`). Not in CLDR: a CLDR writer reports `cldr.windowsOnlyDropped` for `shift`.",
+        examples: ["capsLock", "shift"],
+        invalidExamples: [{ json: "shiftLock", error: "the values are capsLock and shift" }],
+        spec: ["SPEC.md §5"],
+      })
       .optional(),
     bidiMarksOnShiftBackspace: z
       .boolean()
-      .meta({ description: "Left/right Shift + Backspace type LRM/RLM (default false)." })
+      .meta({
+        description: "Left/right Shift + Backspace type LRM/RLM (default false).",
+        doc: "`true`: left Shift + Backspace types U+200E LEFT-TO-RIGHT MARK and right Shift + Backspace U+200F RIGHT-TO-LEFT MARK, whatever else is held, without disturbing a pending dead key (SPEC §14.1 step 3). Default `false`. Not in CLDR (`cldr.windowsOnlyDropped`); Windows `KLLF_LRM_RLM`. Tests press the sides with `shiftL`/`shiftR`.",
+        examples: [true],
+        invalidExamples: [{ json: 1, error: "the value is a JSON boolean" }],
+        spec: ["SPEC.md §5", "SPEC.md §14.1"],
+      })
       .optional(),
   })
-  .meta({ id: "Settings", description: "Behaviour settings (SPEC §5)." });
+  .meta({
+    id: "Settings",
+    description: "Behaviour settings (SPEC §5): normalisation, Caps Lock fallback and release, bidi marks.",
+    doc: "Settings that change how keys behave across the whole layout. Every member is optional and has a default, so an absent `settings` means: normalisation enabled, Caps Lock fallback on, Caps Lock turned off by Caps Lock, no bidi marks on Shift + Backspace.",
+    examples: [{}, { capsLockFallback: false }, { normalization: "disabled", capsLockOffBy: "shift" }],
+    invalidExamples: [{ json: { capsLock: "fallback" }, error: "settings has only the four members of SPEC §5" }],
+    spec: ["SPEC.md §5"],
+  });
 
 const PositionsEntry = z
   .strictObject({
     scanCode: z
       .string()
       .regex(/^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$/u)
-      .meta({ description: "Set-1 scan code: 2 hex digits, or E0xx / E1xx." })
+      .meta({
+        description: "PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; unique among positions.",
+        doc: "The key's PC scan code, the set-1 make code: two hexadecimal digits (`\"1E\"`), or four with the prefix `E0` (`\"E01D\"`) or `E1` (`\"E11D\"`, Pause); either case. Two positions may not have the same scan code (`general.duplicateScanCode`, fatal). SPEC Appendix A lists the codes of the recommended position names; a file always states its own.",
+        examples: ["1E", "E01D", "E11D", "56"],
+        invalidExamples: [
+          { json: "0x1E", error: "a scan code is plain hex digits, no 0x" },
+          { json: "E21D", error: "a four-digit scan code starts with E0 or E1" },
+          { json: 30, error: "a scan code is a string of hex digits" },
+        ],
+        spec: ["SPEC.md §6.1"],
+      })
       .optional(),
-    name: Text.meta({ description: "The key's display name (Windows key names, .klc KEYNAME)." }).optional(),
+    name: Text.meta({
+      description: "The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).",
+      doc: "The key's name as a user interface shows it (`Esc`, `Num Enter`): the Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`. It names the physical key; what the key types is in the layers.",
+      examples: ["Esc", "Num Enter", "Backspace"],
+      spec: ["SPEC.md §6.1"],
+    }).optional(),
     numLock: z
       .boolean()
-      .meta({ description: "The key is a number-pad key subject to Num Lock (SPEC §14.1)." })
+      .meta({
+        description: "true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false.",
+        doc: "`true`: a number-pad key subject to Num Lock. With Num Lock on and Shift not held, its binding is resolved as usual; otherwise it is a navigation key that produces no text (SPEC §14.1 step 2). Default `false`.",
+        examples: [true],
+        invalidExamples: [{ json: "on", error: "the value is a JSON boolean" }],
+        spec: ["SPEC.md §6.1", "SPEC.md §14.1"],
+      })
       .optional(),
-    description: Text.meta({ description: "Free text." }).optional(),
+    description: Text.meta({
+      description: "Free text about the position.",
+      doc: "Free text about the physical key, for people reading the file.",
+      examples: ["The extra key left of Z on ISO keyboards."],
+      spec: ["SPEC.md §6.1"],
+    }).optional(),
   })
-  .meta({ id: "Position", description: "A physical key (SPEC §6.1)." });
+  .meta({
+    id: "Position",
+    description: "A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour.",
+    doc: "One physical key of a hardware keyboard, which is not the same as a CLDR key (SPEC §8): the layers bind positions to outputs. Every member is optional. A position with no binding anywhere still means something: it can carry a scan code, a name and target data (Escape or F1 on Windows).",
+    examples: [{ scanCode: "1E" }, { scanCode: "01", name: "Esc" }, { scanCode: "47", numLock: true }, {}],
+    invalidExamples: [{ json: { scanCode: "1E", vk: "A" }, error: "virtual keys go in targets.windows.keys, not in positions" }],
+    spec: ["SPEC.md §6.1"],
+  });
 
 const Positions = z
   .record(PositionId, PositionsEntry)
-  .meta({ description: "Physical keys by PositionId (SPEC §6.1)." });
+  .meta({
+    description: "Physical keys by PositionId (SPEC §6.1).",
+    doc: "The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A); other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.",
+    examples: [{ KeyA: { scanCode: "1E" }, IntlBackslash: { scanCode: "56" }, Escape: { scanCode: "01", name: "Esc" } }],
+    invalidExamples: [{ json: { "1": { scanCode: "02" } }, error: "a position id starts with a letter" }],
+    spec: ["SPEC.md §6.1"],
+  });
 
 const FormsEntry = z
   .strictObject({
     rows: z
-      .array(z.array(PositionId).meta({ description: "One row." }))
+      .array(
+        z.array(PositionId).meta({
+          description: "One row, its positions left to right.",
+          examples: [["KeyZ", "KeyX", "KeyC"]],
+        }),
+      )
       .min(1)
-      .meta({ description: "Rows top to bottom, each a list of positions left to right." }),
+      .meta({
+        description: "Rows top to bottom, each a list of positions left to right; only the non-frame keys.",
+        doc: "The rows of the form, top to bottom, each an array of PositionIds left to right. As in CLDR, only the non-frame keys are listed (the implied forms in SPEC Appendix A show which). Every position used must be defined in `positions` (`general.unresolvedReference`).",
+        examples: [[["Digit1", "Digit2", "Digit3"], ["KeyQ", "KeyW", "KeyE"], ["Space"]]],
+        invalidExamples: [
+          { json: [], error: "a form has at least one row" },
+          { json: ["KeyQ", "KeyW"], error: "rows is an array of rows, each an array" },
+        ],
+        spec: ["SPEC.md §6.2"],
+      }),
     cldrSpecial: cldrSpecial("this form").optional(),
   })
-  .meta({ id: "Form", description: "A hardware form (SPEC §6.2)." });
+  .meta({
+    id: "Form",
+    description: "A hardware form (SPEC §6.2): rows of positions (CLDR form).",
+    doc: "A hardware arrangement: rows of positions, top to bottom and left to right (CLDR `form`, whose rows list scan codes; here the scan code lives on the position).",
+    examples: [{ rows: [["KeyQ", "KeyW", "KeyE"], ["KeyA", "KeyS", "KeyD"], ["Space"]] }],
+    invalidExamples: [{ json: { rows: [["KeyQ"]], name: "mini" }, error: "a form has only rows and cldrSpecial" }],
+    spec: ["SPEC.md §6.2"],
+  });
 
 const Forms = z
-  .record(Id.meta({ not: { const: "touch" } }), FormsEntry)
+  .record(
+    Id.meta({
+      not: { const: "touch" },
+      description: 'A FormId; "touch" is reserved, and us, iso, abnt2, jis and ks mean CLDR\'s implied forms.',
+      examples: ["us", "iso", "ergo60"],
+    }),
+    FormsEntry,
+  )
   .refine((forms) => !has(forms, "touch"), { error: 'a FormId must not be "touch"' })
-  .meta({ description: "Hardware forms by FormId (SPEC §6.2)." });
+  .meta({
+    description: "Hardware forms by FormId (SPEC §6.2).",
+    doc: "Hardware arrangements by FormId. The ids `us`, `iso`, `abnt2`, `jis` and `ks` mean CLDR's implied forms: a file that uses one MUST still include it here (a file is self-contained), with CLDR's rows translated to positions (SPEC Appendix A). The id `touch` is reserved. `hardware.formId` names the form the layout was designed on.",
+    examples: [{ ergo: { rows: [["KeyQ", "KeyW", "KeyE"], ["KeyA", "KeyS", "KeyD"]] } }],
+    invalidExamples: [{ json: { touch: { rows: [["KeyQ"]] } }, error: "the form id touch is reserved" }],
+    spec: ["SPEC.md §6.2"],
+  });
 
 const CustomModifiersEntry = z
   .strictObject({
-    kind: z.enum(["held", "lock"]).meta({ description: "held: active while held; lock: toggled." }),
-    positions: unique(z.array(PositionId).min(1)).meta({ description: "The positions that operate it." }),
+    kind: z.enum(["held", "lock"]).meta({
+      description: "held: active while one of its positions is held (like Shift); lock: toggled by a press (like Caps Lock).",
+      doc: "`held`: the component is active while one of its positions is held, like Shift. `lock`: each press of one of its positions toggles it, like Caps Lock. Required.",
+      examples: ["held", "lock"],
+      invalidExamples: [{ json: "toggle", error: "the kinds are held and lock" }],
+      spec: ["SPEC.md §7.2"],
+    }),
+    positions: unique(z.array(PositionId).min(1)).meta({
+      description: "The positions that operate the component; at least one, each once.",
+      doc: "The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is an error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).",
+      examples: [["CapsLock"], ["AltRight", "IntlRo"]],
+      invalidExamples: [
+        { json: [], error: "a custom modifier has at least one position" },
+        { json: ["CapsLock", "CapsLock"], error: "each position is listed once" },
+      ],
+      spec: ["SPEC.md §7.2", "SPEC.md §19"],
+    }),
     fallback: z
       .boolean()
       .meta({
         description:
           "lock only: with the lock on and no binding in the matched layer, resolve again without it (SPEC §9.3). Default true.",
+        doc: "For a `lock` component only: with the lock on and no binding in the matched layer, resolve the key again without the lock (SPEC §9.3), as `settings.capsLockFallback` does for Caps Lock. Default `true`. Several active locks fall back in ascending name order, after Caps Lock. Set `false` for a lock that should type nothing on unlisted keys.",
+        examples: [false, true],
+        spec: ["SPEC.md §7.2", "SPEC.md §9.3"],
       })
       .optional(),
-    description: Text.meta({ description: "Free text." }).optional(),
+    description: Text.meta({
+      description: "Free text about the component.",
+      doc: "Free text about the custom modifier, for people reading the file.",
+      examples: ["Kana lock on the Katakana/Hiragana key."],
+      spec: ["SPEC.md §7.2"],
+    }).optional(),
   })
-  .meta({ id: "CustomModifier", description: "A custom modifier component (SPEC §7.2)." });
+  .meta({
+    id: "CustomModifier",
+    description: "A custom modifier component (SPEC §7.2): held or lock, and the positions that operate it.",
+    doc: "A modifier component beyond the built-in ones: `held` (active while held, like Shift) or `lock` (toggled, like Caps Lock), operated by its `positions`. Its name, the key in `customModifiers`, can then be used in modifier sets like a built-in component. CLDR cannot express custom modifiers: a CLDR writer reports `cldr.customModifierDropped`.",
+    examples: [{ kind: "held", positions: ["AltRight"] }, { kind: "lock", positions: ["KanaMode"], fallback: false }],
+    invalidExamples: [
+      { json: { positions: ["CapsLock"] }, error: "a custom modifier needs a kind" },
+      { json: { kind: "lock", positions: "CapsLock" }, error: "positions is an array" },
+    ],
+    spec: ["SPEC.md §7.2"],
+  });
 
 /** Names a custom modifier component cannot take (SPEC §7.2). */
 const reservedComponents = ["none", "other", "shift", "ctrl", "ctrlL", "ctrlR", "alt", "altL", "altR", "caps"];
@@ -811,10 +1361,24 @@ const CustomModifiers = z
   .record(
     ModifierComponent.refine((name) => !reservedComponents.includes(name), {
       error: "a built-in component name cannot be redefined",
-    }).meta({ not: { enum: reservedComponents } }),
+    }).meta({
+      not: { enum: reservedComponents },
+      description: "The name of a custom component: a letter, then letters or digits; never a built-in name.",
+      examples: ["kana", "level5", "fn"],
+      invalidExamples: [
+        { json: "shift", error: "a built-in component name cannot be redefined" },
+        { json: "level_5", error: "a component name has letters and digits only" },
+      ],
+    }),
     CustomModifiersEntry,
   )
-  .meta({ description: "Custom modifier components (SPEC §7.2)." });
+  .meta({
+    description: "Custom modifier components by name (SPEC §7.2).",
+    doc: "Further modifier components, an object from component name to CustomModifier. A name is an ASCII letter followed by up to 31 letters or digits, and MUST NOT be a built-in component (`shift`, `ctrl`, `ctrlL`, `ctrlR`, `alt`, `altL`, `altR`, `caps`, `none`, `other`).",
+    examples: [{ kana: { kind: "lock", positions: ["KanaMode"] }, level5: { kind: "held", positions: ["IntlBackslash"] } }],
+    invalidExamples: [{ json: { caps: { kind: "lock", positions: ["CapsLock"] } }, error: "caps is built in and cannot be redefined" }],
+    spec: ["SPEC.md §7.2"],
+  });
 
 /** The `function` values of a key (D153). */
 const keyFunctions = ["backspace", "enter", "tab", "escape", "shift", "capsLock", "space", "nextKeyboard"] as const;
@@ -823,16 +1387,36 @@ const keyFunctions = ["backspace", "enter", "tab", "escape", "shift", "capsLock"
 const KeysEntry =
   z
     .strictObject({
-      output: MarkedText.meta({ description: "Emitted text (CLDR key/@output)." }).optional(),
-      deadKey: Id.meta({ description: "The key is this dead key." }).optional(),
-      gap: z.literal(true).meta({ description: "The key is empty space (CLDR key/@gap)." }).optional(),
+      output: MarkedText.meta({
+        description: "The text emitted when the key is pressed (CLDR key/@output); excludes deadKey.",
+        doc: "The text the key emits when pressed (CLDR `key/@output`), a MarkedText: plain text, or an array with markers and string variables. It goes through the dead-key machine and the transforms like any input (SPEC §14.2). A key has `output` or `deadKey`, not both.",
+        examples: ["a", "ŋ", ["e", { marker: "acute" }]],
+        spec: ["SPEC.md §8"],
+      }).optional(),
+      deadKey: Id.meta({
+        description: "The key is this dead key of `deadKeys` (SPEC §10); excludes output.",
+        doc: "The DeadKeyId of a dead key in `deadKeys`: pressing the key makes that dead key pending (SPEC §14.2). Excludes `output`. The id must be defined (`general.unresolvedReference`).",
+        examples: ["acute", "grave"],
+        spec: ["SPEC.md §8", "SPEC.md §10"],
+      }).optional(),
+      gap: z
+        .literal(true)
+        .meta({
+          description: "true: the key is empty space of its width (CLDR key/@gap); excludes every member except width.",
+          doc: "`true`: the key is an empty space of `width` in a touch row (CLDR `key/@gap`); it does nothing. A gap key has no member other than `width`. The implied key `gap` is such a key of width 1.",
+          examples: [true],
+          invalidExamples: [{ json: false, error: "gap is true or absent" }],
+          spec: ["SPEC.md §8"],
+        })
+        .optional(),
       width: z
         .number()
         .min(0.01)
         .max(100)
         .meta({
-          description: "Width in key units, default 1 (CLDR key/@width).",
-          examples: [1.5, 0.5],
+          description: "Width in key units, 0.01–100, default 1 (CLDR key/@width).",
+          doc: "The key's width in key units, from 0.01 to 100; default 1 (CLDR `key/@width`). In a touch layer the widest row fills the keyboard's width, so one key unit is that width divided by the widest row's total (SPEC §9.4).",
+          examples: [1.5, 0.5, 5],
           invalidExamples: [
             { json: 0, error: "the width is at least 0.01" },
             { json: 101, error: "the width is at most 100" },
@@ -840,18 +1424,72 @@ const KeysEntry =
           spec: ["SPEC.md §8", "SPEC.md §9.4"],
         })
         .optional(),
-      stretch: z.literal(true).meta({ description: "May be stretched in a touch row (CLDR key/@stretch)." }).optional(),
-      layerId: Id.meta({ description: "Switches the touch layout to this layer (CLDR key/@layerId)." }).optional(),
-      flickId: Id.meta({ description: "The key's flicks (CLDR key/@flickId)." }).optional(),
-      longPressKeyIds: z.array(Id).min(1).meta({ description: "Long-press choices in order." }).optional(),
-      longPressDefaultKeyId: Id.meta({ description: "Default long-press choice." }).optional(),
-      multiTapKeyIds: z.array(Id).min(1).meta({ description: "Keys for 2, 3, … taps." }).optional(),
+      stretch: z
+        .literal(true)
+        .meta({
+          description: "true: a touch layout may stretch the key to fill its row (CLDR key/@stretch).",
+          doc: "`true`: in a touch row shorter than the widest one, the space left over goes to the row's `stretch` keys in proportion to their widths (SPEC §9.4; CLDR `key/@stretch`). The implied key `space` stretches.",
+          examples: [true],
+          invalidExamples: [{ json: false, error: "stretch is true or absent" }],
+          spec: ["SPEC.md §8", "SPEC.md §9.4"],
+        })
+        .optional(),
+      layerId: Id.meta({
+        description: "Pressing switches the touch layout to this layer, after the output if any (CLDR key/@layerId).",
+        doc: "Pressing the key switches the touch layout to this layer, after emitting its output if it has one (CLDR `key/@layerId`); ignored on hardware. It must name a layer of the set whose rows place the key; a key placed in several sets needs that layer in each (`general.unresolvedReference`, D266).",
+        examples: ["shift", "base", "symbols"],
+        spec: ["SPEC.md §8", "SPEC.md §14.4"],
+      }).optional(),
+      flickId: Id.meta({
+        description: "The key's flicks, a FlickId of `flicks` (CLDR key/@flickId).",
+        doc: "The key's flicks: the FlickId of a Flick in `flicks` (SPEC §11.1; CLDR `key/@flickId`). The id must be defined (`general.unresolvedReference`).",
+        examples: ["a-flicks"],
+        spec: ["SPEC.md §8", "SPEC.md §11.1"],
+      }).optional(),
+      longPressKeyIds: z
+        .array(Id.meta({ description: "A KeyId offered on long press.", examples: ["a-acute"] }))
+        .min(1)
+        .meta({
+          description: "Long-press choices, in order (CLDR key/@longPressKeyIds).",
+          doc: "The keys offered on a long press, in order (CLDR `key/@longPressKeyIds`). Releasing on a choice presses that key; the gestures of the keys named here are ignored (SPEC §11.2, §14.4). Each id must be a defined or implied key.",
+          examples: [["a-acute", "a-grave", "a-ring"]],
+          invalidExamples: [{ json: [], error: "write no longPressKeyIds rather than an empty list" }],
+          spec: ["SPEC.md §8", "SPEC.md §11.2"],
+        })
+        .optional(),
+      longPressDefaultKeyId: Id.meta({
+        description: "The default long-press choice; MUST be one of longPressKeyIds.",
+        doc: "The long-press choice that is preselected. It MUST be one of `longPressKeyIds`: otherwise SPEC §19 reports `general.longPressDefaultInvalid`. A typical `hint` shows it on the key cap.",
+        examples: ["a-acute"],
+        spec: ["SPEC.md §8", "SPEC.md §14.4"],
+      }).optional(),
+      multiTapKeyIds: z
+        .array(Id.meta({ description: "The KeyId a further quick tap emits.", examples: ["capsLock"] }))
+        .min(1)
+        .meta({
+          description: "Keys emitted by 2, 3, … quick taps (CLDR key/@multiTapKeyIds); never the key itself.",
+          doc: "The keys pressed by the second, third, … quick tap on the key, each replacing the text the previous tap emitted (CLDR `key/@multiTapKeyIds`; SPEC §14.4 step 5). It MUST NOT contain the key itself (`general.multiTapSelf`). Past the end of the list the behaviour is implementation-defined. Caps lock on a touch layout is a shift key whose `multiTapKeyIds` names a key with `function: \"capsLock\"`.",
+          examples: [["capsLock"], ["b", "c"]],
+          invalidExamples: [{ json: [], error: "write no multiTapKeyIds rather than an empty list" }],
+          spec: ["SPEC.md §8", "SPEC.md §11.2", "SPEC.md §14.4"],
+        })
+        .optional(),
       function: z
         .enum(keyFunctions)
-        .meta({ description: "Informative identity of a touch key." })
+        .meta({
+          description: "The touch key's identity (backspace, enter, tab, escape, shift, capsLock, space, nextKeyboard).",
+          doc: "What the touch key is, which CLDR cannot say (\"this key is Backspace\"). Without an `output` the function acts (SPEC §14.4 step 3): `backspace` is the backspace action, `enter`, `tab`, `escape` and `space` send the platform's own Return (or the field's action), Tab, Escape and space, `nextKeyboard` switches to the system's next keyboard (the globe key), and `shift` and `capsLock` give no input, only their layer switch. A key without an output and with a function shows the target's own symbol. CLDR writers report `cldr.touchDataDropped`.",
+          examples: ["backspace", "shift", "nextKeyboard"],
+          invalidExamples: [{ json: "delete", error: "the functions are backspace, enter, tab, escape, shift, capsLock, space and nextKeyboard" }],
+          spec: ["SPEC.md §8", "SPEC.md §14.4"],
+        })
         .optional(),
       hint: Text.meta({
-        description: "A small secondary label on the touch key cap, such as its long-press default.",
+        description: "A small secondary label on the touch key cap, such as its long-press default; display only.",
+        doc: "A small secondary label drawn on the touch key cap (in a corner, as phones show the long-press default or a digit). Display only, never typed. No default: without it there is no hint.",
+        examples: ["á", "1"],
+        invalidExamples: [{ json: true, error: "a hint is a Text" }],
+        spec: ["SPEC.md §8", "SPEC.md §14.4"],
       }).optional(),
     })
     .refine((key) => ["output", "deadKey", "gap", "layerId", "function"].some((k) => has(key, k)), {
@@ -863,11 +1501,18 @@ const KeysEntry =
     })
     .meta({
       id: "Key",
-      description: "A CLDR key: an output with gestures (SPEC §8).",
-      examples: [{ output: "a", longPressKeyIds: ["a-acute"] }, { function: "shift", layerId: "shift" }],
+      description: "A CLDR key (SPEC §8): an output or dead key with gestures and touch properties.",
+      doc: "An output definition with gestures and touch properties, CLDR's `key`. Touch rows always place keys; hardware bindings may refer to them with `{\"key\": KeyId}`. A key needs at least one of `output`, `deadKey`, `gap`, `layerId` or `function`, and never both `output` and `deadKey`. A `gap` key has no member but `width`. Single characters `0`–`9`, `A`–`Z`, `a`–`z`, and `space` and `gap`, are **implied keys** when used without a definition (SPEC §8); a definition with such an id wins.",
+      examples: [
+        { output: "a", longPressKeyIds: ["a-acute"], longPressDefaultKeyId: "a-acute", hint: "á" },
+        { function: "shift", layerId: "shift", multiTapKeyIds: ["capsLock"] },
+        { gap: true, width: 0.5 },
+        { function: "backspace", width: 1.5 },
+      ],
       invalidExamples: [
         { json: { output: "a", deadKey: "acute" }, error: "a key has output or deadKey, not both" },
         { json: { width: 2 }, error: "a key needs output, deadKey, gap, layerId or function" },
+        { json: { output: "a", width: 0 }, error: "the width is at least 0.01" },
       ],
       spec: ["SPEC.md §8"],
       anyOf: [
@@ -880,106 +1525,328 @@ const KeysEntry =
       not: { required: ["output", "deadKey"] },
     });
 
-const Keys = z.record(Id, KeysEntry).meta({ description: "CLDR's bag of keys by KeyId (SPEC §8)." });
+const Keys = z.record(Id, KeysEntry).meta({
+  description: "CLDR's bag of keys by KeyId (SPEC §8).",
+  doc: "CLDR's \"bag of keys\", an object from KeyId to Key. Touch rows, gestures, `displays` and hardware bindings `{\"key\": id}` refer to keys by id. Keys whose id is a single ASCII letter or digit, `space` or `gap` need no entry (implied keys).",
+  examples: [{ "a-acute": { output: "á" }, shift: { function: "shift", layerId: "shift" } }],
+  invalidExamples: [{ json: { "two words": { output: "x" } }, error: "a KeyId has no white space" }],
+  spec: ["SPEC.md §8"],
+});
 
 const HardwareLayers = z
   .strictObject({
-    id: Id.meta({ description: "Layer id (CLDR layer/@id)." }).optional(),
-    modifiers: Modifiers.meta({ description: "The modifier sets this layer serves." }),
+    id: Id.meta({
+      description: "The layer's id (CLDR layer/@id); optional on hardware.",
+      doc: "An optional id for the layer (CLDR `layer/@id`). Hardware layers are chosen by their modifier sets, not by id.",
+      examples: ["base", "altgr"],
+      spec: ["SPEC.md §9.1"],
+    }).optional(),
+    modifiers: Modifiers.meta({
+      description: "The modifier sets this layer serves; the layer applies when one of them matches.",
+      doc: "The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). No two layers may match the same state (`general.layerOverlap`, fatal).",
+      examples: [[[]], [["shift"]], [["ctrl", "alt"], ["altR"]]],
+      invalidExamples: [{ json: ["shift"], error: "modifiers is an array of sets: [[\"shift\"]]" }],
+      spec: ["SPEC.md §9.1", "SPEC.md §7.3"],
+    }),
     bindings: z
       .record(PositionId, Binding)
-      .meta({ description: "Binding per position; an absent position does nothing in this layer." }),
+      .meta({
+        description: "Binding per position; an absent position does nothing in this layer.",
+        doc: "What each position does in this layer, an object from PositionId to Binding (SPEC §9.2). A position not listed does nothing in this layer, but Caps Lock and lock fallback may then find a binding in another (SPEC §9.3); `{\"output\": \"\"}` is the explicit nothing that stops the fallback. Each position must be defined in `positions`, and a position that operates a modifier may not be bound (`general.bindingOnModifier`).",
+        examples: [{ KeyA: "a", KeyQ: { deadKey: "circumflex" }, Backspace: "\b" }],
+        invalidExamples: [{ json: { KeyA: "" }, error: "an empty text is not a binding; write {\"output\": \"\"}" }],
+        spec: ["SPEC.md §9.1", "SPEC.md §9.2"],
+      }),
     cldrSpecial: cldrSpecial("this layer").optional(),
   })
-  .meta({ id: "HardwareLayer", description: "A hardware layer (SPEC §9.1)." });
+  .meta({
+    id: "HardwareLayer",
+    description: "A hardware layer (SPEC §9.1): the modifier sets it serves and a binding per position.",
+    doc: "One layer of the physical keyboard: the modifier sets it serves (`modifiers`) and what each position does in it (`bindings`). The binding of a key press is found by SPEC §9.3's resolution.",
+    examples: [
+      { modifiers: [[]], bindings: { KeyA: "a" } },
+      { id: "caps", modifiers: [["caps"]], bindings: { KeyA: "A" } },
+    ],
+    invalidExamples: [
+      { json: { modifiers: [[]] }, error: "a hardware layer needs bindings" },
+      { json: { bindings: { KeyA: "a" } }, error: "a hardware layer needs modifiers" },
+    ],
+    spec: ["SPEC.md §9.1"],
+  });
 
 const Hardware = z
   .strictObject({
-    formId: Id.meta({ description: "The form the layout was designed on (CLDR layers/@formId)." }).optional(),
+    formId: Id.meta({
+      description: "The form the layout was designed on (CLDR layers/@formId); MUST be in `forms`.",
+      doc: "The form the layout was designed on (CLDR `layers/@formId`). When given it MUST be a key of `forms` (`general.unresolvedReference`), also for CLDR's implied forms `us`, `iso`, `abnt2`, `jis`, `ks`.",
+      examples: ["iso", "us"],
+      spec: ["SPEC.md §9.1", "SPEC.md §6.2"],
+    }).optional(),
     minDeviceWidth: z
       .int()
       .min(1)
       .max(999)
-      .meta({ description: "CLDR layers/@minDeviceWidth, millimetres." })
+      .meta({
+        description: "CLDR layers/@minDeviceWidth, millimetres, 1–999.",
+        doc: "CLDR's `layers/@minDeviceWidth` for the hardware layers, in millimetres (1–999).",
+        examples: [150],
+        invalidExamples: [{ json: 0, error: "the width is 1 to 999 mm" }],
+        spec: ["SPEC.md §9.1"],
+      })
       .optional(),
-    layers: z.array(HardwareLayers).min(1).meta({ description: "The layers." }),
+    layers: z.array(HardwareLayers).min(1).meta({
+      description: "The hardware layers; at least one.",
+      doc: "The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`.",
+      examples: [[{ modifiers: [[]], bindings: { KeyA: "a" } }, { modifiers: [["shift"]], bindings: { KeyA: "A" } }]],
+      invalidExamples: [{ json: [], error: "hardware has at least one layer; leave hardware out instead" }],
+      spec: ["SPEC.md §9.1"],
+    }),
     cldrSpecial: cldrSpecial("the hardware layers element").optional(),
   })
-  .meta({ id: "Hardware", description: "The physical keyboard's layers (SPEC §9.1)." });
+  .meta({
+    id: "Hardware",
+    description: "The physical keyboard's layers (SPEC §9.1), at most one hardware layer set.",
+    doc: "The layers of the physical keyboard; a file has at most one hardware layer set, as CLDR. A file needs `hardware` or `touch` to describe a usable layout: with neither, every build reports `general.noLayers`.",
+    examples: [{ formId: "iso", layers: [{ modifiers: [[]], bindings: { KeyA: "a" } }] }],
+    invalidExamples: [{ json: { layers: [] }, error: "hardware has at least one layer" }],
+    spec: ["SPEC.md §9.1"],
+  });
 
 /** A touch layer. */
 const TouchLayers =
   z
     .strictObject({
-      id: Id.meta({ description: "Layer id; one layer of a set is base." }),
-      modifiers: Modifiers.meta({ description: "Optional modifier sets." }).optional(),
+      id: Id.meta({
+        description: "The layer's id; one layer of each set is base.",
+        doc: "The layer's id, required on touch: keys switch to layers by id (`layerId`, `returnLayerId`). Each set has a layer `base`, where the layout starts (`general.touchBaseMissing`).",
+        examples: ["base", "shift", "symbols"],
+        spec: ["SPEC.md §9.4"],
+      }),
+      modifiers: Modifiers.meta({
+        description: "The modifier states the layer stands for; they never change what its keys emit.",
+        doc: "The modifier sets the layer stands for (as in CLDR). They never change what the layer's keys emit, which is always the key's own output; a target may use them to show the layer while a physical modifier is held (SPEC §14.4 step 6).",
+        examples: [[["shift"]]],
+        spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
+      }).optional(),
       rows: z
-        .array(z.array(Id).meta({ description: "One row." }))
+        .array(
+          z.array(Id.meta({ description: "A KeyId placed in this row.", examples: ["q", "shift", "gap"] })).meta({
+            description: "One row, its KeyIds left to right.",
+            examples: [["q", "w", "e", "r", "t", "y"]],
+          }),
+        )
         .min(1)
-        .meta({ description: "Rows of KeyIds." }),
+        .meta({
+          description: "The rows, top to bottom, each an array of KeyIds left to right.",
+          doc: "The rows of the layer, top to bottom, each an array of KeyIds left to right; implied keys (`a`, `1`, `space`, `gap`) need no definition. With the set's `systemRow` the rows leave out the bottom row. A key never spans several rows.",
+          examples: [[["q", "w", "e"], ["a", "s", "d"], ["shift", "z", "x", "bksp"], ["space"]]],
+          invalidExamples: [
+            { json: [], error: "a touch layer has at least one row" },
+            { json: ["q", "w", "e"], error: "rows is an array of rows, each an array of KeyIds" },
+          ],
+          spec: ["SPEC.md §9.4"],
+        }),
       cldrSpecial: cldrSpecial("this layer").optional(),
       rowHeights: z
-        .array(z.number().min(0.01).max(100).meta({ description: "Height of one row, relative to the others." }))
+        .array(
+          z.number().min(0.01).max(100).meta({
+            description: "The height of one row relative to the others, 0.01–100.",
+            examples: [1, 1.2],
+          }),
+        )
         .min(1)
-        .meta({ description: "The height of each row, in order, relative to each other; default 1 each." })
+        .meta({
+          description: "The height of each row, in order, relative to the others; exactly one per row; default 1 each.",
+          doc: "The height of each row, in order, relative to the others: a row of height 2 is twice as tall as one of height 1. The target chooses the keyboard's height and the rows share it in this proportion. Exactly one entry per row (`general.rowHeightsMismatch`). Default: every row 1. CLDR writers report `cldr.touchDataDropped`.",
+          examples: [[1, 1, 1, 1.2]],
+          invalidExamples: [
+            { json: [], error: "rowHeights has one entry per row; leave it out for equal rows" },
+            { json: [1, 0], error: "a row height is at least 0.01" },
+          ],
+          spec: ["SPEC.md §9.4", "SPEC.md §19"],
+        })
         .optional(),
       returnLayerId: Id.meta({
-        description: "After a key of this layer without a layerId of its own, switch to this layer.",
+        description: "After a key of this layer without a layerId of its own, switch to this layer (a one-shot layer).",
+        doc: "After a key of this layer that has no `layerId` of its own is pressed, the layout switches to this layer: a one-shot layer, such as a shift layer that returns to `base` after one letter (SPEC §14.4 step 3). It must name a layer of the same set (`general.unresolvedReference`). Default: none, the layer stays. A caps layer has none.",
+        examples: ["base"],
+        spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
       }).optional(),
     })
-    .meta({ id: "TouchLayer", description: "A touch layer (SPEC §9.4)." });
+    .meta({
+      id: "TouchLayer",
+      description: "A touch layer (SPEC §9.4): an id, rows of KeyIds, row heights and an optional return layer.",
+      doc: "One layer of a touch layout: its `id`, its `rows` of KeyIds, optional relative `rowHeights`, an optional one-shot `returnLayerId`, and the `modifiers` it stands for. Layers switch by keys with `layerId`.",
+      examples: [
+        { id: "base", rows: [["q", "w", "e"], ["shift", "space"]] },
+        { id: "shift", rows: [["Q", "W", "E"], ["unshift", "space"]], returnLayerId: "base", rowHeights: [1, 1.2] },
+      ],
+      invalidExamples: [
+        { json: { rows: [["q"]] }, error: "a touch layer needs an id" },
+        { json: { id: "base" }, error: "a touch layer needs rows" },
+      ],
+      spec: ["SPEC.md §9.4"],
+    });
 
 /** A touch layer set. */
 const Touch =
   z
     .strictObject({
-      minDeviceWidth: z.int().min(1).max(999).meta({ description: "Minimum device width in millimetres." }).optional(),
-      layers: z.array(TouchLayers).min(1).meta({ description: "The layers." }),
+      minDeviceWidth: z
+        .int()
+        .min(1)
+        .max(999)
+        .meta({
+          description: "The minimum width of the touch surface in millimetres (1–999) from which the set applies.",
+          doc: "The minimum width of the touch surface, in millimetres (1–999), from which the set applies (CLDR's meaning). Of the sets that fit the current width and orientation, the one with the largest `minDeviceWidth` wins; absent counts as 0 (SPEC §14.4 step 1). No two sets may have the same width (or both none) and the same `orientation` (or both none). Writers that need a device class derive it from this width when `deviceClass` is absent.",
+          examples: [90, 150],
+          invalidExamples: [{ json: 1000, error: "the width is 1 to 999 mm" }],
+          spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
+        })
+        .optional(),
+      layers: z.array(TouchLayers).min(1).meta({
+        description: "The set's layers; one of them has the id base.",
+        doc: "The layers of the set; one has the id `base` (`general.touchBaseMissing`), where the layout starts and restarts when the set is chosen again. Every `layerId` of a key placed here and every `returnLayerId` names a layer of this set.",
+        examples: [[{ id: "base", rows: [["q", "w", "e"], ["space"]] }]],
+        invalidExamples: [{ json: [], error: "a touch set has at least one layer" }],
+        spec: ["SPEC.md §9.4", "SPEC.md §19"],
+      }),
       cldrSpecial: cldrSpecial("this layers element").optional(),
       orientation: z
         .enum(["portrait", "landscape"])
-        .meta({ description: "The screen orientation this set is for; default both." })
+        .meta({
+          description: "The screen orientation the set is for: portrait or landscape; default both.",
+          doc: "The set is only for this screen orientation. Default: both. Of two candidate sets with the same width, the one that names the current orientation wins; a phone layout that should stay in landscape gives its sets orientations rather than relying on width (SPEC §14.4 step 1). CLDR writers report `cldr.touchDataDropped`.",
+          examples: ["portrait", "landscape"],
+          invalidExamples: [{ json: "both", error: "leave orientation out for both orientations" }],
+          spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
+        })
         .optional(),
       deviceClass: z
         .enum(["phone", "tablet"])
-        .meta({ description: "The device class this set is for, a label for formats that name one." })
+        .meta({
+          description: "The device class the set is for (phone or tablet), a label for formats that name one.",
+          doc: "A label naming the kind of device the set is for, for formats and targets that sort layouts by device class (kbdgen, Keyman). It never changes which set is chosen. No default in the file: a writer that needs a class takes `tablet` when `minDeviceWidth` is 90 or more, else `phone`, and reports `general.deviceClassDerived`.",
+          examples: ["phone", "tablet"],
+          invalidExamples: [{ json: "desktop", error: "the device classes are phone and tablet" }],
+          spec: ["SPEC.md §9.4"],
+        })
         .optional(),
       systemRow: z
         .boolean()
-        .meta({ description: "true: the rows leave out the bottom row and the target adds its own. Default false." })
+        .meta({
+          description: "true: the rows leave out the bottom row and the target adds its own. Default false.",
+          doc: "`true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (what it holds: the target's document). Default `false`: the rows are the whole layout. CLDR writers report `cldr.touchDataDropped`.",
+          examples: [true, false],
+          invalidExamples: [{ json: "auto", error: "systemRow is a JSON boolean" }],
+          spec: ["SPEC.md §9.4"],
+        })
         .optional(),
     })
-    .meta({ id: "TouchLayerSet", description: "A touch layer set." });
+    .meta({
+      id: "TouchLayerSet",
+      description: "A touch layer set (SPEC §9.4): the layers of one touch layout for a device width and orientation.",
+      doc: "One touch layout (CLDR `layers formId=\"touch\"`), for devices at least `minDeviceWidth` millimetres wide and, optionally, one orientation. Its layers start at `base`. When no set fits, an implementation may show the hardware layers as a touch layout.",
+      examples: [
+        { layers: [{ id: "base", rows: [["q", "w", "e"], ["space"]] }] },
+        { minDeviceWidth: 150, deviceClass: "tablet", systemRow: true, layers: [{ id: "base", rows: [["q", "w", "e"]] }] },
+      ],
+      invalidExamples: [
+        { json: { minDeviceWidth: 90 }, error: "a touch set needs layers" },
+        { json: { layers: [{ id: "base", rows: [["q"]] }], formId: "touch" }, error: "a touch set has no formId; touch is implied" },
+      ],
+      spec: ["SPEC.md §9.4"],
+    });
 
 const DeadKeysEntry = z
   .strictObject({
     spacing: TextOrUnits.meta({
-      description: "Text the dead key stands for when it does not combine; default Windows dead character.",
+      description: "What the dead key stands for when it does not combine; emitted by emitBoth and emitSpacing.",
+      doc: "What the dead key stands for when it does not combine: emitted by `noMatch` `emitBoth` and `emitSpacing`, and shown on the key cap unless `display` says otherwise. On Windows it is also the dead character by default (`targets/windows.md` §8). Required. A Text, or CodeUnits for a value only Windows can emit.",
+      examples: ["´", "^", "˝"],
+      spec: ["SPEC.md §10", "SPEC.md §14.2"],
     }),
-    name: Text.meta({ description: "Name of the dead key (.klc KEYNAME_DEAD)." }).optional(),
+    name: Text.meta({
+      description: "The dead key's name (Windows dead-key names, .klc KEYNAME_DEAD).",
+      doc: "The dead key's name as a user interface shows it (Windows dead-key names, `.klc` `KEYNAME_DEAD`).",
+      examples: ["ACUTE ACCENT", "CIRCUMFLEX"],
+      spec: ["SPEC.md §10"],
+    }).optional(),
     entries: z
       .array(
         z
           .strictObject({
-            base: z
-              .xor([Text, DeadKeyRef, CodeUnits])
-              .meta({ description: "The input that composes: text, another dead key, or code units." }),
-            result: z
-              .xor([Text, DeadKeyRef, CodeUnits])
-              .meta({ description: "The result: text, a chained dead key, or code units." }),
+            base: z.xor([Text, DeadKeyRef, CodeUnits]).meta({
+              description: "The input that composes: the text a key produced, another dead key, or code units.",
+              doc: "The input that composes: the text a key event produced (exact match, after Caps Lock has been applied), `{\"deadKey\": id}` for another dead key pressed while this one is pending, or CodeUnits. A base of U+0008 matches the backspace action (SPEC §14.2).",
+              examples: ["e", "E", { deadKey: "acute" }, " "],
+              spec: ["SPEC.md §10", "SPEC.md §14.2"],
+            }),
+            result: z.xor([Text, DeadKeyRef, CodeUnits]).meta({
+              description: "The result: emitted text of any length, a chained dead key that becomes pending, or code units.",
+              doc: "What the composition gives: a Text of any length is emitted; `{\"deadKey\": id}` makes that dead key pending instead (chained dead keys, any depth, cycles allowed); or CodeUnits.",
+              examples: ["é", "É", { deadKey: "acute-dot" }],
+              spec: ["SPEC.md §10", "SPEC.md §14.2"],
+            }),
           })
-          .meta({ id: "DeadKeyEntry", description: "A dead-key table entry (SPEC §10)." }),
+          .meta({
+            id: "DeadKeyEntry",
+            description: "A dead-key table entry (SPEC §10): a base input and its result.",
+            doc: "One composition of a dead key: when `base` is the next input while the dead key is pending, `result` happens. The first entry with a matching base wins; a later entry with the same base is unreachable (`general.duplicateDeadKeyEntry`).",
+            examples: [{ base: "e", result: "é" }, { base: { deadKey: "acute" }, result: "´" }, { base: " ", result: "´" }],
+            invalidExamples: [
+              { json: { base: "e" }, error: "an entry needs a result" },
+              { json: { e: "é" }, error: "an entry is {\"base\": …, \"result\": …}, not a map" },
+            ],
+            spec: ["SPEC.md §10"],
+          }),
       )
-      .meta({ description: "Composition table in order; first match wins." }),
+      .meta({
+        description: "The composition table, in order; the first entry whose base matches wins. May be empty.",
+        doc: "The composition table, in order: the first entry whose `base` equals the next input wins (SPEC §14.2). Required, but may be empty (a dead key whose every input takes `noMatch`).",
+        examples: [[{ base: "e", result: "é" }, { base: "a", result: "á" }], []],
+        invalidExamples: [{ json: { e: "é" }, error: "entries is an array of {base, result}" }],
+        spec: ["SPEC.md §10"],
+      }),
     noMatch: z
       .enum(["emitBoth", "emitText", "emitSpacing", "emitNothing"])
-      .meta({ description: "Behaviour when the next input has no entry (default emitBoth)." })
+      .meta({
+        description: "What happens when the next input has no entry: emitBoth (default), emitText, emitSpacing or emitNothing.",
+        doc: "What happens when the next input has no entry (SPEC §14.2): `emitBoth` (the default) emits the spacing text, then the input; `emitText` only the input; `emitSpacing` only the spacing text; `emitNothing` nothing. Either way the dead key is no longer pending; a dead key pressed as the input stands for its spacing text and does not become pending.",
+        examples: ["emitBoth", "emitNothing"],
+        invalidExamples: [{ json: "both", error: "the values are emitBoth, emitText, emitSpacing and emitNothing" }],
+        spec: ["SPEC.md §10", "SPEC.md §14.2"],
+      })
       .optional(),
-    display: MarkedText.meta({ description: "Key-cap text if different from spacing." }).optional(),
+    display: MarkedText.meta({
+      description: "Key-cap text when it should differ from spacing.",
+      doc: "The text shown on the dead key's key cap when it should differ from `spacing`.",
+      examples: ["◌́", "´"],
+      spec: ["SPEC.md §10"],
+    }).optional(),
   })
-  .meta({ id: "DeadKey", description: "A dead key (SPEC §10)." });
+  .meta({
+    id: "DeadKey",
+    description: "A dead key (SPEC §10): its spacing text, composition table and no-match behaviour.",
+    doc: "A dead key: pressing it makes it pending, and the next input is looked up in its `entries` (SPEC §14.2). This model is the only dead-key model of the format; every target builds its native form from it (D110), and a target section adds only what its form needs beyond it (such as the Windows dead character).",
+    examples: [
+      { spacing: "´", entries: [{ base: "e", result: "é" }, { base: "E", result: "É" }] },
+      { spacing: "^", name: "CIRCUMFLEX", entries: [{ base: "a", result: "â" }], noMatch: "emitText" },
+    ],
+    invalidExamples: [
+      { json: { entries: [] }, error: "a dead key needs spacing" },
+      { json: { spacing: "´" }, error: "a dead key needs entries, even an empty list" },
+    ],
+    spec: ["SPEC.md §10", "SPEC.md §14.2"],
+  });
 
-const DeadKeys = z.record(Id, DeadKeysEntry).meta({ description: "Dead keys by DeadKeyId (SPEC §10)." });
+const DeadKeys = z.record(Id, DeadKeysEntry).meta({
+  description: "Dead keys by DeadKeyId (SPEC §10).",
+  doc: "The dead keys, an object from DeadKeyId to DeadKey. Bindings `{\"deadKey\": id}`, keys' `deadKey`, entries' bases and results, and target sections refer to them by id.",
+  examples: [{ acute: { spacing: "´", entries: [{ base: "e", result: "é" }] } }],
+  invalidExamples: [{ json: [{ spacing: "´", entries: [] }], error: "deadKeys is an object by id, not an array" }],
+  spec: ["SPEC.md §10"],
+});
 
 const FlicksEntry = z
   .strictObject({
@@ -988,20 +1855,63 @@ const FlicksEntry = z
         z
           .strictObject({
             directions: z
-              .array(z.enum(["n", "e", "s", "w", "ne", "nw", "se", "sw"]).meta({ description: "A direction." }))
+              .array(
+                z.enum(["n", "e", "s", "w", "ne", "nw", "se", "sw"]).meta({
+                  description: "A direction: n, e, s, w, ne, nw, se or sw.",
+                  examples: ["n", "se"],
+                  invalidExamples: [{ json: "up", error: "directions are compass points: n, e, s, w, ne, nw, se, sw" }],
+                }),
+              )
               .min(1)
-              .meta({ description: "Path of directions." }),
-            keyId: Id.meta({ description: "The resulting key." }),
+              .meta({
+                description: "The flick's path, a non-empty sequence of directions.",
+                doc: "The path of the flick, a non-empty sequence of the directions `n`, `e`, `s`, `w`, `ne`, `nw`, `se`, `sw`.",
+                examples: [["n"], ["ne", "s"]],
+                invalidExamples: [{ json: [], error: "a path has at least one direction" }],
+                spec: ["SPEC.md §11.1"],
+              }),
+            keyId: Id.meta({
+              description: "The key a flick along this path emits; its own gestures are ignored.",
+              doc: "The KeyId of the key a flick along this path presses; that key's own gestures are ignored. It must be defined or implied.",
+              examples: ["a-acute", "1"],
+              spec: ["SPEC.md §11.1"],
+            }),
           })
-          .meta({ id: "FlickSegment", description: "One flick segment." }),
+          .meta({
+            id: "FlickSegment",
+            description: "One flick path and the key it emits.",
+            doc: "One flick: a path of `directions` and the key `keyId` that a flick along it presses.",
+            examples: [{ directions: ["n"], keyId: "1" }, { directions: ["ne", "s"], keyId: "a-acute" }],
+            invalidExamples: [{ json: { directions: "n", keyId: "1" }, error: "directions is an array" }],
+            spec: ["SPEC.md §11.1"],
+          }),
       )
       .min(1)
-      .meta({ description: "Flick paths and their results." }),
+      .meta({
+        description: "The flick paths and the keys they emit; at least one.",
+        doc: "The flick paths of the set and the key each presses.",
+        examples: [[{ directions: ["n"], keyId: "1" }, { directions: ["s"], keyId: "a-grave" }]],
+        invalidExamples: [{ json: [], error: "a flick set has at least one segment" }],
+        spec: ["SPEC.md §11.1"],
+      }),
     cldrSpecial: cldrSpecial("this flick").optional(),
   })
-  .meta({ id: "Flick", description: "A flick set (SPEC §11.1)." });
+  .meta({
+    id: "Flick",
+    description: "A flick set (SPEC §11.1): paths of directions and the keys they emit.",
+    doc: "A key's flicks (CLDR `flick`): each segment's path of directions and the key a flick along it presses. A key uses a flick set through its `flickId`.",
+    examples: [{ segments: [{ directions: ["n"], keyId: "1" }] }],
+    invalidExamples: [{ json: { segments: [] }, error: "a flick set has at least one segment" }],
+    spec: ["SPEC.md §11.1"],
+  });
 
-const Flicks = z.record(Id, FlicksEntry).meta({ description: "Flicks by FlickId (SPEC §11.1)." });
+const Flicks = z.record(Id, FlicksEntry).meta({
+  description: "Flicks by FlickId (SPEC §11.1).",
+  doc: "The flick sets, an object from FlickId to Flick; keys refer to them with `flickId`. Targets and outputs without flicks report `general.touchDropped`.",
+  examples: [{ "a-flicks": { segments: [{ directions: ["n"], keyId: "a-acute" }, { directions: ["s"], keyId: "a-grave" }] } }],
+  invalidExamples: [{ json: { "a flicks": { segments: [{ directions: ["n"], keyId: "1" }] } }, error: "a FlickId has no white space" }],
+  spec: ["SPEC.md §11.1"],
+});
 
 const Displays = z
   .strictObject({
@@ -1009,23 +1919,62 @@ const Displays = z
       .array(
         z
           .strictObject({
-            output: MarkedText.meta({ description: "Output whose keys get this cap." }).optional(),
-            keyId: Id.meta({ description: "The key that gets this cap." }).optional(),
-            display: MarkedText.meta({ description: "Text to show." }),
+            output: MarkedText.meta({
+              description: "Every key whose output equals this gets the cap; excludes keyId.",
+              doc: "Every key whose output equals this text gets the key cap `display`. Exactly one of `output` and `keyId`.",
+              examples: ["́", ["e", { marker: "acute" }]],
+              spec: ["SPEC.md §12"],
+            }).optional(),
+            keyId: Id.meta({
+              description: "The KeyId of the key that gets this cap; excludes output.",
+              doc: "The key that gets the key cap `display`, by KeyId; it must be defined or implied (`general.unresolvedReference`). Exactly one of `output` and `keyId`.",
+              examples: ["bksp", "a-acute"],
+              spec: ["SPEC.md §12"],
+            }).optional(),
+            display: MarkedText.meta({
+              description: "The text to show on the key cap; a non-spacing mark stands on U+25CC.",
+              doc: "The text shown on the key cap. A non-spacing mark stands on U+25CC (CLDR rule) unless `baseCharacter` names another base. Required.",
+              examples: ["◌́", "⌫", "´"],
+              spec: ["SPEC.md §12"],
+            }),
           })
           .refine((rule) => has(rule, "output") !== has(rule, "keyId"), { error: "a rule has output or keyId" })
           .meta({
             id: "DisplayRule",
-            description: "One rule: for keys with this output, or for the key keyId.",
+            description: "One display rule: the cap for keys with this output, or for the key keyId.",
+            doc: "One key-cap rule: `display` is shown for any key whose output equals `output`, or for the key `keyId`: exactly one of the two.",
+            examples: [{ output: "́", display: "´" }, { keyId: "bksp", display: "⌫" }],
+            invalidExamples: [
+              { json: { output: "a", keyId: "a", display: "A" }, error: "a rule has output or keyId, not both" },
+              { json: { display: "A" }, error: "a rule needs output or keyId" },
+            ],
+            spec: ["SPEC.md §12"],
             oneOf: [{ required: ["output"] }, { required: ["keyId"] }],
           }),
       )
-      .meta({ description: "Display rules." })
+      .meta({
+        description: "The display rules, each for an output or for one key.",
+        doc: "Key-cap rules, each for keys with a given output or for one key by id. Outputs that show no key caps report `general.displayDropped`.",
+        examples: [[{ keyId: "bksp", display: "⌫" }, { output: "́", display: "´" }]],
+        spec: ["SPEC.md §12"],
+      })
       .optional(),
-    baseCharacter: Text.meta({ description: "Base for combining marks instead of U+25CC." }).optional(),
+    baseCharacter: Text.meta({
+      description: "A hint: show combining marks on this character instead of U+25CC (CLDR displayOptions/@baseCharacter).",
+      doc: "A hint: show combining marks on this character instead of U+25CC DOTTED CIRCLE (CLDR `displayOptions/@baseCharacter`).",
+      examples: ["x", " "],
+      spec: ["SPEC.md §12"],
+    }).optional(),
     cldrSpecial: cldrSpecial("displays").optional(),
   })
-  .meta({ id: "Displays", description: "Key-cap display data (SPEC §12)." });
+  .meta({
+    id: "Displays",
+    description: "Key-cap display data (SPEC §12): display rules and a base for combining marks.",
+    doc: "What key caps show where a key's output is not the right label (combining marks, function keys). Without a rule, a key cap shows the key's output; a function key without either shows the target's own symbol (SPEC §14.4).",
+    examples: [{ entries: [{ keyId: "bksp", display: "⌫" }] }, { baseCharacter: "x" }],
+    invalidExamples: [{ json: [{ keyId: "bksp", display: "⌫" }], error: "displays is an object with entries" }],
+    spec: ["SPEC.md §12"],
+  });
 
 const TransformGroup = z
   .strictObject({
@@ -1033,117 +1982,257 @@ const TransformGroup = z
       .array(
         z
           .strictObject({
-            from: Pattern.meta({ description: "Match pattern." }),
-            to: Pattern.meta({ description: "Replacement; absent deletes." }).optional(),
+            from: Pattern.meta({
+              description: "The pattern matched at the end of the context (CLDR transform/@from).",
+              doc: "The pattern matched at the end of the input context, in CLDR transform syntax (SPEC §2.4): text, `\\u{…}` escapes, `\\m{…}` markers, `${…}` and `$[…]` variables, groups for `$1`–`$9`.",
+              examples: ["e\\m{acute}", "\\u{300}a", "($[consonants])\\u{94D}"],
+              spec: ["SPEC.md §13.2", "SPEC.md §2.4"],
+            }),
+            to: Pattern.meta({
+              description: "The replacement (CLDR transform/@to); absent deletes the match.",
+              doc: "The text that replaces the match, in CLDR syntax; it may insert markers (`\\m{…}`) and groups (`$1`). Absent: the match is deleted.",
+              examples: ["é", "$1\\u{94D}"],
+              spec: ["SPEC.md §13.2", "SPEC.md §2.4"],
+            }).optional(),
           })
-          .meta({ id: "Transform", description: "A transform." }),
+          .meta({
+            id: "Transform",
+            description: "A transform: replace a match of from at the end of the context by to.",
+            doc: "One transform rule (CLDR `transform`): when `from` matches at the end of the context, the match is replaced by `to` (or deleted without `to`).",
+            examples: [{ from: "e\\m{acute}", to: "é" }, { from: "\\m{acute}" }],
+            invalidExamples: [{ json: { to: "é" }, error: "a transform needs from" }],
+            spec: ["SPEC.md §13.2"],
+          }),
       )
       .min(1)
-      .meta({ description: "Rules in order; the first match applies." }),
+      .meta({
+        description: "Transform rules in order; the first whose from matches applies, then the next group runs.",
+        doc: "The group's rules in order. The first whose `from` matches at the end of the context replaces the match, and processing moves on to the next group (SPEC §13.2).",
+        examples: [[{ from: "a\\m{acute}", to: "á" }, { from: "e\\m{acute}", to: "é" }]],
+        invalidExamples: [{ json: [], error: "a group is never empty" }],
+        spec: ["SPEC.md §13.2"],
+      }),
     cldrSpecial: cldrSpecial("this transformGroup").optional(),
   })
-  .meta({ id: "TransformGroup", description: "A group of transforms." });
+  .meta({
+    id: "TransformGroup",
+    description: "A group of transforms (CLDR transformGroup); at most one of its rules applies per run.",
+    doc: "A group of transform rules (CLDR `transformGroup` with `transform` children). A group holds transforms or reorders, never both.",
+    examples: [{ transforms: [{ from: "e\\m{acute}", to: "é" }] }],
+    invalidExamples: [{ json: { transforms: [] }, error: "a group is never empty" }],
+    spec: ["SPEC.md §13.2"],
+  });
+
+/** One reorder weight list item or value, with the CLDR rule that the last value repeats. */
+const reorderValue = <T extends z.ZodType>(one: T, what: string, examples: unknown[], invalid: { json: unknown; error: string }[]) =>
+  z
+    .xor([
+      one.meta({ description: `One ${what} for every matched element.` }),
+      z
+        .array(one.meta({ description: `The ${what} of one matched element.` }))
+        .min(1)
+        .meta({ description: `One ${what} per matched element, in order; the last repeats.` }),
+    ])
+    .meta({ examples, invalidExamples: invalid });
 
 const Reorder = z
   .strictObject({
-    from: Pattern.meta({ description: "Characters matched." }),
-    before: Pattern.meta({ description: "Required preceding context." }).optional(),
-    order: z
-      .xor([
-        z.int().min(-128).max(127).meta({ description: "One value for all." }),
-        z
-          .array(z.int().min(-128).max(127).meta({ description: "A weight." }))
-          .min(1)
-          .meta({ description: "One value per element; the last repeats." }),
-      ])
-      .meta({ description: "Primary weights." })
+    from: Pattern.meta({
+      description: "The characters matched (CLDR reorder/@from).",
+      doc: "The characters the rule applies to, in CLDR's reorder `from` syntax: a sequence of characters or character classes, one per matched element. Required.",
+      examples: ["\\u{93F}", "[\\u{1A55}\\u{1A56}]"],
+      spec: ["SPEC.md §13.2"],
+    }),
+    before: Pattern.meta({
+      description: "The context that must precede the match (CLDR reorder/@before).",
+      doc: "The context that must come before the match for the rule to apply (CLDR `reorder/@before`).",
+      examples: ["\\u{1A6B}"],
+      spec: ["SPEC.md §13.2"],
+    }).optional(),
+    order: reorderValue(z.int().min(-128).max(127), "primary weight (−128…127)", [-1, [0, 10]], [
+      { json: 128, error: "a weight is −128 to 127" },
+      { json: 0.5, error: "a weight is an integer" },
+    ])
+      .meta({
+        description: "Primary weights, −128…127: one for all, or one per matched element (the last repeats).",
+        doc: "The primary sort weight of the matched elements, an integer from −128 to 127, or an array with one per element, the last repeating (CLDR rule). The reorder algorithm sorts the context's last run by these weights.",
+        spec: ["SPEC.md §13.2"],
+      })
       .optional(),
-    tertiary: z
-      .xor([
-        z.int().min(-128).max(127).meta({ description: "One value for all." }),
-        z
-          .array(z.int().min(-128).max(127).meta({ description: "A weight." }))
-          .min(1)
-          .meta({ description: "One value per element; the last repeats." }),
-      ])
-      .meta({ description: "Tertiary weights." })
+    tertiary: reorderValue(z.int().min(-128).max(127), "tertiary weight (−128…127)", [1, [1, 2]], [
+      { json: -129, error: "a weight is −128 to 127" },
+    ])
+      .meta({
+        description: "Tertiary weights, −128…127: one for all, or one per matched element (the last repeats).",
+        doc: "The tertiary sort weight of the matched elements (CLDR `reorder/@tertiary`), an integer from −128 to 127, or one per element with the last repeating.",
+        spec: ["SPEC.md §13.2"],
+      })
       .optional(),
-    tertiaryBase: z
-      .xor([
-        z.boolean().meta({ description: "One value for all." }),
-        z
-          .array(z.boolean().meta({ description: "A value." }))
-          .min(1)
-          .meta({ description: "One value per element; the last repeats." }),
-      ])
-      .meta({ description: "May carry tertiary characters." })
+    tertiaryBase: reorderValue(z.boolean(), "flag", [true, [false, true]], [{ json: "true", error: "the flag is a JSON boolean" }])
+      .meta({
+        description: "Whether the element is a base that tertiary characters may follow: one for all, or one per element.",
+        doc: "Whether the matched element is a base for tertiary characters (CLDR `reorder/@tertiaryBase`): a boolean, or one per element with the last repeating.",
+        spec: ["SPEC.md §13.2"],
+      })
       .optional(),
-    preBase: z
-      .xor([
-        z.boolean().meta({ description: "One value for all." }),
-        z
-          .array(z.boolean().meta({ description: "A value." }))
-          .min(1)
-          .meta({ description: "One value per element; the last repeats." }),
-      ])
-      .meta({ description: "Typed before the base." })
+    preBase: reorderValue(z.boolean(), "flag", [true, [true, false]], [{ json: 1, error: "the flag is a JSON boolean" }])
+      .meta({
+        description: "Whether the element is typed before the base it belongs to: one for all, or one per element.",
+        doc: "Whether the matched element is typed before its base (CLDR `reorder/@preBase`): a boolean, or one per element with the last repeating.",
+        spec: ["SPEC.md §13.2"],
+      })
       .optional(),
   })
-  .meta({ id: "Reorder", description: "A reorder rule." });
+  .meta({
+    id: "Reorder",
+    description: "A reorder rule (CLDR reorder): the matched characters and their sort weights.",
+    doc: "One reorder rule (CLDR `reorder`): which characters it matches (`from`, after an optional `before` context) and their weights (`order`, `tertiary`) and flags (`tertiaryBase`, `preBase`). A `reorders` group sorts the context's last run as CLDR's reorder algorithm says.",
+    examples: [{ from: "\\u{93F}", order: -1 }, { from: "\\u{1A60}", before: "\\u{1A6B}", order: 27, tertiary: 1 }],
+    invalidExamples: [{ json: { order: 10 }, error: "a reorder needs from" }],
+    spec: ["SPEC.md §13.2"],
+  });
 
 const ReorderGroup = z
   .strictObject({
-    reorders: z.array(Reorder).min(1).meta({ description: "Reorder rules." }),
+    reorders: z.array(Reorder).min(1).meta({
+      description: "The group's reorder rules; at least one.",
+      doc: "The reorder rules of the group, applied together by CLDR's reorder algorithm.",
+      examples: [[{ from: "\\u{93F}", order: -1 }]],
+      invalidExamples: [{ json: [], error: "a group is never empty" }],
+      spec: ["SPEC.md §13.2"],
+    }),
     cldrSpecial: cldrSpecial("this transformGroup").optional(),
   })
-  .meta({ id: "ReorderGroup", description: "A group of reorders." });
+  .meta({
+    id: "ReorderGroup",
+    description: "A group of reorders (CLDR transformGroup with reorder children).",
+    doc: "A group of reorder rules (CLDR `transformGroup` with `reorder` children). A group holds reorders or transforms, never both.",
+    examples: [{ reorders: [{ from: "\\u{93F}", order: -1 }] }],
+    invalidExamples: [{ json: { reorders: [] }, error: "a group is never empty" }],
+    spec: ["SPEC.md §13.2"],
+  });
 
 const TransformsSpecial = z
   .strictObject({
     simple: cldrSpecial("transforms type=simple").optional(),
     backspace: cldrSpecial("transforms type=backspace").optional(),
   })
-  .meta({ description: "special children of the transforms elements." });
+  .meta({
+    description: "The <special> children of the two CLDR transforms elements, simple and backspace.",
+    doc: "The CLDR `<special>` children of the `transforms` elements: `simple` for `transforms type=\"simple\"`, `backspace` for `type=\"backspace\"`.",
+    examples: [{ simple: ['<special xmlns:ex="https://example.org/ns"><ex:note>kept verbatim</ex:note></special>'] }],
+    invalidExamples: [{ json: { final: [] }, error: "only simple and backspace" }],
+    spec: ["SPEC.md §18"],
+  });
+
+/** A transform group: transforms or reorders. */
+const Group = (when: string) =>
+  z.xor([TransformGroup, ReorderGroup]).meta({
+    description: "A transform group: transforms or reorders, never both (SPEC §13.2).",
+    examples: [{ transforms: [{ from: "e\\m{acute}", to: "é" }] }, { reorders: [{ from: "\\u{93F}", order: -1 }] }],
+    invalidExamples: [
+      {
+        json: { transforms: [{ from: "a", to: "b" }], reorders: [{ from: "a" }] },
+        error: "a group holds transforms or reorders, never both",
+      },
+    ],
+    doc: `One group ${when}: a TransformGroup or a ReorderGroup.`,
+  });
 
 const Transforms = z
   .strictObject({
     simple: z
-      .array(
-        z
-          .xor([TransformGroup, ReorderGroup])
-          .meta({ description: "A transform group: transforms or reorders, never both (SPEC §13.2)." }),
-      )
-      .meta({ description: "Groups applied after each input." })
+      .array(Group("of `simple`"))
+      .meta({
+        description: "Groups run in order after each key event that put text or a marker into the context.",
+        doc: "The groups that run, in order, after every key event that put text or a marker into the context (CLDR `transforms type=\"simple\"`). In each group the first matching rule applies, then the next group runs. They run after the dead-key machine (SPEC §14.2).",
+        examples: [[{ transforms: [{ from: "e\\m{acute}", to: "é" }] }]],
+        spec: ["SPEC.md §13.2", "SPEC.md §14.2"],
+      })
       .optional(),
     backspace: z
-      .array(
-        z
-          .xor([TransformGroup, ReorderGroup])
-          .meta({ description: "A transform group: transforms or reorders, never both (SPEC §13.2)." }),
-      )
-      .meta({ description: "Groups applied on the backspace action." })
+      .array(Group("of `backspace`"))
+      .meta({
+        description: "Groups run when the backspace action happens; without a match the last character is deleted.",
+        doc: "The groups that run when the backspace action reaches the context (CLDR `transforms type=\"backspace\"`; SPEC §14.3). If they change nothing, the default backspace deletes the last character together with the markers next to it.",
+        examples: [[{ transforms: [{ from: "\\u{94D}\\m{.}" }] }]],
+        spec: ["SPEC.md §13.2", "SPEC.md §14.3"],
+      })
       .optional(),
     cldrSpecial: TransformsSpecial.optional(),
   })
-  .meta({ id: "Transforms", description: "CLDR transforms (SPEC §13.2)." });
+  .meta({
+    id: "Transforms",
+    description: "CLDR transforms (SPEC §13.2): the simple and backspace transform groups.",
+    doc: "CLDR's transforms, kept with their syntax and meaning (UTS #35 Part 7): `simple` groups that rewrite the context after each input, and `backspace` groups for the backspace action. Patterns refer to `variables` and markers. A target that cannot compile them reports its `<target>.transformNotCompiled` kind.",
+    examples: [{ simple: [{ transforms: [{ from: "e\\m{acute}", to: "é" }] }] }],
+    invalidExamples: [{ json: { simple: { transforms: [] } }, error: "simple is an array of groups" }],
+    spec: ["SPEC.md §13.2"],
+  });
 
 const KeyPress = z
   .strictObject({
-    key: Id.meta({ description: "KeyId." }),
+    key: Id.meta({
+      description: "The KeyId of the key pressed.",
+      doc: "The key pressed, a defined or implied KeyId.",
+      examples: ["a", "shift"],
+      spec: ["SPEC.md §15"],
+    }),
     flick: z
-      .array(z.enum(["n", "e", "s", "w", "ne", "nw", "se", "sw"]).meta({ description: "A direction." }))
+      .array(
+        z.enum(["n", "e", "s", "w", "ne", "nw", "se", "sw"]).meta({
+          description: "A direction: n, e, s, w, ne, nw, se or sw.",
+          examples: ["n"],
+        }),
+      )
       .min(1)
-      .meta({ description: "Flick path." })
+      .meta({
+        description: "Flick the key along this path of directions.",
+        doc: "Flick the key along this path; it presses the key of the matching flick segment (SPEC §11.1).",
+        examples: [["n"], ["ne", "s"]],
+        invalidExamples: [{ json: [], error: "a flick path has at least one direction" }],
+        spec: ["SPEC.md §15", "SPEC.md §11.1"],
+      })
       .optional(),
-    longPress: z.int().min(0).meta({ description: "Long-press choice; 0 = default." }).optional(),
-    tapCount: z.int().min(2).meta({ description: "Number of taps, at least 2." }).optional(),
+    longPress: z
+      .int()
+      .min(0)
+      .meta({
+        description: "Long-press the key and choose this item; 0 = the default choice.",
+        doc: "Long-press the key and choose an item of its `longPressKeyIds`; `0` means the default choice (`longPressDefaultKeyId`).",
+        examples: [0, 2],
+        invalidExamples: [
+          { json: -1, error: "the choice is 0 or more" },
+          { json: 1.5, error: "the choice is an integer" },
+        ],
+        spec: ["SPEC.md §15"],
+      })
+      .optional(),
+    tapCount: z
+      .int()
+      .min(2)
+      .meta({
+        description: "Tap the key this many times quickly, at least 2.",
+        doc: "Tap the key this many times in quick succession (at least 2), which presses the matching item of its `multiTapKeyIds`.",
+        examples: [2, 3],
+        invalidExamples: [{ json: 1, error: "a multi-tap is at least 2 taps; one tap is a plain keystroke" }],
+        spec: ["SPEC.md §15"],
+      })
+      .optional(),
   })
   .refine((press) => ["flick", "longPress", "tapCount"].filter((k) => has(press, k)).length <= 1, {
     error: "at most one of flick, longPress, tapCount",
   })
   .meta({
     id: "KeyPress",
-      description: "Press a Key.",
+    description: "Press a Key (CLDR keystroke), with at most one gesture: flick, longPress or tapCount.",
+    doc: "A CLDR keystroke: press the Key `key`, plainly or with at most one gesture (`flick`, `longPress` or `tapCount`).",
+    examples: [{ key: "a" }, { key: "e", longPress: 0 }, { key: "shift", tapCount: 2 }],
+    invalidExamples: [
+      { json: { key: "e", longPress: 0, tapCount: 2 }, error: "at most one of flick, longPress, tapCount" },
+      { json: { key: "e", flick: ["n"], longPress: 1 }, error: "at most one of flick, longPress, tapCount" },
+    ],
+    spec: ["SPEC.md §15"],
     not: {
       anyOf: [
         { required: ["flick", "longPress"] },
@@ -1155,31 +2244,85 @@ const KeyPress = z
 
 const PositionPress = z
   .strictObject({
-    position: PositionId.meta({ description: "The position." }),
-    modifiers: unique(z.array(ModifierComponent))
+    position: PositionId.meta({
+      description: "The hardware position pressed.",
+      doc: "The physical key pressed, a PositionId of `positions`.",
+      examples: ["KeyA", "Backspace"],
+      spec: ["SPEC.md §15"],
+    }),
+    modifiers: unique(
+      z.array(
+        ModifierComponent.meta({
+          description: "A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one.",
+          examples: ["shiftR", "altR", "ctrl"],
+        }),
+      ),
+    )
       .meta({
         description:
           "Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components.",
+        doc: "The modifiers held during the press. Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl` and `alt` mean the left key. `shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`. Each component once.",
+        examples: [["shift"], ["ctrlR", "altR"], ["shiftR"]],
+        invalidExamples: [{ json: ["shift", "shift"], error: "each modifier is listed once" }],
+        spec: ["SPEC.md §15"],
       })
       .optional(),
-    locks: unique(z.array(ModifierComponent))
-      .meta({ description: "Locks on: caps, custom lock components." })
+    locks: unique(
+      z.array(
+        ModifierComponent.meta({ description: "A lock that is on: caps or a custom lock component.", examples: ["caps", "kana"] }),
+      ),
+    )
+      .meta({
+        description: "Locks on during the press: caps, custom lock components.",
+        doc: "The locks that are on during the press: `caps` and custom `lock` components. Each once.",
+        examples: [["caps"]],
+        invalidExamples: [{ json: "caps", error: "locks is an array" }],
+        spec: ["SPEC.md §15"],
+      })
       .optional(),
   })
-  .meta({ id: "PositionPress", description: "Press a hardware position." });
+  .meta({
+    id: "PositionPress",
+    description: "Press a hardware position with these modifiers held and these locks on (kbl extension).",
+    doc: "A kbl extension of CLDR's tests: press the physical key `position` with `modifiers` held and `locks` on, resolved as SPEC §14.1 says.",
+    examples: [{ position: "KeyA" }, { position: "KeyE", modifiers: ["ctrlR", "altR"] }, { position: "KeyA", locks: ["caps"] }],
+    invalidExamples: [{ json: { position: "KeyA", key: "a" }, error: "a keystroke names a key or a position, not both" }],
+    spec: ["SPEC.md §15"],
+  });
 
 const KeystrokeStep = z
   .strictObject({
-    keystroke: z
-      .xor([KeyPress, PositionPress])
-      .meta({ description: "A CLDR key press with optional gesture, or a hardware position press." }),
+    keystroke: z.xor([KeyPress, PositionPress]).meta({
+      description: "A CLDR key press with an optional gesture, or a hardware position press.",
+      doc: "Either a CLDR key press `{\"key\": KeyId, …}` with at most one gesture, or a hardware press `{\"position\": PositionId, …}`, never both.",
+      examples: [{ key: "a" }, { position: "KeyA", modifiers: ["shift"] }],
+      invalidExamples: [{ json: { key: "a", position: "KeyA" }, error: "a keystroke names a key or a position, not both" }],
+      spec: ["SPEC.md §15"],
+    }),
   })
-  .meta({ id: "KeystrokeStep", description: "A keystroke." });
+  .meta({
+    id: "KeystrokeStep",
+    description: "A keystroke step: press a Key or a hardware position.",
+    doc: "A test step that presses a key: a CLDR keystroke or a hardware position press.",
+    examples: [{ keystroke: { key: "a" } }, { keystroke: { position: "KeyQ" } }],
+    invalidExamples: [{ json: { keystroke: "a" }, error: "a keystroke is an object" }],
+    spec: ["SPEC.md §15"],
+  });
 
 const Test = z
   .strictObject({
-    name: z.string().meta({ description: "Name." }),
-    startContext: Text.meta({ description: "Text before the insertion point." }).optional(),
+    name: z.string().meta({
+      description: "The test's name.",
+      doc: "The name of the test.",
+      examples: ["acute on e"],
+      spec: ["SPEC.md §15"],
+    }),
+    startContext: Text.meta({
+      description: "The text before the insertion point when the test starts.",
+      doc: "The text before the insertion point when the test starts; `check` steps include it. Default: empty.",
+      examples: ["ab"],
+      spec: ["SPEC.md §15"],
+    }).optional(),
     steps: z
       .array(
         z
@@ -1187,63 +2330,186 @@ const Test = z
             KeystrokeStep,
             z
               .strictObject({
-                emit: Text.meta({ description: "The text." }),
+                emit: Text.meta({
+                  description: "The text input as if a key produced it.",
+                  doc: "Text that enters the dead-key machine and the transforms as if a key had produced it (CLDR `emit`).",
+                  examples: ["é"],
+                }),
               })
-              .meta({ description: "Input text directly." }),
+              .meta({ description: "Input this text as if a key produced it (CLDR emit).", examples: [{ emit: "é" }] }),
             z
               .strictObject({
-                backspace: z.literal(true).meta({ description: "Always true." }),
+                backspace: z.literal(true).meta({
+                  description: "Always true.",
+                  doc: "Always `true`: the step is the backspace action (SPEC §14.3), which runs `transforms.backspace` or deletes the last character.",
+                  examples: [true],
+                  invalidExamples: [{ json: false, error: "backspace is always true" }],
+                }),
               })
-              .meta({ description: "The backspace action." }),
+              .meta({ description: "The backspace action (SPEC §14.3).", examples: [{ backspace: true }] }),
             z
               .strictObject({
-                check: Text.meta({ description: "Expected text before the insertion point." }),
+                check: Text.meta({
+                  description: "The text that must be before the insertion point.",
+                  doc: "The text that must now be before the insertion point, including `startContext`.",
+                  examples: ["é"],
+                }),
               })
-              .meta({ description: "Check the context." }),
+              .meta({
+                description: "Check that the text before the insertion point (with startContext) equals this.",
+                examples: [{ check: "é" }],
+              }),
           ])
-          .meta({ id: "TestStep", description: "One test step (SPEC §15)." }),
+          .meta({
+            id: "TestStep",
+            description: "One test step (SPEC §15): a keystroke, emit, backspace or check.",
+            doc: "One step of a test: `{\"keystroke\": …}` presses a key, `{\"emit\": text}` inputs text as if a key produced it, `{\"backspace\": true}` is the backspace action, `{\"check\": text}` checks that the text before the insertion point (including `startContext`) equals `text`.",
+            examples: [{ keystroke: { key: "a" } }, { emit: "a" }, { backspace: true }, { check: "á" }],
+            invalidExamples: [
+              { json: { backspace: false }, error: "backspace is always true" },
+              { json: { emit: "a", check: "a" }, error: "a step does one thing" },
+            ],
+            spec: ["SPEC.md §15"],
+          }),
       )
-      .meta({ description: "Steps in order." }),
+      .meta({
+        description: "The steps, in order, with cumulative effect.",
+        doc: "The steps of the test, run in order with cumulative effect; each test starts fresh.",
+        examples: [[{ keystroke: { key: "acute" } }, { keystroke: { key: "e" } }, { check: "é" }]],
+        spec: ["SPEC.md §15"],
+      }),
     cldrSpecial: cldrSpecial("this test").optional(),
   })
-  .meta({ id: "Test", description: "A test." });
+  .meta({
+    id: "Test",
+    description: "A test (CLDR test): a name, a start context and steps.",
+    doc: "One test: from `startContext`, run `steps` in order. Tests are independent of each other.",
+    examples: [{ name: "acute on e", steps: [{ keystroke: { position: "Quote" } }, { keystroke: { position: "KeyE" } }, { check: "é" }] }],
+    invalidExamples: [{ json: { name: "empty" }, error: "a test needs steps" }],
+    spec: ["SPEC.md §15"],
+  });
 
 const TestSuite = z
   .strictObject({
-    name: z.string().meta({ description: "Name." }),
-    tests: z.array(Test).min(1).meta({ description: "Tests." }),
+    name: z.string().meta({
+      description: "The suite's name.",
+      doc: "The name of the suite.",
+      examples: ["dead keys"],
+      spec: ["SPEC.md §15"],
+    }),
+    tests: z.array(Test).min(1).meta({
+      description: "The suite's tests; at least one.",
+      doc: "The tests of the suite, each independent.",
+      examples: [[{ name: "a", steps: [{ keystroke: { key: "a" } }, { check: "a" }] }]],
+      invalidExamples: [{ json: [], error: "a suite has at least one test" }],
+      spec: ["SPEC.md §15"],
+    }),
     cldrSpecial: cldrSpecial("this suite").optional(),
   })
-  .meta({ id: "TestSuite", description: "A suite." });
+  .meta({
+    id: "TestSuite",
+    description: "A test suite (CLDR tests): a name and its tests.",
+    doc: "A named group of tests (CLDR `tests`).",
+    examples: [{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { key: "a" } }, { check: "a" }] }] }],
+    invalidExamples: [{ json: { name: "letters", tests: [] }, error: "a suite has at least one test" }],
+    spec: ["SPEC.md §15"],
+  });
 
 const Tests = z
   .strictObject({
     info: z
       .strictObject({
-        name: z.string().meta({ description: "Name." }),
-        author: Text.meta({ description: "Author." }).optional(),
-        keyboard: z.string().meta({ description: "File name of the tested keyboard." }).optional(),
+        name: z.string().meta({
+          description: "The test file's name.",
+          doc: "The name of the test file (CLDR `info/@name`). Required.",
+          examples: ["French AZERTY tests"],
+          spec: ["SPEC.md §15"],
+        }),
+        author: Text.meta({
+          description: "The test file's author.",
+          doc: "Who wrote the tests (CLDR `info/@author`).",
+          examples: ["Ana Silva"],
+          spec: ["SPEC.md §15"],
+        }).optional(),
+        keyboard: z
+          .string()
+          .meta({
+            description: "The file name of the tested keyboard (CLDR info/@keyboard).",
+            doc: "The file name of the keyboard the tests were written for (CLDR `info/@keyboard`); informative, since the tests are held in the file they test.",
+            examples: ["fr-t-k0-azerty.xml"],
+            spec: ["SPEC.md §15"],
+          })
+          .optional(),
       })
-      .meta({ description: "Test file information." }),
+      .meta({
+        description: "Test file information (CLDR info): name, author and tested keyboard.",
+        doc: "Information about the test file (CLDR `info`): `name` (required), `author`, `keyboard`.",
+        examples: [{ name: "French AZERTY tests", author: "Ana Silva" }],
+        invalidExamples: [{ json: { author: "Ana Silva" }, error: "info needs a name" }],
+        spec: ["SPEC.md §15"],
+      }),
     repertoires: z
       .array(
         z
           .strictObject({
-            name: z.string().meta({ description: "Name." }),
-            chars: z.string().meta({ description: "UnicodeSet in CLDR test syntax." }),
+            name: z.string().meta({
+              description: "The repertoire test's name.",
+              doc: "The name of the repertoire test.",
+              examples: ["French letters"],
+              spec: ["SPEC.md §15"],
+            }),
+            chars: z.string().meta({
+              description: "A UnicodeSet in CLDR test syntax, verbatim (\\uXXXX escapes, not \\u{…}).",
+              doc: "The characters that must be typeable, a UnicodeSet in CLDR's test syntax, kept verbatim. Note that it uses `\\uXXXX` escapes, not the `\\u{…}` of Patterns.",
+              examples: ["[a-z àâæçéèêëîïôœùûüÿ]", "[\\u00E9\\u00E8]"],
+              spec: ["SPEC.md §15"],
+            }),
             type: z
               .enum(["default", "simple", "gesture", "flick", "longPress", "multiTap", "hardware"])
-              .meta({ description: "How the characters must be typeable." })
+              .meta({
+                description: "How the characters must be typeable: default, simple, gesture, flick, longPress, multiTap or hardware.",
+                doc: "By which means every character of `chars` must be typeable (CLDR): `default`, `simple`, `gesture`, `flick`, `longPress`, `multiTap` or `hardware`.",
+                examples: ["default", "longPress"],
+                invalidExamples: [{ json: "touch", error: "the types are default, simple, gesture, flick, longPress, multiTap and hardware" }],
+                spec: ["SPEC.md §15"],
+              })
               .optional(),
           })
-          .meta({ id: "Repertoire", description: "A repertoire test." }),
+          .meta({
+            id: "Repertoire",
+            description: "A repertoire test (CLDR repertoire): a set of characters that must be typeable.",
+            doc: "A repertoire test: every character of `chars` can be typed by the means `type` names.",
+            examples: [{ name: "French letters", chars: "[a-z àâæçéèêëîïôœùûüÿ]" }],
+            invalidExamples: [{ json: { name: "letters" }, error: "a repertoire needs chars" }],
+            spec: ["SPEC.md §15"],
+          }),
       )
-      .meta({ description: "Repertoire tests." })
+      .meta({
+        description: "The repertoire tests.",
+        doc: "The file's repertoire tests.",
+        examples: [[{ name: "French letters", chars: "[a-z àâæçéèêëîïôœùûüÿ]", type: "default" }]],
+        spec: ["SPEC.md §15"],
+      })
       .optional(),
-    suites: z.array(TestSuite).meta({ description: "Test suites." }).optional(),
+    suites: z
+      .array(TestSuite)
+      .meta({
+        description: "The test suites.",
+        doc: "The file's test suites.",
+        examples: [[{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { key: "a" } }, { check: "a" }] }] }]],
+        spec: ["SPEC.md §15"],
+      })
+      .optional(),
     cldrSpecial: cldrSpecial("this test file").optional(),
   })
-  .meta({ id: "TestFile", description: "A test file (SPEC §15)." });
+  .meta({
+    id: "TestFile",
+    description: "A test file (SPEC §15): a CLDR keyboard test file held in the layout, plus hardware keystrokes.",
+    doc: "A CLDR keyboard test file, held in the file it tests and extended with hardware keystrokes: `info`, `repertoires` and `suites`. How a key-id keystroke, `startContext`, `emit` and `check` apply on a hardware target: `coverage/cldr-keyboard3.md` §3.7. Outputs without tests report `general.testsDropped`.",
+    examples: [{ info: { name: "smoke" }, suites: [{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { position: "KeyA" } }, { check: "a" }] }] }] }],
+    invalidExamples: [{ json: { suites: [] }, error: "a test file needs info" }],
+    spec: ["SPEC.md §15"],
+  });
 
 const TargetsWindowsModifiers = z
   .strictObject({
@@ -2185,12 +3451,23 @@ const Targets = z
 /** The 0.4 schema. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
 export const KblFile04 = z
   .strictObject({
-    $schema: z.string().meta({ description: "Schema URL; informative." }).optional(),
+    $schema: z
+      .string()
+      .meta({
+        description: "The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names.",
+        doc: "The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+        examples: [schemaId("0.4")],
+        spec: ["SPEC.md §1.1", "SPEC.md §3"],
+      })
+      .optional(),
     kbl: z.literal("0.4").meta({
-      description: "Format version.",
-      doc: 'The format version of the file, `"0.4"`. A reader rejects a file whose version it does not implement. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.',
+      description: "The format version, \"0.4\".",
+      doc: 'The format version of the file, `"0.4"`. Required. A reader rejects a file whose version it does not implement; it never guesses. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.',
       examples: ["0.4"],
-      invalidExamples: [{ json: "0.3", error: "0.4 reads only 0.4 files" }],
+      invalidExamples: [
+        { json: "0.3", error: "0.4 reads only 0.4 files" },
+        { json: 0.4, error: "kbl is a string" },
+      ],
       spec: ["SPEC.md §1.1"],
     }),
     metadata: Metadata,
@@ -2200,7 +3477,16 @@ export const KblFile04 = z
     customModifiers: CustomModifiers.optional(),
     keys: Keys.optional(),
     hardware: Hardware.optional(),
-    touch: z.array(Touch).meta({ description: "Touch layouts (SPEC §9.4)." }).optional(),
+    touch: z
+      .array(Touch)
+      .meta({
+        description: "Touch layouts (SPEC §9.4), one layer set per device width and orientation.",
+        doc: "The touch layouts, an array of TouchLayerSet (CLDR `layers formId=\"touch\"`). At most one set per combination of `minDeviceWidth` (or none) and `orientation` (or none); the set for the current screen is chosen as SPEC §14.4 step 1 says. Each set has a layer `base`. A file needs `hardware` or `touch` to describe a usable layout.",
+        examples: [[{ layers: [{ id: "base", rows: [["q", "w", "e"], ["space"]] }] }]],
+        invalidExamples: [{ json: { layers: [] }, error: "touch is an array of layer sets" }],
+        spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
+      })
+      .optional(),
     deadKeys: DeadKeys.optional(),
     flicks: Flicks.optional(),
     displays: Displays.optional(),
@@ -2208,29 +3494,90 @@ export const KblFile04 = z
       .array(
         z
           .strictObject({
-            id: VariableId.meta({ description: "Unique id." }),
-            type: z.enum(["string", "set", "uset"]).meta({ description: "string, set or uset." }),
-            value: Pattern.meta({ description: "Value in CLDR syntax." }),
+            id: VariableId.meta({
+              description: "The variable's id, unique across all types (CLDR variable/@id).",
+              doc: "The variable's id: 1–32 ASCII letters, digits or underscores, unique across all types (`general.duplicateVariableId`, fatal). Patterns use it as `${id}` (string) or `$[id]` (set, uset); MarkedText as `{\"variable\": id}`.",
+              examples: ["vowels", "virama"],
+              spec: ["SPEC.md §13.1"],
+            }),
+            type: z.enum(["string", "set", "uset"]).meta({
+              description: "string, set (whitespace-separated strings) or uset (a UnicodeSet).",
+              doc: "`string`: a string usable in patterns, key outputs and displays; `set`: a whitespace-separated list of strings; `uset`: a UnicodeSet (CLDR's subset: no properties, no multi-character strings).",
+              examples: ["string", "set", "uset"],
+              invalidExamples: [{ json: "unicodeSet", error: "the types are string, set and uset" }],
+              spec: ["SPEC.md §13.1"],
+            }),
+            value: Pattern.meta({
+              description: "The value in CLDR syntax; may refer only to variables earlier in the array.",
+              doc: "The value in CLDR syntax (a Pattern). It may refer only to variables earlier in the array.",
+              examples: ["\\u{94D}", "a e i o u", "[aeiou]"],
+              spec: ["SPEC.md §13.1", "SPEC.md §2.4"],
+            }),
           })
-          .meta({ id: "Variable", description: "A CLDR variable (SPEC §13.1)." }),
+          .meta({
+            id: "Variable",
+            description: "A CLDR variable (SPEC §13.1): an id, a type and a value.",
+            doc: "One CLDR variable: a `string`, a `set` of strings or a `uset` (UnicodeSet), by id.",
+            examples: [{ id: "virama", type: "string", value: "\\u{94D}" }, { id: "vowels", type: "uset", value: "[aeiou]" }],
+            invalidExamples: [{ json: { id: "vowels", value: "[aeiou]" }, error: "a variable needs a type" }],
+            spec: ["SPEC.md §13.1"],
+          }),
       )
-      .meta({ description: "CLDR variables in order (SPEC §13.1)." })
+      .meta({
+        description: "CLDR variables in order (SPEC §13.1); a value refers only to earlier ones.",
+        doc: "CLDR's variables, in order: a value may refer only to variables earlier in the array. Transforms, reorders, key outputs and displays use them.",
+        examples: [[{ id: "consonants", type: "uset", value: "[क-ह]" }, { id: "virama", type: "string", value: "\\u{94D}" }]],
+        invalidExamples: [{ json: { virama: "\\u{94D}" }, error: "variables is an array of {id, type, value}" }],
+        spec: ["SPEC.md §13.1"],
+      })
       .optional(),
     transforms: Transforms.optional(),
-    tests: z.array(Tests).meta({ description: "Test files (SPEC §15)." }).optional(),
+    tests: z
+      .array(Tests)
+      .meta({
+        description: "Test files (SPEC §15), CLDR keyboard tests held in the layout.",
+        doc: "CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).",
+        examples: [[{ info: { name: "smoke" }, suites: [{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { position: "KeyA" } }, { check: "a" }] }] }] }]],
+        invalidExamples: [{ json: { info: { name: "smoke" } }, error: "tests is an array of test files" }],
+        spec: ["SPEC.md §15"],
+      })
+      .optional(),
     targets: Targets.optional(),
-    onLoss: OnLoss.meta({ description: "Loss policy for every target (SPEC §17.2)." }).optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.",
+      doc: "The file's loss policy for every build and conversion. A target's own `targets.<target>.onLoss` is consulted first, kind by kind (SPEC §17.2). Kinds marked fatal stay errors.",
+      examples: [{ default: "warning" }, { kinds: { "general.metadataDropped": "accept", "windowsDefault.*": "error" } }],
+      spec: ["SPEC.md §17.2"],
+    }).optional(),
     extensions: z
       .record(
         z
           .string()
           .regex(/^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$/u)
-          .meta({ description: "An absolute URI or reverse-DNS name." }),
+          .meta({
+            description: "An absolute URI or a reverse-DNS name owned by the writer.",
+            examples: ["org.example.mytool", "https://example.org/kbl-ext"],
+            invalidExamples: [
+              { json: "mytool", error: "an extension name is an absolute URI or a reverse-DNS name with a dot" },
+              { json: "Org.Example", error: "a reverse-DNS name is lower case" },
+            ],
+          }),
         z.unknown(),
       )
-      .meta({ description: "Data of other tools, by URI or reverse-DNS name (SPEC §18)." })
+      .meta({
+        description: "Data of other tools, by URI or reverse-DNS name (SPEC §18).",
+        doc: "Data of other tools, the one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.",
+        examples: [{ "org.example.mytool": { colour: "blue", rev: 3 } }],
+        invalidExamples: [{ json: { mytool: {} }, error: "an extension name is an absolute URI or a reverse-DNS name" }],
+        spec: ["SPEC.md §18"],
+      })
       .optional(),
-    cldrSpecial: cldrSpecial("keyboard3 (and keys, flicks, variables with a kbl:parent comment)").optional(),
+    cldrSpecial: cldrSpecial("keyboard3 (and keys, flicks, variables with a kbl:parent comment)")
+      .meta({
+        doc: "The CLDR `<special>` elements of the root element `keyboard3`, each as its complete XML text, in document order. The `special` children of `keys`, `flicks`, `forms` and `variables`, which have no object of their own here, are kept here too, each string beginning with the XML comment `<!--kbl:parent=keys-->` (or `flicks`, `forms`, `variables`). The CLDR writer puts every one back in place; other outputs report `general.extensionDropped`.",
+        examples: [['<!--kbl:parent=keys--><special xmlns:ex="https://example.org/ns"><ex:note>kept verbatim</ex:note></special>']],
+      })
+      .optional(),
   })
   .meta({
     $id: schemaId("0.4"),
