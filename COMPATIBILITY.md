@@ -71,8 +71,8 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
   every valid file valid with the same meaning (a relaxed tool requirement, documentation, data), and keeps `kbl` `"0.4"`.
   0.4.1 is of the second kind (D284, D285): `schema/0.4/kbl.schema.json` is byte for byte unchanged; an installer can
   be built without `registration.langId`; a tool that still requires `langId` for installers builds every file it
-  built before. One output changes: a DLL built with `windows.langIdMissing` accepted now gets strings 1000 and 1100
-  under the key `0000` (before: none). The lists of known values (`schema/0.4/kbl.known-values.json`) are data beside
+  built before. One output changes: a DLL built with `windows.langIdMissing` accepted now gets strings 1000, 1100 and
+  1200 under the language `0000` (before: no 1000 and 1100, and 1200 under `0409` in yakbd). The lists of known values (`schema/0.4/kbl.known-values.json`) are data beside
   the schema, not part of it. The format's version changes
   only when the format changes; the tool and the editor have version numbers of their own.
 

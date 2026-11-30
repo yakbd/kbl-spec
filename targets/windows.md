@@ -62,6 +62,7 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
     LANGID table, Q2): `windows.stringLanguageUnmapped` if present.
   - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
+    Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
 - **`versionInfo`**: `fileVersion` = `productVersion` = the first three dot-separated numbers of `metadata.version`
   followed by `.0` (missing numbers are 0; a part above 65535 or not a number reports
   `windows.versionUnrepresentable` and is 0); `companyName` = `metadata.organization`, `legalCopyright` =

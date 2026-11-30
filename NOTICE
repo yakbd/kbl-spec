@@ -144,8 +144,9 @@ Third-party material
    website that hosts this documentation, you can make copies of it in order to develop
    implementations of the technologies that are described in this documentation and can distribute
    portions of it in your implementations that use these technologies or in your documentation as
-   necessary to properly document the implementation." Only the values and tags are used, in a file
-   of our own; no text of the document is copied.
+   necessary to properly document the implementation." The file holds the values and tags of that table,
+   with the short remarks of its cells (such as "reserved") kept as notes; the list made from it is
+   our own, and no other text of the document is copied.
 
 10. Language subtag names (data/known-values/sources/iana-subtags.tsv)
 

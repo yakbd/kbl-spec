@@ -106,7 +106,7 @@ Notes for the tool (answers to the tool's development notes of 2026-11-22):
 
 What a tool can implement now: reading/writing `.kbl.json` per the schema; the reference checks of SPEC §19 (a
 subset is in `tools/check`); `.klc` ↔ `.kbl.json` per `coverage/windows.md` §7; CLDR ↔ `.kbl.json` per
-`coverage/cldr-keyboard3.md`; the Windows build per `targets/windows.md` (files must give `registration.langId`); `pin`.
+`coverage/cldr-keyboard3.md`; the Windows build per `targets/windows.md` (a DLL build needs `registration.langId`, an installer does not, D284); `pin`.
 Round 2: the installer per `targets/windows-install.md` (stable; VM-5 settled); DLL import per
 `coverage/windows.md` §11 (stable; VM-7 settled, D64); ARM64X writer per `targets/windows.md` §2.1, which
 is in the default build set since VM-6 passed (D44, D66); D65 settled by VM-8 (D67). Q11 (container) and Q12 (signing) closed by the owner (D76).
@@ -142,7 +142,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   Lock its output, as its note already said (D283); the docs link check ignores code spans as it ignores fenced code.
 - 2026-11-30 (`main`, tag `v0.4.0`): 0.4 released; the hash of `schema/0.4/kbl.schema.json` is pinned in `frozen`
   (`tools/check/main.ts`), so the file can no longer change within 0.4.
-- 2026-11-30 (branch `spec-0.4.1`, for `v0.4.1`; schema file unchanged): `registration.langId` is optional for an
+- 2026-11-30 (branch `spec-0.4.1`, commits `d7b0007` and `2057a3f`, for `v0.4.1`; schema file unchanged): `registration.langId` is optional for an
   installer, `validate` and `pin`, which choose or leave the LANGID for install time; strings without a LANGID use the
   key `0000`; a `klid` without `langId` is `windows.registrationInvalid` (D284, `targets/windows-install.md` §6.1). Lists
   of known values with the documentation key `knownValues`, `schema/0.4/kbl.known-values.json` and

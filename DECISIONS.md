@@ -1497,7 +1497,8 @@ installer: without it, the installer uses the user's current keyboard language.*
 a bare DLL still fails with `windows.langIdMissing` (`targets/windows.md` §9). Rules:
 - **Strings**: without a LANGID, `strings.layoutName` and `languageName` get the key `0000` (LANG_NEUTRAL), for an
   installer, `validate`, `pin`, and a DLL built with `windows.langIdMissing` accepted (that DLL had no strings 1000 and
-  1100 before; this is the one output that changes for a file that built before). The key `0000` stands until the
+  1100 before, and yakbd wrote string 1200 under `0409`; string 1200 now goes under `0000` too. This is the one output
+  that changes for a file that built before). The key `0000` stands until the
   Windows test VM-L1 shows that Windows finds a `0000`-only table in Settings, the input switcher and the lock screen;
   if it does not, the key becomes `0409` (same text with `0409`), with no installer change.
 - **Report**: the existing `windowsDefault.registration` entry lists `langId` with `detail.langId` `"atInstall"`. No new
