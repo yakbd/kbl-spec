@@ -229,12 +229,16 @@ The text of the .klc VERSION line, kept from a read file so that a round trip wr
 - **Required:** no
 - **Specification:** [SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc), [coverage/windows §7 .klc file (klc §1–§7)](../coverage/windows.md#7-klc-file-klc-17)
 
-The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`.
+The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`. The `.klc` writer writes it as the `VERSION` line unchanged; without it the line is `VERSION 1.0` (D282).
 
-**Example**
+**Examples**
 
 ```json
 "1.0"
+```
+
+```json
+"1.2"
 ```
 
 **Invalid example**

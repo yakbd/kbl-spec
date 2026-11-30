@@ -467,7 +467,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `android.outputOutsideBmp` | warning | an output that is one character outside the BMP (two UTF-16 units); a key character map holds one UTF-16 unit; left out |
 | `android.outputUnencodable` | warning | an output a key character map cannot hold: U+0000 or a lone surrogate; left out |
 | `android.combiningIsDeadKey` | warning | an output that is one of Android's combining accents (`targets/android.md` §4): Android makes the key a dead key, where the file types the character |
-| `android.deadKeyNoAccent` | warning | a dead key for which no Android accent composes any entry, or whose pinned `accent` is not one; its keys type its `spacing` when that is one UTF-16 unit, else nothing |
+| `android.deadKeyNoAccent` | warning | a dead key without a pinned `accent` for which no Android accent composes any entry; its keys type its `spacing` when that is one UTF-16 unit, else nothing |
 | `android.deadKeyEntryDiffers` | warning | entries of a dead key that Android's composition with its accent (Unicode NFC plus the platform's own pairs) gives differently; the entries in `detail` |
 | `android.modifierUnmapped` | warning | a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and Alt only, so those modifier sets are not compiled |
 | `android.numLockKeyReduced` | warning | a `numLock` position is built with Num Lock only: with Num Lock on its base binding (Shift too), without it navigation; its other layers are left out |
@@ -536,8 +536,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `keyman.noHardwareLayers` | error | the file has no hardware layers: the Keyman package of this version types a physical keyboard |
-| `keyman.desktopOnly` | accept | every build: the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
+| `keyman.noHardwareLayers` | error | route `ldml`: the file has no hardware layers, and the CLDR keyboard source types a physical keyboard (`targets/keyman.md` §9: route `kmn` does not report it) |
+| `keyman.desktopOnly` | accept | every build of route `ldml` (not route `kmn`, `targets/keyman.md` §9): the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
 | `keyman.touchNotCompiled` | warning | the file has touch layer sets or flicks; they are not part of the package |
 | `keyman.positionUnreachable` | warning | a position with bindings that is not in the form of the build (`targets/keyman.md` §2: the number pad, the function keys, Backspace, Enter, …); its bindings are left out and Keyman leaves the key to the system; one entry per position |
 | `keyman.controlKeyLeftOut` | accept | bindings that type one control character (U+0000–U+001F, U+007F), on any position, are left out and the key is left to the system, which does Backspace, Tab, Enter and Escape on its own keys and keeps Control shortcuts; one entry per build listing the positions |
@@ -744,7 +744,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `keymanDefault.form` | accept | the default rule `form` decided: `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` |
 | `keymanDefault.keyboardId` | accept | the default rule `keyboardId` decided: `yakbd_` + slug of `metadata.id`: lower case, each run of characters other than `a`–`z` and `0`–`9` becomes one `_`, no `_` at the start or end |
 | `keymanDefault.kmcVersion` | accept | the default rule `kmcVersion` decided: `18.0.255` |
-| `keymanDefault.languages` | accept | the default rule `languages` decided: the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats |
+| `keymanDefault.languages` | accept | the default rule `languages` decided: the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats (a pinned list, too, names each tag once) |
 | `keymanDefault.name` | accept | the default rule `name` decided: `metadata.name` |
 | `keymanDefault.packageId` | accept | the default rule `packageId` decided: the keyboard id |
 | `keymanDefault.route` | accept | the default rule `route` decided: `kmn` when the file has touch layer sets, else `ldml` |

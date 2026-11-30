@@ -824,17 +824,17 @@ Rejected: a component name is not empty.
 
 ### `targets.xkb.modifiers.levelFive`
 
-The component that is the level-5 shift (ISO_Level5_Shift): altR or a custom held component; no default, so no level 5.
+The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5.
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9]{0,31}$`
 - **Required:** no
-- **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §1 Rule index](../targets/xkb.md#1-rule-index), [targets/xkb §3 Modifiers, levels and key types](../targets/xkb.md#3-modifiers-levels-and-key-types)
+- **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §1 Rule index](../targets/xkb.md#1-rule-index), [targets/xkb §3 Modifiers, levels and key types](../targets/xkb.md#3-modifiers-levels-and-key-types), [SPEC §19 Validation rules beyond the schema](../SPEC.md#19-validation-rules-beyond-the-schema)
 
 The component (SPEC §7) whose keys type `ISO_Level5_Shift`, which works like the level-3 shift.
 
 - No default rule: without it the build has no LevelFive and at most 8 states.
-- `altR` or a custom `held` component of `customModifiers`.
+- `altR`: `<RALT>` is the shift; `alt`: `<LALT>` and `<RALT>` both are; a custom `held` component: each of its positions is. It must be one of these (SPEC §19 item 1).
 - With it, and a compiled layer that uses it, the build has 16 states, and yakbd types have 16 digits.
 
 **Examples**
@@ -845,6 +845,10 @@ The component (SPEC §7) whose keys type `ISO_Level5_Shift`, which works like th
 
 ```json
 "altR"
+```
+
+```json
+"alt"
 ```
 
 **Invalid examples**
@@ -865,7 +869,7 @@ Rejected: a component name starts with a letter.
 
 The dead_* keysym per dead key, by dead-key id (rule deadKeysym).
 
-- **Type:** map from string to object with `keysym`
+- **Type:** map from [`Id`](types.md#id-type) to object with `keysym`
 - **Required:** no
 - **Each value:** [`*`](#targetsxkbdeadkeys-each-value)
 - **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §4 Dead keys](../targets/xkb.md#4-dead-keys), [SPEC §19 Validation rules beyond the schema](../SPEC.md#19-validation-rules-beyond-the-schema)
@@ -892,6 +896,12 @@ Rejected: a dead-key entry has only keysym.
 
 ```json
 { "acute": { "state": "acute" } }
+```
+
+Rejected: each key is a DeadKeyId, without spaces.
+
+```json
+{ "dead acute": { "keysym": "dead_acute" } }
 ```
 
 ### `targets.xkb.deadKeys.*` (each value)

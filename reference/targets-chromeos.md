@@ -329,17 +329,17 @@ Rejected: an engine id has at most 64 characters.
 
 ### `targets.chromeos.version`
 
-The manifest version: one to four dot-separated integers 0-65535 without leading zeros; Chrome also refuses all zeros (rule version).
+The manifest version: one to four dot-separated integers 0–65535 without leading zeros, not all of them 0 (rule version).
 
 - **Type:** string
-- **Rules:** matches `^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){0,3}$`
+- **Rules:** matches `^(([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])(\.(0|[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])){0,3}|0\.([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])(\.(0|[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])){0,2}|0\.0\.([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])(\.(0|[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5]))?|0\.0\.0\.([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5]))$`
 - **Required:** no
 - **Specification:** [SPEC §16.9 targets.chromeos](../SPEC.md#169-targetschromeos), [targets/chromeos §1 Rule index](../targets/chromeos.md#1-rule-index), [coverage/chromeos §2 Manifest](../coverage/chromeos.md#2-manifest)
 
 The manifest's `version`. An update of an installed build needs a higher version than the installed one. `metadata.version` is not written as `version_name`.
 
 - **Default** (rule `version`, `chromeosDefault.version`): the leading `a`, `a.b`, `a.b.c` or `a.b.c.d` digits of `metadata.version` when each part is 0–65535, has no leading zero and not every part is 0; otherwise `1.0`.
-- One to four dot-separated integers without leading zeros. The schema checks that form (at most five digits per part); Chrome's limits of 65535 per part and not all parts zero are stated in SPEC §16.9 and `targets/chromeos.md` §1, not enforced by the schema.
+- One to four dot-separated integers 0–65535 without leading zeros, not all of them 0 (the manifest versions Chrome accepts).
 
 **Examples**
 
@@ -373,6 +373,18 @@ Rejected: a ChromeOS version holds only digits and dots.
 
 ```json
 "1.0-beta"
+```
+
+Rejected: a ChromeOS version part is at most 65535.
+
+```json
+"1.65536"
+```
+
+Rejected: a ChromeOS version is not all zeros.
+
+```json
+"0.0"
 ```
 
 ### `targets.chromeos.language`

@@ -523,6 +523,7 @@ Android key codes and scan codes per position, pins over targets/android-default
 
 Per position (a PositionId), the Android key code and the Linux scan code; together they decide the `map key` lines of the key character map. A member that is absent comes from the position table `targets/android-default-keycode.tsv`.
 
+- Every key of the map must name a position of the file (SPEC §19 item 1, `general.unresolvedReference`).
 - `yakbd pin -target android` writes both codes of every position the build uses.
 - One map for both Android builds: the on-screen target's physical-key mode reads its key codes from here too (`targets.androidime`, rule `keyCode`).
 
@@ -674,6 +675,7 @@ The Android accent per dead key of `deadKeys` (DeadKeyId → { accent }) (rule d
 
 Per dead key of the file (a DeadKeyId of `deadKeys`), the Android combining accent it is built as. A dead key without an entry here gets one by rule `deadKeyAccent`.
 
+- Every key of the map must be a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`).
 - `yakbd pin -target android` writes the accent of every dead key a key reaches.
 - Composition beyond the file's entries, and `noMatch`, follow Android (always the accent followed by the character) and are not reported.
 
@@ -712,15 +714,14 @@ The Android accent pinned for one dead key; when absent, rule deadKeyAccent choo
 
 The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent).
 
-- **Type:** string
-- **Rules:** matches `^[\u0300-\u0335\u0340-\u0343]$`
+- **Type:** string, one of `"\u0300"`, `"\u0301"`, `"\u0302"`, `"\u0303"`, `"\u0304"`, `"\u0306"`, `"\u0307"`, `"\u0308"`, `"\u0309"`, `"\u030a"`, `"\u030b"`, `"\u030c"`, `"\u030d"`, `"\u030e"`, `"\u0312"`, `"\u0313"`, `"\u0314"`, `"\u0315"`, `"\u031b"`, `"\u0323"`, `"\u0327"`, `"\u0328"`, `"\u0329"`, `"\u0331"`, `"\u0335"`, `"\u0340"`, `"\u0341"`, `"\u0343"`
 - **Required:** no
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index), [targets/android §4 Dead keys](../targets/android.md#4-dead-keys)
 
 A `.kcm` has no dead-key table: a key that types one of Android's combining accents is a dead key, shows the accent's spacing form and composes the next character with it (Unicode NFC, plus Android's own stroke pairs with U+0335). This member names that combining character; the dead key's keys type it.
 
 - **Default** (rule `deadKeyAccent`, `androidDefault.deadKeyAccent`): the combining character whose spacing accent is the dead key's `spacing` (`` ` ``, `^`, `~`, `'` and `"` count as U+0300, U+0302, U+0303, U+0301, U+0308); else the accent that composes the most of its entries, the lowest code point on a tie.
-- The schema accepts one character of U+0300–U+0335 or U+0340–U+0343; a character there that is not one of the accents of `targets/android.md` §4, or a dead key that no accent fits, is `android.deadKeyNoAccent`: its keys type `spacing` when that is one UTF-16 unit, else nothing.
+- One of the 28 combining accents of `targets/android.md` §4 (U+0300–U+0304, U+0306–U+030E, U+0312–U+0315, U+031B, U+0323, U+0327–U+0329, U+0331, U+0335, U+0340, U+0341, U+0343). A dead key without a pin that no accent fits is `android.deadKeyNoAccent`: its keys type `spacing` when that is one UTF-16 unit, else nothing.
 - Entries that Android composes differently from the file are `android.deadKeyEntryDiffers`.
 
 **Examples**
@@ -755,6 +756,12 @@ Rejected: the accent is exactly one character.
 
 ```json
 "\u0301\u0308"
+```
+
+Rejected: U+0305 is not one of the Android accents of targets/android.md §4.
+
+```json
+"\u0305"
 ```
 
 ### `targets.android.onLoss`

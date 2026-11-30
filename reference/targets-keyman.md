@@ -437,10 +437,10 @@ Rejected: a copyright line has no control character.
 
 ### `targets.keyman.languages`
 
-The BCP 47 tags the package lists for the keyboard, in order, at least one (rule languages).
+The BCP 47 tags the package lists for the keyboard, in order, at least one, each once (rule languages).
 
 - **Type:** array of string
-- **Rules:** at least 1 item; each item matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`
+- **Rules:** at least 1 item; no item twice; each item matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`
 - **Required:** no
 - **Items:** string — A BCP 47 tag the package lists for the keyboard.
 - **Specification:** [SPEC §16.10 targets.keyman](../SPEC.md#1610-targetskeyman), [targets/keyman §1 Rule index](../targets/keyman.md#1-rule-index), [targets/keyman §5 Files and installation](../targets/keyman.md#5-files-and-installation)
@@ -448,7 +448,7 @@ The BCP 47 tags the package lists for the keyboard, in order, at least one (rule
 The `Languages` of the package's `Keyboard`, in order.
 
 - **Default** (rule `languages`, `keymanDefault.languages`): the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` cut the same way, without repeats.
-- At least one tag; each of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.
+- At least one tag, each once; each of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.
 
 **Examples**
 
@@ -478,6 +478,12 @@ Rejected: a language tag separates its subtags with -.
 
 ```json
 ["fo_FO"]
+```
+
+Rejected: each language is listed once.
+
+```json
+["fo", "fo"]
 ```
 
 ### `targets.keyman.kmcVersion`

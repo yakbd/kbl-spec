@@ -1178,7 +1178,7 @@ One VK_TO_BIT entry: a modifier key's VK, its bit and the component it stands fo
 Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).
 
 - **Type:** string
-- **Rules:** matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4)
 
@@ -1204,6 +1204,12 @@ Rejected: a VK name has only letters, digits and underscores.
 
 ```json
 "OEM-8"
+```
+
+Rejected: a VK name is written without the VK_ prefix: SHIFT.
+
+```json
+"VK_SHIFT"
 ```
 
 Rejected: a VK name has at most 32 characters.
@@ -1431,7 +1437,7 @@ Rejected: unknown member: the member is scanCodeFlags.
 The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).
 
 - **Type:** string
-- **Rules:** matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](../coverage/windows.md#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
 
@@ -1461,6 +1467,12 @@ Rejected: a VK name has only letters, digits and underscores.
 
 ```json
 "VK-A"
+```
+
+Rejected: a VK name is written without the VK_ prefix: OEM_1.
+
+```json
+"VK_OEM_1"
 ```
 
 Rejected: a VK name has at most 32 characters.
@@ -1756,7 +1768,7 @@ One row: a PositionId, or {vk} for a row of extraRows.
 The VK of an entry of extraRows, a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42)
 
@@ -1840,7 +1852,7 @@ Rejected: an extra row has cells.
 The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5), [coverage/windows §10 Importer conventions (.klc → .kbl.json)](../coverage/windows.md#10-importer-conventions-klc--kbljson)
 
@@ -1996,7 +2008,7 @@ Rejected: a cell is Text, CodeUnits, a dead key or null.
 
 Windows data per dead key (DeadKeyId → {character}): the dead character of each.
 
-- **Type:** map from string to object with `character`
+- **Type:** map from [`Id`](types.md#id-type) to object with `character`
 - **Required:** no
 - **Each value:** [`*`](#targetswindowsdeadkeys-each-value)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §8 Dead keys (dll §4.3, wb §6, §8)](../targets/windows.md#8-dead-keys-dll-43-wb-6-8), [coverage/windows §5 Dead keys (dll §4.3, wb §6, §8)](../coverage/windows.md#5-dead-keys-dll-43-wb-6-8)
@@ -2025,6 +2037,12 @@ Rejected: unknown member: the member is character.
 
 ```json
 { "grave": { "char": "`" } }
+```
+
+Rejected: each key is a DeadKeyId, without spaces.
+
+```json
+{ "dead grave": { "character": "`" } }
 ```
 
 ### `targets.windows.deadKeys.*` (each value)
@@ -3004,7 +3022,7 @@ Rejected: a VK_F entry has all of its members.
 The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
@@ -3390,7 +3408,7 @@ One pusMouseVKey entry: a VK and its flags.
 The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
@@ -3714,7 +3732,7 @@ Rejected as a name: a LANGID is four hex digits, not a BCP 47 tag.
 A Windows four-part version a.b.c.d (each 0–65535).
 
 - **Type:** string
-- **Rules:** matches `^\d{1,5}\.\d{1,5}\.\d{1,5}\.\d{1,5}$`
+- **Rules:** matches `^(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$`
 - **Used by:** [`targets.windows.versionInfo.fileVersion`](#targetswindowsversioninfofileversion), [`targets.windows.versionInfo.productVersion`](#targetswindowsversioninfoproductversion)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows)
 
@@ -3730,10 +3748,16 @@ A version as Windows version resources hold it: four dot-separated decimal numbe
 "2.3.1.0"
 ```
 
-**Invalid example**
+**Invalid examples**
 
 Rejected: a Windows version has four parts.
 
 ```json
 "1.0.0"
+```
+
+Rejected: each part of a Windows version is at most 65535.
+
+```json
+"1.0.65536.0"
 ```

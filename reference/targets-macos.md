@@ -1279,7 +1279,7 @@ Rejected: a component name holds only letters and digits.
 
 The .keylayout state name per dead key, by dead-key id (rule stateName).
 
-- **Type:** map from string to object with `state`
+- **Type:** map from [`Id`](types.md#id-type) to object with `state`
 - **Required:** no
 - **Each value:** [`*`](#targetsmacosdeadkeys-each-value)
 - **Specification:** [SPEC §16.4 targets.macos](../SPEC.md#164-targetsmacos), [targets/macos §1 Rule index](../targets/macos.md#1-rule-index), [targets/macos §4 Dead keys](../targets/macos.md#4-dead-keys), [SPEC §19 Validation rules beyond the schema](../SPEC.md#19-validation-rules-beyond-the-schema)
@@ -1307,6 +1307,12 @@ Rejected: a dead-key entry has only state.
 
 ```json
 { "acute": { "name": "acute" } }
+```
+
+Rejected: each key is a DeadKeyId, without spaces.
+
+```json
+{ "dead acute": { "state": "acute" } }
 ```
 
 ### `targets.macos.deadKeys.*` (each value)
