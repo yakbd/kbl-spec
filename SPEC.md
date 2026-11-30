@@ -597,8 +597,13 @@ Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "n
 A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on such a target: `coverage/cldr-keyboard3.md` §3.7.
 
 Informative: this section says what a test means, not which tool runs it. yakbd 0.4 and earlier carry tests without
-running them (a Windows, macOS or XKB build reports `general.testsDropped`); yakbd runs them from 0.5.0. A file that
-validates is not a tested file until a tool has run its tests.
+running them (a Windows, macOS or XKB build reports `general.testsDropped`). From yakbd 0.5.0, `yakbd validate` (with
+or without a target) runs a file's tests on the format's model (§14: resolution, the dead-key machine,
+`transforms.simple`), not on a target build; the build's own losses say what a target types differently. A check that
+does not hold is the error `kbl.testFailed` at that step; a test that needs something the tool does not model is
+`kbl.testNotRun` (info, never counted as passed), and `kbl.tests` (info) gives the counts. These are diagnostics of
+the tool (§17.1), not loss kinds: `onLoss` does not reach them, so a failing test cannot be accepted (D287). A file
+that validates is not a tested file until a tool has run its tests.
 
 ## 16. `targets`
 
@@ -903,6 +908,14 @@ can turn them into warnings or errors (`"windowsDefault.*": "error"`).
 file (or a format-specific locator such as a `.klc` line number for imports); `message` is the tool's own text;
 `detail` is free-form. A tool also prints a human summary (count per kind and severity). A build or conversion
 **fails** when any entry has severity `error`, and writes nothing.
+
+Besides losses and defaulted choices, a tool may report **diagnostics** of its own about its input: a schema error, a
+malformed source line, a failing test (§15). Their kinds are the tool's, not loss kinds: they are not in §17.3, the
+`onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the schema's `onLoss` (frozen with the
+0.4 schema) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
+include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
+scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
+`coverage/windows.md` §11 item 2).
 
 ### 17.2 `onLoss` policy
 

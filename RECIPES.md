@@ -86,13 +86,17 @@ YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 ## Check your work
 
 - `yakbd validate <file>` checks the **format only**: the schema, and the rules a schema cannot express
-  ([SPEC §19](SPEC.md#19-validation-rules-beyond-the-schema)). A file can pass it and still fail every build.
+  ([SPEC §19](SPEC.md#19-validation-rules-beyond-the-schema)); from 0.5.0 it also runs the file's `tests` (below).
+  A file can pass it and still fail every build.
 - `yakbd validate -target <target> <file>` checks that the file **builds** for that target, without writing
   anything: its errors are those `yakbd compile` or `yakbd installer` would stop on, and it lists every loss and
   every default it used. Run it once per target the person cares about.
 - Add **`tests`** to the file for what you changed ([`tests`](reference/tests.md)): keystrokes and the text they
-  must type. yakbd runs them from 0.5.0; yakbd 0.4 and earlier only carry them, so tell the person that the tests
-  have not run.
+  must type. From 0.5.0, `yakbd validate` runs them (with or without `-target`): a failing check is the error
+  `kbl.testFailed` naming the test and what the layout types instead, a test it cannot model is `kbl.testNotRun`
+  (info, not a pass), and `kbl.tests` gives the counts. They run on the format's model, not on a target build, so a
+  passing test says what the file means; the target's losses say what that target types differently. yakbd 0.4 and
+  earlier only carry tests, so with those tell the person that the tests have not run.
 - Report what you checked, every error and warning you left, and what you could not check. Do not call a file
   tested or "working on Windows" because it validates.
 

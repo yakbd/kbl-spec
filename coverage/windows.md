@@ -233,7 +233,12 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
    row is added for a scan code the DLL does not map, and no position gets a VK the DLL does not give it. A scan code
    whose entry is `FF` **with** flags gets a position with `vk: "_none_"` (VK name of `FF`) and those flags; one
    without flags gets none. Several positions with one VK are kept as they are (no `windows.vkDuplicate` under
-   `useTableA: false`, D59).
+   `useTableA: false`, D59). Of those, a position without a name (`sc<hex>`, no key-name entry) whose VK a named
+   position also has gets **no bindings** of its own; the named positions get the row's cells (D287; `kbdda.dll`
+   maps scan code `7C` to `TAB`, as Tab does). Windows types both through the shared VK, so the tables rebuild the
+   same, and the other targets, which have no key for an unnamed position, still build. If no position with that VK
+   has a name, all of them get the cells. The tool reports each such position as an informative diagnostic
+   (SPEC §17.1), not a loss.
 3. **Layers and modifiers**: one layer per column that some bit combination selects, id `s<lowest state>`, with one
    modifier set per bit combination that selects it, made as §10 item 2 (bit 1 `shift`, 2 `ctrl`, 4 `alt`;
    `KLLF_ALTGR` → `altR` and `ctrl alt` sets for 6 / 7, `altL` for Alt-only states, D41); extra bits become custom
@@ -281,7 +286,10 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
 12. **Strings and version**: `strings.layoutName` / `.languageName` (every resource language) and `.localeName`
     pinned; `versionInfo` pinned with the fields it has **except `companyName`**. `metadata.name` = string 1000 in
     the LANGID the importer was given, else in the lowest LANGID present, else `FileDescription`, else the file name;
-    `metadata.id` = string 1200 when it is a well-formed BCP 47 tag, else `und`; `CompanyName` goes to
+    `metadata.id` = string 1200 when it is a well-formed BCP 47 tag, else the tag of the LANGID the importer was
+    given or took from the registry (item 14), as the `windowsLangId` list of known values gives it (`0406` →
+    `da-DK`, D287), else `und`, which `dll.registrationMissing` then names (the id names the built files and the
+    language of the strings, so the person sets it); `CompanyName` goes to
     `metadata.attribution` (the originating entity of the design), never to `metadata.organization` or
     `versionInfo.companyName`, so a rebuilt file does not name the original vendor as its maker (dll §1.6: a false
     statement of origin; D58); `LegalCopyright` to `metadata.copyright` and `versionInfo.legalCopyright` (a statement
@@ -305,7 +313,12 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     fixed KLID is a demand that would collide with the installed layout). `layoutText` is taken only together with
     `langId`. A LANGID given to the importer wins and skips the lookup. Missing keys or denied access skip the lookup.
     The `dll.registrationMissing` entry says what was taken and from which KLID, lists the candidates, and lists only
-    what is still missing.
+    what is still missing. **[VM]** (`targets/windows-vm-tests.md` VM-I1, Windows 11 Pro 25H2 x64): `kbdda.dll` gave
+    `langId` `0406` and `layoutText` "Danish" from `00000406`; a renamed copy matched nothing; a given LANGID won.
+    The same-low-word condition matters: 10 `Layout File` values are named by more than one KLID, 7 of them under
+    different LANGIDs (`kbdus.dll` alone under six: `0404`, `0409`, `0804`, `0C04`, `1004`, `1404`, plus the KLID `00010402`;
+    also `kbdbr`, `kbdcr` (`041A`/`0424`), `kbdnso` (`0432`/`046C`), `kbdsf` (`046E`/`100C`), `kbdmaori`
+    (`0481`/`1409`)); for those the importer takes nothing.
 15. **Carried data**: `KbdNlsLayerDescriptor` → `targets.windows.nls` (carried, not compiled, §1); a table behind
     export 2 that cannot be read is dropped and the layout still imported (`dll.nlsUnreadable`). The dispatcher
     exports (3, 5, 6, dll §6.3) are code, not tables, so the importer cannot fill `targets.windows.dispatcher` from

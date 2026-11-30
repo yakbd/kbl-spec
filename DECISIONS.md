@@ -1500,7 +1500,8 @@ a bare DLL still fails with `windows.langIdMissing` (`targets/windows.md` §9). 
   1100 before, and yakbd wrote string 1200 under `0409`; string 1200 now goes under `0000` too. This is the one output
   that changes for a file that built before). The key `0000` stands until the
   Windows test VM-L1 shows that Windows finds a `0000`-only table in Settings, the input switcher and the lock screen;
-  if it does not, the key becomes `0409` (same text with `0409`), with no installer change.
+  if it does not, the key becomes `0409` (same text with `0409`), with no installer change. (Settled by VM-L1,
+  D287: the key stays `0000`.)
 - **Report**: the existing `windowsDefault.registration` entry lists `langId` with `detail.langId` `"atInstall"`. No new
   loss kind (0.4's kinds are frozen with its schema). A fully explicit file (`windowsDefault.*` `error`) fails without
   `langId`, as it should. Pinning writes no `langId`, and after pinning that entry stays.
@@ -1556,4 +1557,25 @@ the candidates are listed), from the KLID with high word `0000` if there is one,
 `klid` or `layoutId`. A LANGID given to the importer wins. What was taken and from where is said in the existing
 `dll.registrationMissing` entry (no new kind, 0.4's kinds are frozen). Reason: a layout recovered from an installed
 DLL should keep the language Windows filed it under; with D284 a missing `langId` is harmless, so the safe rule may
-take nothing when in doubt.
+take nothing when in doubt. (Measured in VM-I1, D287: the same-low-word condition matters for 7 of Windows' files.)
+
+**D287 (2026-11-30; changes D285 for one use; settles D284's open key). Tests run by `validate` are tool diagnostics;
+two DLL-import conventions follow the tool; the neutral string table is confirmed.**
+- **Tests and diagnostics** (SPEC §15, §17.1). yakbd 0.5.0's `validate` runs a file's `tests` on the format's model and
+  reports `kbl.testFailed` (error), `kbl.testNotRun` and `kbl.tests` (info). These, like `kbl.schema` and the DLL
+  importer's `dll.sharedVK` (info), are **diagnostics** of the tool, not loss kinds: they are not in §17.3, `onLoss`
+  does not apply to them, and the closed kind list of the 0.4 schema's `onLoss` (frozen) does not name them. A
+  diagnostic of severity `error` fails the operation. Reason: a loss kind says what a target cannot express and a
+  file may accept it; a failing test or a schema error is a fact about the file that no policy should turn into a
+  pass. Adding them to the frozen kind list would also change the 0.4 schema.
+- **DLL import, `metadata.id`** (`coverage/windows.md` §11 item 12): without a usable string 1200, the tag of the
+  LANGID the importer was given or found in the registry (D286), from the `windowsLangId` list (`0406` → `da-DK`),
+  before `und`. This changes D285's "tools never use the lists to choose a value" for this one case: the LANGID is
+  the file's own (given or registered), and its tag is the language Windows files it under, which beats `und`
+  (undetermined) as the id that names every built file; the person is still told to check it.
+- **DLL import, unnamed positions sharing a VK** (§11 item 2): a position without a name whose VK a named position
+  also has gets no bindings (`kbdda.dll`: scan code `7C` gives `TAB`). The Windows tables rebuild the same (the cells
+  belong to the VK's row), and the other targets, which have no key for an unnamed scan code, build instead of failing.
+- **Neutral strings** (D284): Windows test VM-L1 passed with a `0000`-only string table (`Layout Display Name`
+  resolved by `SHLoadIndirectString` to the layout's name, the input switcher showed it); the key stays `0000` and the
+  `0409` fallback is dropped. Settings and the lock screen were not looked at in that run.

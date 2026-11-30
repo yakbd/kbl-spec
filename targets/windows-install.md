@@ -202,9 +202,9 @@ inst §10 `INSTALL`:
 ### 6.1 LANGID chosen at install time
 
 A file without `registration.langId` (D284) makes an installer that chooses the LANGID on the machine. Its strings are
-under `0000` (LANG_NEUTRAL, `targets/windows.md` §2), so that they serve whatever LANGID it chooses; that Windows
-finds a `0000`-only table in Settings, the input switcher and the lock screen is open until VM-L1
-(`targets/windows-vm-tests.md`; otherwise the key becomes `0409`, D284). The rule is normative;
+under `0000` (LANG_NEUTRAL, `targets/windows.md` §2), so that they serve whatever LANGID it chooses: Windows finds
+them (**[VM]** VM-L1, `targets/windows-vm-tests.md`: `Layout Display Name` resolves and the input switcher shows the
+name; D287). The rule is normative;
 the wording of the messages is not.
 
 **Fresh install** (no installed product found, §4 step 1), in this order:
@@ -220,8 +220,9 @@ the wording of the messages is not.
    (`GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), NULL))`; with no foreground window,
    `GetKeyboardLayout(0)`; Microsoft's documentation of `GetKeyboardLayout`: the low word is the input language).
    This is meant to be the language of the window the user started the installer from: Explorer for a double-click,
-   the console for a command line (Microsoft documents the call for the current thread only; another process's
-   thread, a console and per-window input methods are open until VM-L2 to VM-L4).
+   the console for a command line (Microsoft documents the call for the current thread only; **[VM]** VM-L3: from an unelevated terminal with Faroese
+   active, the terminal window's thread, in another process, gave `0438`; Explorer with another language active and
+   per-window input methods are open, VM-L2 and VM-L4).
    - An ordinary LANGID is used as it is.
    - A **transient** LANGID (`2000`, `2400`, … `4C00`, inst §6): the tag of the user's `User Profile` whose
      `TransientLangId` equals it. The installer then installs as for `0C00` with `localeName` = that tag and

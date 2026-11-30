@@ -147,3 +147,8 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   key `0000`; a `klid` without `langId` is `windows.registrationInvalid` (D284, `targets/windows-install.md` §6.1). Lists
   of known values with the documentation key `knownValues`, `schema/0.4/kbl.known-values.json` and
   `reference/known-values.md` (D285). The DLL importer may take the registration from the registry on Windows (D286).
+- 2026-11-30 (branch `spec-0.4.1`, for `v0.4.1`; schema file unchanged): tests run by `yakbd validate` from 0.5.0 and
+  the tool's diagnostics (`kbl.testFailed`, `kbl.testNotRun`, `kbl.tests`, `dll.sharedVK`) are not loss kinds
+  (SPEC §15, §17.1); DLL import takes `metadata.id` from the LANGID's tag and gives unnamed positions that share a VK
+  no bindings (`coverage/windows.md` §11 items 2 and 12); Windows test results VM-L1, L3, L5, L6, L7 (partly), L8,
+  L11 and I1; the neutral `0000` string table is confirmed (D287).
