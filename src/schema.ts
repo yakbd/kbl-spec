@@ -2511,6 +2511,60 @@ const Tests = z
     spec: ["SPEC.md §15"],
   });
 
+/** The VK forms of SPEC §16.1, for documentation: a name of targets/windows-vk-names.tsv or a hex value. */
+const vkDoc =
+  "A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits).";
+
+/** Documentation of the carried NLS and dispatcher data (targets/windows.md §11): kept as read, never built. */
+const carriedDoc = (what: string, kind: string) =>
+  `Part of ${what}, which is **carried, not compiled**: the format keeps it so that nothing is lost, \`yakbd pin\` keeps it, and a build does not emit it (\`${kind}\`). The value is kept as written; this repository's documents give no further meaning for it.`;
+
+/** Eight VK_FPARAM entries of zeros, the shape of NLSFEProc and NLSFEProcAlt. */
+const vkFParamsExample = Array.from({ length: 8 }, () => ({ index: 0, param: 0 }));
+const vkFExample = {
+  vk: "CAPITAL",
+  procType: 1,
+  procCurrent: 0,
+  procSwitch: 0,
+  proc: vkFParamsExample,
+  procAlt: vkFParamsExample,
+};
+
+/** One VK_FPARAM entry (NLSFEProcIndex, NLSFEProcParam) of NLSFEProc or NLSFEProcAlt. */
+const vkFParam = (array: string) =>
+  z
+    .strictObject({
+      index: z
+        .int()
+        .min(0)
+        .max(15)
+        .meta({
+          description: `NLSFEProcIndex (0–15) of one VK_FPARAM entry of ${array}.`,
+          doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+          examples: [0, 15],
+          invalidExamples: [
+            { json: 16, error: "NLSFEProcIndex is 0 to 15" },
+            { json: -1, error: "NLSFEProcIndex is not negative" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+        }),
+      param: z
+        .int()
+        .min(0)
+        .max(4294967295)
+        .meta({
+          description: `NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of ${array}.`,
+          doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+          examples: [0, 4294967295],
+          invalidExamples: [
+            { json: -1, error: "NLSFEProcParam is not negative" },
+            { json: 4294967296, error: "NLSFEProcParam fits 32 bits" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+        }),
+    })
+    .meta({ description: `One VK_FPARAM entry of ${array}: NLSFEProcIndex and NLSFEProcParam.` });
+
 const TargetsWindowsModifiers = z
   .strictObject({
     bits: z
@@ -2520,110 +2574,343 @@ const TargetsWindowsModifiers = z
             vk: z
               .string()
               .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
-              .meta({ description: "The modifier VK." }),
-            bit: z
-              .literal([1, 2, 4, 8, 16, 32, 64, 128])
-              .meta({ description: "Its modifier bit (1, 2, 4, 8, 16, 32, 64, 128)." }),
+              .meta({
+                description: "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).",
+                doc: `${vkDoc} \`SHIFT\`, \`CONTROL\` and \`MENU\` for the three standard bits; for a custom modifier the VK of its first position (\`keys.<p>.vk\`), which has no default: without it the build reports \`windows.modifierUnmapped\`.`,
+                examples: ["SHIFT", "MENU", "OEM_8"],
+                invalidExamples: [
+                  { json: "OEM-8", error: "a VK name has only letters, digits and underscores" },
+                  { json: "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG", error: "a VK name has at most 32 characters" },
+                ],
+                spec: ["SPEC.md §16.1", "targets/windows.md §4"],
+              }),
+            bit: z.literal([1, 2, 4, 8, 16, 32, 64, 128]).meta({
+              description: "The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifierBits).",
+              doc: "The bit of the shift state the key sets. Rule `modifierBits` gives `SHIFT` 1, `CONTROL` 2 and `MENU` 4, then each custom modifier of `kind: held`, in ascending name order, the next of 8, 16, 32 and 128 (hex 08, 10, 20, 80); a fifth custom modifier has no bit (`windows.modifierUnmapped`). An imported DLL keeps its bits as read; bit 64 (hex 40) has no name of its own and becomes a component `bit40`.",
+              examples: [1, 8, 16],
+              invalidExamples: [
+                { json: 3, error: "a modifier bit is a single power of two from 1 to 128" },
+                { json: 256, error: "the highest modifier bit is 128" },
+              ],
+              spec: ["targets/windows.md §4", "coverage/windows.md §3"],
+            }),
             component: z
               .string()
               .regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/u)
-              .meta({ description: "The kbl component it stands for." }),
+              .meta({
+                description: "The modifier component this bit stands for: shift, ctrl, alt or a custom modifier name.",
+                doc: "The component of the general data (SPEC §7) that the bit represents: `shift`, `ctrl` or `alt` for the standard bits, otherwise the name of a `customModifiers` entry of `kind: held`. The DLL importer names custom bits after the bit (`kana`, `roya`, `loya`, `grpSelTap`, `bit40`).",
+                examples: ["shift", "kana", "level3"],
+                invalidExamples: [
+                  { json: "level-3", error: "a component name has only letters and digits" },
+                  { json: "3rdLevel", error: "a component name starts with a letter" },
+                ],
+                spec: ["targets/windows.md §4", "coverage/windows.md §11"],
+              }),
           })
-          .meta({ description: "One entry." }),
+          .meta({ description: "One VK_TO_BIT entry: a modifier key's VK, its bit and the component it stands for." }),
       )
       .min(1)
-      .meta({ description: "VK_TO_BIT entries in order." })
+      .meta({
+        description: "The VK_TO_BIT entries in order: which virtual key sets which modifier bit (rule modifierBits).",
+        doc: "Pins the `VK_TO_BIT` table. Default (rule `modifierBits`): `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then one entry per custom modifier of `kind: held` in ascending name order with the bits 8, 16, 32, 128. A custom `lock` is not listed here; the Kana lock is `kanaLockComponent`. The `.klc` importer and the DLL importer pin the table as read; a DLL entry with no bit or with several bits is dropped (`dll.unreachableData`, `dll.modifierDropped`).",
+        examples: [
+          [
+            { vk: "SHIFT", bit: 1, component: "shift" },
+            { vk: "CONTROL", bit: 2, component: "ctrl" },
+            { vk: "MENU", bit: 4, component: "alt" },
+          ],
+          [
+            { vk: "SHIFT", bit: 1, component: "shift" },
+            { vk: "CONTROL", bit: 2, component: "ctrl" },
+            { vk: "MENU", bit: 4, component: "alt" },
+            { vk: "KANA", bit: 8, component: "kana" },
+            { vk: "OEM_8", bit: 16, component: "level3" },
+          ],
+        ],
+        invalidExamples: [
+          { json: [], error: "bits, when present, has at least one entry" },
+          { json: [{ vk: "SHIFT", bit: 1 }], error: "every entry names its component" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §4", "coverage/windows.md §3"],
+      })
       .optional(),
     modNumber: z
       .array(
         z
           .xor([
-            z.int().min(0).max(14).meta({ description: "Column." }),
-            z.null().meta({ description: "SHFT_INVALID." }),
+            z
+              .int()
+              .min(0)
+              .max(14)
+              .meta({ description: "The column (0–14) of the character tables that this bit combination selects." }),
+            z.null().meta({ description: "SHFT_INVALID: this bit combination selects no column." }),
           ])
-          .meta({ description: "Column index or null." }),
+          .meta({ description: "The column of one bit combination, or null when it selects none (SHFT_INVALID)." }),
       )
       .min(1)
       .max(256)
-      .meta({ description: "ModNumber: column per bit combination (index), null = SHFT_INVALID." })
+      .meta({
+        description: "ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber).",
+        doc: "Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `[\"other\"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`.",
+        examples: [
+          [0, 1, null, null, null, null, 2, 3],
+          [0, 1, 2, null, null, null, 3, 4],
+        ],
+        invalidExamples: [
+          { json: [], error: "modNumber has at least one entry" },
+          { json: [0, 1, 15], error: "a column is 0 to 14" },
+          { json: [0, 1, "SHFT_INVALID"], error: "an invalid combination is written null" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §4", "coverage/windows.md §3"],
+      })
       .optional(),
     kanaLockComponent: z
       .string()
       .regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/u)
-      .meta({ description: "The custom lock that is Windows' Kana lock (KANALOK)." })
+      .meta({
+        description: "The custom lock component that is Windows' Kana lock (KANALOK rows).",
+        doc: "Names the `customModifiers` entry of `kind: lock` that Windows treats as the Kana lock. Only then can rule `attributes` give a key `KANALOK` (its Kana-lock output equals the Kana column's cell, `windows.kanaLockNotExpressible` otherwise). No default: any custom lock that is not pinned here reports `windows.lockUnmapped`. The DLL importer writes `kanaLock` when the DLL has `KANALOK` rows.",
+        examples: ["kanaLock"],
+        invalidExamples: [{ json: "kana lock", error: "a component name has only letters and digits" }],
+        spec: ["targets/windows.md §4", "targets/windows.md §6", "coverage/windows.md §3"],
+      })
       .optional(),
   })
-  .meta({ id: "WindowsModifiers", description: "MODIFIERS (rules modifierBits, modNumber)." });
+  .meta({
+    id: "WindowsModifiers",
+    description: "The MODIFIERS table: modifier VKs and bits, and the column of each bit combination (rules modifierBits, modNumber).",
+    doc: "Pins how modifier keys become shift states and columns. Absent members come from rules `modifierBits` and `modNumber`, computed from the hardware layers and `customModifiers`; every use is reported as `windowsDefault.modifierBits` or `windowsDefault.modNumber`.",
+    examples: [
+      {
+        bits: [
+          { vk: "SHIFT", bit: 1, component: "shift" },
+          { vk: "CONTROL", bit: 2, component: "ctrl" },
+          { vk: "MENU", bit: 4, component: "alt" },
+        ],
+        modNumber: [0, 1, null, null, null, null, 2, 3],
+      },
+      {
+        bits: [
+          { vk: "SHIFT", bit: 1, component: "shift" },
+          { vk: "CONTROL", bit: 2, component: "ctrl" },
+          { vk: "MENU", bit: 4, component: "alt" },
+          { vk: "KANA", bit: 8, component: "kana" },
+        ],
+        modNumber: [0, 1, 2, null, null, null, 3, null, 4, 5],
+        kanaLockComponent: "kanaLock",
+      },
+    ],
+    invalidExamples: [{ json: { modNumbers: [0, 1] }, error: "unknown member: the member is modNumber" }],
+    spec: ["SPEC.md §16.1", "targets/windows.md §4", "coverage/windows.md §3"],
+  });
+
+/** The row attributes of SPEC §16.1, shared by keys.<p>.attributes and extraRows[].attributes. */
+const windowsAttributeDescription =
+  "A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6).";
 
 const TargetsWindowsKeysEntry = z
   .strictObject({
     vk: z
       .string()
       .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
-      .meta({ description: "Virtual key of the position (rule vk)." })
+      .meta({
+        description: "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).",
+        doc: `${vkDoc} Default (rule \`vk\`): the VK Table A (\`targets/windows-default-vk.tsv\`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with \`useTableA: false\` only this pin. A position with a binding and no VK reports \`windows.vkMissing\`. \`_none_\` (VK \`FF\`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (\`windows.sharedVkRowConflict\`), and the same VK on two positions is \`windows.vkDuplicate\` except in the cases of D38, D59 and D86.`,
+        examples: ["OEM_102", "A", "_none_", "0xC1"],
+        invalidExamples: [
+          { json: "VK-A", error: "a VK name has only letters, digits and underscores" },
+          { json: "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG", error: "a VK name has at most 32 characters" },
+          { json: "", error: "a VK name has at least one character" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §6"],
+      })
       .optional(),
     scanCodeFlags: unique(
       z.array(
         z.enum(["ext", "multiVk", "special", "numpad", "unicode", "injectedVk", "mappedVk", "break"]).meta({
-          description: "KBDEXT, KBDMULTIVK, KBDSPECIAL, KBDNUMPAD, KBDUNICODE, KBDINJECTEDVK, KBDMAPPEDVK, KBDBREAK.",
+          description:
+            "A scan-code flag: ext, multiVk, special, numpad, unicode, injectedVk, mappedVk, break (KBDEXT … KBDBREAK).",
         }),
       ),
     )
-      .meta({ description: "Scan-code flags (rule scanCodeFlags)." })
+      .meta({
+        description: "The flags of the position's scan-code entry, each at most once (rule scanCodeFlags).",
+        doc: "The flags written with the VK into the scan-code table: `ext` (`KBDEXT`), `multiVk`, `special`, `numpad`, `unicode`, `injectedVk`, `mappedVk`, `break`. Default (rule `scanCodeFlags`, Table A's `flags` column): `ext` for every `E0` scan code and for 36 and 45; `multiVk` for 37, 45 and 46; `numpad` and `special` for the number-pad scan codes 47–49, 4B–4D, 4F–53; nothing else. `unicode`, `injectedVk`, `mappedVk` and `break` are never set by default and are kept for reading DLLs. An empty array pins no flags. With `vk: \"_none_\"` the flags alone are written (an `FF` entry with flags).",
+        examples: [[], ["ext"], ["numpad", "special"]],
+        invalidExamples: [
+          { json: ["EXT"], error: "flag names are lower camel case" },
+          { json: ["ext", "ext"], error: "each flag appears at most once" },
+          { json: ["extended"], error: "unknown scan-code flag" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §6"],
+      })
       .optional(),
     attributes: unique(
       z.array(
-        z.enum(["CAPLOK", "SGCAPS", "CAPLOKALTGR", "KANALOK", "GRPSELTAP"]).meta({ description: "One attribute." }),
+        z.enum(["CAPLOK", "SGCAPS", "CAPLOKALTGR", "KANALOK", "GRPSELTAP"]).meta({ description: windowsAttributeDescription }),
       ),
     )
-      .meta({ description: "Row attributes (rule attributes)." })
+      .meta({
+        description: "The attributes of the position's character row, each at most once (rule attributes).",
+        doc: "How Caps Lock and the Kana lock act on the position's row. Default (rule `attributes`), by comparing the Caps Lock layers with the layers without Caps Lock: `CAPLOK` when Caps Lock swaps the base and Shift outputs, `SGCAPS` (with its own Caps Lock row for columns 0 and 1) when it gives other outputs, `CAPLOKALTGR` when it swaps the AltGr and Shift+AltGr outputs, `KANALOK` when the pinned `modifiers.kanaLockComponent` gives the Kana column's output; `GRPSELTAP` is never set by default (no general meaning). What no attribute can say is `windows.capsNotExpressible`. A pin wins; where it contradicts the layers the build reports `windows.pinOverridesModel`. An empty array pins no attributes.",
+        examples: [[], ["CAPLOK"], ["CAPLOK", "CAPLOKALTGR"], ["SGCAPS"]],
+        invalidExamples: [
+          { json: ["caplok"], error: "attribute names are upper case" },
+          { json: ["SGCAPS", "SGCAPS"], error: "each attribute appears at most once" },
+          { json: ["ALTGR"], error: "unknown row attribute" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §6", "coverage/windows.md §4"],
+      })
       .optional(),
   })
-  .meta({ id: "WindowsKey", description: "Windows data of one position." });
+  .meta({
+    id: "WindowsKey",
+    description: "The Windows data of one position: its virtual key, scan-code flags and row attributes.",
+    doc: "Each member pins one rule for this position (`vk`, `scanCodeFlags`, `attributes`); absent members come from those rules. The position's scan code is `positions.<p>.scanCode`.",
+    examples: [
+      { vk: "A", attributes: ["CAPLOK"] },
+      { vk: "RMENU", scanCodeFlags: ["ext"] },
+      { vk: "_none_", scanCodeFlags: ["ext"] },
+    ],
+    invalidExamples: [{ json: { vk: "A", flags: ["ext"] }, error: "unknown member: the member is scanCodeFlags" }],
+    spec: ["SPEC.md §16.1", "targets/windows.md §5", "targets/windows.md §6"],
+  });
 
-const TargetsWindowsKeys = z
-  .record(PositionId, TargetsWindowsKeysEntry)
-  .meta({ description: "Windows data per position." });
+const TargetsWindowsKeys = z.record(PositionId, TargetsWindowsKeysEntry).meta({
+  description: "Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes.",
+  doc: "Pins the rules `vk`, `scanCodeFlags` and `attributes` per position. Every key must be a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`). Positions not listed take the rules; Table A positions the file does not name are added to the scan-code table by rule `vk` unless `useTableA` is `false`. `yakbd pin` writes an entry for every position in the DLL.",
+  examples: [
+    {
+      KeyA: { vk: "A", attributes: ["CAPLOK"] },
+      AltRight: { vk: "RMENU", scanCodeFlags: ["ext"] },
+    },
+    { KeyY: { vk: "Z" }, KeyZ: { vk: "Y" } },
+  ],
+  invalidExamples: [
+    { json: { "1Key": { vk: "A" } }, error: "a position id starts with a letter" },
+    { json: { KeyA: "A" }, error: "each entry is an object with vk, scanCodeFlags or attributes" },
+  ],
+  spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §6"],
+});
 
 const TargetsWindowsTables = z
   .strictObject({
-    width: z.int().min(1).max(15).meta({ description: "Number of columns of the table." }),
+    width: z
+      .int()
+      .min(1)
+      .max(15)
+      .meta({
+        description: "The number of columns (1–15) of every row of this table.",
+        doc: "Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width.",
+        examples: [2, 4],
+        invalidExamples: [
+          { json: 0, error: "a table has at least one column" },
+          { json: 16, error: "a table has at most 15 columns" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §7"],
+      }),
     rows: z
       .array(
         z
           .xor([
-            PositionId,
+            PositionId.meta({ description: "A position, for the row of its virtual key." }),
             z
               .strictObject({
                 vk: z
                   .string()
                   .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
-                  .meta({ description: "The VK." }),
+                  .meta({
+                    description: "The VK of an entry of extraRows, a VK name without VK_ or 0xNN.",
+                    doc: `${vkDoc} It names the entry of \`extraRows\` with that \`vk\`.`,
+                    examples: ["DECIMAL", "SEPARATOR"],
+                    invalidExamples: [{ json: "VK DECIMAL", error: "a VK name has no spaces" }],
+                    spec: ["SPEC.md §16.1", "targets/windows.md §7"],
+                  }),
               })
-              .meta({ description: "A VK of extraRows." }),
+              .meta({ description: "The row of an extraRows entry, named by its VK." }),
           ])
-          .meta({ description: "A row." }),
+          .meta({ description: "One row: a PositionId, or {vk} for a row of extraRows." }),
       )
-      .meta({ description: "Rows in order: a position, or a VK of extraRows." }),
+      .meta({
+        description: "The rows of this table in order: a position, or {vk} for a row of extraRows.",
+        doc: "Each row is a PositionId (the row of that position's VK) or `{\"vk\"}` (an entry of `extraRows`). Default order (rule `tables`): by scan code (unprefixed, then `E0`, then `E1`, each ascending; number-pad rows at their position's scan code), then the extra rows of that width in file order. A row's dead-character row and SGCAPS row follow it by themselves. Every PositionId must be a position of the file (SPEC §19 item 1). A listed row that gives nothing is kept.",
+        examples: [
+          ["KeyA", "Space"],
+          ["Escape", "KeyQ", { vk: "DECIMAL" }],
+        ],
+        invalidExamples: [
+          { json: ["1Key"], error: "a position id starts with a letter" },
+          { json: [{ vk: "DECIMAL", cells: [","] }], error: "a {vk} row only names an extra row; its cells are in extraRows" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §7"],
+      }),
   })
-  .meta({ id: "WindowsTable", description: "One table." });
+  .meta({
+    id: "WindowsTable",
+    description: "One character table: its width and its rows in order (rule tables).",
+    examples: [
+      { width: 2, rows: ["KeyA", "Space"] },
+      { width: 1, rows: [{ vk: "DECIMAL" }] },
+    ],
+    invalidExamples: [{ json: { width: 2 }, error: "a table lists its rows" }],
+    spec: ["SPEC.md §16.1", "targets/windows.md §7"],
+  });
 
 const TargetsWindowsExtraRows = z
   .strictObject({
     vk: z
       .string()
       .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
-      .meta({ description: "The row's VK." }),
+      .meta({
+        description: "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.",
+        doc: `${vkDoc} The VK must be one that no position of the file produces; for example a \`.klc\` import keeps the implied row of NumpadDivide's \`DIVIDE\` here when the file maps that scan code to another VK (\`coverage/windows.md\` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule \`tables\`), or where a pinned \`tables\` lists it as \`{\"vk\"}\`.`,
+        examples: ["DECIMAL", "SEPARATOR", "DIVIDE"],
+        invalidExamples: [{ json: "VK-DECIMAL", error: "a VK name has only letters, digits and underscores" }],
+        spec: ["SPEC.md §16.1", "coverage/windows.md §4", "coverage/windows.md §10"],
+      }),
     attributes: unique(
       z.array(
-        z.enum(["CAPLOK", "SGCAPS", "CAPLOKALTGR", "KANALOK", "GRPSELTAP"]).meta({ description: "One attribute." }),
+        z.enum(["CAPLOK", "SGCAPS", "CAPLOKALTGR", "KANALOK", "GRPSELTAP"]).meta({ description: windowsAttributeDescription }),
       ),
     )
-      .meta({ description: "Row attributes." })
+      .meta({
+        description: "The attributes of this row, each at most once; no default (none).",
+        doc: "The row attributes, as for `keys.<p>.attributes`, but taken as written: no rule computes them for an extra row. The DLL importer writes them as read; a Caps Lock row of an extra row has no home (`dll.capsCellUnexpressed`).",
+        examples: [["CAPLOK"]],
+        invalidExamples: [
+          { json: ["SGCAPS", "SGCAPS"], error: "each attribute appears at most once" },
+          { json: ["capLok"], error: "attribute names are upper case" },
+        ],
+        spec: ["SPEC.md §16.1", "coverage/windows.md §11"],
+      })
       .optional(),
-    cells: z.array(WinCell).min(1).max(15).meta({ description: "Cells per column." }),
+    cells: z
+      .array(WinCell)
+      .min(1)
+      .max(15)
+      .meta({
+        description: "The row's cells, one per column from column 0 (1–15 cells).",
+        doc: "Cell *i* is the output of column *i* (`modifiers.modNumber`): a Text, a CodeUnits value, `{\"deadKey\": id}` or `null` (`WCH_NONE`). Cells are taken as written: no NFC normalisation is applied to them (`settings.normalization`). A dead key must be defined in `deadKeys`.",
+        examples: [[","], [".", ",", null, { deadKey: "grave" }], [{ utf16: ["0000"] }]],
+        invalidExamples: [
+          { json: [], error: "an extra row has at least one cell" },
+          { json: [5], error: "a cell is a Text, CodeUnits, a dead key or null" },
+          {
+            json: ["a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a"],
+            error: "a row has at most 15 cells",
+          },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §6"],
+      }),
   })
-  .meta({ id: "WindowsExtraRow", description: "One row." });
+  .meta({
+    id: "WindowsExtraRow",
+    description: "A character row for a virtual key that no position of the file produces.",
+    examples: [{ vk: "DECIMAL", cells: [","] }],
+    invalidExamples: [{ json: { vk: "DECIMAL" }, error: "an extra row has cells" }],
+    spec: ["SPEC.md §16.1", "coverage/windows.md §4"],
+  });
 
 const TargetsWindowsRegistration = z
   .strictObject({
@@ -2684,42 +2971,115 @@ const TargetsWindowsNlsVkToF = z
     vk: z
       .string()
       .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
-      .meta({ description: "Vk." }),
-    procType: z.int().min(0).max(2).meta({ description: "NLSFEProcType 0–2." }),
-    procCurrent: z.int().min(0).max(255).meta({ description: "NLSFEProcCurrent." }),
-    procSwitch: z.int().min(0).max(255).meta({ description: "NLSFEProcSwitch." }),
+      .meta({
+        description: "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.",
+        doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
+        examples: ["CAPITAL"],
+        invalidExamples: [{ json: "VK CAPITAL", error: "a VK name has no spaces" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      }),
+    procType: z
+      .int()
+      .min(0)
+      .max(2)
+      .meta({
+        description: "NLSFEProcType of this VK_F entry, 0 to 2.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [0, 1, 2],
+        invalidExamples: [{ json: 3, error: "NLSFEProcType is 0 to 2" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      }),
+    procCurrent: z
+      .int()
+      .min(0)
+      .max(255)
+      .meta({
+        description: "NLSFEProcCurrent of this VK_F entry, one byte (0–255).",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [0],
+        invalidExamples: [{ json: 256, error: "NLSFEProcCurrent is one byte" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      }),
+    procSwitch: z
+      .int()
+      .min(0)
+      .max(255)
+      .meta({
+        description: "NLSFEProcSwitch of this VK_F entry, one byte (0–255).",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [0],
+        invalidExamples: [{ json: 256, error: "NLSFEProcSwitch is one byte" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      }),
     proc: z
-      .array(
-        z
-          .strictObject({
-            index: z.int().min(0).max(15).meta({ description: "NLSFEProcIndex, 0–15." }),
-            param: z.int().min(0).max(4294967295).meta({ description: "NLSFEProcParam." }),
-          })
-          .meta({ description: "A VK_FPARAM entry." }),
-      )
+      .array(vkFParam("NLSFEProc"))
       .min(8)
       .max(8)
-      .meta({ description: "NLSFEProc[8]." }),
+      .meta({
+        description: "NLSFEProc: exactly eight VK_FPARAM entries, in order.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [vkFParamsExample],
+        invalidExamples: [{ json: vkFParamsExample.slice(0, 7), error: "NLSFEProc has exactly eight entries" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      }),
     procAlt: z
-      .array(
-        z
-          .strictObject({
-            index: z.int().min(0).max(15).meta({ description: "NLSFEProcIndex, 0–15." }),
-            param: z.int().min(0).max(4294967295).meta({ description: "NLSFEProcParam." }),
-          })
-          .meta({ description: "A VK_FPARAM entry." }),
-      )
+      .array(vkFParam("NLSFEProcAlt"))
       .min(8)
       .max(8)
-      .meta({ description: "NLSFEProcAlt[8]." }),
+      .meta({
+        description: "NLSFEProcAlt: exactly eight VK_FPARAM entries, in order.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [vkFParamsExample],
+        invalidExamples: [
+          { json: [...vkFParamsExample, { index: 0, param: 0 }], error: "NLSFEProcAlt has exactly eight entries" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      }),
   })
-  .meta({ id: "WindowsVkF", description: "One VK_F entry." });
+  .meta({
+    id: "WindowsVkF",
+    description: "One VK_F entry of the KbdNlsLayerDescriptor table: a VK and its NLSFEProc data.",
+    examples: [vkFExample],
+    invalidExamples: [{ json: { vk: "CAPITAL", procType: 1 }, error: "a VK_F entry has all of its members" }],
+    spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+  });
 
 const TargetsWindowsNls = z
   .strictObject({
-    oemIdentifier: z.int().min(0).max(65535).meta({ description: "OEMIdentifier." }).optional(),
-    layoutInformation: z.int().min(0).max(65535).meta({ description: "LayoutInformation." }).optional(),
-    vkToF: z.array(TargetsWindowsNlsVkToF).meta({ description: "VK_F entries." }).optional(),
+    oemIdentifier: z
+      .int()
+      .min(0)
+      .max(65535)
+      .meta({
+        description: "OEMIdentifier of the KbdNlsLayerDescriptor table, 0 to 65535.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [0],
+        invalidExamples: [{ json: 65536, error: "OEMIdentifier is 16 bits" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      })
+      .optional(),
+    layoutInformation: z
+      .int()
+      .min(0)
+      .max(65535)
+      .meta({
+        description: "LayoutInformation of the KbdNlsLayerDescriptor table, 0 to 65535.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [0],
+        invalidExamples: [{ json: -1, error: "LayoutInformation is not negative" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      })
+      .optional(),
+    vkToF: z
+      .array(TargetsWindowsNlsVkToF)
+      .meta({
+        description: "The VK_F entries of the KbdNlsLayerDescriptor table, in order.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [[vkFExample]],
+        invalidExamples: [{ json: [{ vk: "CAPITAL" }], error: "a VK_F entry has all of its members" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      })
+      .optional(),
     mouseVKeys: z
       .array(
         z
@@ -2727,17 +3087,51 @@ const TargetsWindowsNls = z
             vk: z
               .string()
               .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
-              .meta({ description: "Vk." }),
-            flags: unique(z.array(z.enum(["ext", "multiVk", "special", "numpad"]).meta({ description: "A flag." })))
-              .meta({ description: "Flags." })
+              .meta({
+                description: "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.",
+                doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
+                examples: ["CLEAR"],
+                invalidExamples: [{ json: "", error: "a VK name has at least one character" }],
+                spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+              }),
+            flags: unique(
+              z.array(
+                z
+                  .enum(["ext", "multiVk", "special", "numpad"])
+                  .meta({ description: "A flag of the entry: ext, multiVk, special or numpad." }),
+              ),
+            )
+              .meta({
+                description: "The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at most once.",
+                doc: `The flags stored with the VK, named as in \`keys.<p>.scanCodeFlags\`; only these four occur here. ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
+                examples: [[], ["numpad", "special"]],
+                invalidExamples: [
+                  { json: ["unicode"], error: "only ext, multiVk, special and numpad occur here" },
+                  { json: ["ext", "ext"], error: "each flag appears at most once" },
+                ],
+                spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+              })
               .optional(),
           })
-          .meta({ description: "One entry." }),
+          .meta({ description: "One pusMouseVKey entry: a VK and its flags." }),
       )
-      .meta({ description: "pusMouseVKey entries." })
+      .meta({
+        description: "The pusMouseVKey entries of the KbdNlsLayerDescriptor table, in order.",
+        doc: carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled"),
+        examples: [[], [{ vk: "CLEAR", flags: ["numpad", "special"] }]],
+        invalidExamples: [{ json: [{ flags: ["ext"] }], error: "every entry names its vk" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      })
       .optional(),
   })
-  .meta({ id: "WindowsNls", description: "KbdNlsLayerDescriptor table: carried, not compiled." });
+  .meta({
+    id: "WindowsNls",
+    description: "The KbdNlsLayerDescriptor table of a layout DLL (export 2): carried, not compiled.",
+    doc: "The DLL importer fills this from the table behind the DLL's export 2 (`KbdNlsLayerDescriptor`); a table it cannot read is dropped and the layout still imported (`dll.nlsUnreadable`). The format keeps it so that nothing is lost and `yakbd pin` keeps it, but no build emits it: a build of a file with `nls` reports `windows.nlsNotCompiled` (warning). No default: absent means none.",
+    examples: [{ oemIdentifier: 0, layoutInformation: 0, vkToF: [vkFExample], mouseVKeys: [] }],
+    invalidExamples: [{ json: { vkToF: {} }, error: "vkToF is an array of VK_F entries" }],
+    spec: ["SPEC.md §16.1", "targets/windows.md §11", "coverage/windows.md §1", "coverage/windows.md §11"],
+  });
 
 const TargetsWindowsDispatcher = z
   .strictObject({
@@ -2745,18 +3139,72 @@ const TargetsWindowsDispatcher = z
       .array(
         z
           .strictObject({
-            dllName: z.string().meta({ description: "Layout DLL file name." }),
-            type: z.int().min(0).meta({ description: "dwType." }),
-            subType: z.int().min(0).meta({ description: "dwSubType." }),
+            dllName: z.string().meta({
+              description: "The file name of a layout DLL that this KBDTABLE_DESC entry lists.",
+              doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
+              examples: ["kblref1.dll"],
+              invalidExamples: [{ json: 1, error: "a file name is a string" }],
+              spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+            }),
+            type: z
+              .int()
+              .min(0)
+              .meta({
+                description: "dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type).",
+                doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
+                examples: [4],
+                invalidExamples: [
+                  { json: -1, error: "dwType is not negative" },
+                  { json: 1.5, error: "dwType is an integer" },
+                ],
+                spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+              }),
+            subType: z
+              .int()
+              .min(0)
+              .meta({
+                description: "dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType).",
+                doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
+                examples: [0],
+                invalidExamples: [{ json: "0", error: "dwSubType is a number" }],
+                spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+              }),
           })
-          .meta({ description: "One entry." }),
+          .meta({ description: "One KBDTABLE_DESC entry: a layout DLL file name with its dwType and dwSubType." }),
       )
       .max(8)
-      .meta({ description: "KBDTABLE_DESC entries (at most 8)." })
+      .meta({
+        description: "The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in order.",
+        doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
+        examples: [[{ dllName: "kblref1.dll", type: 4, subType: 0 }]],
+        invalidExamples: [
+          {
+            json: Array.from({ length: 9 }, () => ({ dllName: "kblref1.dll", type: 4, subType: 0 })),
+            error: "the list has at most 8 entries",
+          },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      })
       .optional(),
-    realDllFile: z.string().meta({ description: "File name returned by KbdLayerRealDllFile." }).optional(),
+    realDllFile: z
+      .string()
+      .meta({
+        description: "The file name that the dispatcher's KbdLayerRealDllFile export returns.",
+        doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
+        examples: ["kblref1.dll"],
+        invalidExamples: [{ json: null, error: "a file name is a string" }],
+        spec: ["SPEC.md §16.1", "targets/windows.md §11"],
+      })
+      .optional(),
   })
-  .meta({ id: "WindowsDispatcher", description: "Multi-table dispatcher data: carried, not compiled." });
+  .meta({
+    id: "WindowsDispatcher",
+    description: "Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only.",
+    doc: "Only written by hand: a dispatcher DLL's list sits behind code with no public prototype, so the DLL importer cannot read it (`dll.dispatcherNotRead`) and leaves this absent. The format keeps it and `yakbd pin` keeps it, but no build emits it: a build of a file with `dispatcher` reports `windows.dispatcherNotCompiled` (warning). No default: absent means none.",
+    examples: [{ tables: [{ dllName: "kblref1.dll", type: 4, subType: 0 }], realDllFile: "kblref1.dll" }],
+    invalidExamples: [{ json: { tables: [{ dllName: "kblref1.dll" }] }, error: "every entry has dllName, type and subType" }],
+    spec: ["SPEC.md §16.1", "targets/windows.md §11", "coverage/windows.md §1"],
+  });
 
 const TargetsWindows =
   z
@@ -2764,38 +3212,152 @@ const TargetsWindows =
       dllName: z
         .string()
         .regex(/^[A-Za-z][A-Za-z0-9_]{0,7}$/u)
-        .meta({ description: "DLL file name without .dll (rule dllName)." })
+        .meta({
+          description: "The DLL's file name without .dll: a letter, then up to 7 letters, digits or underscores (rule dllName).",
+          doc: "Every build has this file name. Default (rule `dllName`): `metadata.id` in lower case with every character outside `a`–`z` and `0`–`9` removed, prefixed with `k` when that is empty or starts with a digit, cut to 8 characters (`pt-t-k0-abnt2` → `pttk0abn`). The installer never overwrites a foreign file of that name. The DLL importer writes the input file's name in lower case when it fits this pattern.",
+          examples: ["winref", "kblfo1", "pttk0abn"],
+          invalidExamples: [
+            { json: "win-ref", error: "only letters, digits and underscores" },
+            { json: "1winref", error: "the name starts with a letter" },
+            { json: "winreference", error: "at most 8 characters" },
+            { json: "winref.dll", error: "the name is written without .dll" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §1"],
+        })
         .optional(),
-      builds: unique(z.array(z.enum(["x86", "x64", "wow64", "arm64x"]).meta({ description: "One build." })).min(1))
-        .meta({ description: "DLL builds to make (rule builds)." })
+      builds: unique(
+        z
+          .array(
+            z
+              .enum(["x86", "x64", "wow64", "arm64x"])
+              .meta({ description: "A DLL build: x86, x64, wow64 or arm64x (targets/windows.md §2.1)." }),
+          )
+          .min(1),
+      )
+        .meta({
+          description: "The DLL builds to make, each one file, each at most once (rule builds).",
+          doc: "`x86` (32-bit Windows), `x64` (64-bit processes on x64 Windows), `wow64` (32-bit processes on x64 and ARM64 Windows), `arm64x` (native ARM64 and emulated x64 processes on ARM64 Windows); one installer per platform carries every build and installs the ones the machine needs. Default (rule `builds`): every build the tool can make; the ones it cannot make yet are skipped and listed in `windowsDefault.builds`. A listed build the tool cannot make fails with `windows.architectureUnsupported`, so listing `arm64x` demands ARM64 support and leaving it out of the list makes the installer refuse ARM64 Windows. `x64` or `arm64x` without `wow64` reports `windows.wow64Missing`. `yakbd pin` writes the builds as the tool decided them.",
+          examples: [
+            ["x86", "x64", "wow64", "arm64x"],
+            ["x86", "x64", "wow64"],
+          ],
+          invalidExamples: [
+            { json: [], error: "builds, when present, lists at least one build" },
+            { json: ["x64", "x64"], error: "each build appears at most once" },
+            { json: ["arm64"], error: "unknown build: a plain ARM64 file is not a build, the build is arm64x" },
+            { json: ["X64"], error: "build names are lower case" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §2", "targets/windows.md §2.1", "coverage/windows.md §1"],
+        })
         .optional(),
       useTableA: z
         .boolean()
         .meta({
           description:
             "false: rule vk uses no Table A at all, the file's VKs are exactly its pins (default true; targets/windows.md §5).",
+          doc: "With `true` (the default) rule `vk` takes a position's VK from Table A when it has no `keys.<p>.vk` pin, and adds Table A's rows for the scan codes no position uses (Escape, F1, the arrows, …). With `false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` pin or none, and no row is added, so the DLL holds exactly the file's scan codes; `windows.vkDuplicate` is then not reported (D59). The DLL importer writes `false`. A `.klc` export of such a file reports `klc.notRepresentable` when this changes the tables.",
+          examples: [true, false],
+          invalidExamples: [{ json: "false", error: "useTableA is a boolean, not a string" }],
+          spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §11"],
         })
         .optional(),
       localeFlags: z
         .strictObject({
-          altGr: z.boolean().meta({ description: "KLLF_ALTGR (rule altGr)." }).optional(),
-          shiftLock: z.boolean().meta({ description: "KLLF_SHIFTLOCK (rule shiftLock)." }).optional(),
-          lrmRlm: z.boolean().meta({ description: "KLLF_LRM_RLM (rule lrmRlm)." }).optional(),
+          altGr: z
+            .boolean()
+            .meta({
+              description: "KLLF_ALTGR: right Alt acts as Ctrl+Alt (rule altGr).",
+              doc: "Default (rule `altGr`): `true` when any modifier set of a hardware layer contains `altR`, else `false`. With the flag, a modifier set with `altR` has the state of Ctrl+Alt (6); without it `altR` is plain Alt and reports `windows.sideModifierWidened`. The `.klc` importer pins `true` when the file has `ATTRIBUTES ALTGR` or a Ctrl+Alt state (D41); a `.klc` export of a Ctrl+Alt column without the flag reports `klc.notRepresentable`.",
+              examples: [true, false],
+              invalidExamples: [{ json: "true", error: "a flag is a boolean" }],
+              spec: ["SPEC.md §16.1", "targets/windows.md §3", "targets/windows.md §4", "coverage/windows.md §2"],
+            })
+            .optional(),
+          shiftLock: z
+            .boolean()
+            .meta({
+              description: "KLLF_SHIFTLOCK: pressing Shift turns Caps Lock off (rule shiftLock).",
+              doc: "Default (rule `shiftLock`): `settings.capsLockOffBy == \"shift\"`. The DLL importer pins the flag and also sets `settings.capsLockOffBy: \"shift\"` when it is on.",
+              examples: [false, true],
+              invalidExamples: [{ json: 1, error: "a flag is a boolean" }],
+              spec: ["SPEC.md §16.1", "targets/windows.md §3", "coverage/windows.md §2"],
+            })
+            .optional(),
+          lrmRlm: z
+            .boolean()
+            .meta({
+              description: "KLLF_LRM_RLM: Shift+Backspace types LRM (left Shift) or RLM (right Shift) (rule lrmRlm).",
+              doc: "Default (rule `lrmRlm`): `settings.bidiMarksOnShiftBackspace`. With the flag Windows replaces every Shift column of Backspace: left Shift gives U+200E whatever else is held, only the right Shift U+200F, and a pending dead key stays pending. A layer that binds Backspace with Shift to anything else reports `windows.bidiMarksConflict` (the marks win).",
+              examples: [false, true],
+              invalidExamples: [{ json: "yes", error: "a flag is a boolean" }],
+              spec: ["SPEC.md §16.1", "targets/windows.md §3", "coverage/windows.md §2"],
+            })
+            .optional(),
         })
-        .meta({ description: "fLocaleFlags low word." })
+        .meta({
+          description: "The low word of fLocaleFlags: KLLF_ALTGR, KLLF_SHIFTLOCK, KLLF_LRM_RLM (rules altGr, shiftLock, lrmRlm).",
+          doc: "Each flag absent here comes from its rule (`altGr`, `shiftLock`, `lrmRlm`), which reads the general data; a pin wins. The DLL importer pins all three as read.",
+          examples: [{ altGr: true }, { altGr: true, shiftLock: false, lrmRlm: false }],
+          invalidExamples: [{ json: { KLLF_ALTGR: true }, error: "unknown member: the members are altGr, shiftLock, lrmRlm" }],
+          spec: ["SPEC.md §16.1", "targets/windows.md §3", "coverage/windows.md §2"],
+        })
         .optional(),
       kbdVersion: z
         .int()
         .min(0)
         .max(65535)
-        .meta({ description: "High word of fLocaleFlags (rule kbdVersion)." })
+        .meta({
+          description: "The high word of fLocaleFlags, the version word KBD_VERSION, 0–65535 (rule kbdVersion).",
+          doc: "Default (rule `kbdVersion`): `1`, which ligatures (outputs of several units) need. A pinned `0` in a file with multi-unit outputs reports `windows.pinOverridesModel`. A `.klc` cannot hold the version word (`klc.notRepresentable`).",
+          examples: [1, 0],
+          invalidExamples: [
+            { json: 65536, error: "the version word is 16 bits" },
+            { json: -1, error: "the version word is not negative" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §3", "coverage/windows.md §2"],
+        })
         .optional(),
       keyboardType: z
         .strictObject({
-          type: z.int().min(0).max(4294967295).meta({ description: "dwType." }),
-          subType: z.int().min(0).max(4294967295).meta({ description: "dwSubType." }),
+          type: z
+            .int()
+            .min(0)
+            .max(4294967295)
+            .meta({
+              description: "dwType: the keyboard type the layout reports, an unsigned 32-bit integer.",
+              doc: "Written into the DLL's `KBDTABLES` as `dwType`, the keyboard type reported by `GetKeyboardType`. Default (rule `keyboardType`): `0`.",
+              examples: [0, 4],
+              invalidExamples: [
+                { json: -1, error: "dwType is not negative" },
+                { json: 4294967296, error: "dwType fits 32 bits" },
+              ],
+              spec: ["targets/windows.md §3", "coverage/windows.md §2"],
+            }),
+          subType: z
+            .int()
+            .min(0)
+            .max(4294967295)
+            .meta({
+              description: "dwSubType: the keyboard subtype the layout reports, an unsigned 32-bit integer.",
+              doc: "Written into the DLL's `KBDTABLES` as `dwSubType`, the subtype reported by `GetKeyboardType`. Default (rule `keyboardType`): `0`.",
+              examples: [0, 1],
+              invalidExamples: [{ json: 0.5, error: "dwSubType is an integer" }],
+              spec: ["targets/windows.md §3", "coverage/windows.md §2"],
+            }),
         })
-        .meta({ description: "dwType and dwSubType (rule keyboardType)." })
+        .meta({
+          description: "dwType and dwSubType, the keyboard type and subtype the layout reports (rule keyboardType).",
+          doc: "Default (rule `keyboardType`): `{\"type\": 0, \"subType\": 0}`. Both members are required when the object is given. The DLL importer does not keep a DLL's values (`dll.keyboardTypeNotTrusted`) unless it is told to; a `.klc` cannot hold them (`klc.notRepresentable`).",
+          examples: [
+            { type: 0, subType: 0 },
+            { type: 4, subType: 0 },
+          ],
+          invalidExamples: [
+            { json: { type: 4 }, error: "subType is required with type" },
+            { json: { dwType: 4, dwSubType: 0 }, error: "the members are type and subType" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §3", "coverage/windows.md §2"],
+        })
         .optional(),
       modifiers: TargetsWindowsModifiers.optional(),
       keys: TargetsWindowsKeys.optional(),
@@ -2803,48 +3365,210 @@ const TargetsWindows =
         .int()
         .min(1)
         .max(255)
-        .meta({ description: "bMaxVSCtoVK (rule scanCodeTableSize)." })
+        .meta({
+          description: "bMaxVSCtoVK, the number of entries of the unprefixed scan-code table, 1–255 (rule scanCodeTableSize).",
+          doc: "Default (rule `scanCodeTableSize`): 127 (`7F`), or one more than the highest unprefixed scan code of the DLL when that is higher. The DLL importer pins the value read.",
+          examples: [127, 128],
+          invalidExamples: [
+            { json: 0, error: "the table has at least one entry" },
+            { json: 256, error: "at most 255" },
+            { json: "7F", error: "a number, not a hex string" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §6"],
+        })
         .optional(),
-      tables: z.array(TargetsWindowsTables).meta({ description: "Character tables in order (rule tables)." }).optional(),
-      extraRows: z.array(TargetsWindowsExtraRows).meta({ description: "Rows for VKs no position produces." }).optional(),
+      tables: z
+        .array(TargetsWindowsTables)
+        .meta({
+          description: "The character tables in order, each with its width and rows (rule tables).",
+          doc: "Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).",
+          examples: [
+            [
+              { width: 2, rows: ["Escape", "KeyA", "Space"] },
+              { width: 4, rows: ["KeyO"] },
+            ],
+          ],
+          invalidExamples: [
+            { json: [{ width: 2 }], error: "a table lists its rows" },
+            { json: [{ width: 16, rows: ["KeyA"] }], error: "a table has at most 15 columns" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §7", "coverage/windows.md §4"],
+        })
+        .optional(),
+      extraRows: z
+        .array(TargetsWindowsExtraRows)
+        .meta({
+          description: "Character rows for virtual keys that no position of the file produces (no default: none).",
+          doc: "Each entry is one row of the character tables for its `vk`, with its own cells and attributes; the rules compute nothing for it. Absent means none. The `.klc` importer writes an implied MSKLC row here when no position produces its VK, and the DLL importer every row whose VK no scan code gives, in table order. A `.klc` export reports `klc.notRepresentable`.",
+          examples: [[{ vk: "DECIMAL", cells: [","] }]],
+          invalidExamples: [
+            { json: [{ vk: "DECIMAL" }], error: "an extra row has cells" },
+            { json: [{ vk: "DECIMAL", cells: [5] }], error: "a cell is a Text, CodeUnits, a dead key or null" },
+          ],
+          spec: ["SPEC.md §16.1", "coverage/windows.md §4", "coverage/windows.md §10", "coverage/windows.md §11"],
+        })
+        .optional(),
       deadKeys: z
         .record(
-          z.string(),
+          z.string().meta({ description: "The DeadKeyId of a dead key defined in deadKeys." }),
           z
             .strictObject({
               character: TextOrUnits.meta({
-                description: "The dead character, one unit (rule deadCharacter).",
+                description: "The dead character, one UTF-16 unit, written after WCH_DEAD (rule deadCharacter).",
+                doc: "The character Windows writes in the dead-character row after a `WCH_DEAD` cell, and the dead character that `pKeyNamesDead` and the `DEADKEY` entries use. Default (rule `deadCharacter`): the dead key's `spacing`. It must be exactly one unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`); both are build checks, not schema rules. It is taken as written, without normalisation. `{\"utf16\": [\"0000\"]}` is a dead character of `0000` (nothing pending).",
+                examples: ["´", "`", { utf16: ["0000"] }],
+                invalidExamples: [
+                  { json: { utf16: [] }, error: "CodeUnits has at least one unit" },
+                  { json: 180, error: "a Text or CodeUnits value, not a number" },
+                ],
+                spec: ["SPEC.md §16.1", "targets/windows.md §8", "coverage/windows.md §5"],
               }).optional(),
             })
-            .meta({ description: "Windows data of one dead key." }),
+            .meta({ description: "The Windows data of one dead key: its dead character." }),
         )
-        .meta({ description: "Windows data per dead key." })
+        .meta({
+          description: "Windows data per dead key (DeadKeyId → {character}): the dead character of each.",
+          doc: "Every key must be a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`). Dead keys not listed take their `spacing` as dead character (rule `deadCharacter`). `yakbd pin` writes an entry for every dead key.",
+          examples: [{ grave: { character: "`" } }, { acute: { character: "´" }, doubleAcute: { character: "˝" } }],
+          invalidExamples: [
+            { json: { grave: "`" }, error: "each entry is an object with character" },
+            { json: { grave: { char: "`" } }, error: "unknown member: the member is character" },
+          ],
+          spec: ["SPEC.md §16.1", "targets/windows.md §8", "coverage/windows.md §5"],
+        })
         .optional(),
       strings: z
         .strictObject({
-          layoutName: LangIdText.meta({ description: "String 1000 per LANGID." }).optional(),
-          languageName: LangIdText.meta({ description: "String 1100 per LANGID." }).optional(),
-          localeName: z.string().meta({ description: "String 1200, a locale name." }).optional(),
+          layoutName: LangIdText.meta({
+            description: "String 1000 (the layout name) per LANGID.",
+            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the build fails (`windows.langIdMissing`). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.",
+            examples: [{ "0409": "Windows reference example" }, { "0409": "Faroese (example)", "0438": "Føroyskt (dømi)" }],
+            invalidExamples: [
+              { json: { "409": "Windows reference example" }, error: "a LANGID has four hex digits" },
+              { json: { "en-US": "Windows reference example" }, error: "a LANGID is hex, not a language tag" },
+            ],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §1"],
+          }).optional(),
+          languageName: LangIdText.meta({
+            description: "String 1100 (the language name) per LANGID.",
+            doc: "Default (rule `strings`): `{ <langId>: the language subtag of metadata.id }` (`pt` for `pt-t-k0-abnt2`). For `registration.langId` `0C00` (a language without an LCID) it is also the default of `registration.customLanguageName`.",
+            examples: [{ "0409": "English" }, { "0409": "Faroese", "0438": "Føroyskt" }],
+            invalidExamples: [{ json: { "0409": 1 }, error: "each value is a Text" }],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2", "targets/windows.md §9"],
+          }).optional(),
+          localeName: z.string().meta({
+            description: "String 1200, the locale name of the layout.",
+            doc: "Default (rule `strings`): `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`. For `registration.langId` `0C00` it is also the default of `registration.localeName`. The DLL importer uses it as `metadata.id` when it is a well-formed BCP 47 tag.",
+            examples: ["en-US", "pt"],
+            invalidExamples: [{ json: 1033, error: "the locale name is a string" }],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §11"],
+          }).optional(),
         })
-        .meta({ description: "DLL strings (rule strings)." })
+        .meta({
+          description: "The DLL's string resources 1000, 1100 and 1200 (rule strings).",
+          doc: "Each member absent here comes from rule `strings`; a pin wins. The DLL importer pins every resource language it reads.",
+          examples: [
+            {
+              layoutName: { "0409": "Windows reference example" },
+              languageName: { "0409": "English" },
+              localeName: "en-US",
+            },
+          ],
+          invalidExamples: [{ json: { layoutName: "Windows reference example" }, error: "layoutName maps LANGIDs to texts" }],
+          spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §1"],
+        })
         .optional(),
       versionInfo: z
         .strictObject({
-          fileVersion: Version4.meta({ description: "FileVersion." }).optional(),
-          productVersion: Version4.meta({ description: "ProductVersion." }).optional(),
-          companyName: Text.meta({ description: "CompanyName." }).optional(),
-          legalCopyright: Text.meta({ description: "LegalCopyright." }).optional(),
-          fileDescription: Text.meta({ description: "FileDescription." }).optional(),
+          fileVersion: Version4.meta({
+            description: "FileVersion of the version resource, a.b.c.d.",
+            doc: "Default (rule `versionInfo`): the first three dot-separated numbers of `metadata.version` followed by `.0` (missing numbers are 0; a part above 65535 or not a number is 0 and reports `windows.versionUnrepresentable`).",
+            examples: ["1.4.0.0", "2.0.1.7"],
+            invalidExamples: [
+              { json: "1.4.0", error: "a version has four parts" },
+              { json: "v1.4.0.0", error: "a version has only digits and dots" },
+            ],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2"],
+          }).optional(),
+          productVersion: Version4.meta({
+            description: "ProductVersion of the version resource, a.b.c.d.",
+            doc: "Default (rule `versionInfo`): the same value as `fileVersion`'s default, from `metadata.version`.",
+            examples: ["1.4.0.0"],
+            invalidExamples: [{ json: "1.4.0.0.0", error: "a version has four parts" }],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2"],
+          }).optional(),
+          companyName: Text.meta({
+            description: "CompanyName of the version resource: who makes this file.",
+            doc: "Default (rule `versionInfo`): `metadata.organization`, absent when that is absent; never another vendor's name. The DLL importer does not keep a DLL's CompanyName here but in `metadata.attribution` (D58), so a rebuilt file does not name the original vendor as its maker.",
+            examples: ["The YAKBD contributors"],
+            invalidExamples: [{ json: 42, error: "a Text is a string" }],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §11"],
+          }).optional(),
+          legalCopyright: Text.meta({
+            description: "LegalCopyright of the version resource.",
+            doc: "Default (rule `versionInfo`): `metadata.copyright`, absent when that is absent. The DLL importer keeps it here and in `metadata.copyright`.",
+            examples: ["Copyright 2026 The YAKBD contributors"],
+            invalidExamples: [{ json: null, error: "a Text is a string" }],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §11"],
+          }).optional(),
+          fileDescription: Text.meta({
+            description: "FileDescription of the version resource.",
+            doc: "Default (rule `versionInfo`): `metadata.name`.",
+            examples: ["Windows reference example"],
+            invalidExamples: [{ json: ["Windows reference example"], error: "a Text is a string" }],
+            spec: ["SPEC.md §16.1", "targets/windows.md §2"],
+          }).optional(),
         })
-        .meta({ description: "Version resource (rule versionInfo)." })
+        .meta({
+          description: "The DLL's version resource: file and product version, company, copyright, description (rule versionInfo).",
+          doc: "Each member absent here comes from rule `versionInfo`; a pin wins. The product name and the tool's version are the tool's own and have no member.",
+          examples: [
+            {
+              fileVersion: "1.4.0.0",
+              productVersion: "1.4.0.0",
+              companyName: "The YAKBD contributors",
+              legalCopyright: "Copyright 2026 The YAKBD contributors",
+              fileDescription: "Windows reference example",
+            },
+          ],
+          invalidExamples: [{ json: { version: "1.4.0.0" }, error: "unknown member: the members are fileVersion and productVersion" }],
+          spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §1"],
+        })
         .optional(),
       registration: TargetsWindowsRegistration.optional(),
       install: TargetsWindowsInstall.optional(),
       nls: TargetsWindowsNls.optional(),
       dispatcher: TargetsWindowsDispatcher.optional(),
-      onLoss: OnLoss.meta({ description: "Loss policy for this target." }).optional(),
+      onLoss: OnLoss.meta({
+        description: "Loss policy for Windows builds, consulted before the file's onLoss at each step of SPEC §17.2.",
+        doc: "The policies of the entries a Windows build reports: its own kinds `windows.*` (SPEC §17.3), `windowsDefault.<rule>` (the rules of `targets/windows.md` §1, default `accept`), and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard (`\"windows.*\"`, `\"windowsDefault.*\"`, `\"general.*\"`) here then there, `default` here then there, then K's own default. Fatal kinds (`windows.sizeLimit`) are always errors. `{\"kinds\": {\"windowsDefault.*\": \"error\"}}` makes a file fully explicit: every choice left to a default rule fails the build.",
+        examples: [
+          { kinds: { "windowsDefault.*": "error" } },
+          { kinds: { "windows.ctrlLetterFallback": "accept", "windows.capsUnmatched": "error" } },
+          { default: "warning", kinds: { "windows.nlsNotCompiled": "accept", "windows.dispatcherNotCompiled": "accept" } },
+        ],
+        invalidExamples: [
+          { json: { kinds: { "windows.notAKind": "error" } }, error: "unknown loss kind" },
+          { json: { kinds: { "windows.altOnlyLayer": "ignore" } }, error: "a policy is error, warning or accept" },
+          { json: { "windowsDefault.*": "error" }, error: "policies per kind go under kinds" },
+        ],
+        spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/windows.md §0"],
+      }).optional(),
     })
-    .meta({ id: "TargetsWindows", description: "Windows build choices (SPEC §16.1, targets/windows.md)." });
+    .meta({
+      id: "TargetsWindows",
+      description: "Windows build choices (SPEC §16.1, targets/windows.md).",
+      doc: "The explicit choices for the Windows keyboard-layout DLL and its installer. Every member is optional: where the file is silent a default rule of `targets/windows.md` decides, and each use is reported as `windowsDefault.<rule>`. `yakbd pin -target windows` writes every rule's result here as a starting point. `nls` and `dispatcher` are carried, not compiled.",
+      examples: [
+        {
+          dllName: "winref",
+          localeFlags: { altGr: true },
+          deadKeys: { grave: { character: "`" } },
+          onLoss: { kinds: { "windowsDefault.*": "warning" } },
+        },
+      ],
+      spec: ["SPEC.md §16", "SPEC.md §16.1", "targets/windows.md §1", "targets/windows.md §10"],
+    });
 
 // ---- the other targets ----
 // Each platform target has its own object here (`TargetsMacos`, SPEC §16.4, targets/macos.md; `TargetsXkb`, SPEC
