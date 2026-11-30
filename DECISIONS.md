@@ -1579,3 +1579,19 @@ two DLL-import conventions follow the tool; the neutral string table is confirme
 - **Neutral strings** (D284): Windows test VM-L1 passed with a `0000`-only string table (`Layout Display Name`
   resolved by `SHLoadIndirectString` to the layout's name, the input switcher showed it); the key stays `0000` and the
   `0409` fallback is dropped. Settings and the lock screen were not looked at in that run.
+
+**D288 (2026-11-30). Removed since start-up; restart advice for a second new layout in one sign-in.**
+- **Removed since start-up** (`targets/windows-install.md` §5, §9 step 3). An uninstall records each KLID it deletes,
+  with its Layout Id, until Windows restarts; a fresh install skips them, and refuses a pinned one. Reason: Windows
+  keeps a removed layout's tables in the session until sign-out (inst §5), and a new layout with the same KLID and
+  Layout Id typed them (VM-L11); its HKL had already left `GetKeyboardLayoutList`, so a list check cannot see it
+  (yakbd 0.5.0's check skipped nothing). Until a restart rather than until sign-out: the record is per machine, a
+  restart ends every session, and a record kept too long costs only one KLID and one Layout Id. yakbd keeps the
+  record in volatile registry keys, which Windows drops at the restart (VM-L13).
+- **A second new layout in one sign-in** (§4 step 7). Measured (VM-L12): the first layout installed in a sign-in
+  works at once; a second one, while the first is installed or after it was uninstalled, is listed everywhere but
+  shown with the language's name only and skipped by Windows key + Space until a restart, and an installer cannot
+  detect it (loading and activating it on its own thread succeeds). So the end message always says what to do when the
+  layout is not offered (restart Windows), and the uninstall message says to restart before installing again. The
+  records of the first bullet do not cure it: they replace "types the removed layout" by "not offered until the
+  restart". Open: the exact boundary, sign-out without restart, an in-session remedy.

@@ -137,7 +137,10 @@ inst §10 `INSTALL`:
    it is that user's account).
 6. **Sign-in screen and new users** when `enableForSignInAndNewUsers` (§7.1), in the elevated part, after step 5
    when the same process does both.
-7. Tell the user to sign out if the layout does not appear (inst §5).
+7. Tell the user to sign out if the layout does not appear (inst §5), and to restart Windows if Windows key + Space
+   does not offer it or the input indicator shows it with the language's name only: a second newly installed layout in
+   one sign-in is in that state until the restart, and the installer cannot detect it (D288, `targets/windows-vm-tests.md`
+   VM-L12 **[VM]**).
 
 ## 5. KLID and Layout Id
 
@@ -151,6 +154,16 @@ inst §10 `INSTALL`:
   unless another KLID **of the same LANGID** uses it (only then do the HKLs collide, inst §3.3 **[VM]** T7), else
   refuse. Without it: the **highest id from `00FF` down to `00C0` that no KLID of any language uses** (the global set
   of inst §10); none free: refuse. Written as four hex digits (D57).
+- **Removed since start-up** (D288): the uninstall (§9) records each KLID it deletes, with its Layout Id, until
+  Windows restarts (yakbd: one volatile registry key per KLID, created with `REG_OPTION_VOLATILE`, which Windows
+  keeps in memory and drops at the next restart). A fresh install skips those KLIDs, and those Layout Ids for every
+  language; a `registration.klid` or `registration.layoutId` among them is refused with "restart Windows first".
+  Reason: Windows keeps a removed layout's tables in the session until sign-out (inst §5), even after its HKL has
+  left `GetKeyboardLayoutList`, and a new layout with the same KLID and Layout Id then types the removed layout's
+  tables (inst §3.3 T7; `targets/windows-vm-tests.md` VM-L11, VM-L13 **[VM]**). A check of `GetKeyboardLayoutList`
+  cannot see it: the removed HKL had left the list. The new KLID and Layout Id do not make the new layout usable in
+  that session: it is a second new layout in one sign-in (§4 step 7, VM-L12), offered after a restart. A shut-down
+  with fast startup may keep the record; that only costs one KLID and one Layout Id until the next restart.
 - Range decision (D47): inst §3.3 calls ids above `00FF` the safest place for a new tool but recommends counting down
   from `00FF`, and the sequence of inst §10 scans `00FF` down to `00C0`. The installer follows the sequence: tools that
   scan only `00C0`–`00FF` still see the id, and Windows allocates upward from `00A0`.
@@ -429,7 +442,7 @@ this product's `Layout Product Code`, and the recorded one.
    while the layout is the **only** layout of one of those profiles (a tool MAY offer to force it). Offline profiles
    are not touched, also those of accounts created while §7.1 was applied: stale references to a deleted layout are
    ignored at sign-in (inst §4.7 **[VM]**).
-3. Then the KLID keys are deleted, the files are deleted (in use: at the next restart, registered with the `System32`
+3. Then the KLID keys are deleted (and recorded as removed since start-up, §5), the files are deleted (in use: at the next restart, registered with the `System32`
    path, never `Sysnative`, which Windows 11 stores as `SysWOW64`, VM-13; and the user is told to sign out or
    restart, inst §5), a language tag the installer added for the user (§6) is removed, and the uninstall entry is
    deleted last.

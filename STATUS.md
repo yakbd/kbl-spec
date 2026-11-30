@@ -152,3 +152,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   (SPEC §15, §17.1); DLL import takes `metadata.id` from the LANGID's tag and gives unnamed positions that share a VK
   no bindings (`coverage/windows.md` §11 items 2 and 12); Windows test results VM-L1, L3, L5, L6, L7 (partly), L8,
   L11 and I1; the neutral `0000` string table is confirmed (D287).
+- 2026-11-30 (`main`, for `v0.4.2`; schema file unchanged): an uninstall records removed KLIDs and Layout Ids until
+  Windows restarts and a fresh install skips them; the installer tells the user to restart Windows when a second new
+  layout of one sign-in is not offered (D288, `targets/windows-install.md` §4 step 7, §5, §9; Windows tests VM-L12,
+  VM-L13, VM-L11 updated).
