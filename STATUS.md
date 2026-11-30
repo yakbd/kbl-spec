@@ -131,9 +131,9 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-11-30 (branch `spec-0.4`, commit `023878e`): the one-line `description`s of every member outside `targets` say what the member
   is (the files the schema accepts do not change; the schema file changes in its descriptions only); `doc`, `spec`,
   `examples` and `invalidExamples` for every member outside `targets`; whole-file examples in `examples/reference/`.
-- 2026-11-30 (branch `spec-0.4`, D282): the schema, SPEC, the target documents and the tool agree before the freeze;
-  seven checks are tightened (Windows four-part versions ≤ 65535 per part, VK names without `VK_`, DeadKeyId keys
-  of `targets.windows/macos/xkb.deadKeys`, `targets.chromeos.version` ≤ 65535 per part and not all 0, unique
-  `targets.keyman.languages`, the 28 Android accents, `targets.android.keys`/`deadKeys` references); the other
-  fixes are text (`levelFive` takes `alt`, Keyman route kinds, the `.klc` `VERSION` line, `0C00` registration
+- 2026-11-30 (branch `spec-0.4`, commit `f689127`, D282): the schema, SPEC, the target documents and the tool agree
+  before the freeze; seven checks are tightened (Windows four-part versions ≤ 65535 per part, VK names without `VK_`,
+  DeadKeyId keys of `targets.windows/macos/xkb.deadKeys`, `targets.chromeos.version` ≤ 65535 per part and not all 0,
+  unique `targets.keyman.languages`, the 28 Android accents, the §19 target references of android, macos and xkb); the
+  other fixes are text (`levelFive` takes `alt`, Keyman route kinds, the `.klc` `VERSION` line, `0C00` registration
   defaults, `conformsTo` bound, `(0.3)` markers).

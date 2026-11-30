@@ -21,8 +21,10 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
   - `targets.keyman.languages` names each tag once;
   - `targets.android.deadKeys.<id>.accent` is one of the 28 accents of `targets/android.md` §4 (it was any character
     of U+0300–U+0335 or U+0340–U+0343);
-  - the keys of `targets.android.keys` and `targets.android.deadKeys` must resolve (SPEC §19 item 1,
-    `general.unresolvedReference`).
+  - the target references of `SPEC.md` §19 item 1 resolve (`general.unresolvedReference`): the keys of
+    `targets.android.keys` and `targets.android.deadKeys` (new in item 1), and, which `yakbd validate` did not check
+    before, the keys of `targets.macos.keys`/`deadKeys` and `targets.xkb.keys`/`deadKeys`,
+    `targets.macos.modifiers.command` and `targets.xkb.modifiers.levelThree`/`levelFive`.
 
   It then means what it meant before. There is no conversion tool; apart from such a value, these two strings are the
   whole change.

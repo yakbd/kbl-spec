@@ -1458,8 +1458,10 @@ The tightenings (each rejects a file the schema or tool accepted before):
 - `targets.keyman.languages` names each tag once;
 - `targets.android.deadKeys.<id>.accent` is one of the 28 accents of `targets/android.md` §4 (it was any character of
   U+0300–U+0335 or U+0340–U+0343);
-- the keys of `targets.android.keys` and `targets.android.deadKeys` must resolve (SPEC §19 item 1,
-  `general.unresolvedReference`);
+- the target references of SPEC §19 item 1 (`general.unresolvedReference`): the keys of `targets.android.keys` and
+  `targets.android.deadKeys` (new in item 1), and, which `yakbd validate` did not check before, the keys of
+  `targets.macos.keys`/`deadKeys` and `targets.xkb.keys`/`deadKeys`, `targets.macos.modifiers.command` and
+  `targets.xkb.modifiers.levelThree`/`levelFive`;
 
 The other disagreements were fixed in the text, and no valid file changes its meaning:
 `targets.xkb.modifiers.levelFive`
