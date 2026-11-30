@@ -1,6 +1,115 @@
 # The .kbl.json keyboard-layout format, version 0.4: short documentation
 
-> The specification of the .kbl.json format without its two long tables, and every member of a file with its type, rules and one example. The complete documentation, with every example and the target rules: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json
+> Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json
+
+# Recipes for language models
+
+Source: https://yakbd.github.io/spec/recipes
+
+Short, checked procedures for a language model or a coding agent that writes or changes a `.kbl.json` file for a
+person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
+specification and the [reference](https://yakbd.github.io/spec/reference/); where a recipe and those differ, they win.
+
+## Start here: the pages to read before you edit a layout
+
+These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
+agents that can search a file instead of reading it whole.
+
+1. This page.
+2. [Compatibility](https://yakbd.github.io/spec/compatibility): which version a file is, and how a file from before 0.4 becomes a 0.4 file.
+3. [`metadata`](https://yakbd.github.io/spec/reference/metadata): `id`, `name`, authors, `attribution`, `copyright`.
+4. [`hardware`](https://yakbd.github.io/spec/reference/hardware): layers, modifier sets, Caps Lock layers and bindings.
+5. [`deadKeys`](https://yakbd.github.io/spec/reference/dead-keys): dead keys, `spacing`, `noMatch`.
+6. [`positions` and `forms`](https://yakbd.github.io/spec/reference/positions-forms): the physical keys and their names.
+7. [Windows builds](https://yakbd.github.io/spec/windows), §6 (what one key can type) and §8 (what a dead key can compose), when the
+   layout is built for Windows.
+8. The [Windows guide](https://yakbd.github.io/guide/windows.md) and the list of
+   [Windows LANGIDs](https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids), when you have to choose
+   `targets.windows.registration.langId`.
+
+Read further pages when the task needs them: [`keys`](https://yakbd.github.io/spec/reference/keys) for keys that type several characters or
+have touch gestures, [`tests`](https://yakbd.github.io/spec/reference/tests), the build rules of the other targets (`/spec/macos`, `/spec/xkb`,
+…), and [`onLoss` and loss kinds](https://yakbd.github.io/spec/reference/on-loss) when a build reports a loss you must explain.
+
+## Edit an existing layout
+
+1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
+   0.4 do not read it.
+2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
+   Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
+   file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
+3. **Do not move what the layout already types without asking.** If the request needs a key that already types
+   something (on many layouts AltGr+2 types `@`), tell the person what would be lost and offer another place
+   (another modifier, Shift+AltGr) before you change it. Keep every other key as it was.
+4. **Make the change** with the reference pages above. Letters on a new layer need their capitals on Shift and, for
+   Caps Lock, layers of their own ([`hardware`](https://yakbd.github.io/spec/reference/hardware) has an example with AltGr letters, Shift and
+   Caps Lock). Dead keys are in [`deadKeys`](https://yakbd.github.io/spec/reference/dead-keys), several characters on one key in
+   [`keys`](https://yakbd.github.io/spec/reference/keys).
+5. **Pinned files.** A file written by `yakbd pin`, or imported from a Windows DLL (`metadata.provenance.format`
+   `"dll"`), states the Windows build in full: `targets.windows.modifiers.modNumber` (one column per modifier state),
+   `targets.windows.keys.<position>.attributes` (Caps Lock behaviour), `targets.windows.tables`. These pins do not
+   follow your change. When you add a layer or a Caps Lock layer, extend `modNumber` with a column for the new state,
+   update `attributes` and `tables`, or delete those pins so that the default rules of
+   [Windows builds](https://yakbd.github.io/spec/windows) work them out again. A pin that contradicts the layers wins, with only a
+   `windows.pinOverridesModel` warning.
+6. **`metadata.id`** is a real BCP 47 tag: the layout's language, `-t-k0-` and a name of at most 8 letters or digits
+   (`fo-t-k0-extended`). Importers write `und` (undetermined) when the source names no language; replace it, because
+   the id becomes the language and the names of the built files on every target
+   ([`metadata.id`](https://yakbd.github.io/spec/reference/metadata#metadataid)). Ask the person which language the layout is for when you
+   cannot tell.
+7. **`targets.windows.registration.langId`** (Windows only) is never invented. Take it from the
+   [list of Windows LANGIDs](https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids) for the language the person
+   names (`0438` Faroese, `0406` Danish). If you do not know the language, ask, or leave `langId` out and say so: an
+   installer (`yakbd installer`) then installs the layout for the keyboard language the user has switched to when
+   installing; only a bare DLL (`yakbd compile -target windows`) needs it. In yakbd 0.4.x every Windows build, and
+   `validate -target windows`, still needs it; from 0.5.0 only the bare DLL does.
+8. **A derived layout names its new author.** Put the person in `metadata.authors`, keep the maker of the original
+   in `metadata.attribution`, and do not keep another vendor's copyright line as if the new layout were theirs:
+   `metadata.copyright` (and a pinned `targets.windows.versionInfo.legalCopyright`) names the new author, for
+   example "© 2026 Ana Silva, based on the Danish layout by …". Ask the person when unsure.
+9. **The Windows DLL name.** A file imported from a Windows DLL keeps that DLL's name in
+   `targets.windows.dllName` (`kbdda` for Danish). Give a changed layout a new name (a letter, then up to 7 letters, digits or
+   underscores): an installer never overwrites a file of that name that is not its own, so it refuses a layout
+   named like a Windows DLL.
+10. **Check the result** (below) for every target the person builds for, and tell the person what each target types
+    differently. A dead key that composes several characters from one key is the common case: Windows cannot
+    compile it ([Windows builds](https://yakbd.github.io/spec/windows) §8, `windows.deadKeyResultUnencodable`, an error unless
+    `onLoss` says otherwise) and types the dead key's character and then the key instead; macOS and Linux type the
+    whole result. The [`deadKeys`](https://yakbd.github.io/spec/reference/dead-keys) page has an example with fractions.
+
+## Upgrade a file from 0.1, 0.2 or 0.3
+
+0.4 replaced the withdrawn previews and has their shapes, so the upgrade is two strings:
+
+- `"kbl": "0.4"`;
+- `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"`.
+
+Then run `yakbd validate`. It reports the few values that 0.4 checks more strictly than the previews did (for
+example a VK name written with a `VK_` prefix, or a part of a Windows version above 65535); the list is in
+[Compatibility](https://yakbd.github.io/spec/compatibility) (D282). Fix those values and nothing else. There is no conversion tool. Files from the
+YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
+
+## Check your work
+
+- `yakbd validate <file>` checks the **format only**: the schema, and the rules a schema cannot express
+  (SPEC §19); from 0.5.0 it also runs the file's `tests` (below).
+  A file can pass it and still fail every build.
+- `yakbd validate -target <target> <file>` checks that the file **builds** for that target, without writing
+  anything: its errors are those `yakbd compile` or `yakbd installer` would stop on, and it lists every loss and
+  every default it used. Run it once per target the person cares about.
+- Add **`tests`** to the file for what you changed ([`tests`](https://yakbd.github.io/spec/reference/tests)): keystrokes and the text they
+  must type. From 0.5.0, `yakbd validate` runs them (with or without `-target`): a failing check is the error
+  `kbl.testFailed` naming the test and what the layout types instead, a test it cannot model is `kbl.testNotRun`
+  (info, not a pass), and `kbl.tests` gives the counts. They run on the format's model, not on a target build, so a
+  passing test says what the file means; the target's losses say what that target types differently. yakbd 0.4 and
+  earlier only carry tests, so with those tell the person that the tests have not run.
+- Report what you checked, every error and warning you left, and what you could not check. Do not call a file
+  tested or "working on Windows" because it validates.
+
+## Write a new layout
+
+Start from the [example files](https://yakbd.github.io/spec/reference/examples) closest to what the person wants (`minimal-qwerty` is the
+smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
 # The `.kbl.json` keyboard-layout format, version 0.4
 
@@ -602,6 +711,15 @@ Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "n
 
 A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on such a target: `coverage/cldr-keyboard3.md` §3.7.
 
+Informative: this section says what a test means, not which tool runs it. yakbd 0.4 and earlier carry tests without
+running them (a Windows, macOS or XKB build reports `general.testsDropped`). From yakbd 0.5.0, `yakbd validate` (with
+or without a target) runs a file's tests on the format's model (§14: resolution, the dead-key machine,
+`transforms.simple`), not on a target build; the build's own losses say what a target types differently. A check that
+does not hold is the error `kbl.testFailed` at that step; a test that needs something the tool does not model is
+`kbl.testNotRun` (info, never counted as passed), and `kbl.tests` (info) gives the counts. These are diagnostics of
+the tool (§17.1), not loss kinds: `onLoss` does not reach them, so a failing test cannot be accepted (D287). A file
+that validates is not a tested file until a tool has run its tests.
+
 ## 16. `targets`
 
 `targets` holds, per target or format, the explicit choices for a build or conversion. Every property of a target is
@@ -685,7 +803,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `deadKeys` | object DeadKeyId → `{ "character": Text or CodeUnits }` | the Windows dead character of each dead key (rule `deadCharacter`) |
 | `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`) |
 | `versionInfo` | `{ "fileVersion"?: "a.b.c.d", "productVersion"?: "a.b.c.d", "companyName"?: Text, "legalCopyright"?: Text, "fileDescription"?: Text }` | the version resource (rule `versionInfo`) |
-| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5) |
+| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5). `langId` absent: a DLL build fails (`windows.langIdMissing`); an installer chooses it at install time (`targets/windows-install.md` §6.1, D284). Known LANGIDs with their names: [reference/known-values.md](https://yakbd.github.io/spec/reference/known-values) |
 | `install` | `{ "enableForUser"?: bool, "enableForSignInAndNewUsers"?: bool, "productName"?: Text, "productVersion"?: string, "publisher"?: Text }` | installer choices: add the layout to the installing user's list (rule `enableForUser`, default `true`), also to the sign-in screen and to accounts created later (rule `enableForSignInAndNewUsers`, default `false`), the uninstall entry's name, version and publisher (rule `uninstallEntry`); `targets/windows-install.md` |
 | `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
 | `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
@@ -906,6 +1024,14 @@ file (or a format-specific locator such as a `.klc` line number for imports); `m
 `detail` is free-form. A tool also prints a human summary (count per kind and severity). A build or conversion
 **fails** when any entry has severity `error`, and writes nothing.
 
+Besides losses and defaulted choices, a tool may report **diagnostics** of its own about its input: a schema error, a
+malformed source line, a failing test (§15). Their kinds are the tool's, not loss kinds: they are not in §17.3, the
+`onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the schema's `onLoss` (frozen with the
+0.4 schema) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
+include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
+scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
+`coverage/windows.md` §11 item 2).
+
 ### 17.2 `onLoss` policy
 
 Reference: [`onLoss`](https://yakbd.github.io/spec/reference/on-loss#onloss).
@@ -968,6 +1094,35 @@ A validator MUST check, and report with the kinds given:
 6. a CodeUnits value that is a valid sequence of whole characters should be a Text (`general.codeUnitsAreText`).
 
 ---
+
+# Windows limits
+
+Source: https://yakbd.github.io/spec/windows (§6 and §8 of the Windows build rules; every target's build rules are in llms-full.txt and at https://yakbd.github.io/spec/<target>.md)
+
+What one binding becomes in a Windows layout DLL (§6; a unit is a UTF-16 code unit):
+
+| binding (after `{"key"}` is replaced by the Key's `output` or `deadKey`) | cell |
+|---|---|
+| Text or CodeUnits of one unit, not F000–F002 | that unit |
+| one unit F001 or F002 | `WCH_LGTR` and a 1-unit ligature (ligature units are literal, wb §6) |
+| one unit F000 | `windows.outputUnencodable` |
+| 2 to 125 units | `WCH_LGTR` + a ligature entry with the **column index** (wb §9.1); a unit F000 inside reports `windows.outputUnencodable`; more than 16 units `windows.ligatureTruncatedTyped` |
+| more than 125 units | `windows.ligatureTooLong` |
+| `{"deadKey": id}` | `WCH_DEAD`, and the dead character in the same column of the FF row that follows |
+| MarkedText with markers | the text without the markers; `windows.markerNotCompiled` |
+| MarkedText with `{"variable"}` | the variable's value with `\u{…}` decoded; markers dropped as above |
+| nothing (no binding, or the explicit nothing `{"output": ""}`) | `WCH_NONE` |
+
+What a dead-key entry becomes (§8). An entry that cannot be written is dropped, and Windows then types the dead key's character followed by the base, as for a base without an entry:
+
+| base | result | written |
+|---|---|---|
+| one unit (Text, CodeUnits), or `{"deadKey": E}` (E's dead character) | one unit | (base, result, 0) |
+| as before | `{"deadKey": F}` | (base, F's dead character, `DKF_DEAD`) |
+| B of n ≥ 2 units (the output of a ligature key) | R of n units with R[2…n] = B[2…n] | (B[1], R[1], 0): Windows passes the rest of the ligature unchanged (wb §6.2, §8; this is the multi-unit recipe of `spec-v9`, e.g. a supplementary result from a supplementary base) |
+| any | R = spacing + base, `noMatch` `emitBoth` | no entry needed (Windows does that by itself) |
+| B of n ≥ 2 units | anything else | `windows.deadKeyBaseUnencodable` |
+| one unit | anything else | `windows.deadKeyResultUnencodable` |
 
 ## Reference: Reference
 
@@ -1256,19 +1411,19 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.localeFlags.lrmRlm` (boolean; optional): KLLF_LRM_RLM: Shift+Backspace types LRM (left Shift) or RLM (right Shift) (rule lrmRlm). Example: `false`
 - `targets.windows.kbdVersion` (integer; optional; from 0 to 65535): The high word of fLocaleFlags, the version word KBD_VERSION, 0–65535 (rule kbdVersion). Example: `1`
 - `targets.windows.keyboardType` (object with `type`, `subType`; optional): dwType and dwSubType, the keyboard type and subtype the layout reports (rule keyboardType). Example: `{ "type": 0, "subType": 0 }`
-- `targets.windows.keyboardType.type` (integer; required; from 0 to 4294967295): dwType: the keyboard type the layout reports, an unsigned 32-bit integer. Example: `0`
+- `targets.windows.keyboardType.type` (integer; required; from 0 to 4294967295): dwType: the keyboard type the layout reports, an unsigned 32-bit integer. Example: `0`. Known values: Windows keyboard types (dwType) (4), https://yakbd.github.io/spec/reference/known-values#windowskeyboardtype-windows-keyboard-types-dwtype.
 - `targets.windows.keyboardType.subType` (integer; required; from 0 to 4294967295): dwSubType: the keyboard subtype the layout reports, an unsigned 32-bit integer. Example: `0`
 - `targets.windows.modifiers` (object with `bits`, `modNumber`, `kanaLockComponent`; optional): The MODIFIERS table: modifier VKs and bits, and the column of each bit combination (rules modifierBits, modNumber). Example: `{ "bits": [{ "vk": "SHIFT", "bit": 1, "component": "shift" }, { "vk": "CONTROL", "bit": 2, "component": "ctrl" }, { "vk": "MENU", "bit": 4, "component": "alt" }], "modNumber": [0, 1, null, null, null, null, 2, 3] }`
 - `targets.windows.modifiers.bits` (array of object with `vk`, `bit`, `component`; optional; at least 1 item): The VK_TO_BIT entries in order: which virtual key sets which modifier bit (rule modifierBits). Example: `[{ "vk": "SHIFT", "bit": 1, "component": "shift" }, { "vk": "CONTROL", "bit": 2, "component": "ctrl" }, { "vk": "MENU", "bit": 4, "component": "alt" }]`
 - `targets.windows.modifiers.bits[]` (object with `vk`, `bit`, `component`): One VK_TO_BIT entry: a modifier key's VK, its bit and the component it stands for.
-- `targets.windows.modifiers.bits[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1). Example: `"SHIFT"`
+- `targets.windows.modifiers.bits[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1). Example: `"SHIFT"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.modifiers.bits[].bit` (number, one of `1`, `2`, `4`, `8`, `16`, `32`, `64`, `128`; required): The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifierBits). Example: `1`
 - `targets.windows.modifiers.bits[].component` (string; required; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The modifier component this bit stands for: shift, ctrl, alt or a custom modifier name. Example: `"shift"`
 - `targets.windows.modifiers.modNumber` (array of (integer or null); optional; at least 1 item; at most 256 items): ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber). Example: `[0, 1, null, null, null, null, 2, 3]`
 - `targets.windows.modifiers.kanaLockComponent` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The custom lock component that is Windows' Kana lock (KANALOK rows). Example: `"kanaLock"`
 - `targets.windows.keys` (map from PositionId to object with `vk`, `scanCodeFlags`, `attributes`; optional): Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes. Example: `{ "KeyA": { "vk": "A", "attributes": ["CAPLOK"] }, "AltRight": { "vk": "RMENU", "scanCodeFlags": ["ext"] } }`
 - `targets.windows.keys.*` (object with `vk`, `scanCodeFlags`, `attributes`): The Windows data of one position: its virtual key, scan-code flags and row attributes. Example: `{ "vk": "A", "attributes": ["CAPLOK"] }`
-- `targets.windows.keys.*.vk` (string; optional; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of the position, a VK name without VK_ or 0xNN (rule vk). Example: `"OEM_102"`
+- `targets.windows.keys.*.vk` (string; optional; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of the position, a VK name without VK_ or 0xNN (rule vk). Example: `"OEM_102"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.keys.*.scanCodeFlags` (array of string, one of `"ext"`, `"multiVk"`, `"special"`, `"numpad"`, `"unicode"`, `"injectedVk"`, `"mappedVk"`, `"break"`; optional; no item twice): The flags of the position's scan-code entry, each at most once (rule scanCodeFlags). Example: `[]`
 - `targets.windows.keys.*.attributes` (array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`; optional; no item twice): The attributes of the position's character row, each at most once (rule attributes). Example: `[]`
 - `targets.windows.scanCodeTableSize` (integer; optional; from 1 to 255): bMaxVSCtoVK, the number of entries of the unprefixed scan-code table, 1–255 (rule scanCodeTableSize). Example: `127`
@@ -1277,10 +1432,10 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.tables[].width` (integer; required; from 1 to 15): The number of columns (1–15) of every row of this table. Example: `2`
 - `targets.windows.tables[].rows` (array of (PositionId or object with `vk`); required): The rows of this table in order: a position, or {vk} for a row of extraRows. Example: `["KeyA", "Space"]`
 - `targets.windows.tables[].rows[]` (PositionId or object with `vk`): One row: a PositionId, or {vk} for a row of extraRows.
-- `targets.windows.tables[].rows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of an entry of extraRows, a VK name without VK_ or 0xNN. Example: `"DECIMAL"`
+- `targets.windows.tables[].rows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of an entry of extraRows, a VK name without VK_ or 0xNN. Example: `"DECIMAL"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.extraRows` (array of object with `vk`, `attributes`, `cells`; optional): Character rows for virtual keys that no position of the file produces (no default: none). Example: `[{ "vk": "DECIMAL", "cells": [","] }]`
 - `targets.windows.extraRows[]` (object with `vk`, `attributes`, `cells`): A character row for a virtual key that no position of the file produces. Example: `{ "vk": "DECIMAL", "cells": [","] }`
-- `targets.windows.extraRows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN. Example: `"DECIMAL"`
+- `targets.windows.extraRows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN. Example: `"DECIMAL"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.extraRows[].attributes` (array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`; optional; no item twice): The attributes of this row, each at most once; no default (none). Example: `["CAPLOK"]`
 - `targets.windows.extraRows[].cells` (array of (Text or CodeUnits or DeadKeyRef or null); required; at least 1 item; at most 15 items): The row's cells, one per column from column 0 (1–15 cells). Example: `[","]`
 - `targets.windows.extraRows[].cells[]` (Text or CodeUnits or DeadKeyRef or null): A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE). Example: `"a"`
@@ -1299,7 +1454,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.versionInfo.fileDescription` (Text; optional): FileDescription of the version resource. Example: `"Windows reference example"`
 - `targets.windows.registration` (object; optional): The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2). Example: `{ "langId": "0438" }`
 - `targets.windows.registration.klid` (string; optional; matches `^[0-9A-Fa-f]{8}$`): A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5). Example: `"A0010438"`
-- `targets.windows.registration.langId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing). Example: `"0438"`
+- `targets.windows.registration.langId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing). Example: `"0438"`. Known values: Windows LANGIDs (250), https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids.
 - `targets.windows.registration.layoutId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5). Example: `"00C5"`
 - `targets.windows.registration.layoutText` (Text; optional): The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name). Example: `"Faroese (example)"`
 - `targets.windows.registration.localeName` (string; optional): The Layout Locale Name registry value and the language tag enabled for a 0C00 layout (rule registration: strings.localeName). Example: `"qaa-Latn"`
@@ -1316,7 +1471,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.nls.layoutInformation` (integer; optional; from 0 to 65535): LayoutInformation of the KbdNlsLayerDescriptor table, 0 to 65535. Example: `0`
 - `targets.windows.nls.vkToF` (array of object; optional): The VK_F entries of the KbdNlsLayerDescriptor table, in order. Example: `[{ "vk": "CAPITAL", "procType": 1, "procCurrent": 0, "procSwitch": 0, "proc": [{ "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }], "procAlt": [{ "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }] }]`
 - `targets.windows.nls.vkToF[]` (object): One VK_F entry of the KbdNlsLayerDescriptor table: a VK and its NLSFEProc data. Example: `{ "vk": "CAPITAL", "procType": 1, "procCurrent": 0, "procSwitch": 0, "proc": [{ "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }], "procAlt": [{ "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }, { "index": 0, "param": 0 }] }`
-- `targets.windows.nls.vkToF[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of this VK_F entry, a VK name without VK_ or 0xNN. Example: `"CAPITAL"`
+- `targets.windows.nls.vkToF[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of this VK_F entry, a VK name without VK_ or 0xNN. Example: `"CAPITAL"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.nls.vkToF[].procType` (integer; required; from 0 to 2): NLSFEProcType of this VK_F entry, 0 to 2. Example: `0`
 - `targets.windows.nls.vkToF[].procCurrent` (integer; required; from 0 to 255): NLSFEProcCurrent of this VK_F entry, one byte (0–255). Example: `0`
 - `targets.windows.nls.vkToF[].procSwitch` (integer; required; from 0 to 255): NLSFEProcSwitch of this VK_F entry, one byte (0–255). Example: `0`
@@ -1330,7 +1485,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.nls.vkToF[].procAlt[].param` (integer; required; from 0 to 4294967295): NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProcAlt. Example: `0`
 - `targets.windows.nls.mouseVKeys` (array of object with `vk`, `flags`; optional): The pusMouseVKey entries of the KbdNlsLayerDescriptor table, in order. Example: `[]`
 - `targets.windows.nls.mouseVKeys[]` (object with `vk`, `flags`): One pusMouseVKey entry: a VK and its flags.
-- `targets.windows.nls.mouseVKeys[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN. Example: `"CLEAR"`
+- `targets.windows.nls.mouseVKeys[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN. Example: `"CLEAR"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.nls.mouseVKeys[].flags` (array of string, one of `"ext"`, `"multiVk"`, `"special"`, `"numpad"`; optional; no item twice): The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at most once. Example: `[]`
 - `targets.windows.dispatcher` (object with `tables`, `realDllFile`; optional): Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only. Example: `{ "tables": [{ "dllName": "kblref1.dll", "type": 4, "subType": 0 }], "realDllFile": "kblref1.dll" }`
 - `targets.windows.dispatcher.tables` (array of object with `dllName`, `type`, `subType`; optional; at most 8 items): The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in order. Example: `[{ "dllName": "kblref1.dll", "type": 4, "subType": 0 }]`
@@ -1340,7 +1495,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.dispatcher.tables[].subType` (integer; required; at least 0): dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType). Example: `0`
 - `targets.windows.dispatcher.realDllFile` (string; optional): The file name that the dispatcher's KbdLayerRealDllFile export returns. Example: `"kblref1.dll"`
 - `targets.windows.onLoss` (OnLoss; optional): Loss policy for Windows builds, consulted before the file's onLoss at each step of SPEC §17.2. Example: `{ "kinds": { "windowsDefault.*": "error" } }`
-- `LangIdText` type (map from string to Text; names match `^[0-9A-Fa-f]{4}$`): Text per Windows LANGID (four hex digits). Example: `{ "0409": "Example layout" }`
+- `LangIdText` type (map from string to Text; names match `^[0-9A-Fa-f]{4}$`): Text per Windows LANGID (four hex digits). Example: `{ "0409": "Example layout" }`. Known values: Windows LANGIDs (250), https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids.
 - `Version4` type (string; matches `^(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$`): A Windows four-part version a.b.c.d (each 0–65535). Example: `"1.0.0.0"`
 
 ## Reference: `targets.klc`
@@ -1440,7 +1595,7 @@ Source: https://yakbd.github.io/spec/reference/targets-android
 - `targets.android.keys.*.scanCode` (integer; optional; from 0 to 1023): The Linux input scan code of the position's key, 0–1023, used for its map key line (rule scanCode). Example: `86`
 - `targets.android.deadKeys` (map from Id to object with `accent`; optional): The Android accent per dead key of `deadKeys` (DeadKeyId → { accent }) (rule deadKeyAccent). Example: `{ "acute": { "accent": "\u0301" }, "circumflex": { "accent": "\u0302" } }`
 - `targets.android.deadKeys.*` (object with `accent`): The Android accent pinned for one dead key; when absent, rule deadKeyAccent chooses it.
-- `targets.android.deadKeys.*.accent` (string, one of `"\u0300"`, `"\u0301"`, `"\u0302"`, `"\u0303"`, `"\u0304"`, `"\u0306"`, `"\u0307"`, `"\u0308"`, `"\u0309"`, `"\u030a"`, `"\u030b"`, `"\u030c"`, `"\u030d"`, `"\u030e"`, `"\u0312"`, `"\u0313"`, `"\u0314"`, `"\u0315"`, `"\u031b"`, `"\u0323"`, `"\u0327"`, `"\u0328"`, `"\u0329"`, `"\u0331"`, `"\u0335"`, `"\u0340"`, `"\u0341"`, `"\u0343"`; optional): The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent). Example: `"\u0301"`
+- `targets.android.deadKeys.*.accent` (string, one of 28 names, listed at https://yakbd.github.io/spec/reference/targets-android; optional): The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent). Example: `"\u0301"`
 - `targets.android.onLoss` (OnLoss; optional): Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "androidDefault.*": "error" } }`
 
 ## Reference: `targets.androidime`
@@ -1451,7 +1606,7 @@ Source: https://yakbd.github.io/spec/reference/targets-androidime
 - `targets.androidime.packageName` (string; optional; matches `^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$`; at most 255 characters): The Kotlin package of the input method's sources, which also names its resources and asset (rule packageName). Example: `"org.example.keyboards.sv_ref.ime"`
 - `targets.androidime.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The language of the input method's one subtype, a BCP 47 tag (rule language). Example: `"sv"`
 - `targets.androidime.physicalKeys` (boolean; optional): true: while this input method is active, a physical keyboard types the file's hardware layers (rule physicalKeys). Example: `true`
-- `targets.androidime.returnKeyLabels` (map from string, one of `"default"`, `"go"`, `"search"`, `"send"`, `"next"`, `"done"`, `"previous"` to Text; optional; names: 7 values (listed below)): The Return key's label per Android editor action of the text field (EditorInfo IME_ACTION_*) (rule returnKeyLabels). Example: `{ "default": "⏎", "go": "Gå", "search": "Sök", "send": "Skicka", "next": "Nästa", "done": "Klar", "previous": "Föregående" }`
+- `targets.androidime.returnKeyLabels` (map from string, one of `"default"`, `"go"`, `"search"`, `"send"`, `"next"`, `"done"`, `"previous"` to Text; optional; names: 7 values, listed at https://yakbd.github.io/spec/reference/targets-androidime): The Return key's label per Android editor action of the text field (EditorInfo IME_ACTION_*) (rule returnKeyLabels). Example: `{ "default": "⏎", "go": "Gå", "search": "Sök", "send": "Skicka", "next": "Nästa", "done": "Klar", "previous": "Föregående" }`
 - `targets.androidime.popupColumns` (integer; optional; from 1 to 16): Long-press popup: the number of choices per row, 1–16 (rule popupColumns). Example: `8`
 - `targets.androidime.systemRow` (array of (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`); optional; at least 1 item): The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow). Example: `["layerSwitch", "nextKeyboard", "space", "enter"]`
 - `targets.androidime.systemRow[]` (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`): One key of the system row: a key the target makes, or a key of the file by KeyId.
@@ -1464,7 +1619,7 @@ Source: https://yakbd.github.io/spec/reference/targets-ios
 
 - `targets.ios` (object; optional): iOS on-screen keyboard build choices: the sources of one keyboard extension for this layout (SPEC §16.8, targets/ios.md). Example: `{ "language": "fo", "popupColumns": 5, "returnKeyLabels": { "default": "Enter" } }`
 - `targets.ios.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): PrimaryLanguage of the keyboard extension's Info.plist, a BCP 47 tag (rule language). Example: `"sv"`
-- `targets.ios.returnKeyLabels` (map from string, one of `"default"`, `"go"`, `"google"`, `"join"`, `"next"`, `"route"`, `"search"`, `"send"`, `"yahoo"`, `"done"`, `"emergencyCall"`, `"continue"` to Text; optional; names: 12 values (listed below)): The Return key's label per iOS return key type of the text field (UIReturnKeyType) (rule returnKeyLabels). Example: `{ "default": "⏎", "go": "Gå", "search": "Sök", "send": "Skicka", "next": "Nästa", "done": "Klar", "continue": "Fortsätt" }`
+- `targets.ios.returnKeyLabels` (map from string, one of `"default"`, `"go"`, `"google"`, `"join"`, `"next"`, `"route"`, `"search"`, `"send"`, `"yahoo"`, `"done"`, `"emergencyCall"`, `"continue"` to Text; optional; names: 12 values, listed at https://yakbd.github.io/spec/reference/targets-ios): The Return key's label per iOS return key type of the text field (UIReturnKeyType) (rule returnKeyLabels). Example: `{ "default": "⏎", "go": "Gå", "search": "Sök", "send": "Skicka", "next": "Nästa", "done": "Klar", "continue": "Fortsätt" }`
 - `targets.ios.popupColumns` (integer; optional; from 1 to 16): Long-press popup: the number of choices per row, 1–16 (rule popupColumns). Example: `8`
 - `targets.ios.systemRow` (array of (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`); optional; at least 1 item): The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow). Example: `["layerSwitch", "nextKeyboard", "space", "enter"]`
 - `targets.ios.systemRow[]` (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`): One key of the system row: a key the target makes, or a key of the file by KeyId.
@@ -1510,7 +1665,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.keyIdGenerated"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"` to Policy; optional; names: 366 values (listed below)): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 366 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 366 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

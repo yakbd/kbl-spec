@@ -661,7 +661,7 @@ Windows build choices (SPEC §16.1, targets/windows.md).
 - **Members:** [`dllName`](#targetswindowsdllname), [`builds`](#targetswindowsbuilds), [`useTableA`](#targetswindowsusetablea), [`localeFlags`](#targetswindowslocaleflags), [`kbdVersion`](#targetswindowskbdversion), [`keyboardType`](#targetswindowskeyboardtype), [`modifiers`](#targetswindowsmodifiers), [`keys`](#targetswindowskeys), [`scanCodeTableSize`](#targetswindowsscancodetablesize), [`tables`](#targetswindowstables), [`extraRows`](#targetswindowsextrarows), [`deadKeys`](#targetswindowsdeadkeys), [`strings`](#targetswindowsstrings), [`versionInfo`](#targetswindowsversioninfo), [`registration`](#targetswindowsregistration), [`install`](#targetswindowsinstall), [`nls`](#targetswindowsnls), [`dispatcher`](#targetswindowsdispatcher), [`onLoss`](#targetswindowsonloss)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §1 Rule index](../targets/windows.md#1-rule-index), [targets/windows-install §1 Rule index](../targets/windows-install.md#1-rule-index)
 
-Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default and a Windows build needs it. The `.klc` export also takes its values from here (`klc`).
+Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).
 
 **Examples**
 
@@ -1018,6 +1018,7 @@ dwType: the keyboard type the layout reports, an unsigned 32-bit integer.
 - **Type:** integer
 - **Rules:** from 0 to 4294967295
 - **Required:** yes
+- **Known values:** [Windows keyboard types (dwType)](known-values.md#windowskeyboardtype-windows-keyboard-types-dwtype) (`windowsKeyboardType`, 4 values with labels; other valid values are allowed)
 - **Specification:** [targets/windows §3 Flags](../targets/windows.md#3-flags), [coverage/windows §2 KBDTABLES (dll §3)](../coverage/windows.md#2-kbdtables-dll-3)
 
 Written into the DLL's `KBDTABLES` as `dwType`, the keyboard type reported by `GetKeyboardType`. Default (rule `keyboardType`): `0`.
@@ -1180,6 +1181,7 @@ Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). `SHIFT`, `CONTROL` and `MENU` for the three standard bits; for a custom modifier the VK of its first position (`keys.<p>.vk`), which has no default: without it the build reports `windows.modifierUnmapped`.
@@ -1439,6 +1441,7 @@ The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** no
+- **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](../coverage/windows.md#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Default (rule `vk`): the VK Table A (`targets/windows-default-vk.tsv`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with `useTableA: false` only this pin. A position with a binding and no VK reports `windows.vkMissing`. `_none_` (VK `FF`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (`windows.sharedVkRowConflict`), and the same VK on two positions is `windows.vkDuplicate` except in the cases of D38, D59 and D86.
@@ -1770,6 +1773,7 @@ The VK of an entry of extraRows, a VK name without VK_ or 0xNN.
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). It names the entry of `extraRows` with that `vk`.
@@ -1854,6 +1858,7 @@ The VK of this row, one that no position of the file produces; a VK name without
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5), [coverage/windows §10 Importer conventions (.klc → .kbl.json)](../coverage/windows.md#10-importer-conventions-klc--kbljson)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). The VK must be one that no position of the file produces; for example a `.klc` import keeps the implied row of NumpadDivide's `DIVIDE` here when the file maps that scan code to another VK (`coverage/windows.md` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule `tables`), or where a pinned `tables` lists it as `{"vk"}`.
@@ -2127,7 +2132,7 @@ String 1000 (the layout name) per LANGID.
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2 Files and strings](../targets/windows.md#2-files-and-strings), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1)
 
-Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the build fails (`windows.langIdMissing`). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.
+Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.
 
 **Examples**
 
@@ -2379,9 +2384,9 @@ The registry data an installer writes for the layout: LANGID, KLID, Layout Id, n
 - **Members:** [`klid`](#targetswindowsregistrationklid), [`langId`](#targetswindowsregistrationlangid), [`layoutId`](#targetswindowsregistrationlayoutid), [`layoutText`](#targetswindowsregistrationlayouttext), [`localeName`](#targetswindowsregistrationlocalename), [`customLanguageName`](#targetswindowsregistrationcustomlanguagename), [`productCode`](#targetswindowsregistrationproductcode)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §9 Registration (inst §3, §6)](../targets/windows.md#9-registration-inst-3-6), [targets/windows-install §2 What a file says](../targets/windows-install.md#2-what-a-file-says), [coverage/windows §8 Registration and installation (inst §3, §6, §10)](../coverage/windows.md#8-registration-and-installation-inst-3-6-10)
 
-What the installer writes under the layout's key in the registry. Only `langId` is needed: a Windows build without it fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.
+What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), and only a bare DLL build fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.
 
-The build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.
+The build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId` (or a `klid` without `langId`), a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.
 
 **Examples**
 
@@ -2462,11 +2467,14 @@ The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the 
 - **Type:** string
 - **Rules:** matches `^[0-9A-Fa-f]{4}$`
 - **Required:** no
+- **Known values:** [Windows LANGIDs](known-values.md#windowslangid-windows-langids) (`windowsLangId`, 250 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows-install §2 What a file says](../targets/windows-install.md#2-what-a-file-says), [targets/windows-install §6 Languages](../targets/windows-install.md#6-languages)
 
 The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.
 
-- **No default** (D30): a Windows build without it fails with `windows.langIdMissing`. It is the one member of `registration` a Windows build needs.
+- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.
+- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].
+- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file never guesses: it asks the person, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A language the list lacks (no LCID) is `0C00` with `localeName`.
 - `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.
 - `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.
 
@@ -3024,6 +3032,7 @@ The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
@@ -3410,6 +3419,7 @@ The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
+- **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
 A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
@@ -3693,6 +3703,7 @@ Text per Windows LANGID (four hex digits).
 - **Rules:** names match `^[0-9A-Fa-f]{4}$`
 - **Values:** [`Text`](types.md#text-type)
 - **Used by:** [`targets.windows.strings.layoutName`](#targetswindowsstringslayoutname), [`targets.windows.strings.languageName`](#targetswindowsstringslanguagename)
+- **Known names:** [Windows LANGIDs](known-values.md#windowslangid-windows-langids) (`windowsLangId`, 250 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows)
 
 An object from Windows LANGID (four hexadecimal digits) to Text: one string per language, as Windows string resources hold them.

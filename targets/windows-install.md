@@ -18,8 +18,10 @@ not repeated here. The DLL itself is `targets/windows.md`.
    carries `x86`, for x64 `x64` + `wow64`, for ARM64 `arm64x` + `wow64`.
 3. **Same default discipline as the DLL** (D16): the rules of §1 are one line each, knowingly often wrong, every use
    is reported as `windowsDefault.<rule>` when the installer is built, and `yakbd pin` writes their results into the
-   file. Values that are chosen **on the machine** at install time (KLID, Layout Id, §5) are not rules: they cannot
-   be known when the file is built, so nothing is reported and nothing is pinned for them (D47).
+   file. Values that are chosen **on the machine** at install time (KLID, Layout Id, §5; the LANGID of a file without
+   `registration.langId`, §6.1) are not rules: they cannot be known when the file is built, so nothing is pinned for
+   them (D47, D284). The only report is for the LANGID: the `windowsDefault.registration` entry lists `langId` with
+   `detail.langId` `"atInstall"` (`targets/windows.md` §9).
 4. **Supported Windows**: Windows 10 and later (the range of inst). What an installer does on older versions is not
    specified; it MAY refuse.
 5. **Every step is checked; a failing step fails visibly and undoes the machine part** (inst §7, "Further
@@ -35,16 +37,17 @@ not repeated here. The DLL itself is `targets/windows.md`.
 | `uninstallEntry` | product name, version and publisher of the uninstall entry | `install.productName`, `install.productVersion`, `install.publisher` | 8 |
 
 The registry values `Layout Text` and the custom-language values come from rule `registration` of
-`targets/windows.md` §9; `langId` has no default (D30).
+`targets/windows.md` §9; `langId` has no default rule (D30): an installer built without it chooses it on the machine
+(§6.1, D284).
 
 ## 2. What a file says
 
-All fields are in `targets.windows` (SPEC §16.1). Every one is optional except `registration.langId`.
+All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 
 | field | meaning | when absent |
 |---|---|---|
-| `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | build fails, `windows.langIdMissing` |
-| `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId` | allocated on the machine (§5) |
+| `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | chosen when the layout is installed (§6.1); a DLL build fails, `windows.langIdMissing` (`targets/windows.md` §9) |
+| `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId`, so a `klid` needs `langId` | allocated on the machine (§5) |
 | `registration.layoutId` | a fixed `Layout Id` (`0001`–`0FFF`, inst §3.3) | allocated on the machine (§5) |
 | `registration.layoutText` | `Layout Text` (inst §3.2) | rule `registration`: `metadata.name` |
 | `registration.localeName` | `Layout Locale Name` and the language tag enabled for a `0C00` layout (§6) | for a `0C00` layout, rule `registration`: `strings.localeName` (`targets/windows.md` §9); for any other `langId`, nothing is written |
@@ -70,8 +73,8 @@ different codes, so the second installer finds the file name taken and refuses (
 the first. Changing `metadata.id` or `dllName` therefore makes a new product; a file that renames either and wants
 to upgrade pins `registration.productCode` first (`yakbd pin` writes it).
 
-**Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`; `layoutId`
-`0000` or above `0FFF` (inst §3.3: only 12 bits reach the HKL); `langId` `1000`, `1400` or a transient LANGID
+**Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`, or a `klid`
+without `langId`; `layoutId` `0000` or above `0FFF` (inst §3.3: only 12 bits reach the HKL); `langId` `1000`, `1400` or a transient LANGID
 (`2000`, `2400`, … `4C00`), which Windows assigns per user and may reassign (inst §6); `install.enableForSignInAndNewUsers`
 `true` with `langId` `0C00` (§7.1: no measured route puts a custom-language layout into those profiles).
 
@@ -126,8 +129,9 @@ inst §10 `INSTALL`:
    restart (inst §5, §10) is a refusal too: the user restarts first (D62); the installer never edits the list of
    pending deletions.
 3. **Registration** (inst §3, §10 step 2): KLID and Layout Id by §5; values `Layout File` first, then `Layout Text`,
-   `Layout Display Name`, `Layout Id`, `Layout Product Code` = the product code, and for `langId` `0C00` the
-   values of §6. On any failure the KLID key and then the files are removed (inst §3.4).
+   `Layout Display Name`, `Layout Id`, `Layout Product Code` = the product code, and for the LANGID `0C00` the
+   values of §6. "The LANGID", here and in §5 to §9, is the file's `registration.langId` or the one chosen at install
+   time (§6.1). On any failure the KLID key and then the files are removed (inst §3.4).
 4. **Uninstall entry** (§8), per machine, so that every administrator sees and can remove it (inst §7 M4).
 5. **Enable** for the installing user when `enableForUser` (§7), in that user's process (the elevated process when
    it is that user's account).
@@ -139,7 +143,7 @@ inst §10 `INSTALL`:
 
 - **KLID** (inst §3.1, §10): with `registration.klid`, exactly that KLID: if its key exists and carries this
   product code, it is this product's (upgrade); if it exists otherwise, refuse; else create it. Without it: the
-  first `<high word><langId>`, high word ascending from `A000` to `AFFE` (the bound of inst §10), that the installer
+  first `<high word><LANGID>` (the LANGID of §6.1), high word ascending from `A000` to `AFFE` (the bound of inst §10), that the installer
   creates as a new key by an atomic create, skipping KLIDs that any loaded profile still references (inst §3.1,
   §10); none left: refuse.
 - **Layout Id** (inst §3.3, §10): read every subkey's `Layout Id` the way Windows parses it (hex of any length, with
@@ -177,12 +181,12 @@ inst §10 `INSTALL`:
 
 ## 6. Languages
 
-- `langId` with an LCID: the KLID's low word is `langId`, and enabling with `<langId>:<KLID>` adds the language to
+- A LANGID with an LCID: the KLID's low word is the LANGID, and enabling with `<LLLL>:<KLID>` adds the language to
   the user's list if it is missing, with the layout as its only input method; removing the layout removes that
   language again (inst §6 item 4 **[VM]**). The installer does nothing else for the language: it adds an **input**
   language and never sets or changes the display (UI) language (D98; VM-25: the display language stayed as it was
   through install, restart and new accounts).
-- `langId` `0C00` (inst §6 requirements 2, 3): the KLID's low word is `0C00`; the values `Layout Locale Name` =
+- The LANGID `0C00` (inst §6 requirements 2, 3): the KLID's low word is `0C00`; the values `Layout Locale Name` =
   `registration.localeName`, `Custom Language Name` = `registration.customLanguageName`, `Custom Language Display
   Name` = `@%SystemRoot%\system32\<dllName>.dll,-1100` are written. `<0C00>:<KLID>` enables nothing (inst §6 item 4
   **[VM]**), so enabling (§7) adds the tag `registration.localeName` to the user's language list by read-modify-write
@@ -194,6 +198,66 @@ inst §10 `INSTALL`:
   implement it. Windows also gives a newly added tag its own default input method; the installer leaves it, and it
   goes with the tag on uninstall. Whether uninstall leaves a trace in the user's language settings is still open
   (VM-5).
+
+### 6.1 LANGID chosen at install time
+
+A file without `registration.langId` (D284) makes an installer that chooses the LANGID on the machine. Its strings are
+under `0000` (LANG_NEUTRAL, `targets/windows.md` §2), so that they serve whatever LANGID it chooses: Windows finds
+them (**[VM]** VM-L1, `targets/windows-vm-tests.md`: `Layout Display Name` resolves and the input switcher shows the
+name; D287). The rule is normative;
+the wording of the messages is not.
+
+**Fresh install** (no installed product found, §4 step 1), in this order:
+
+1. **A LANGID given on the command line** (yakbd: the property `LANGID=XXXX`, §10). It is checked as the file's field
+   is: `1000`, `1400` and the transient LANGIDs are refused with nothing changed; one that differs from the low word
+   of a fixed `klid` is refused too. For `0C00`, `localeName` and `customLanguageName` are the values rule
+   `registration` resolved when the installer was built (`targets/windows.md` §9), which the installer carries.
+2. **The file's `registration.langId`**, when present. When both are present, the command line wins and the log says
+   so. Without either, the next step applies.
+3. **The session user's current input language**, read once at the start of the first, unelevated process, before it
+   shows any window: the low word of the keyboard layout of the thread of the foreground window
+   (`GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), NULL))`; with no foreground window,
+   `GetKeyboardLayout(0)`; Microsoft's documentation of `GetKeyboardLayout`: the low word is the input language).
+   This is meant to be the language of the window the user started the installer from: Explorer for a double-click,
+   the console for a command line (Microsoft documents the call for the current thread only; **[VM]** VM-L3: from an unelevated terminal with Faroese
+   active, the terminal window's thread, in another process, gave `0438`; Explorer with another language active and
+   per-window input methods are open, VM-L2 and VM-L4).
+   - An ordinary LANGID is used as it is.
+   - A **transient** LANGID (`2000`, `2400`, … `4C00`, inst §6): the tag of the user's `User Profile` whose
+     `TransientLangId` equals it. The installer then installs as for `0C00` with `localeName` = that tag and
+     `customLanguageName` from rule `registration`. The tag is already in the user's list, so it is recorded as **not
+     added** and stays at uninstall; enabling is the route of §6, which finds the tag present.
+   - `0000`, `1000`, `1400`, or a transient LANGID that no tag of the user carries: **refuse** with nothing changed,
+     saying that the installer could not tell the keyboard language, and that the user switches to the keyboard the
+     layout is for and runs it again, or names the language on the command line.
+4. **The first process passes its choice to the elevated one** (yakbd: `LANGID=XXXX`, and for a transient LANGID the
+   tag, on the command line of the elevated copy, §10). The elevated process never chooses by itself: after
+   "over-the-shoulder" elevation its thread's input language would be another account's (§7).
+5. **Started elevated** (no unelevated first process): when the process runs as the session user's account, step 3
+   runs in it. As **LocalSystem** or another account, with neither a command-line LANGID nor a file LANGID, the
+   installer **refuses** with nothing changed and says that a deployment must name the language. Such a run has no
+   user whose keyboard means anything; the LocalSystem route of §7.1 (D98) is for files and runs that name it.
+
+**Upgrade and repair** (§8) use the **recorded** LANGID (the low word of the recorded KLID): step 3 never runs. A
+command-line LANGID that differs from the record is refused with nothing changed, saying that the installed layout is
+filed under that language and must be uninstalled first. The same check compares a file LANGID with the record.
+**Another user** who runs the installer of an installed product takes the upgrade-in-place path: the recorded LANGID
+is used for that user's enabling too, so one product keeps one KLID and one language.
+
+**What the user sees** (full interface): the question names the language before anything changes, with Windows' own
+name for it in the user's display language (`LCIDToLocaleName`, then `GetLocaleInfoEx` with
+`LOCALE_SLOCALIZEDDISPLAYNAME`, to be confirmed on Microsoft's documentation by the implementation; for a tag, the
+tag; if a call fails, the four hex digits). When the LANGID came from
+step 3, the question says that it is the current keyboard language and that switching to another keyboard first
+installs the layout for that language. The installer offers no list of languages to choose from (D284). The end
+message names the language again. Silent runs (no interface) follow the same rule and show nothing.
+
+A file with `install.enableForSignInAndNewUsers` `true` and no `langId` builds; when the LANGID chosen is `0C00` or a
+transient one, §7.1 is not applied, as for a `0C00` file at run time (§7.1), and that is not a failure.
+
+**Records**: the uninstall entry records the LANGID and where it came from (command line, file, keyboard); the log
+names the LANGID, its tag, its name and its source.
 
 ## 7. Enabling (rule `enableForUser`)
 
@@ -323,7 +387,7 @@ measured**: the missing-language shape written by the installer (only Windows' c
 
 - **Uninstall entry** (rule `uninstallEntry`): one per product, per machine, keyed by the product code (inst §10),
   showing `install.productName`, `install.productVersion`, `install.publisher` and a way to start the uninstaller,
-  and recording what the installer chose: KLID, Layout Id, the files it wrote, whether it added a language tag
+  and recording what the installer chose: KLID, Layout Id, the LANGID and its source (§6.1), the files it wrote, whether it added a language tag
   (§6), whether §7.1 was applied, and in which §7.1 places it added a language tag. Its registry value names belong to the container and Microsoft's public documentation of uninstall entries,
   not to this format.
 - **Upgrade in place** (inst §7, §10 `UPGRADE_IN_PLACE`): same product code, the same or a newer version (an older
@@ -386,5 +450,10 @@ The run-time override of §7.1 is the property `SIGNIN=0|1` (beside `ENABLE=0|1`
 by `/i` and `/f` and ignored by `/x` (uninstall always cleans the §7.1 places, §9). `SIGNIN=1` on ARM64 or for a
 `0C00` layout is not applied and is not a failure (§7.1, exit code that of the rest of the run); a failed §7.1 step is
 1603 with the machine part kept, as a failed enabling. The uninstall entry records the §7.1 state.
+The LANGID of §6.1 is the property `LANGID=XXXX` (four hex digits, otherwise 1639), read by `/i` and `/f`; its
+refusals (a reserved or transient value, a value other than the fixed `klid`'s or the recorded one, a run as
+LocalSystem without a language, a keyboard language that cannot be used) are 1603 with nothing changed. The first
+process passes its choice to the elevated copy as `LANGID` (and an internal `LOCALE=<tag>` for a transient LANGID,
+accepted only together with the elevated copy's own switch).
 The registry values of the uninstall entry (§8) are those of that document, §9.
 

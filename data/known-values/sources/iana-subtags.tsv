@@ -1,0 +1,296 @@
+# The first Description of every subtag used by data/known-values/windows-langid.json, from the IANA Language
+# Subtag Registry (https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry; CC0 1.0,
+# https://www.iana.org/help/licensing-terms). Rewritten by `npx tsx tools/gen-known-values.ts --iana <file>`.
+# File-Date: 2026-11-18
+type	subtag	description
+language	af	Afrikaans
+language	am	Amharic
+language	ar	Arabic
+language	arn	Mapudungun
+language	as	Assamese
+language	az	Azerbaijani
+language	ba	Bashkir
+language	be	Belarusian
+language	bg	Bulgarian
+language	bn	Bengali
+language	bo	Tibetan
+language	br	Breton
+language	bs	Bosnian
+language	ca	Catalan
+language	chr	Cherokee
+language	co	Corsican
+language	cs	Czech
+language	cy	Welsh
+language	da	Danish
+language	de	German
+language	dsb	Lower Sorbian
+language	dv	Dhivehi
+language	dz	Dzongkha
+language	el	Modern Greek (1453-)
+language	en	English
+language	es	Spanish
+language	et	Estonian
+language	eu	Basque
+language	fa	Persian
+language	ff	Fulah
+language	fi	Finnish
+language	fil	Filipino
+language	fo	Faroese
+language	fr	French
+language	fy	Western Frisian
+language	ga	Irish
+language	gd	Scottish Gaelic
+language	gl	Galician
+language	gn	Guarani
+language	gsw	Swiss German
+language	gu	Gujarati
+language	ha	Hausa
+language	haw	Hawaiian
+language	he	Hebrew
+language	hi	Hindi
+language	hr	Croatian
+language	hsb	Upper Sorbian
+language	hu	Hungarian
+language	hy	Armenian
+language	id	Indonesian
+language	ig	Igbo
+language	ii	Sichuan Yi
+language	is	Icelandic
+language	it	Italian
+language	iu	Inuktitut
+language	ja	Japanese
+language	ka	Georgian
+language	kk	Kazakh
+language	kl	Kalaallisut
+language	km	Khmer
+language	kn	Kannada
+language	ko	Korean
+language	kok	Konkani (macrolanguage)
+language	kr	Kanuri
+language	ks	Kashmiri
+language	ku	Kurdish
+language	ky	Kirghiz
+language	la	Latin
+language	lb	Luxembourgish
+language	lo	Lao
+language	lt	Lithuanian
+language	lv	Latvian
+language	mi	Maori
+language	mk	Macedonian
+language	ml	Malayalam
+language	mn	Mongolian
+language	moh	Mohawk
+language	mr	Marathi
+language	ms	Malay (macrolanguage)
+language	mt	Maltese
+language	my	Burmese
+language	nb	Norwegian Bokmål
+language	ne	Nepali (macrolanguage)
+language	nl	Dutch
+language	nn	Norwegian Nynorsk
+language	nso	Pedi
+language	oc	Occitan (post 1500)
+language	om	Oromo
+language	or	Oriya (macrolanguage)
+language	pa	Panjabi
+language	pl	Polish
+language	prs	Dari
+language	ps	Pushto
+language	pt	Portuguese
+language	quz	Cusco Quechua
+language	rm	Romansh
+language	ro	Romanian
+language	ru	Russian
+language	rw	Kinyarwanda
+language	sa	Sanskrit
+language	sah	Yakut
+language	sd	Sindhi
+language	se	Northern Sami
+language	si	Sinhala
+language	sk	Slovak
+language	sl	Slovenian
+language	sma	Southern Sami
+language	smj	Lule Sami
+language	smn	Inari Sami
+language	sms	Skolt Sami
+language	so	Somali
+language	sq	Albanian
+language	sr	Serbian
+language	st	Southern Sotho
+language	sv	Swedish
+language	sw	Swahili (macrolanguage)
+language	syr	Syriac
+language	ta	Tamil
+language	te	Telugu
+language	tg	Tajik
+language	th	Thai
+language	ti	Tigrinya
+language	tk	Turkmen
+language	tn	Tswana
+language	tr	Turkish
+language	ts	Tsonga
+language	tt	Tatar
+language	tzm	Central Atlas Tamazight
+language	ug	Uighur
+language	uk	Ukrainian
+language	ur	Urdu
+language	uz	Uzbek
+language	ve	Venda
+language	vi	Vietnamese
+language	wo	Wolof
+language	xh	Xhosa
+language	yi	Yiddish
+language	yo	Yoruba
+language	zh	Chinese
+language	zu	Zulu
+region	001	World
+region	029	Caribbean
+region	AE	United Arab Emirates
+region	AF	Afghanistan
+region	AL	Albania
+region	AM	Armenia
+region	AR	Argentina
+region	AT	Austria
+region	AU	Australia
+region	AZ	Azerbaijan
+region	BA	Bosnia and Herzegovina
+region	BD	Bangladesh
+region	BE	Belgium
+region	BG	Bulgaria
+region	BH	Bahrain
+region	BN	Brunei Darussalam
+region	BO	Bolivia
+region	BR	Brazil
+region	BT	Bhutan
+region	BW	Botswana
+region	BY	Belarus
+region	BZ	Belize
+region	CA	Canada
+region	CD	The Democratic Republic of the Congo
+region	CH	Switzerland
+region	CI	Côte d'Ivoire
+region	CL	Chile
+region	CM	Cameroon
+region	CN	China
+region	CO	Colombia
+region	CR	Costa Rica
+region	CS	Serbia and Montenegro
+region	CU	Cuba
+region	CZ	Czechia
+region	DE	Germany
+region	DK	Denmark
+region	DO	Dominican Republic
+region	DZ	Algeria
+region	EC	Ecuador
+region	EE	Estonia
+region	EG	Egypt
+region	ER	Eritrea
+region	ES	Spain
+region	ET	Ethiopia
+region	FI	Finland
+region	FO	Faroe Islands
+region	FR	France
+region	GB	United Kingdom
+region	GE	Georgia
+region	GL	Greenland
+region	GR	Greece
+region	GT	Guatemala
+region	HK	Hong Kong
+region	HN	Honduras
+region	HR	Croatia
+region	HT	Haiti
+region	HU	Hungary
+region	ID	Indonesia
+region	IE	Ireland
+region	IL	Israel
+region	IN	India
+region	IQ	Iraq
+region	IR	Islamic Republic of Iran
+region	IS	Iceland
+region	IT	Italy
+region	JM	Jamaica
+region	JO	Jordan
+region	JP	Japan
+region	KE	Kenya
+region	KG	Kyrgyzstan
+region	KH	Cambodia
+region	KR	Republic of Korea
+region	KW	Kuwait
+region	KZ	Kazakhstan
+region	LA	Lao People's Democratic Republic
+region	LB	Lebanon
+region	LI	Liechtenstein
+region	LK	Sri Lanka
+region	LT	Lithuania
+region	LU	Luxembourg
+region	LV	Latvia
+region	LY	Libya
+region	MA	Morocco
+region	MC	Monaco
+region	MD	Moldova
+region	ME	Montenegro
+region	MK	North Macedonia
+region	ML	Mali
+region	MM	Myanmar
+region	MN	Mongolia
+region	MO	Macao
+region	MT	Malta
+region	MV	Maldives
+region	MX	Mexico
+region	MY	Malaysia
+region	NG	Nigeria
+region	NI	Nicaragua
+region	NL	Netherlands
+region	NO	Norway
+region	NP	Nepal
+region	NZ	New Zealand
+region	OM	Oman
+region	PA	Panama
+region	PE	Peru
+region	PH	Philippines
+region	PK	Pakistan
+region	PL	Poland
+region	PR	Puerto Rico
+region	PT	Portugal
+region	PY	Paraguay
+region	QA	Qatar
+region	RE	Réunion
+region	RO	Romania
+region	RS	Serbia
+region	RU	Russian Federation
+region	RW	Rwanda
+region	SA	Saudi Arabia
+region	SE	Sweden
+region	SG	Singapore
+region	SI	Slovenia
+region	SK	Slovakia
+region	SN	Senegal
+region	SO	Somalia
+region	SV	El Salvador
+region	SY	Syrian Arab Republic
+region	TH	Thailand
+region	TJ	Tajikistan
+region	TM	Turkmenistan
+region	TN	Tunisia
+region	TR	Türkiye
+region	TT	Trinidad and Tobago
+region	TW	Taiwan, Province of China
+region	UA	Ukraine
+region	US	United States
+region	UY	Uruguay
+region	UZ	Uzbekistan
+region	VA	Holy See (Vatican City State)
+region	VE	Venezuela
+region	VN	Viet Nam
+region	YE	Yemen
+region	ZA	South Africa
+region	ZW	Zimbabwe
+script	Arab	Arabic
+script	Cans	Unified Canadian Aboriginal Syllabics
+script	Cher	Cherokee
+script	Cyrl	Cyrillic
+script	Deva	Devanagari
+script	Latn	Latin
+script	Mong	Mongolian
+script	Tfng	Tifinagh
+variant	valencia	Valencian

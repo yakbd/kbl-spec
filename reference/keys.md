@@ -4,7 +4,7 @@
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 
-## Example
+## Examples
 
 [`examples/reference/keys.kbl.json`](../examples/reference/keys.kbl.json) is a complete, valid file; the lines of `keys` are marked. Reference example for keys: outputs, a dead key, long press with its default and hint, multi-tap, a gap, widths and stretch, function keys, a layer switch, implied keys (a, s, n, space), and a hardware binding to a key of the bag.
 
@@ -163,6 +163,139 @@ The bag of keys: what a key types and its touch gestures, referred to by layers.
       ]
     }
   ]
+}
+```
+
+[`examples/reference/keys-ligature.kbl.json`](../examples/reference/keys-ligature.kbl.json) is a complete, valid file; the lines of `keys` are marked. Reference example for keys: one key types several characters. AltGr+' types a backtick and Shift+AltGr+' three backticks (a Markdown code fence), through the key fence of the bag. On Windows an output of 2 to 125 UTF-16 units becomes a WCH_LGTR cell with a ligature entry (Windows build rules §6); more than 16 units are reported as windows.ligatureTruncatedTyped. A dead key cannot compose from such an output unless the result keeps its other units (§8).
+
+```json {10-14}
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kbllgtr",
+    "name": "Ligature key (example)",
+    "license": "MIT-0",
+    "description": "Reference example for keys: one key types several characters. AltGr+' types a backtick and Shift+AltGr+' three backticks (a Markdown code fence), through the key fence of the bag. On Windows an output of 2 to 125 UTF-16 units becomes a WCH_LGTR cell with a ligature entry (Windows build rules §6); more than 16 units are reported as windows.ligatureTruncatedTyped. A dead key cannot compose from such an output unless the result keeps its other units (§8)."
+  },
+  "keys": {
+    "fence": {
+      "output": "```"
+    }
+  },
+  "positions": {
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Quote": "'",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "Quote": "\"",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Quote": "`"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Quote": {
+            "key": "fence"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "ligature"
+      },
+      "suites": [
+        {
+          "name": "fence",
+          "tests": [
+            {
+              "name": "AltGr+'",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Quote",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "`"
+                }
+              ]
+            },
+            {
+              "name": "Shift+AltGr+'",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Quote",
+                    "modifiers": [
+                      "shift",
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "```"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "windows": {
+      "registration": {
+        "langId": "0409"
+      }
+    }
+  }
 }
 ```
 

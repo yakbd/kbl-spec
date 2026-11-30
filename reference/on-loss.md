@@ -322,7 +322,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.installerMachinesMissing` | warning | an installer lacks the builds for some machine kind (x86, x64, ARM64) and will refuse to install there (`targets/windows-install.md` §3); one entry per installer listing the machine kinds |
 | `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
 | `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins |
-| `windows.langIdMissing` | error | no LANGID for registration or strings, and none can be derived (Q2) |
+| `windows.langIdMissing` | error | a DLL build (not an installer, `targets/windows.md` §9) without `registration.langId`: no LANGID for its strings, and none can be derived (Q2, D284) |
 | `windows.stringLanguageUnmapped` | warning | a localised name whose language has no LANGID |
 | `windows.versionUnrepresentable` | warning | `metadata.version` does not fit four 16-bit numbers |
 | `windows.sizeLimit` | **fatal** | the DLL would exceed 262,144 bytes |
@@ -359,7 +359,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `dll.capsCellUnexpressed` | warning | a Caps Lock cell the layers cannot say: a `CAPLOK` / `CAPLOKALTGR` key with one partner column empty, Caps Lock cells beyond column 1, the Caps Lock row of an extra row (`coverage/windows.md` §11 item 5; an SGCAPS `WCH_NONE` cell is the explicit nothing, D64) |
 | `dll.nlsUnreadable` | warning | export 2 (`KbdNlsLayerDescriptor`) points at a table that cannot be read; it is dropped, the layout is imported |
 | `dll.dispatcherNotRead` | warning | the DLL has dispatcher exports (3, 5, 6), which are code; nothing is carried into `targets.windows.dispatcher` |
-| `dll.registrationMissing` | warning | registration data that no DLL contains and the importer was not given: `langId`, and always `klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values; one entry listing them |
+| `dll.registrationMissing` | warning | registration data that no DLL contains and the importer was not given or did not find in the registry (`coverage/windows.md` §11 item 14, D286): `langId`, and always `klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values; one entry listing them |
 
 ### Family `cldr`
 

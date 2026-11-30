@@ -9,6 +9,7 @@ for people who want to self-host the schema or pin its bytes.
 |---|---|
 | `kbl.schema.json` | `schema/<version>/kbl.schema.json` at the tag, byte for byte, and the same bytes its `$id` URL served when the release was made |
 | `kbl-docs.json`, `kbl-docs.schema.json`, `llms-full.txt`, `llms-small.txt` | `llm/` at the tag, byte for byte: the documentation of that version for language models and tools (generated, committed, checked fresh by `npm test`) |
+| `kbl.known-values.json` | `schema/<version>/kbl.known-values.json` at the tag (from `v0.4.1`): the lists of known values (D285), generated and checked fresh by `npm test`; not hash-pinned |
 | `SHA256SUMS` | the SHA-256 of every other file, in the format of `sha256sum` |
 
 The notes are a few lines: the canonical `$id` URL, the `"$schema"` line to put in a layout file, a link to
@@ -31,9 +32,10 @@ pinning the hash of `schema/<v>/kbl.schema.json` in `frozen` (`tools/check/main.
    (once Pages has published the commit) and compare `sha256sum kbl.schema.json` with `frozen` in
    `tools/check/main.ts` at the tag. Any difference: stop and find out why.
 2. `for f in kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt; do git show vV:llm/$f > $f; done`, then
-   `sha256sum kbl.schema.json kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt > SHA256SUMS`.
+   `git show vV:schema/<v>/kbl.known-values.json > kbl.known-values.json`, then
+   `sha256sum kbl.schema.json kbl.known-values.json kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt > SHA256SUMS`.
 3. Write the notes as above (copy them from the previous release and change the version, URL and tag).
-4. `gh release create vV --verify-tag --latest --title ".kbl.json <v> schema" --notes-file notes.md kbl.schema.json kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt SHA256SUMS`
+4. `gh release create vV --verify-tag --latest --title ".kbl.json <v> schema" --notes-file notes.md kbl.schema.json kbl.known-values.json kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt SHA256SUMS`
    (`--verify-tag`: gh must never create the tag). The previous latest release stays, unmarked.
 5. Download the assets from the release and `cmp` them with the local files.
 

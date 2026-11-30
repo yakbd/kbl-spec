@@ -22,6 +22,9 @@ The reference specification gives examples only (`0409`, `0438`, `0C00`). *Recom
 (D16: no per-language rules); `targets.windows.registration.langId` stays required, and the tool may *suggest* a value
 from the public [MS-LCID] document when it pins. Interim: required, `windows.langIdMissing` otherwise.
 *Closed 2026-11-22 (D30)*: accepted as recommended.
+*Changed 2026-11-30 by D284*: `langId` stays without a default rule; an installer built without it chooses the session
+user's input language at install time (`targets/windows-install.md` §6.1); a DLL build still requires it. Known
+values with names for picking a LANGID: D285 (`reference/known-values.md`).
 
 **Q3. Locks without fallback.** *Closed by D26*: custom locks fall back like Caps Lock (`customModifiers.<k>.fallback`,
 default `true`), because otherwise a Kana lock makes every unlisted key type nothing and no Windows layout can

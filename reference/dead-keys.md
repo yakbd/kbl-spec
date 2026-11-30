@@ -4,7 +4,7 @@
 
 Dead keys and their tables.
 
-## Example
+## Examples
 
 [`examples/reference/dead-keys.kbl.json`](../examples/reference/dead-keys.kbl.json) is a complete, valid file; the lines of `deadKeys` are marked. Reference example for deadKeys: an acute dead key with an entry for space and a key-cap display, chained to a double-acute dead key when pressed twice; a circumflex that emits both texts when nothing matches (the default) and a grave that emits only the next text.
 
@@ -223,6 +223,247 @@ Dead keys and their tables.
       ]
     }
   ]
+}
+```
+
+[`examples/reference/dead-keys-number-row.kbl.json`](../examples/reference/dead-keys-number-row.kbl.json) is a complete, valid file; the lines of `deadKeys` are marked. Reference example for deadKeys: AltGr+1 and AltGr+3 are dead keys for the numerator of a fraction, and the next digit is the denominator (0 means 10): AltGr+1 then 2 gives ½. Space gives the numerator as a superscript. Unicode has a one-character fraction for only some pairs; the others are written with superscript digits, U+2044 FRACTION SLASH and subscript digits (³⁄₇, three characters). Windows composes one character from one character only, so those results cannot be compiled for it (Windows build rules §8): onLoss makes windows.deadKeyResultUnencodable a warning (its default is error), and on Windows AltGr+3 then 7 types the dead key's character and the digit, ³7, as for a key with no entry. macOS and Linux type the whole result. The tests check only what every target types.
+
+```json {33-90}
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblfrac",
+    "name": "Fraction dead keys (example)",
+    "license": "MIT-0",
+    "description": "Reference example for deadKeys: AltGr+1 and AltGr+3 are dead keys for the numerator of a fraction, and the next digit is the denominator (0 means 10): AltGr+1 then 2 gives ½. Space gives the numerator as a superscript. Unicode has a one-character fraction for only some pairs; the others are written with superscript digits, U+2044 FRACTION SLASH and subscript digits (³⁄₇, three characters). Windows composes one character from one character only, so those results cannot be compiled for it (Windows build rules §8): onLoss makes windows.deadKeyResultUnencodable a warning (its default is error), and on Windows AltGr+3 then 7 types the dead key's character and the digit, ³7, as for a key with no entry. macOS and Linux type the whole result. The tests check only what every target types."
+  },
+  "positions": {
+    "Digit1": {
+      "scanCode": "02"
+    },
+    "Digit2": {
+      "scanCode": "03"
+    },
+    "Digit3": {
+      "scanCode": "04"
+    },
+    "Digit4": {
+      "scanCode": "05"
+    },
+    "Digit7": {
+      "scanCode": "08"
+    },
+    "Digit0": {
+      "scanCode": "0B"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "deadKeys": {
+    "num1": {
+      "spacing": "¹",
+      "name": "FRACTION ONE OVER",
+      "entries": [
+        {
+          "base": "2",
+          "result": "½"
+        },
+        {
+          "base": "3",
+          "result": "⅓"
+        },
+        {
+          "base": "4",
+          "result": "¼"
+        },
+        {
+          "base": "7",
+          "result": "⅐"
+        },
+        {
+          "base": "0",
+          "result": "⅒"
+        },
+        {
+          "base": "1",
+          "result": "¹⁄₁"
+        },
+        {
+          "base": " ",
+          "result": "¹"
+        }
+      ]
+    },
+    "num3": {
+      "spacing": "³",
+      "name": "FRACTION THREE OVER",
+      "entries": [
+        {
+          "base": "4",
+          "result": "¾"
+        },
+        {
+          "base": "2",
+          "result": "³⁄₂"
+        },
+        {
+          "base": "7",
+          "result": "³⁄₇"
+        },
+        {
+          "base": " ",
+          "result": "³"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Digit1": "1",
+          "Digit2": "2",
+          "Digit3": "3",
+          "Digit4": "4",
+          "Digit7": "7",
+          "Digit0": "0",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Digit1": {
+            "deadKey": "num1"
+          },
+          "Digit3": {
+            "deadKey": "num3"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "fractions"
+      },
+      "suites": [
+        {
+          "name": "fractions",
+          "tests": [
+            {
+              "name": "one half",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit1",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit2"
+                  }
+                },
+                {
+                  "check": "½"
+                }
+              ]
+            },
+            {
+              "name": "one tenth",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit1",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit0"
+                  }
+                },
+                {
+                  "check": "⅒"
+                }
+              ]
+            },
+            {
+              "name": "three quarters",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit3",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit4"
+                  }
+                },
+                {
+                  "check": "¾"
+                }
+              ]
+            },
+            {
+              "name": "space gives the numerator",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit3",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Space"
+                  }
+                },
+                {
+                  "check": "³"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onLoss": {
+    "kinds": {
+      "windows.deadKeyResultUnencodable": "warning"
+    }
+  },
+  "targets": {
+    "windows": {
+      "registration": {
+        "langId": "0409"
+      }
+    }
+  }
 }
 ```
 

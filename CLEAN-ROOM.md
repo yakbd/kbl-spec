@@ -60,6 +60,24 @@ this record name commits of that private history, which the public history does 
   `COMPATIBILITY.md`, the contributing guide and decisions D100 to D104 were written from this repository and the
   owner's answers.
 
+- Known values and LANGIDs at install time (2026-11-30, D284 to D286): Microsoft's [MS-LCID] revision 16.0, §2.2 "LCID
+  Structure" (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/63d3d639-7fd2-4afb-abbe-0d5b5551eef8,
+  the Language ID table, extracted into `data/known-values/sources/ms-lcid.tsv`) and its revision list and
+  Intellectual Property Rights Notice (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/70feba9f-294e-491e-b6eb-56532684c37f);
+  the IANA Language Subtag Registry (https://www.iana.org/assignments/language-subtag-registry, File-Date 2026-11-18;
+  https://www.iana.org/assignments/language-subtags-tags-extensions/) and its licensing terms
+  (https://www.iana.org/help/licensing-terms, CC0 1.0); Microsoft Learn pages of `GetKeyboardLayout`
+  (https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getkeyboardlayout: the low word is the input
+  language; `idThread` 0 is the current thread), `FindResourceExW`
+  (https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-findresourceexw: a neutral language
+  means the calling thread's) and "User Interface Language Management"
+  (https://learn.microsoft.com/en-us/windows/win32/intl/user-interface-language-management: the resource loader's
+  fallback list); named for the installer's messages: `GetForegroundWindow`, `GetWindowThreadProcessId`,
+  `LCIDToLocaleName`, `GetLocaleInfoEx` (`LOCALE_SLOCALIZEDDISPLAYNAME`). Reference specification revision 10: inst
+  §3.1, §3.2, §3.3, §6; dll §1.6, §6.2; `targets/windows-vm-tests.md` VM-13, VM-19, VM-25 to VM-27. What Windows does
+  with a string table that holds only LANG_NEUTRAL, and `GetKeyboardLayout` of another process's thread, are not in
+  these sources: they are the Windows tests VM-L1 and VM-L3.
+
 ## What was never read
 
 No decompiled or disassembled code, no leaked source, no Windows SDK or WDK headers, no Wine or ReactOS source,

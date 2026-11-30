@@ -21,7 +21,11 @@
 //  9. the documentation keys of src/schema.ts (tools/schema-json.ts `docKeys`) are absent from the published schema;
 //     every `examples` value is accepted, and every `invalidExamples` value rejected, both by the zod schema of its
 //     node and by the published JSON Schema at that node's pointer; every `spec` reference names an existing
-//     section; every `since` is a version of src/schema.ts.
+//     section; every `since` is a version of src/schema.ts;
+// 10. the lists of known values (tools/known-values.ts, D285): each committed data/known-values/*.json has the shape
+//     KnownValuesFile and is what tools/gen-known-values.ts makes from its committed sources; every `knownValues` id
+//     of the schema names a list and every list is named; every value of a list is accepted by the zod schema and by
+//     the published JSON Schema at each node that names it.
 //
 // Check 6 also covers the touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
 // The SPEC §19 rules are checked here, not in the schema: they relate parts of a file to each other.
@@ -30,6 +34,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import * as z from "zod";
 import { annotated, docKeys, schemaNodes } from "../schema-json.ts";
+import { buildLists, KnownValuesFile, listFiles, listText } from "../known-values.ts";
 import { schemaId, schemaPath, schemas, versions, type Version } from "../../src/schema.ts";
 
 /** SHA-256 of the frozen schema files as published. A version gets its pin when it is released (RELEASES.md); change
@@ -661,8 +666,49 @@ for (const v of versions) {
   }
 }
 
+// 10. lists of known values
+let nKnown = 0;
+{
+  const committed = new Map<string, KnownValuesFile>();
+  for (const [id, path] of Object.entries(listFiles)) {
+    if (!existsSync(path)) {
+      errf(`${path}: missing; run \`npx tsx tools/gen-known-values.ts\``);
+      continue;
+    }
+    const parsed = KnownValuesFile.safeParse(decode(read(path), path));
+    if (!parsed.success) errf(`${path}: ${parsed.error.message.slice(0, 500)}`);
+    else if (parsed.data.id !== id) errf(`${path}: id is ${parsed.data.id}, want ${id}`);
+    else committed.set(id, parsed.data);
+  }
+  for (const l of buildLists()) {
+    if (listText(l) !== (existsSync(listFiles[l.id]) ? read(listFiles[l.id]) : ""))
+      errf(`${listFiles[l.id]} is not what tools/gen-known-values.ts makes from its sources; run it and commit the result`);
+  }
+  const named = new Set<string>();
+  for (const v of versions) {
+    for (const { pointer, json, zod } of annotated(v).nodes) {
+      if (!has(json, "knownValues")) continue;
+      const where = `${schemaPath(v)}#${pointer}`;
+      const id = str(json.knownValues);
+      named.add(id);
+      const list = committed.get(id);
+      if (!list) {
+        errf(`${where}: knownValues ${JSON.stringify(json.knownValues)} names no list of tools/known-values.ts`);
+        continue;
+      }
+      const atPointer = ajv.getSchema(pointerRef(v, pointer)) ?? ajv.compile({ $ref: pointerRef(v, pointer) });
+      for (const { value } of list.values) {
+        nKnown++;
+        if (atPointer(value) !== true) errf(`${where}: known value ${JSON.stringify(value)} of ${id} is rejected by the JSON Schema`);
+        if (zod?.safeParse(value).success !== true) errf(`${where}: known value ${JSON.stringify(value)} of ${id} is rejected by zod`);
+      }
+    }
+  }
+  for (const id of Object.keys(listFiles)) if (!named.has(id)) errf(`${listFiles[id]}: no schema node names the list ${id}`);
+}
+
 for (const e of errs) console.log("ERROR", e);
 console.log(
-  `${versions.length} schema versions, ${examples.length} example(s), ${nExamples} field example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRefs} reference case(s), ${errs.length} error(s)`,
+  `${versions.length} schema versions, ${examples.length} example(s), ${nExamples} field example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRefs} reference case(s), ${nKnown} known-value check(s), ${errs.length} error(s)`,
 );
 if (errs.length > 0) process.exit(1);

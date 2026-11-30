@@ -132,3 +132,25 @@ Third-party material
    MIT), and the X keycode per W3C code value from Chromium's ui/events/keycodes/dom/dom_code_data.inc
    (BSD-3-Clause; Copyright 2013 The Chromium Authors). Only names and values are used; no code or
    text is copied, and no file of these projects is included.
+
+9. Windows language identifiers (data/known-values/sources/ms-lcid.tsv, data/known-values/windows-langid.json)
+
+   The Language ID values and language tags are extracted from Microsoft's Open Specifications
+   document [MS-LCID] Windows Language Code Identifier (LCID) Reference, protocol revision 16.0
+   (2024-04-23), section 2.2, https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/
+   63d3d639-7fd2-4afb-abbe-0d5b5551eef8 . Its Intellectual Property Rights Notice
+   (https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/70feba9f-294e-491e-b6eb-56532684c37f)
+   says: "Regardless of any other terms that are contained in the terms of use for the Microsoft
+   website that hosts this documentation, you can make copies of it in order to develop
+   implementations of the technologies that are described in this documentation and can distribute
+   portions of it in your implementations that use these technologies or in your documentation as
+   necessary to properly document the implementation." The file holds the values and tags of that table,
+   with the short remarks of its cells (such as "reserved") kept as notes; the list made from it is
+   our own, and no other text of the document is copied.
+
+10. Language subtag names (data/known-values/sources/iana-subtags.tsv)
+
+   The English labels of the LANGID list are made from the first Description of subtags in the IANA
+   Language Subtag Registry (https://www.iana.org/assignments/language-subtag-registry; the File-Date
+   is recorded in the file). The IANA registries are available under CC0 1.0
+   (https://www.iana.org/help/licensing-terms).

@@ -27,6 +27,9 @@ declare module "zod" {
     spec?: string[];
     /** The format version that added the field; absent means 0.4. */
     since?: string;
+    /** The id of a list of known values for the field (data/known-values/, tools/known-values.ts): labels for
+     * editors and messages. The field's schema decides whether other values are valid. */
+    knownValues?: string;
     /** The field is still accepted but should not be written; kept in the published schema (JSON Schema keyword). */
     deprecated?: boolean;
   }
@@ -854,6 +857,7 @@ export const LangIdText = z
       .regex(/^[0-9A-Fa-f]{4}$/u)
       .meta({
         description: "A Windows LANGID: four hexadecimal digits.",
+        knownValues: "windowsLangId",
         examples: ["0409", "040C"],
         invalidExamples: [{ json: "en-US", error: "a LANGID is four hex digits, not a BCP 47 tag" }],
       }),
@@ -971,7 +975,7 @@ const Metadata =
     .strictObject({
       id: z.string().min(1).meta({
         description: "BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale.",
-        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.",
+        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.\n\n- **Write it as** the language (and region, when it matters) the layout is for, then `-t-k0-` and a name of the layout of at most 8 letters or digits (each BCP 47 subtag is 1–8 characters): `fo-t-k0-extended`, `da-DK-t-k0-mylayout`. Without the extension (`fo`) it is valid but does not tell two layouts of one language apart.\n- **What it drives**: the defaults of many build rules. Windows: `dllName` (`targets/windows.md` §2), `languageName` and `localeName` (the language subtag, and the tag up to its first singleton), and the installer's `productCode` (`targets/windows-install.md` §2). macOS: `bundleId` `org.yakbd.keyboardlayout.<slug>` and `language`; XKB: the symbols file `yakbd-<slug>` and its short description; Android, ChromeOS, iOS and Keyman: package names, engine and keyboard ids and languages (each target's rule index).\n- **`und`** (undetermined) is valid, and importers write `und` or `und-x-<name>` when the source names no language. Replace it with the real language before building: with `und` the built files say `und` where the language belongs, and every layout whose id is a bare `und` gets the same macOS bundle id and XKB symbols name, and, with the default `dllName`, the same DLL name and installer product code.\n- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it): pin `targets.windows.registration.productCode` first (`yakbd pin`) to upgrade the installed layout in place.",
         examples: ["fr-t-k0-azerty", "pt-t-k0-abnt2", "en"],
         invalidExamples: [{ json: "", error: "the id is not empty" }],
         spec: ["SPEC.md §4"],
@@ -2586,6 +2590,7 @@ const TargetsWindowsModifiers = z
               .string()
               .regex(vkPattern)
               .meta({
+                knownValues: "windowsVk",
                 description: "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).",
                 doc: `${vkDoc} \`SHIFT\`, \`CONTROL\` and \`MENU\` for the three standard bits; for a custom modifier the VK of its first position (\`keys.<p>.vk\`), which has no default: without it the build reports \`windows.modifierUnmapped\`.`,
                 examples: ["SHIFT", "MENU", "OEM_8"],
@@ -2727,6 +2732,7 @@ const TargetsWindowsKeysEntry = z
       .string()
       .regex(vkPattern)
       .meta({
+        knownValues: "windowsVk",
         description: "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).",
         doc: `${vkDoc} Default (rule \`vk\`): the VK Table A (\`targets/windows-default-vk.tsv\`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with \`useTableA: false\` only this pin. A position with a binding and no VK reports \`windows.vkMissing\`. \`_none_\` (VK \`FF\`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (\`windows.sharedVkRowConflict\`), and the same VK on two positions is \`windows.vkDuplicate\` except in the cases of D38, D59 and D86.`,
         examples: ["OEM_102", "A", "_none_", "0xC1"],
@@ -2834,6 +2840,7 @@ const TargetsWindowsTables = z
                   .string()
                   .regex(vkPattern)
                   .meta({
+                    knownValues: "windowsVk",
                     description: "The VK of an entry of extraRows, a VK name without VK_ or 0xNN.",
                     doc: `${vkDoc} It names the entry of \`extraRows\` with that \`vk\`.`,
                     examples: ["DECIMAL", "SEPARATOR"],
@@ -2877,6 +2884,7 @@ const TargetsWindowsExtraRows = z
       .string()
       .regex(vkPattern)
       .meta({
+        knownValues: "windowsVk",
         description: "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.",
         doc: `${vkDoc} The VK must be one that no position of the file produces; for example a \`.klc\` import keeps the implied row of NumpadDivide's \`DIVIDE\` here when the file maps that scan code to another VK (\`coverage/windows.md\` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule \`tables\`), or where a pinned \`tables\` lists it as \`{\"vk\"}\`.`,
         examples: ["DECIMAL", "SEPARATOR", "DIVIDE"],
@@ -2950,7 +2958,8 @@ const TargetsWindowsRegistration = z
       .meta({
         description:
           "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing).",
-        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default** (D30): a Windows build without it fails with `windows.langIdMissing`. It is the one member of `registration` a Windows build needs.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
+        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.\n- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].\n- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file never guesses: it asks the person, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A language the list lacks (no LCID) is `0C00` with `localeName`.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
+        knownValues: "windowsLangId",
         examples: ["0438", "0409", "0C00"],
         invalidExamples: [
           { json: "438", error: "A LANGID is exactly 4 hex digits." },
@@ -3019,7 +3028,7 @@ const TargetsWindowsRegistration = z
     id: "WindowsRegistration",
     description:
       "The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2).",
-    doc: "What the installer writes under the layout's key in the registry. Only `langId` is needed: a Windows build without it fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.\n\nThe build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.",
+    doc: "What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), and only a bare DLL build fails (`windows.langIdMissing`). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.\n\nThe build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId` (or a `klid` without `langId`), a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.",
     examples: [
       { langId: "0438" },
       { langId: "0438", layoutText: "Faroese (example)", productCode: "{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}" },
@@ -3114,6 +3123,7 @@ const TargetsWindowsNlsVkToF = z
       .string()
       .regex(vkPattern)
       .meta({
+        knownValues: "windowsVk",
         description: "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.",
         doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
         examples: ["CAPITAL"],
@@ -3231,6 +3241,7 @@ const TargetsWindowsNls = z
               .string()
               .regex(vkPattern)
               .meta({
+                knownValues: "windowsVk",
                 description: "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.",
                 doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
                 examples: ["CLEAR"],
@@ -3469,6 +3480,7 @@ const TargetsWindows =
             .meta({
               description: "dwType: the keyboard type the layout reports, an unsigned 32-bit integer.",
               doc: "Written into the DLL's `KBDTABLES` as `dwType`, the keyboard type reported by `GetKeyboardType`. Default (rule `keyboardType`): `0`.",
+              knownValues: "windowsKeyboardType",
               examples: [0, 4],
               invalidExamples: [
                 { json: -1, error: "dwType is not negative" },
@@ -3585,7 +3597,7 @@ const TargetsWindows =
         .strictObject({
           layoutName: LangIdText.meta({
             description: "String 1000 (the layout name) per LANGID.",
-            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the build fails (`windows.langIdMissing`). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.",
+            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.",
             examples: [{ "0409": "Windows reference example" }, { "0409": "Faroese (example)", "0438": "Føroyskt (dømi)" }],
             invalidExamples: [
               { json: { "409": "Windows reference example" }, error: "a LANGID has four hex digits" },
@@ -5618,7 +5630,7 @@ export const schemaId = (v: Version) => `https://yakbd.github.io/kbl-spec/schema
 const Targets = z
   .strictObject({
     windows: TargetsWindows.optional().meta({
-      doc: "Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default and a Windows build needs it. The `.klc` export also takes its values from here (`klc`).",
+      doc: "Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).",
       examples: [
         { registration: { langId: "0438" } },
         { dllName: "kbldoc", builds: ["x64", "wow64"], registration: { langId: "0438" }, install: { enableForUser: true } },
@@ -5886,7 +5898,7 @@ export const KblFile04 = z
       .array(Tests)
       .meta({
         description: "Test files (SPEC §15), CLDR keyboard tests held in the layout.",
-        doc: "CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).",
+        doc: "CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).\n\n**Which tools run them**: yakbd 0.4 and earlier only carry them; a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. From yakbd 0.5.0, `yakbd validate` (with or without `-target`) runs them on the format's model (SPEC §14), not on a target build: a check that does not hold is the error `kbl.testFailed` at that step, a test that needs something the tool does not model is `kbl.testNotRun` (info, never a pass), and `kbl.tests` (info) gives the counts. These are diagnostics of the tool (SPEC §17.1), not loss kinds, so `onLoss` cannot accept a failing test. `compile`, `installer` and `pin` do not run them. Until a tool has run them, a file that validates is not a tested file.",
         examples: [[{ info: { name: "smoke" }, suites: [{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { position: "KeyA" } }, { check: "a" }] }] }] }]],
         invalidExamples: [{ json: { info: { name: "smoke" } }, error: "tests is an array of test files" }],
         spec: ["SPEC.md §15"],

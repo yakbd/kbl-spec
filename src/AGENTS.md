@@ -34,6 +34,7 @@ it and freeze with the version.
 | `invalidExamples` | `{ json, error }`: a value a writer might try and the rule it breaks (`error`, one short sentence) | each rejected by both |
 | `spec` | sections that define the field: `"SPEC.md §8"`, `"targets/windows.md §1"`, `"coverage/kmn.md §3"` | the file has that numbered heading |
 | `since` | the version that added the field; absent = `"0.4"` | a version of `versions` |
+| `knownValues` | the id of a list of known values (labels for editors and messages; D285, `tools/known-values.ts`); the schema still decides what is valid | the id names a list, and every value of it is accepted at this node by zod and the JSON Schema |
 | `deprecated` | still accepted, not to be written; a JSON Schema keyword, so it **stays** in the published schema | — |
 
 - Put the keys on the property where it is used (`Id.meta({ description, doc, examples })`), unless they hold for

@@ -1490,3 +1490,92 @@ on a tie" alone, and its note said the states that differ all have Caps Lock on;
 the note. This is a bug fix of the rule before 0.4 is released: the output changes only in that tie, where the old
 rule lost an output that a file states. Reason: the note was the intent, and a fallback that drops a non-Caps-Lock
 output is a wrong build, not a loss the file can expect.
+
+**D284 (owner, 2026-11-30; changes D30; Q2). `registration.langId` is optional for an
+installer: without it, the installer uses the user's current keyboard language.** A file without
+`targets.windows.registration.langId` builds an installer, validates and pins for target `windows`; only the build of
+a bare DLL still fails with `windows.langIdMissing` (`targets/windows.md` §9). Rules:
+- **Strings**: without a LANGID, `strings.layoutName` and `languageName` get the key `0000` (LANG_NEUTRAL), for an
+  installer, `validate`, `pin`, and a DLL built with `windows.langIdMissing` accepted (that DLL had no strings 1000 and
+  1100 before, and yakbd wrote string 1200 under `0409`; string 1200 now goes under `0000` too. This is the one output
+  that changes for a file that built before). The key `0000` stands until the
+  Windows test VM-L1 shows that Windows finds a `0000`-only table in Settings, the input switcher and the lock screen;
+  if it does not, the key becomes `0409` (same text with `0409`), with no installer change. (Settled by VM-L1,
+  D287: the key stays `0000`.)
+- **Report**: the existing `windowsDefault.registration` entry lists `langId` with `detail.langId` `"atInstall"`. No new
+  loss kind (0.4's kinds are frozen with its schema). A fully explicit file (`windowsDefault.*` `error`) fails without
+  `langId`, as it should. Pinning writes no `langId`, and after pinning that entry stays.
+- **Checks**: a `klid` without `langId` is `windows.registrationInvalid` (its low word is the LANGID); a `layoutId`, pinned
+  strings, `install.enableForSignInAndNewUsers` and the custom-language values are allowed without it.
+- **The installer's choice** (`targets/windows-install.md` §6.1): a command-line LANGID, else the file's, else the
+  session user's current input language read once in the first, unelevated process (the foreground window's thread);
+  a transient LANGID becomes the `0C00` route with the user's tag; `0000`, `1000`, `1400` or an unknown transient value
+  are refused; the elevated copy gets the first process's choice; a run as LocalSystem or another account without a
+  LANGID is refused ("a deployment must name the language"). Upgrade, repair and a second user keep the recorded
+  LANGID. The installer **states** the language in its question and tells the user to switch keyboards first for
+  another one; it offers no dropdown (owner: simple; the command line covers administrators). Windows' own names are
+  shown (`LCIDToLocaleName`, `GetLocaleInfoEx`), so the installer carries no table.
+Reason (owner): finding a LANGID by web search is cumbersome, and the person who installs a layout usually types in
+the language it is for; leaving `langId` empty becomes a feature. A bare DLL has no installer to choose, so it keeps
+the requirement. This relaxes a tool requirement within 0.4 (`COMPATIBILITY.md`): the schema file is unchanged, every
+file valid before stays valid with the same meaning, and every file that built an installer before builds the same one.
+
+**D285 (2026-11-30). Lists of known values.** Labels for the values of some fields, for editors and messages, kept
+as data in `data/known-values/` (`tools/known-values.ts` gives their shape `KnownValuesFile` and their build;
+`tools/gen-known-values.ts` writes them from committed sources):
+- `windowsLangId` (250 values): our extract of the Language ID table of [MS-LCID] revision 16.0 (2024-04-23) §2.2
+  (`data/known-values/sources/ms-lcid.tsv`, all 482 rows), filtered by stated rules: kept are rows whose tag has a
+  region (`fo-FO`, `sr-Latn-RS`, `ca-ES-valencia`); dropped are rows without a tag or a region (neutral languages
+  such as `fo`, `0x7Cxx`), rows marked reserved or "Neither defined nor reserved" (this drops `580A` `es-419`),
+  pseudo-locales `qps-*`, `1000`, `1400` and the transient `2000`–`4C00`, which a
+  build rejects. `0C00` is kept with the label "Custom language (no LCID; needs localeName)". `040A` (`es-ES_tradnl`)
+  is `es-ES` with ", traditional sort". `0467` has two tags in the table (`ff-NG, ff-Latn-NG`); the first is kept and
+  the second is a note of the source. `0C6b` is written `0C6B`. Labels are English, made from the tag with the IANA
+  Language Subtag Registry (CC0): the first Description of the language, then script, region and variants in
+  parentheses (`Faroese (Faroe Islands)`, `Serbian (Latin, Serbia)`), each without a trailing qualifier in parentheses
+  (`Modern Greek (1453-)` → `Modern Greek`, `Swahili (macrolanguage)` → `Swahili`).
+- `windowsVk` (247): the names of `targets/windows-vk-names.tsv`, labelled with their hex values.
+- `windowsKeyboardType` (4): `0`, `4`, `7`, `8` of `dwType` (`targets/windows.md` §3, dll §6.2).
+A field names its list with the documentation key `knownValues` (src/AGENTS.md), which the published schema leaves
+out, so the 0.4 schema is unchanged: `registration.langId` and the names of `strings.layoutName`/`languageName`
+(`LangIdText`) name `windowsLangId`, the six VK fields `windowsVk`, `keyboardType.type` `windowsKeyboardType`. A list
+never decides validity: a field with `enum` or `const` is closed and the list adds labels; any other field is open and
+a valid value outside the list is still valid. `npm test` checks that each list is fresh, that every id resolves, and
+that every value is accepted by zod and the JSON Schema at every node that names it. Published as
+`schema/<version>/kbl.known-values.json` (the fields by schema pointer and every list; not hash-pinned, it is not the
+schema), in `reference/known-values.md`, the LLM files and the bundle (`fields[].knownValues`, `knownValues`). Tools use
+the lists for labels and hints only, never to choose a value (D16, D30): an editor offers them in an editable list
+with the label of the current value. Deferred: BCP 47 tags of `metadata.id`, the language fields of the other targets,
+and the key names of the other targets' position pins; each can be added as a list without code changes. Reason
+(owner): typing `0438` should show "Faroese", and picking a language should not need a web search.
+
+**D286 (coordinator, 2026-11-30). The DLL importer may take the registration from the registry of the machine it runs
+on.** `coverage/windows.md` §11 item 14: a tool running on Windows may read `Keyboard Layouts` (inst §3.2) read-only
+and take `langId`, `layoutText` and the custom-language values from the KLIDs whose `Layout File` names the input
+file, only when all of them have the same low word (one file may serve several languages; then nothing is taken and
+the candidates are listed), from the KLID with high word `0000` if there is one, else the lowest. It never takes
+`klid` or `layoutId`. A LANGID given to the importer wins. What was taken and from where is said in the existing
+`dll.registrationMissing` entry (no new kind, 0.4's kinds are frozen). Reason: a layout recovered from an installed
+DLL should keep the language Windows filed it under; with D284 a missing `langId` is harmless, so the safe rule may
+take nothing when in doubt. (Measured in VM-I1, D287: the same-low-word condition matters for 7 of Windows' files.)
+
+**D287 (2026-11-30; changes D285 for one use; settles D284's open key). Tests run by `validate` are tool diagnostics;
+two DLL-import conventions follow the tool; the neutral string table is confirmed.**
+- **Tests and diagnostics** (SPEC §15, §17.1). yakbd 0.5.0's `validate` runs a file's `tests` on the format's model and
+  reports `kbl.testFailed` (error), `kbl.testNotRun` and `kbl.tests` (info). These, like `kbl.schema` and the DLL
+  importer's `dll.sharedVK` (info), are **diagnostics** of the tool, not loss kinds: they are not in §17.3, `onLoss`
+  does not apply to them, and the closed kind list of the 0.4 schema's `onLoss` (frozen) does not name them. A
+  diagnostic of severity `error` fails the operation. Reason: a loss kind says what a target cannot express and a
+  file may accept it; a failing test or a schema error is a fact about the file that no policy should turn into a
+  pass. Adding them to the frozen kind list would also change the 0.4 schema.
+- **DLL import, `metadata.id`** (`coverage/windows.md` §11 item 12): without a usable string 1200, the tag of the
+  LANGID the importer was given or found in the registry (D286), from the `windowsLangId` list (`0406` → `da-DK`),
+  before `und`. This changes D285's "tools never use the lists to choose a value" for this one case: the LANGID is
+  the file's own (given or registered), and its tag is the language Windows files it under, which beats `und`
+  (undetermined) as the id that names every built file; the person is still told to check it.
+- **DLL import, unnamed positions sharing a VK** (§11 item 2): a position without a name whose VK a named position
+  also has gets no bindings (`kbdda.dll`: scan code `7C` gives `TAB`). The Windows tables rebuild the same (the cells
+  belong to the VK's row), and the other targets, which have no key for an unnamed scan code, build instead of failing.
+- **Neutral strings** (D284): Windows test VM-L1 passed with a `0000`-only string table (`Layout Display Name`
+  resolved by `SHLoadIndirectString` to the layout's name, the input switcher showed it); the key stays `0000` and the
+  `0409` fallback is dropped. Settings and the lock screen were not looked at in that run.

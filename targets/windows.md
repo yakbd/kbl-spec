@@ -38,7 +38,8 @@ about Windows are cited from the reference specification, revision 10: "dll §4.
 | `deadCharacter` | dead character per dead key | `deadKeys.<id>.character` | 8 |
 | `registration` | `Layout Text`, locale and custom-language values | `registration.*` | 9 |
 
-No rule exists for `registration.langId` (Q2), `registration.klid` and `registration.layoutId` (allocated by the
+No rule exists for `registration.langId` (Q2, D284: an installer built without it chooses the LANGID on the machine,
+`targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
 `targets/windows-install.md` §1.
@@ -54,11 +55,14 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
   the **file lists** in `builds` and the tool cannot make reports `windows.architectureUnsupported` (error). `x64` or
   `arm64x` without `wow64` reports `windows.wow64Missing` (inst §2.1). What each build is and where it goes: §2.1.
 - **`strings`** (dll §1.6, written into every build):
-  - `layoutName` = `{ <langId>: metadata.name }`, where `<langId>` is `registration.langId`; without a LANGID the
-    build fails with `windows.langIdMissing`. `metadata.localizedNames` are not used (no LANGID table, Q2):
-    `windows.stringLanguageUnmapped` if present.
-  - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`).
+  - `layoutName` = `{ <langId>: metadata.name }`, where `<langId>` is `registration.langId`. Without a LANGID
+    (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `validate` and `pin`, §9)
+    the key is `0000` (LANG_NEUTRAL), so that the strings are found whatever LANGID the installer chooses. A DLL built
+    with `windows.langIdMissing` accepted also gets the key `0000`. `metadata.localizedNames` are not used (no
+    LANGID table, Q2): `windows.stringLanguageUnmapped` if present.
+  - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
+    Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
 - **`versionInfo`**: `fileVersion` = `productVersion` = the first three dot-separated numbers of `metadata.version`
   followed by `.0` (missing numbers are 0; a part above 65535 or not a number reports
   `windows.versionUnrepresentable` and is 0); `companyName` = `metadata.organization`, `legalCopyright` =
@@ -303,9 +307,26 @@ reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `
 ## 9. Registration (inst §3, §6)
 
 **`registration`**: `layoutText` = `metadata.name`. When `langId` is `0C00` (a language without LCID, inst §6):
-`localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `langId` has no default
-(`windows.langIdMissing`, Q2). `klid` and `layoutId` are allocated on the machine when absent, `productCode` comes
-from its own rule; none of them is part of the DLL (`targets/windows-install.md`).
+`localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `klid` and `layoutId` are
+allocated on the machine when absent, `productCode` comes from its own rule; none of them is part of the DLL
+(`targets/windows-install.md`).
+
+`langId` has no default rule (Q2). A file without it (D284):
+
+| command | result |
+|---|---|
+| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). Accepted with `-accept` or `onLoss`, the DLL is written with the strings under `0000` (§2) |
+| an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"` |
+| `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry |
+| `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known |
+
+The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
+carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
+(`targets/windows-install.md` §6.1). A `klid` without `langId` fails the build with `windows.registrationInvalid`
+(a fixed KLID needs the LANGID that is its low word); a `layoutId` without `langId` is allowed.
+
+A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
+wants every choice in the file.
 
 ## 10. Pinning
 
@@ -318,8 +339,8 @@ position the DLL contains that the file lacks (with its `scanCode`). It does not
 `registration.layoutId`, which are chosen on the machine (D47). Pinning writes `builds` as the tool decided it: a
 file pinned by a tool that could not make `arm64x` lists no `arm64x` and does not get it later until the author adds
 it (§2.1).
-It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry and gives
-the same DLL. Pinning is a starting point: the author then edits the pinned values.
+It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry, except
+`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values.
 
 ## 11. Carried, not compiled
 
