@@ -5,8 +5,8 @@ The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-11-29.
 
 ## In short
 
-- **What it is**: version 0.4 of the `.kbl.json` format. It replaces the previews 0.1, 0.2 and 0.3 and has exactly
-  the shapes of 0.3; an older file becomes a 0.4 file by changing `kbl` and `$schema` (`COMPATIBILITY.md`). The
+- **What it is**: version 0.4 of the `.kbl.json` format. It replaces the previews 0.1, 0.2 and 0.3 and has
+  the shapes of 0.3 apart from seven tightened checks (D282); an older file becomes a 0.4 file by changing `kbl` and `$schema` (`COMPATIBILITY.md`). The
   specification (`SPEC.md`), the target documents, the JSON Schema `schema/0.4/` and the examples are complete and
   agree with each other; `npm test` checks that.
 - **What you can rely on**: within 0.4 a valid file stays valid and keeps its meaning. New minor versions get their
@@ -131,3 +131,9 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-11-30 (branch `spec-0.4`, commit `023878e`): the one-line `description`s of every member outside `targets` say what the member
   is (the files the schema accepts do not change; the schema file changes in its descriptions only); `doc`, `spec`,
   `examples` and `invalidExamples` for every member outside `targets`; whole-file examples in `examples/reference/`.
+- 2026-11-30 (branch `spec-0.4`, D282): the schema, SPEC, the target documents and the tool agree before the freeze;
+  seven checks are tightened (Windows four-part versions ≤ 65535 per part, VK names without `VK_`, DeadKeyId keys
+  of `targets.windows/macos/xkb.deadKeys`, `targets.chromeos.version` ≤ 65535 per part and not all 0, unique
+  `targets.keyman.languages`, the 28 Android accents, `targets.android.keys`/`deadKeys` references); the other
+  fixes are text (`levelFive` takes `alt`, Keyman route kinds, the `.klc` `VERSION` line, `0C00` registration
+  defaults, `conformsTo` bound, `(0.3)` markers).

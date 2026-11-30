@@ -834,13 +834,16 @@ export const OnLoss = z
 
 export const Version4 = z
   .string()
-  .regex(/^\d{1,5}\.\d{1,5}\.\d{1,5}\.\d{1,5}$/u)
+  .regex(/^(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$/u)
   .meta({
     id: "Version4",
     description: "A Windows four-part version a.b.c.d (each 0–65535).",
     doc: "A version as Windows version resources hold it: four dot-separated decimal numbers `a.b.c.d`, each 0–65535.",
     examples: ["1.0.0.0", "2.3.1.0"],
-    invalidExamples: [{ json: "1.0.0", error: "a Windows version has four parts" }],
+    invalidExamples: [
+      { json: "1.0.0", error: "a Windows version has four parts" },
+      { json: "1.0.65536.0", error: "each part of a Windows version is at most 65535" },
+    ],
     spec: ["SPEC.md §16.1"],
   });
 
@@ -2515,6 +2518,14 @@ const Tests = z
 const vkDoc =
   "A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits).";
 
+/**
+ * A VK of SPEC §16.1: a name of 1–32 letters, digits and underscores that does not start with `VK_` (any case), or
+ * `0xNN`. Written without lookahead, since tools match it with RE2: a first character other than V, or V and a
+ * second character other than K, or VK and a third character other than `_`.
+ */
+const vkPattern =
+  /^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$/u;
+
 /** Documentation of the carried NLS and dispatcher data (targets/windows.md §11): kept as read, never built. */
 const carriedDoc = (what: string, kind: string) =>
   `Part of ${what}, which is **carried, not compiled**: the format keeps it so that nothing is lost, \`yakbd pin\` keeps it, and a build does not emit it (\`${kind}\`). The value is kept as written; this repository's documents give no further meaning for it.`;
@@ -2573,13 +2584,14 @@ const TargetsWindowsModifiers = z
           .strictObject({
             vk: z
               .string()
-              .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
+              .regex(vkPattern)
               .meta({
                 description: "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).",
                 doc: `${vkDoc} \`SHIFT\`, \`CONTROL\` and \`MENU\` for the three standard bits; for a custom modifier the VK of its first position (\`keys.<p>.vk\`), which has no default: without it the build reports \`windows.modifierUnmapped\`.`,
                 examples: ["SHIFT", "MENU", "OEM_8"],
                 invalidExamples: [
                   { json: "OEM-8", error: "a VK name has only letters, digits and underscores" },
+                  { json: "VK_SHIFT", error: "a VK name is written without the VK_ prefix: SHIFT" },
                   { json: "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG", error: "a VK name has at most 32 characters" },
                 ],
                 spec: ["SPEC.md §16.1", "targets/windows.md §4"],
@@ -2713,13 +2725,14 @@ const TargetsWindowsKeysEntry = z
   .strictObject({
     vk: z
       .string()
-      .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
+      .regex(vkPattern)
       .meta({
         description: "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).",
         doc: `${vkDoc} Default (rule \`vk\`): the VK Table A (\`targets/windows-default-vk.tsv\`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with \`useTableA: false\` only this pin. A position with a binding and no VK reports \`windows.vkMissing\`. \`_none_\` (VK \`FF\`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (\`windows.sharedVkRowConflict\`), and the same VK on two positions is \`windows.vkDuplicate\` except in the cases of D38, D59 and D86.`,
         examples: ["OEM_102", "A", "_none_", "0xC1"],
         invalidExamples: [
           { json: "VK-A", error: "a VK name has only letters, digits and underscores" },
+          { json: "VK_OEM_1", error: "a VK name is written without the VK_ prefix: OEM_1" },
           { json: "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFG", error: "a VK name has at most 32 characters" },
           { json: "", error: "a VK name has at least one character" },
         ],
@@ -2819,7 +2832,7 @@ const TargetsWindowsTables = z
               .strictObject({
                 vk: z
                   .string()
-                  .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
+                  .regex(vkPattern)
                   .meta({
                     description: "The VK of an entry of extraRows, a VK name without VK_ or 0xNN.",
                     doc: `${vkDoc} It names the entry of \`extraRows\` with that \`vk\`.`,
@@ -2862,7 +2875,7 @@ const TargetsWindowsExtraRows = z
   .strictObject({
     vk: z
       .string()
-      .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
+      .regex(vkPattern)
       .meta({
         description: "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.",
         doc: `${vkDoc} The VK must be one that no position of the file produces; for example a \`.klc\` import keeps the implied row of NumpadDivide's \`DIVIDE\` here when the file maps that scan code to another VK (\`coverage/windows.md\` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule \`tables\`), or where a pinned \`tables\` lists it as \`{\"vk\"}\`.`,
@@ -3099,7 +3112,7 @@ const TargetsWindowsNlsVkToF = z
   .strictObject({
     vk: z
       .string()
-      .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
+      .regex(vkPattern)
       .meta({
         description: "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.",
         doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
@@ -3216,7 +3229,7 @@ const TargetsWindowsNls = z
           .strictObject({
             vk: z
               .string()
-              .regex(/^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$/u)
+              .regex(vkPattern)
               .meta({
                 description: "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.",
                 doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
@@ -3540,7 +3553,7 @@ const TargetsWindows =
         .optional(),
       deadKeys: z
         .record(
-          z.string().meta({ description: "The DeadKeyId of a dead key defined in deadKeys." }),
+          Id,
           z
             .strictObject({
               character: TextOrUnits.meta({
@@ -3563,6 +3576,7 @@ const TargetsWindows =
           invalidExamples: [
             { json: { grave: "`" }, error: "each entry is an object with character" },
             { json: { grave: { char: "`" } }, error: "unknown member: the member is character" },
+            { json: { "dead grave": { character: "`" } }, error: "each key is a DeadKeyId, without spaces" },
           ],
           spec: ["SPEC.md §16.1", "targets/windows.md §8", "coverage/windows.md §5"],
         })
@@ -4111,7 +4125,7 @@ const TargetsMacos =
       .optional(),
     deadKeys: z
       .record(
-        z.string().meta({ description: "The id of a dead key of the file's deadKeys (SPEC §10)." }),
+        Id,
         z
           .strictObject({
             state: MacosStateName.meta({
@@ -4141,6 +4155,7 @@ const TargetsMacos =
         invalidExamples: [
           { json: { acute: { state: "acute circumflex" } }, error: "a state name is an XML NMTOKEN, without spaces" },
           { json: { acute: { name: "acute" } }, error: "a dead-key entry has only state" },
+          { json: { "dead acute": { state: "acute" } }, error: "each key is a DeadKeyId, without spaces" },
         ],
         spec: ["SPEC.md §16.4", "targets/macos.md §1", "targets/macos.md §4", "SPEC.md §19"],
       })
@@ -4408,18 +4423,18 @@ const TargetsXkb =
           spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "SPEC.md §19"],
         }).optional(),
         levelFive: XkbLevelComponent.meta({
-          description: "The component that is the level-5 shift (ISO_Level5_Shift): altR or a custom held component; no default, so no level 5.",
+          description: "The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5.",
           doc:
             "The component (SPEC §7) whose keys type `ISO_Level5_Shift`, which works like the level-3 shift.\n\n" +
             "- No default rule: without it the build has no LevelFive and at most 8 states.\n" +
-            "- `altR` or a custom `held` component of `customModifiers`.\n" +
+            "- `altR`: `<RALT>` is the shift; `alt`: `<LALT>` and `<RALT>` both are; a custom `held` component: each of its positions is. It must be one of these (SPEC §19 item 1).\n" +
             "- With it, and a compiled layer that uses it, the build has 16 states, and yakbd types have 16 digits.",
-          examples: ["lvl5", "altR"],
+          examples: ["lvl5", "altR", "alt"],
           invalidExamples: [
             { json: "level_5", error: "a component name holds only letters and digits" },
             { json: "5th", error: "a component name starts with a letter" },
           ],
-          spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3"],
+          spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "SPEC.md §19"],
         }).optional(),
       })
       .meta({
@@ -4436,7 +4451,7 @@ const TargetsXkb =
       .optional(),
     deadKeys: z
       .record(
-        z.string().meta({ description: "The id of a dead key of the file's deadKeys (SPEC §10)." }),
+        Id,
         z
           .strictObject({
             keysym: z
@@ -4469,6 +4484,7 @@ const TargetsXkb =
         invalidExamples: [
           { json: { acute: { keysym: "acute" } }, error: "a dead-key keysym starts with dead_" },
           { json: { acute: { state: "acute" } }, error: "a dead-key entry has only keysym" },
+          { json: { "dead acute": { keysym: "dead_acute" } }, error: "each key is a DeadKeyId, without spaces" },
         ],
         spec: ["SPEC.md §16.5", "targets/xkb.md §4", "SPEC.md §19"],
       })
@@ -4551,6 +4567,12 @@ const TargetsXkb =
 // spec core.
 
 /** Android physical keyboards, a `.kcm` key character map and its resources for the developer's app (SPEC §16.6). */
+/** The combining accents of targets/android.md §4 (Android 15), in code point order. */
+const androidAccents = [
+  0x0300, 0x0301, 0x0302, 0x0303, 0x0304, 0x0306, 0x0307, 0x0308, 0x0309, 0x030a, 0x030b, 0x030c, 0x030d, 0x030e,
+  0x0312, 0x0313, 0x0314, 0x0315, 0x031b, 0x0323, 0x0327, 0x0328, 0x0329, 0x0331, 0x0335, 0x0340, 0x0341, 0x0343,
+].map((c) => String.fromCodePoint(c)) as [string, ...string[]];
+
 const TargetsAndroid =
   z
     .strictObject({
@@ -4714,6 +4736,7 @@ const TargetsAndroid =
           doc: [
             "Per position (a PositionId), the Android key code and the Linux scan code; together they decide the `map key` lines of the key character map. A member that is absent comes from the position table `targets/android-default-keycode.tsv`.",
             "",
+            "- Every key of the map must name a position of the file (SPEC §19 item 1, `general.unresolvedReference`).",
             "- `yakbd pin -target android` writes both codes of every position the build uses.",
             "- One map for both Android builds: the on-screen target's physical-key mode reads its key codes from here too (`targets.androidime`, rule `keyCode`).",
           ].join("\n"),
@@ -4740,8 +4763,7 @@ const TargetsAndroid =
           z
             .strictObject({
               accent: z
-                .string()
-                .regex(/^[̀-̵̀-̓]$/u)
+                .enum(androidAccents)
                 .meta({
                   description:
                     "The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent).",
@@ -4749,7 +4771,7 @@ const TargetsAndroid =
                     "A `.kcm` has no dead-key table: a key that types one of Android's combining accents is a dead key, shows the accent's spacing form and composes the next character with it (Unicode NFC, plus Android's own stroke pairs with U+0335). This member names that combining character; the dead key's keys type it.",
                     "",
                     "- **Default** (rule `deadKeyAccent`, `androidDefault.deadKeyAccent`): the combining character whose spacing accent is the dead key's `spacing` (`` ` ``, `^`, `~`, `'` and `\"` count as U+0300, U+0302, U+0303, U+0301, U+0308); else the accent that composes the most of its entries, the lowest code point on a tie.",
-                    "- The schema accepts one character of U+0300–U+0335 or U+0340–U+0343; a character there that is not one of the accents of `targets/android.md` §4, or a dead key that no accent fits, is `android.deadKeyNoAccent`: its keys type `spacing` when that is one UTF-16 unit, else nothing.",
+                    "- One of the 28 combining accents of `targets/android.md` §4 (U+0300–U+0304, U+0306–U+030E, U+0312–U+0315, U+031B, U+0323, U+0327–U+0329, U+0331, U+0335, U+0340, U+0341, U+0343). A dead key without a pin that no accent fits is `android.deadKeyNoAccent`: its keys type `spacing` when that is one UTF-16 unit, else nothing.",
                     "- Entries that Android composes differently from the file are `android.deadKeyEntryDiffers`.",
                   ].join("\n"),
                   examples: ["́", "̈", "̌"],
@@ -4757,6 +4779,7 @@ const TargetsAndroid =
                     { json: "a", error: "the accent is a combining character, not a letter" },
                     { json: "´", error: "the accent is the combining character U+0301, not the spacing acute U+00B4" },
                     { json: "́̈", error: "the accent is exactly one character" },
+                    { json: "̅", error: "U+0305 is not one of the Android accents of targets/android.md §4" },
                   ],
                   spec: ["SPEC.md §16.6", "targets/android.md §1", "targets/android.md §4"],
                 })
@@ -4769,6 +4792,7 @@ const TargetsAndroid =
           doc: [
             "Per dead key of the file (a DeadKeyId of `deadKeys`), the Android combining accent it is built as. A dead key without an entry here gets one by rule `deadKeyAccent`.",
             "",
+            "- Every key of the map must be a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`).",
             "- `yakbd pin -target android` writes the accent of every dead key a key reaches.",
             "- Composition beyond the file's entries, and `noMatch`, follow Android (always the accent followed by the character) and are not reported.",
           ].join("\n"),
@@ -5209,21 +5233,23 @@ const TargetsChromeos =
         .optional(),
       version: z
         .string()
-        .regex(/^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){0,3}$/u)
+        .regex(/^(([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])(\.(0|[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])){0,3}|0\.([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])(\.(0|[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])){0,2}|0\.0\.([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])(\.(0|[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5]))?|0\.0\.0\.([1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5]))$/u)
         .meta({
           description:
-            "The manifest version: one to four dot-separated integers 0-65535 without leading zeros; Chrome also refuses all zeros (rule version).",
+            "The manifest version: one to four dot-separated integers 0–65535 without leading zeros, not all of them 0 (rule version).",
           doc: [
             "The manifest's `version`. An update of an installed build needs a higher version than the installed one. `metadata.version` is not written as `version_name`.",
             "",
             "- **Default** (rule `version`, `chromeosDefault.version`): the leading `a`, `a.b`, `a.b.c` or `a.b.c.d` digits of `metadata.version` when each part is 0–65535, has no leading zero and not every part is 0; otherwise `1.0`.",
-            "- One to four dot-separated integers without leading zeros. The schema checks that form (at most five digits per part); Chrome's limits of 65535 per part and not all parts zero are stated in SPEC §16.9 and `targets/chromeos.md` §1, not enforced by the schema.",
+            "- One to four dot-separated integers 0–65535 without leading zeros, not all of them 0 (the manifest versions Chrome accepts).",
           ].join("\n"),
           examples: ["1.2.0", "1.0", "2026.11.29.1"],
           invalidExamples: [
             { json: "1.2.3.4.5", error: "a ChromeOS version has at most four parts" },
             { json: "1.02", error: "a ChromeOS version part has no leading zero" },
             { json: "1.0-beta", error: "a ChromeOS version holds only digits and dots" },
+            { json: "1.65536", error: "a ChromeOS version part is at most 65535" },
+            { json: "0.0", error: "a ChromeOS version is not all zeros" },
           ],
           spec: ["SPEC.md §16.9", "targets/chromeos.md §1", "coverage/chromeos.md §2"],
         })
@@ -5477,22 +5503,23 @@ const TargetsKeyman =
           spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5", "targets/keyman.md §6"],
         })
         .optional(),
-      languages: z
-        .array(TouchLanguage.meta({ description: "A BCP 47 tag the package lists for the keyboard." }))
-        .min(1)
+      languages: unique(
+        z.array(TouchLanguage.meta({ description: "A BCP 47 tag the package lists for the keyboard." })).min(1),
+      )
         .meta({
-          description: "The BCP 47 tags the package lists for the keyboard, in order, at least one (rule languages).",
+          description: "The BCP 47 tags the package lists for the keyboard, in order, at least one, each once (rule languages).",
           doc: [
             "The `Languages` of the package's `Keyboard`, in order.",
             "",
             "- **Default** (rule `languages`, `keymanDefault.languages`): the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` cut the same way, without repeats.",
-            "- At least one tag; each of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.",
+            "- At least one tag, each once; each of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.",
           ].join("\n"),
           examples: [["fo", "da"], ["fo", "fo-Latn-FO", "en"]],
           invalidExamples: [
             { json: [], error: "a Keyman package lists at least one language" },
             { json: "fo", error: "languages is an array" },
             { json: ["fo_FO"], error: "a language tag separates its subtags with -" },
+            { json: ["fo", "fo"], error: "each language is listed once" },
           ],
           spec: ["SPEC.md §16.10", "targets/keyman.md §1", "targets/keyman.md §5"],
         })
@@ -5619,8 +5646,8 @@ const Targets = z
           .string()
           .meta({
             description: "The text of the .klc VERSION line, kept from a read file so that a round trip writes it back.",
-            doc: "The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`.",
-            examples: ["1.0"],
+            doc: "The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`. The `.klc` writer writes it as the `VERSION` line unchanged; without it the line is `VERSION 1.0` (D282).",
+            examples: ["1.0", "1.2"],
             invalidExamples: [{ json: 1.0, error: "The line's text is a string." }],
             spec: ["SPEC.md §16.2", "coverage/windows.md §7"],
           })

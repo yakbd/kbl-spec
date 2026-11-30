@@ -38,7 +38,7 @@
       "modifiers": {
         "bits": [
           {
-            "vk": "VK_SHIFT",
+            "vk": "SHIFT",
             "bit": 3,
             "component": "shift"
           }

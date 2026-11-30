@@ -46,9 +46,9 @@ Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<
   member, when present, SHOULD be the `$id` of that version.
 - **Reading.** A reader MUST reject a file whose `kbl` names a version it does not implement; it never guesses (D3).
 - **Earlier versions.** 0.4 is a reset (D281): the previews 0.1, 0.2 and 0.3 are withdrawn, and a reader of 0.4 does
-  not read them. 0.4 has exactly the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
-  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (two exceptions, in
-  `COMPATIBILITY.md`).
+  not read them. 0.4 has the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
+  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (exceptions: seven checks
+  that follow this text more strictly, D282, and two rules for 0.1 and 0.2 files, in `COMPATIBILITY.md`).
 - What a 0.4 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
@@ -661,7 +661,7 @@ The default rules are deliberately few and mechanical (a fixed table and one-lin
 wrong for many layouts, and a layout that needs something else says so here. **Any** default rule can be overridden
 by the field it names. Every build lists each choice that came from a default rule as a report entry of kind
 `windowsDefault.<rule>` (§17.1), so an author sees what to make explicit; a file that wants to be fully explicit sets
-`"windowsDefault.*": "error"` in `onLoss`.
+`"onLoss": {"kinds": {"windowsDefault.*": "error"}}`.
 
 | property | type | meaning (default rule in `targets/windows.md`) |
 |---|---|---|
@@ -687,6 +687,7 @@ by the field it names. Every build lists each choice that came from a default ru
 
 VK is a virtual-key name of `targets/windows-vk-names.tsv` (a copy of the reference specification's table,
 generated from windows-sys; without `VK_`, any case, at most 32 characters, D96; `0`–`9`, `A`–`Z`) or `0xNN`.
+A version `a.b.c.d` is four dot-separated decimal numbers, each 0–65535.
 
 ### 16.2 `targets.klc`
 
@@ -695,7 +696,7 @@ Reference: [`targets.klc`](reference/targets-klc.md#targetsklc).
 | property | type | meaning |
 |---|---|---|
 | `msklcEditorCompatible` | boolean | write only what the MSKLC editor keeps (reference `klc-format` §10.1), reporting the rest as `klc.*` losses. Default `false` |
-| `versionLine` | string | the text of the `VERSION` line, kept from a read file |
+| `versionLine` | string | the text of the `VERSION` line, kept from a read file and written back unchanged; without it the writer writes `VERSION 1.0` (D282) |
 | `onLoss` | OnLoss | |
 
 Every other `.klc` value is taken from `targets.windows` and the Windows default rules (a `.klc` file describes a
@@ -761,7 +762,7 @@ rules are few and mechanical, every one can be overridden by the field it names,
 | `characters` | `keysyms`, `utf8` | how characters are written in the symbols file: keysym names and `U` keysyms, which every libxkbcommon and `xkbcomp` read, or UTF-8 strings, which only libxkbcommon 1.9 and later read (rule `characters`) |
 | `keys` | object PositionId → `{ "keyName"?: string, "type"?: KeyType }` | per position: the XKB key name without the angle brackets, `^[0-9A-Za-z_+-]{1,4}$` (rule `keyName`), and the key type (rule `keyType`). KeyType = a stock type of `targets/xkb.md` §3 or a yakbd type, `YAKBD_` followed by 8 or 16 level digits |
 | `customTypes` | boolean | `true`: a key that no stock type fits gets a yakbd type, installed with the layout (libxkbcommon 1.13 and later; X11 with a types option); `false` (default): the closest stock type (rule `keyType`) |
-| `modifiers` | `{ "levelThree"?: component, "levelFive"?: component }` | the component (§7) that is XKB's level-3 shift (`altR`, `alt` or a custom `held` component; rule `levelThree`) and the one that is the level-5 shift (`altR` or a custom `held` component; no default: without it there is no level 5) |
+| `modifiers` | `{ "levelThree"?: component, "levelFive"?: component }` | the component (§7) that is XKB's level-3 shift (`altR`, `alt` or a custom `held` component; rule `levelThree`) and the one that is the level-5 shift (the same choices; no default: without it there is no level 5) |
 | `deadKeys` | object DeadKeyId → `{ "keysym"?: string }` | the `dead_*` keysym a dead key's key types, `^dead_[A-Za-z0-9_]{1,40}$` (rule `deadKeysym`) |
 | `compose` | `{ "write"?: boolean, "includeLocale"?: boolean }` | whether the build writes a Compose file (default: when the file has dead keys) and whether it begins with `include "%L"`, which keeps the system's sequences (default `true`) (rule `compose`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
@@ -781,7 +782,7 @@ names, and every use is reported as `androidDefault.<rule>`. One file builds one
 | `keyboardLocale` | array of BCP 47 tags, at least one | `android:keyboardLocale`: the languages the layout is for; the system offers and may choose the layout by them (rule `keyboardLocale`) |
 | `keyboardLayoutType` | `qwerty`, `qwertz`, `azerty`, `dvorak`, `colemak`, `workman`, `turkish_q`, `turkish_f`, `extended` | `android:keyboardLayoutType`; no default (not written) |
 | `keys` | object PositionId → `{ "keyCode"?: string, "scanCode"?: integer 0–1023 }` | per position: the Android key code, a `KEYCODE_` name of `KeyEvent` (rule `keyCode`), and the Linux input scan code of the key (rule `scanCode`); together they decide the `map key` lines (`targets/android.md` §2) |
-| `deadKeys` | object DeadKeyId → `{ "accent"?: string }` | the combining character Android composes the dead key with, one of `targets/android.md` §4 (rule `deadKeyAccent`) |
+| `deadKeys` | object DeadKeyId → `{ "accent"?: string }` | the combining character Android composes the dead key with, one of the 28 accents of `targets/android.md` §4 (rule `deadKeyAccent`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ### 16.7 `targets.androidime`
@@ -827,11 +828,11 @@ names, and every use is reported as `chromeosDefault.<rule>`.
 |---|---|---|
 | `name` | string, 1–75 characters, no control character | the manifest `name` and the input component's `name`, the input method's name in the settings (rule `name`) |
 | `engineId` | string `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$` | the input component's `id`, the engine id `chrome.input.ime` passes; not Chrome's extension id (rule `engineId`) |
-| `version` | one to four dot-separated integers 0–65535 without leading zeros | the manifest `version`; an update of an installed build needs a higher one (rule `version`) |
+| `version` | one to four dot-separated integers 0–65535 without leading zeros, not all 0 | the manifest `version`; an update of an installed build needs a higher one (rule `version`) |
 | `language` | BCP 47 tag | the input component's `language` (rule `language`) |
 | `description` | string, 1–132 characters, no control character | the manifest `description` (rule `description`) |
 | `systemLayout` | string `^[A-Za-z0-9][A-Za-z0-9:()_+-]{0,63}$` | the input component's `layouts` entry: the system layout ChromeOS keeps under the input method, which types what the runtime passes through, Control and Alt shortcuts among it (rule `systemLayout`) |
-| `keys` | object PositionId → `{ "code": string }` | the DOM `KeyboardEvent.code` of each position, `^[A-Za-z][A-Za-z0-9]{0,63}$` (rule `code`) |
+| `keys` | object PositionId → `{ "code": string }` | the DOM `KeyboardEvent.code` of each position, `^[A-Za-z][A-Za-z0-9]{0,63}$`; every key names a position of the file (§19 item 1) (rule `code`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ### 16.10 `targets.keyman`
@@ -848,7 +849,7 @@ names, and every use is reported as `keymanDefault.<rule>`.
 | `name` | string, no control character | the name of the keyboard and of its package (rule `name`) |
 | `version` | `major.minor.patch`, three integers without leading zeros | the keyboard's and the package's version (rule `version`) |
 | `copyright` | string, no control character | the package's copyright line (rule `copyright`) |
-| `languages` | array of BCP 47 tags, at least one | the languages the package lists for the keyboard, in order (rule `languages`) |
+| `languages` | array of BCP 47 tags, at least one, each once | the languages the package lists for the keyboard, in order (rule `languages`) |
 | `kmcVersion` | `major.minor.patch` | the version of `kmc` the layout was tested with; a build with another one says so (rule `kmcVersion`) |
 | `route` | `ldml`, `kmn` | the source kind: `ldml` (the CLDR keyboard above, desktop Keyman) or `kmn` (Keyman's keyboard language with a touch layout, every Keyman platform; `targets/keyman.md` §9) (rule `route`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
@@ -1092,7 +1093,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `android.outputOutsideBmp` | warning | an output that is one character outside the BMP (two UTF-16 units); a key character map holds one UTF-16 unit; left out |
 | `android.outputUnencodable` | warning | an output a key character map cannot hold: U+0000 or a lone surrogate; left out |
 | `android.combiningIsDeadKey` | warning | an output that is one of Android's combining accents (`targets/android.md` §4): Android makes the key a dead key, where the file types the character |
-| `android.deadKeyNoAccent` | warning | a dead key for which no Android accent composes any entry, or whose pinned `accent` is not one; its keys type its `spacing` when that is one UTF-16 unit, else nothing |
+| `android.deadKeyNoAccent` | warning | a dead key without a pinned `accent` for which no Android accent composes any entry; its keys type its `spacing` when that is one UTF-16 unit, else nothing |
 | `android.deadKeyEntryDiffers` | warning | entries of a dead key that Android's composition with its accent (Unicode NFC plus the platform's own pairs) gives differently; the entries in `detail` |
 | `android.modifierUnmapped` | warning | a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and Alt only, so those modifier sets are not compiled |
 | `android.numLockKeyReduced` | warning | a `numLock` position is built with Num Lock only: with Num Lock on its base binding (Shift too), without it navigation; its other layers are left out |
@@ -1133,8 +1134,8 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `chromeos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
 | `chromeos.transformNotCompiled` | warning | a transform that cannot be expanded into literal rules (`targets/androidime.md` §4.1) or that has a marker; left out |
 | `chromeos.reorderNotCompiled` | warning | a `reorders` group; left out |
-| `keyman.noHardwareLayers` | error | the file has no hardware layers: the Keyman package of this version types a physical keyboard |
-| `keyman.desktopOnly` | accept | every build: the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
+| `keyman.noHardwareLayers` | error | route `ldml`: the file has no hardware layers, and the CLDR keyboard source types a physical keyboard (`targets/keyman.md` §9: route `kmn` does not report it) |
+| `keyman.desktopOnly` | accept | every build of route `ldml` (not route `kmn`, `targets/keyman.md` §9): the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
 | `keyman.touchNotCompiled` | warning | the file has touch layer sets or flicks; they are not part of the package |
 | `keyman.positionUnreachable` | warning | a position with bindings that is not in the form of the build (`targets/keyman.md` §2: the number pad, the function keys, Backspace, Enter, …); its bindings are left out and Keyman leaves the key to the system; one entry per position |
 | `keyman.controlKeyLeftOut` | accept | bindings that type one control character (U+0000–U+001F, U+007F), on any position, are left out and the key is left to the system, which does Backspace, Tab, Enter and Escape on its own keys and keeps Control shortcuts; one entry per build listing the positions |
@@ -1211,7 +1212,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),

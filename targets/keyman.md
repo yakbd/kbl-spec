@@ -35,7 +35,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 | `name` | `metadata.name` | `name` | 5 |
 | `version` | the leading one, two or three dot-separated integers of `metadata.version`, padded with `.0` to three; `1.0.0` when it has none | `version` | 3 |
 | `copyright` | `metadata.copyright`; without it the package has no copyright line | `copyright` | 5 |
-| `languages` | the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats | `languages` | 5 |
+| `languages` | the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats (a pinned list, too, names each tag once) | `languages` | 5 |
 | `form` | `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` | `hardware.formId`, naming a form of `forms` (SPEC §6.2) | 2 |
 | `kmcVersion` | `18.0.255` | `kmcVersion` | 6 |
 | `route` | `kmn` when the file has touch layer sets, else `ldml` | `route` (or the command line's `-route`) | 9 |

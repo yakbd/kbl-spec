@@ -32,7 +32,7 @@ the specification follow in §3.
 |---|---|---|
 | `keyboard3` | root element of a keyboard | the file's root object |
 | `keyboard3/@locale` | BCP 47 id of the keyboard, primary language first | `metadata.id`; `targets.cldr.locale` if a CLDR export must differ |
-| `keyboard3/@conformsTo` | lowest CLDR version (45–49) needed to read the file | `metadata.provenance.cldrConformsTo` (read); `targets.cldr.conformsTo` (write) |
+| `keyboard3/@conformsTo` | lowest CLDR version (45 or later; 49 is the newest this page was checked against) needed to read the file | `metadata.provenance.cldrConformsTo` (read); `targets.cldr.conformsTo` (write) |
 | `keyboard3/@xmlns` | CLDR keyboard namespace URI | implied by `conformsTo`; the writer emits `https://schemas.unicode.org/cldr/<n>/keyboard3`. A different value read is kept in `metadata.provenance.notes` |
 | `keyboard3/@draft` | approval status of the whole file | `metadata.draft` |
 | `import` | pulls elements from a CLDR or local file into the parent | inlined by the importer (self-containment, D2); the paths in `metadata.provenance.cldrImports`; report `general.importInlined` |

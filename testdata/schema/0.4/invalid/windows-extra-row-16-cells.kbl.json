@@ -37,7 +37,7 @@
     "windows": {
       "extraRows": [
         {
-          "vk": "VK_OEM_1",
+          "vk": "OEM_1",
           "cells": [
             "a",
             "a",

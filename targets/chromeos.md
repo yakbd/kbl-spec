@@ -38,7 +38,7 @@ ChromeOS behaviour behind it not yet measured on a Chromebook; §8).
 
 **Cutting** a name or description to n characters keeps its first n characters (scalar values). Manifest limits:
 `name` at most 75 characters, `description` at most 132, `version` one to four dot-separated integers 0–65535,
-"non-zero integers can't start with 0", not all zero **[CRX]**.
+"non-zero integers can't start with 0", not all zero **[CRX]**; the schema checks the pinned `version` against these limits.
 
 **`engineId` is not the extension id.** Chrome gives an unpacked extension an id of its own (from its folder, or from
 the key it is published with); `engineId` is the `id` of the one entry of `input_components`, which
@@ -50,7 +50,7 @@ The default table from position names to DOM `KeyboardEvent.code` values: `targe
 (SPEC §16, "Position tables"). Position names are W3C code values (SPEC §6.1), so the table is the identity on the
 positions it lists; it says which positions ChromeOS reports a code for.
 
-- **`code`**: a position's code is `keys.<p>.code`; otherwise the table's code for the position's name; otherwise it
+- **`code`**: every key of `keys` names a position of the file (SPEC §19 item 1, `general.unresolvedReference`). A position's code is `keys.<p>.code`; otherwise the table's code for the position's name; otherwise it
   has none. A position with a binding and no code is left out: when another target's position table has a row for
   it, it is a key this target does not have, `chromeos.positionWithoutCode` (a warning; `SysRq` and `Break`, which
   a `.klc` import binds, D145); otherwise `chromeos.codeMissing` (an error). Two positions with one code report

@@ -1852,8 +1852,7 @@
         "deadKeys": {
           "type": "object",
           "propertyNames": {
-            "type": "string",
-            "description": "The DeadKeyId of a dead key defined in deadKeys."
+            "$ref": "#/$defs/Id"
           },
           "additionalProperties": {
             "type": "object",
@@ -1945,7 +1944,7 @@
             "properties": {
               "vk": {
                 "type": "string",
-                "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
+                "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
                 "description": "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1)."
               },
               "bit": {
@@ -2013,7 +2012,7 @@
       "properties": {
         "vk": {
           "type": "string",
-          "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
+          "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
           "description": "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk)."
         },
         "scanCodeFlags": {
@@ -2077,7 +2076,7 @@
                 "properties": {
                   "vk": {
                     "type": "string",
-                    "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
+                    "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
                     "description": "The VK of an entry of extraRows, a VK name without VK_ or 0xNN."
                   }
                 },
@@ -2105,7 +2104,7 @@
       "properties": {
         "vk": {
           "type": "string",
-          "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
+          "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
           "description": "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN."
         },
         "attributes": {
@@ -2173,7 +2172,7 @@
     },
     "Version4": {
       "type": "string",
-      "pattern": "^\\d{1,5}\\.\\d{1,5}\\.\\d{1,5}\\.\\d{1,5}$",
+      "pattern": "^(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\.(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\.(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])\\.(\\d{1,4}|[0-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])$",
       "description": "A Windows four-part version a.b.c.d (each 0–65535)."
     },
     "WindowsRegistration": {
@@ -2272,7 +2271,7 @@
             "properties": {
               "vk": {
                 "type": "string",
-                "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
+                "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
                 "description": "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN."
               },
               "flags": {
@@ -2308,7 +2307,7 @@
       "properties": {
         "vk": {
           "type": "string",
-          "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
+          "pattern": "^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$",
           "description": "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN."
         },
         "procType": {
@@ -3055,8 +3054,7 @@
         "deadKeys": {
           "type": "object",
           "propertyNames": {
-            "type": "string",
-            "description": "The id of a dead key of the file's deadKeys (SPEC §10)."
+            "$ref": "#/$defs/Id"
           },
           "additionalProperties": {
             "type": "object",
@@ -3182,7 +3180,7 @@
             "levelFive": {
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-              "description": "The component that is the level-5 shift (ISO_Level5_Shift): altR or a custom held component; no default, so no level 5."
+              "description": "The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5."
             }
           },
           "additionalProperties": false,
@@ -3191,8 +3189,7 @@
         "deadKeys": {
           "type": "object",
           "propertyNames": {
-            "type": "string",
-            "description": "The id of a dead key of the file's deadKeys (SPEC §10)."
+            "$ref": "#/$defs/Id"
           },
           "additionalProperties": {
             "type": "object",
@@ -3309,7 +3306,36 @@
             "properties": {
               "accent": {
                 "type": "string",
-                "pattern": "^[̀-̵̀-̓]$",
+                "enum": [
+                  "̀",
+                  "́",
+                  "̂",
+                  "̃",
+                  "̄",
+                  "̆",
+                  "̇",
+                  "̈",
+                  "̉",
+                  "̊",
+                  "̋",
+                  "̌",
+                  "̍",
+                  "̎",
+                  "̒",
+                  "̓",
+                  "̔",
+                  "̕",
+                  "̛",
+                  "̣",
+                  "̧",
+                  "̨",
+                  "̩",
+                  "̱",
+                  "̵",
+                  "̀",
+                  "́",
+                  "̓"
+                ],
                 "description": "The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent)."
               }
             },
@@ -3508,8 +3534,8 @@
         },
         "version": {
           "type": "string",
-          "pattern": "^(0|[1-9][0-9]{0,4})(\\.(0|[1-9][0-9]{0,4})){0,3}$",
-          "description": "The manifest version: one to four dot-separated integers 0-65535 without leading zeros; Chrome also refuses all zeros (rule version)."
+          "pattern": "^(([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])(\\.(0|[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])){0,3}|0\\.([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])(\\.(0|[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])){0,2}|0\\.0\\.([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5])(\\.(0|[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?|0\\.0\\.0\\.([1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))$",
+          "description": "The manifest version: one to four dot-separated integers 0–65535 without leading zeros, not all of them 0 (rule version)."
         },
         "language": {
           "type": "string",
@@ -3592,7 +3618,8 @@
             "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
             "description": "A BCP 47 tag the package lists for the keyboard."
           },
-          "description": "The BCP 47 tags the package lists for the keyboard, in order, at least one (rule languages)."
+          "uniqueItems": true,
+          "description": "The BCP 47 tags the package lists for the keyboard, in order, at least one, each once (rule languages)."
         },
         "kmcVersion": {
           "type": "string",

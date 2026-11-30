@@ -266,6 +266,13 @@ function refs(
   const win = obj(obj(doc.targets).windows);
   for (const p of sorted(obj(win.keys))) posOK(p, "targets.windows.keys");
   for (const d of sorted(obj(win.deadKeys))) dkOK(d, "targets.windows.deadKeys");
+  arr(win.tables).forEach((t, i) => {
+    for (const r of arr(obj(t).rows)) if (typeof r === "string") posOK(r, `targets.windows.tables[${i}]`);
+  });
+  const android = obj(obj(doc.targets).android);
+  for (const p of sorted(obj(android.keys))) posOK(p, "targets.android.keys");
+  for (const d of sorted(obj(android.deadKeys))) dkOK(d, "targets.android.deadKeys");
+  for (const p of sorted(obj(obj(obj(doc.targets).chromeos).keys))) posOK(p, "targets.chromeos.keys");
   const mac = obj(obj(doc.targets).macos);
   for (const p of sorted(obj(mac.keys))) posOK(p, "targets.macos.keys");
   for (const d of sorted(obj(mac.deadKeys))) dkOK(d, "targets.macos.deadKeys");

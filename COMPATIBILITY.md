@@ -7,12 +7,25 @@ page says what you can rely on before 1.0.
 ## 0.4 is a reset
 
 0.4 replaces the previews 0.1, 0.2 and 0.3, which are withdrawn: their schemas, tags and releases are gone, and a
-reader of 0.4 does not read them (D281). Nothing else changed: **0.4 has exactly the shapes of 0.3** (members,
-targets, loss kinds, default rules, position tables). So:
+reader of 0.4 does not read them (D281). Nothing else changed: **0.4 has the shapes of 0.3** (members,
+targets, loss kinds, default rules, position tables), apart from seven checks that now follow `SPEC.md` (D282). So:
 
 - **A 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"` to `"0.4"` and `"$schema"` to
-  `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.** It then means what it meant before. There is no
-  conversion tool; these two strings are the whole change.
+  `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`,** unless it relied on one of these lax checks,
+  which 0.4 tightens to what `SPEC.md` says (D282):
+  - a part of a Windows four-part version (`versionInfo.fileVersion`, `versionInfo.productVersion`) is at most 65535;
+  - a VK name (`targets.windows`) is written without the `VK_` prefix, as SPEC §16.1 says (`OEM_1`, not `VK_OEM_1`);
+  - the keys of `targets.windows.deadKeys`, `targets.macos.deadKeys` and `targets.xkb.deadKeys` are DeadKeyIds (1–64
+    characters, no blank, no comma);
+  - `targets.chromeos.version`: each part at most 65535 and not every part 0;
+  - `targets.keyman.languages` names each tag once;
+  - `targets.android.deadKeys.<id>.accent` is one of the 28 accents of `targets/android.md` §4 (it was any character
+    of U+0300–U+0335 or U+0340–U+0343);
+  - the keys of `targets.android.keys` and `targets.android.deadKeys` must resolve (SPEC §19 item 1,
+    `general.unresolvedReference`).
+
+  It then means what it meant before. There is no conversion tool; apart from such a value, these two strings are the
+  whole change.
 - Two exceptions, both rules that were relaxed for 0.1 and 0.2 files and now hold as they did for 0.3 files:
   - a touch key whose `layerId` names a layer of another set (`SPEC.md` §19 item 1, D266) was a warning in a 0.1
     or 0.2 file; in 0.4 it is an error;

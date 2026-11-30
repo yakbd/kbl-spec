@@ -197,7 +197,7 @@
       "modifiers": {
         "bits": [
           {
-            "vk": "VK_SHIFT",
+            "vk": "SHIFT",
             "bit": 1,
             "component": "shift"
           },
@@ -233,6 +233,11 @@
       },
       "versionInfo": {
         "fileVersion": "1.0.65535.0"
+      },
+      "keys": {
+        "KeyA": {
+          "vk": "VOLUME_UP"
+        }
       }
     }
   },

@@ -37,7 +37,7 @@
     "chromeos": {
       "name": "Føroyskt",
       "engineId": "yakbd-fo",
-      "version": "1.2.3.4",
+      "version": "0.65535.3.4",
       "language": "fo-FO",
       "description": "Faroese",
       "systemLayout": "us(intl)",
