@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yakbd.github.io/spec/kbl-docs.schema.json",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://yakbd.github.io/spec/kbl-docs.schema.json",
+      "description": "This schema."
+    },
+    "format": {
+      "type": "string",
+      "const": "kbl-docs/1",
+      "description": "The bundle format and its version."
+    },
+    "specVersion": {
+      "type": "string",
+      "description": "The .kbl.json format version documented (`0.4`)."
+    },
+    "schemaId": {
+      "type": "string",
+      "format": "uri",
+      "description": "The `$id` of the format's JSON Schema."
+    },
+    "schema": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {},
+      "description": "The format's JSON Schema, as published at `schemaId`."
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable id: the website path and the anchor of the section's heading (`spec/format#8-keys`); the path alone for the text before the first H2."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "spec",
+              "reference",
+              "target",
+              "coverage",
+              "compatibility"
+            ],
+            "description": "spec: SPEC.md (normative); reference: a generated reference page; target: the build rules of a target; coverage: what an import format covers; compatibility: COMPATIBILITY.md."
+          },
+          "document": {
+            "type": "string",
+            "description": "The file in the kbl-spec repository (`SPEC.md`, `targets/windows.md`, `reference/keys.md`)."
+          },
+          "title": {
+            "type": "string",
+            "description": "The heading of the section, as plain text."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The section on the website."
+          },
+          "mdUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The Markdown copy of the whole page on the website."
+          },
+          "headings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "An absolute URL."
+                }
+              },
+              "required": [
+                "level",
+                "title",
+                "url"
+              ],
+              "additionalProperties": false,
+              "description": "A heading inside the section."
+            },
+            "description": "The headings inside the section, in order."
+          },
+          "specRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The section numbers it holds, as the `spec` lists of `fields` name them (`SPEC.md §8`, `SPEC.md §8.1`)."
+          },
+          "schemaPointers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The `fields` (by `pointer`) whose `spec` names one of `specRefs`; for a reference page, the fields it documents."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "The Markdown of the section, links made absolute."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "document",
+          "title",
+          "url",
+          "mdUrl",
+          "headings",
+          "specRefs",
+          "schemaPointers",
+          "markdown"
+        ],
+        "additionalProperties": false,
+        "description": "One H2 section of a document."
+      },
+      "description": "Every document, split at its H2 headings: SPEC.md, the reference pages, the target documents, the coverage documents, COMPATIBILITY.md."
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "description": "JSON Pointer of the node in `schema` (`#/$defs/Key/properties/output`)."
+          },
+          "path": {
+            "type": "string",
+            "description": "Where it is in a file: `.name` a property, `[]` an array item, `.*` the value of any key of a map (`keys.*.output`). A type documented once under its own name has that name as its path (`MarkedText`, `MarkedText[].marker`)."
+          },
+          "paths": {
+            "description": "Every path at which this node applies, `path` first.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usedBy": {
+            "description": "For a type: the paths of the fields that use it.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "property",
+              "item",
+              "value",
+              "type"
+            ],
+            "description": "property: a member of an object; item: an array item; value: a map value; type: a type documented under its own name."
+          },
+          "page": {
+            "type": "string",
+            "description": "The id of the reference page that documents it."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Its heading on the reference page."
+          },
+          "type": {
+            "type": "string",
+            "description": "The type in words (`array of Id`, `map from PositionId to Binding`)."
+          },
+          "required": {
+            "description": "For a property: whether its object must have it.",
+            "type": "boolean"
+          },
+          "default": {
+            "description": "The schema's default, when it states one (most defaults are rules described in `doc`)."
+          },
+          "enum": {
+            "description": "The allowed values, when the schema lists them.",
+            "type": "array",
+            "items": {}
+          },
+          "const": {
+            "description": "The only allowed value."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The schema rules on the value, in words (patterns, bounds, required combinations)."
+          },
+          "oneOf": {
+            "description": "The alternatives of the value, when it is one of several shapes.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "rules"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "description": {
+            "type": "string",
+            "description": "One line, as in the published schema."
+          },
+          "doc": {
+            "description": "Markdown: meaning, default, interactions, the cross-field rules of SPEC §19 that concern it.",
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "description": "The format version that added it."
+          },
+          "deprecated": {
+            "description": "Still accepted, not to be written.",
+            "type": "boolean",
+            "const": true
+          },
+          "spec": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "An absolute URL."
+                }
+              },
+              "required": [
+                "ref",
+                "title",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The sections that define it (`ref` as in `sections[].specRefs`)."
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "json": {
+                  "description": "The value."
+                },
+                "valid": {
+                  "type": "boolean",
+                  "description": "true: the schema accepts it at this position; false: it rejects it (a common mistake)."
+                },
+                "note": {
+                  "description": "For an invalid example, the rule it breaks; otherwise which alternative it shows.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "json",
+                "valid"
+              ],
+              "additionalProperties": false,
+              "description": "An example value, checked against the schema at this position."
+            },
+            "description": "Every example of the field, valid and invalid."
+          },
+          "members": {
+            "description": "The paths of its members, items or values that have a field of their own.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "pointer",
+          "path",
+          "kind",
+          "page",
+          "url",
+          "type",
+          "rules",
+          "description",
+          "since",
+          "spec",
+          "examples"
+        ],
+        "additionalProperties": false,
+        "description": "One documented position of a file, or a type documented under its own name."
+      },
+      "description": "Every documented position of a file, in the order of the reference."
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The file name without `.kbl.json`, with its folder (`examples/minimal-qwerty`)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its `metadata.name`."
+          },
+          "description": {
+            "description": "Its `metadata.description`.",
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "description": "The file in the kbl-spec repository."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the website shows it."
+          },
+          "json": {
+            "description": "The whole file: a valid .kbl.json document."
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The `path` of every field the file uses."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "file",
+          "url",
+          "json",
+          "covers"
+        ],
+        "additionalProperties": false,
+        "description": "A complete example file, valid against the schema and the checker's rules."
+      },
+      "description": "Every complete example file."
+    },
+    "lossKinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "The kind, as `onLoss.kinds` and a loss report name it (`general.layerOverlap`)."
+          },
+          "family": {
+            "type": "string",
+            "description": "The part before the dot."
+          },
+          "default": {
+            "type": "string",
+            "enum": [
+              "fatal",
+              "error",
+              "warning",
+              "accept"
+            ],
+            "description": "Its default policy; fatal: always an error."
+          },
+          "meaning": {
+            "type": "string",
+            "description": "When it is reported (Markdown)."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Its family on the onLoss reference page."
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "The document that defines it: SPEC §17.3, or the rule index of a target."
+          }
+        },
+        "required": [
+          "kind",
+          "family",
+          "default",
+          "meaning",
+          "url",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "One loss kind."
+      },
+      "description": "Every loss kind of SPEC §17.3 and every default-rule kind of the targets."
+    }
+  },
+  "required": [
+    "$schema",
+    "format",
+    "specVersion",
+    "schemaId",
+    "schema",
+    "sections",
+    "fields",
+    "examples",
+    "lossKinds"
+  ],
+  "additionalProperties": false,
+  "title": ".kbl.json documentation bundle",
+  "description": "The documentation of the .kbl.json keyboard-layout format as one JSON file, for language models and tools: the specification and target documents as sections, every field of the schema with its documentation and examples, every example file, every loss kind."
+}

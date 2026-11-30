@@ -53,6 +53,8 @@ Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<
 
 ## 2. Text values
 
+Reference: [shared types](reference/types.md).
+
 ### 2.1 Text
 
 A **Text** is a JSON string holding a sequence of Unicode scalar values. It MUST NOT contain a lone surrogate
@@ -101,6 +103,8 @@ escaping: the CLDR text `\u{300}` is written `"\\u{300}"` in the file.
 
 ## 3. Top level
 
+Reference: [the whole file](reference/index.md#the-whole-file).
+
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
@@ -129,6 +133,8 @@ example a dead-key library under construction) but every build reports `general.
 
 ## 4. `metadata`
 
+Reference: [`metadata`](reference/metadata.md#metadata).
+
 | property | type | req. | meaning |
 |---|---|---|---|
 | `id` | string | **yes** | BCP 47 language tag identifying this keyboard, as CLDR's `keyboard3/@locale`, for example `fr-t-k0-azerty`, `pt-t-k0-abnt2`. Its language part is the primary locale |
@@ -149,6 +155,8 @@ example a dead-key library under construction) but every build reports `general.
 
 ## 5. `settings`
 
+Reference: [`settings`](reference/settings.md#settings).
+
 | property | type | default | meaning |
 |---|---|---|---|
 | `normalization` | `enabled`, `disabled` | `enabled` | CLDR `settings/@normalization`. `enabled`: output, matching and context are normalised as CLDR describes (NFC output, NFD matching); `disabled`: exact code points everywhere. Normalisation is that of UAX #15 for **Unicode 18.0.0**, the version of CLDR release 49 (D71). A target that does not normalise while typing (Windows) normalises each output at build time instead (D72, `targets/windows.md` §6); CodeUnits values are never normalised |
@@ -159,6 +167,8 @@ example a dead-key library under construction) but every build reports `general.
 ## 6. Physical keys
 
 ### 6.1 `positions`
+
+Reference: [`positions`](reference/positions-forms.md#positions).
 
 A **position** is one physical key of a hardware keyboard. It is not the same as a CLDR `key` (§8), which is an
 output with gestures that rows place on positions (D8).
@@ -175,6 +185,8 @@ Appendix A lists them with their scan codes. A file MAY use other ids. A positio
 still meaningful: it can carry a scan code, a name and target data (for example Escape or F1 on Windows).
 
 ### 6.2 `forms`
+
+Reference: [`forms`](reference/positions-forms.md#forms).
 
 A **form** is a hardware arrangement: rows of positions, top to bottom, each row left to right (CLDR `form`,
 whose rows are lists of scan codes; here the scan code lives on the position).
@@ -210,6 +222,8 @@ Further components are declared in `customModifiers`.
 
 ### 7.2 `customModifiers`
 
+Reference: [`customModifiers`](reference/modifiers.md#custommodifiers).
+
 Object from component name to CustomModifier. The name MUST NOT be a built-in component.
 
 | property | type | req. | meaning |
@@ -241,6 +255,8 @@ rule); a validator reports `general.layerOverlap`.
 
 ## 8. `keys`
 
+Reference: [`keys`](reference/keys.md#keys).
+
 Object from KeyId to Key: CLDR's "bag of keys". A Key is an output definition with gestures and touch properties.
 Hardware layers may refer to keys (§9.2); touch rows always do.
 
@@ -270,6 +286,8 @@ the definition wins.
 ## 9. Layers and bindings
 
 ### 9.1 `hardware`
+
+Reference: [`hardware`](reference/hardware.md#hardware).
 
 The layers of the physical keyboard (at most one hardware layer set, as CLDR).
 
@@ -329,6 +347,8 @@ for unlisted keys sets its `fallback` (or `settings.capsLockFallback`) to `false
 
 ### 9.4 `touch`
 
+Reference: [`touch`](reference/touch.md#touch).
+
 Array of TouchLayerSet, each a touch layout for devices at least `minDeviceWidth` millimetres wide (CLDR
 `layers formId="touch"`). At most one set may omit `minDeviceWidth`; widths are distinct. Since sets may
 name an `orientation`, the rule is per orientation: no two sets have the same `minDeviceWidth` (or both none) and
@@ -369,6 +389,8 @@ reports `general.deviceClassDerived`. The rule is knowingly simple; a file that 
 
 ## 10. `deadKeys`
 
+Reference: [`deadKeys`](reference/dead-keys.md#deadkeys).
+
 Dead keys are first-class (D12). Object from DeadKeyId to DeadKey:
 
 | property | type | req. | meaning |
@@ -392,6 +414,8 @@ Entry: `{ "base": Text | {"deadKey": DeadKeyId} | CodeUnits, "result": Text | {"
 
 ### 11.1 `flicks`
 
+Reference: [`flicks`](reference/gestures.md#flicks).
+
 Object FlickId → Flick: `{ "segments": [ { "directions": ["ne", "s"], "keyId": KeyId } ], "cldrSpecial"?: [...] }`.
 `directions` is a non-empty path of `n`, `e`, `s`, `w`, `ne`, `nw`, `se`, `sw`. A flick along that path emits the
 key `keyId` (whose own gestures are ignored). A key uses flicks through `flickId`.
@@ -402,6 +426,8 @@ On the Key: `longPressKeyIds`, `longPressDefaultKeyId`, `multiTapKeyIds` (§8). 
 ignored. Behaviour past the end of a multi-tap list is implementation-defined (as CLDR).
 
 ## 12. `displays`
+
+Reference: [`displays`](reference/displays.md#displays).
 
 | property | type | meaning |
 |---|---|---|
@@ -416,12 +442,16 @@ These are CLDR's mechanisms, kept with their syntax and meaning (UTS #35 Part 7,
 
 ### 13.1 `variables`
 
+Reference: [`variables`](reference/variables-transforms.md#variables).
+
 Array of `{ "id": VariableId, "type": "string" | "set" | "uset", "value": Pattern }`, in order: a value may refer
 only to variables earlier in the array. Ids are unique across all types. `string`: a string usable in patterns, key
 outputs and displays; `set`: a whitespace-separated list of strings; `uset`: a UnicodeSet (CLDR's subset, no
 properties, no multi-character strings).
 
 ### 13.2 `transforms`
+
+Reference: [`transforms`](reference/variables-transforms.md#transforms).
 
 `{ "simple"?: [Group], "backspace"?: [Group], "cldrSpecial"?: { "simple"?: [string], "backspace"?: [string] } }`.
 
@@ -541,6 +571,8 @@ and multi-taps emit the chosen Key the same way. In full (the steps spell out th
 
 ## 15. `tests`
 
+Reference: [`tests`](reference/tests.md#tests).
+
 Array of TestFile: a CLDR keyboard test file (technical preview in CLDR) held in the file it tests, extended with
 hardware keystrokes.
 
@@ -623,6 +655,8 @@ never carry rows of its own.
 
 ### 16.1 `targets.windows`
 
+Reference: [`targets.windows`](reference/targets-windows.md#targetswindows).
+
 The default rules are deliberately few and mechanical (a fixed table and one-line rules, D16): they are knowingly
 wrong for many layouts, and a layout that needs something else says so here. **Any** default rule can be overridden
 by the field it names. Every build lists each choice that came from a default rule as a report entry of kind
@@ -656,6 +690,8 @@ generated from windows-sys; without `VK_`, any case, at most 32 characters, D96;
 
 ### 16.2 `targets.klc`
 
+Reference: [`targets.klc`](reference/targets-klc.md#targetsklc).
+
 | property | type | meaning |
 |---|---|---|
 | `msklcEditorCompatible` | boolean | write only what the MSKLC editor keeps (reference `klc-format` §10.1), reporting the rest as `klc.*` losses. Default `false` |
@@ -667,6 +703,8 @@ Windows layout).
 
 ### 16.3 `targets.cldr`
 
+Reference: [`targets.cldr`](reference/targets-cldr.md#targetscldr).
+
 | property | type | meaning |
 |---|---|---|
 | `conformsTo` | integer ≥ 45 | `keyboard3/@conformsTo` to write. Default: the lowest value that supports the data, at least 45 |
@@ -675,6 +713,8 @@ Windows layout).
 | `onLoss` | OnLoss | |
 
 ### 16.4 `targets.macos`
+
+Reference: [`targets.macos`](reference/targets-macos.md#targetsmacos).
 
 macOS keyboard layouts: a `.keylayout` file in a `.bundle` (`targets/macos.md`, `coverage/macos.md`). As for Windows
 (§16.1), the default rules are few and mechanical, every one can be overridden by the field it names, and every
@@ -704,6 +744,8 @@ use is reported as `macosDefault.<rule>`.
 
 ### 16.5 `targets.xkb`
 
+Reference: [`targets.xkb`](reference/targets-xkb.md#targetsxkb).
+
 Linux keyboard layouts for Wayland and X11: an XKB symbols file, an entry of the layout registry `rules/evdev.xml`
 and a Compose file for the dead keys (`targets/xkb.md`, `coverage/xkb.md`). As for Windows (§16.1), the default
 rules are few and mechanical, every one can be overridden by the field it names, and every use is reported as
@@ -726,6 +768,8 @@ rules are few and mechanical, every one can be overridden by the field it names,
 
 ### 16.6 `targets.android`
 
+Reference: [`targets.android`](reference/targets-android.md#targetsandroid).
+
 Android physical keyboards: a `.kcm` key character map and the resources that offer it, for a developer to build into their own app, whose layout the system lists under its physical-keyboard settings (`targets/android.md`, `coverage/kcm.md`). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `androidDefault.<rule>`. One file builds one layout (D150); the app, its name, version and signing are the developer's (D277).
 
@@ -742,6 +786,8 @@ names, and every use is reported as `androidDefault.<rule>`. One file builds one
 
 ### 16.7 `targets.androidime`
 
+Reference: [`targets.androidime`](reference/targets-androidime.md#targetsandroidime).
+
 An Android on-screen keyboard: the sources of one input method for this one layout, for a developer to build into their own app, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout and writes it with the input method's Kotlin sources, which the tool carries (D277); the form of the compiled layout is the tool's, not this format's (D280). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `androidimeDefault.<rule>`. It has no position table (§16).
 
@@ -757,6 +803,8 @@ names, and every use is reported as `androidimeDefault.<rule>`. It has no positi
 
 ### 16.8 `targets.ios`
 
+Reference: [`targets.ios`](reference/targets-ios.md#targetsios).
+
 An iOS on-screen keyboard: the sources of one keyboard extension for this one layout, for a developer to add to their own app, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout and writes it with the extension's Swift sources and `Info.plist`, which the tool carries; the app, its bundle ids, version and signing are the developer's, not the file's (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `iosDefault.<rule>`. It has no position table (§16).
 
@@ -769,6 +817,8 @@ names, and every use is reported as `iosDefault.<rule>`. It has no position tabl
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ### 16.9 `targets.chromeos`
+
+Reference: [`targets.chromeos`](reference/targets-chromeos.md#targetschromeos).
 
 ChromeOS: one Manifest V3 extension for this one layout, an input method using `chrome.input.ime`, built from the hardware layers by DOM `code` (`targets/chromeos.md`, `coverage/chromeos.md`). The extension is a fixed runtime written by the tool and the layout as data. As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `chromeosDefault.<rule>`.
@@ -785,6 +835,8 @@ names, and every use is reported as `chromeosDefault.<rule>`.
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ### 16.10 `targets.keyman`
+
+Reference: [`targets.keyman`](reference/targets-keyman.md#targetskeyman).
 
 Keyman: a keyboard package (`.kmp`) holding this one keyboard, compiled by Keyman's own compiler `kmc` from a source the build writes (`targets/keyman.md`). The source is a CLDR keyboard 3.0 file built from the hardware layers, which Keyman for Windows, macOS and Linux install; Keyman for Android, iOS and the web need a source of another kind (`targets/keyman.md` §0). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
 names, and every use is reported as `keymanDefault.<rule>`.
@@ -849,6 +901,8 @@ file (or a format-specific locator such as a `.klc` line number for imports); `m
 
 ### 17.2 `onLoss` policy
 
+Reference: [`onLoss`](reference/on-loss.md#onloss).
+
 OnLoss: `{ "default"?: policy, "kinds"?: { <kind or prefix.*>: policy } }`, policy = `error`, `warning`, `accept`.
 `accept` still lists the entry in the report, with severity `accept`; it never hides it.
 
@@ -863,6 +917,8 @@ The policy of a loss of kind K in target T is the first that applies:
 Kinds marked **fatal** are always `error`, whatever the file says.
 
 ### 17.3 Loss kinds
+
+Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 
 | kind | default | when |
 |---|---|---|
@@ -1135,6 +1191,8 @@ an explanatory `message`, and the gap is a defect of this specification. After t
 or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
+
+Reference: [`extensions`](reference/extensions.md#extensions), [`cldrSpecial`](reference/extensions.md#cldrspecial).
 
 - `extensions`: object whose property names are absolute URIs or reverse-DNS names owned by the writer
   (`org.example.mytool`), each with any JSON value. Readers keep it on round trips through `.kbl.json`; other

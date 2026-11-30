@@ -1,0 +1,1503 @@
+# The .kbl.json keyboard-layout format, version 0.4: short documentation
+
+> The specification of the .kbl.json format without its two long tables, and every member of a file with its type, rules and one example. The complete documentation, with every example and the target rules: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json
+
+# The `.kbl.json` keyboard-layout format, version 0.4
+
+Source: https://yakbd.github.io/spec/format
+
+Status: **0.4** (tag `v0.4.0`; §1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
+behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schema `schema/0.4/kbl.schema.json` checks the structure of a file (§1.1);
+this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
+(D101).
+
+A `.kbl.json` file holds one keyboard layout: a platform-neutral part that can hold every piece of data a CLDR
+Keyboard 3.0 keyboard holds, and one section per target in `targets` (§16) with the choices only that target's
+build needs. This version defines eight build targets, Windows (`targets.windows`, `targets/windows.md`), macOS
+(`targets.macos`, `targets/macos.md`), Linux XKB (`targets.xkb`, `targets/xkb.md`), Android physical keyboards
+(`targets.android`), Android on-screen keyboards (`targets.androidime`), iOS (`targets.ios`), ChromeOS
+(`targets.chromeos`) and Keyman (`targets.keyman`), plus the conversion sections `klc` and `cldr` (§16).
+Further formats and targets come with later minor versions (D107).
+
+Contents: 1 File · 2 Text values · 3 Top level · 4 `metadata` · 5 `settings` · 6 `positions` and `forms` ·
+7 Modifiers · 8 `keys` · 9 Layers and bindings · 10 `deadKeys` · 11 Gestures · 12 `displays` · 13 `variables` and
+`transforms` · 14 Event processing · 15 `tests` · 16 `targets` · 17 Losses · 18 Extensions · 19 Validation rules ·
+Appendix A position names and scan codes.
+
+---
+
+## 1. File
+
+- A `.kbl.json` file is one JSON object (RFC 8259), encoded as UTF-8 without a byte-order mark. The file name
+  SHOULD end in `.kbl.json`.
+- Property names are lowerCamelCase. **No property is allowed that this document does not define**, except inside
+  `extensions` (§18) and inside the free-form `detail` of a loss report. Readers MUST reject unknown properties
+  (D3).
+- The order of properties inside a JSON object carries **no meaning**. Wherever order matters, the format uses an
+  array (D4).
+- A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
+  other than what this specification and its target documents (`targets/*.md` and the tables they name) define
+  (D2).
+- The property `kbl` gives the format version, `"0.4"` for this document.
+
+### 1.1 Versions
+
+Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
+`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
+**0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+
+- **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
+  member, when present, SHOULD be the `$id` of that version.
+- **Reading.** A reader MUST reject a file whose `kbl` names a version it does not implement; it never guesses (D3).
+- **Earlier versions.** 0.4 is a reset (D281): the previews 0.1, 0.2 and 0.3 are withdrawn, and a reader of 0.4 does
+  not read them. 0.4 has exactly the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
+  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (two exceptions, in
+  `COMPATIBILITY.md`).
+- What a 0.4 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+
+## 2. Text values
+
+Reference: [shared types](https://yakbd.github.io/spec/reference/types).
+
+### 2.1 Text
+
+A **Text** is a JSON string holding a sequence of Unicode scalar values. It MUST NOT contain a lone surrogate
+(an unpaired `\uD800`–`\uDFFF` escape): common JSON readers, Go's `encoding/json` among them, silently replace it by
+U+FFFD (D5). Control characters, U+0000 and noncharacters are allowed and are written with JSON escapes
+(`"\u0000"`, `"\b"`, `"\r"`). A Text has no escape syntax of its own: `\` and `$` are ordinary characters.
+
+Where this document says "unit" it means a UTF-16 code unit; "character" means a Unicode scalar value.
+
+### 2.2 CodeUnits
+
+A **CodeUnits** value is an object `{"utf16": [ "D83D", "DE00" ]}`: a non-empty array of UTF-16 code units, each
+written as exactly four hexadecimal digits (either case). It exists for the Windows targets, which can emit
+sequences that are not valid Unicode text (a lone surrogate, the values `F000`–`F002`). Wherever a Text may contain
+a whole character, write the character as Text; CodeUnits SHOULD be used only for a value a Text cannot hold
+(validation warns otherwise, §19).
+
+### 2.3 MarkedText
+
+A **MarkedText** is either a Text, or an array whose items are each
+
+- a Text (literal text),
+- `{"marker": "<markerId>"}`: a CLDR marker (§13.3), or
+- `{"variable": "<variableId>"}`: the value of a `string` variable (§13.1), inserted at that point.
+
+The array form exists because CLDR allows markers and variables inside key outputs and displays. An array of only
+Texts is equal to their concatenation; writers SHOULD use the plain Text form then.
+
+### 2.4 Pattern
+
+A **Pattern** is a JSON string in CLDR's transform syntax: the `from` and `to` syntax of UTS #35 Part 7, section
+"transform" (regular-expression subset, `\u{…}` escapes, `\m{…}` markers, `${…}` and `$[…]` variables, `$1`–`$9`),
+and the `from`/`before` syntax of `reorder`. Patterns are kept **verbatim** in CLDR syntax so that a CLDR file
+round-trips without rewriting (D6). Variable values (§13.1) are Patterns as well. The JSON layer adds only JSON
+escaping: the CLDR text `\u{300}` is written `"\\u{300}"` in the file.
+
+### 2.5 Identifiers
+
+| kind | pattern | notes |
+|---|---|---|
+| PositionId | `^[A-Za-z][A-Za-z0-9_]{0,63}$` | §6; names of Appendix A are RECOMMENDED |
+| KeyId, FlickId, LayerId, DeadKeyId, MarkerId, FormId | `^[^\s,]{1,64}$` | CLDR uses XML NMTOKENs; any non-blank token without a comma is accepted |
+| VariableId | `^[0-9A-Za-z_]{1,32}$` | as CLDR |
+| ModifierComponent | `^[A-Za-z][A-Za-z0-9]{0,31}$` | §7 |
+| loss kind | `^[a-z][A-Za-z0-9]*\.[a-z][A-Za-z0-9]*$` | §17 (also the defaulted-choice kinds) |
+
+## 3. Top level
+
+Reference: [the whole file](https://yakbd.github.io/spec/reference/#the-whole-file).
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `$schema` | string | no | the schema URL; informative |
+| `kbl` | `"0.4"` | **yes** | format version (§1.1) |
+| `metadata` | object | **yes** | §4 |
+| `settings` | object | no | §5 |
+| `positions` | object PositionId → Position | no | §6.1, the physical keys |
+| `forms` | object FormId → Form | no | §6.2, hardware arrangements |
+| `customModifiers` | object component → CustomModifier | no | §7.2 |
+| `keys` | object KeyId → Key | no | §8, CLDR's bag of keys |
+| `hardware` | object | no | §9.1, the layers of the physical keyboard |
+| `touch` | array of TouchLayerSet | no | §9.4, touch layouts |
+| `deadKeys` | object DeadKeyId → DeadKey | no | §10 |
+| `flicks` | object FlickId → Flick | no | §11.1 |
+| `displays` | object | no | §12 |
+| `variables` | array of Variable | no | §13.1 |
+| `transforms` | object | no | §13.2 |
+| `tests` | array of TestFile | no | §15 |
+| `targets` | object | no | §16: `windows`, `macos`, `xkb`, `klc`, `cldr` |
+| `onLoss` | object | no | §17.2 |
+| `extensions` | object | no | §18 |
+| `cldrSpecial` | array of string | no | §18 |
+
+A file needs at least one of `hardware` or `touch` to describe a usable layout; a file with neither is valid (for
+example a dead-key library under construction) but every build reports `general.noLayers`.
+
+## 4. `metadata`
+
+Reference: [`metadata`](https://yakbd.github.io/spec/reference/metadata#metadata).
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `id` | string | **yes** | BCP 47 language tag identifying this keyboard, as CLDR's `keyboard3/@locale`, for example `fr-t-k0-azerty`, `pt-t-k0-abnt2`. Its language part is the primary locale |
+| `locales` | array of string | no | further BCP 47 tags of languages this keyboard intentionally supports (CLDR `locales/locale/@id`); in order |
+| `name` | Text | **yes** | the keyboard's name (CLDR `info/@name`); the default display name everywhere |
+| `localizedNames` | object BCP 47 → Text | no | the name in further languages (Windows: one string 1000 per language, `.klc` `DESCRIPTIONS`) |
+| `description` | Text | no | free text |
+| `authors` | array of Author | no | `{ "name": Text, "email"?: string, "url"?: string }`; CLDR `info/@author` is one string |
+| `attribution` | Text | no | originating entity of the design, if not the author (CLDR `info/@attribution`) |
+| `layoutPattern` | string | no | the layout pattern, such as `QWERTY`, `AZERTY`, `INSCRIPT` (CLDR `info/@layout`); not localised |
+| `indicator` | string | no | short identifier for a layout switcher, such as `FR` (CLDR `info/@indicator`) |
+| `version` | string | no | version of the layout data; SHOULD be a Semantic Versioning 2.0.0 string (CLDR `version/@number`) |
+| `license` | string | no | SPDX licence expression for the layout data, for example `CC0-1.0`, `MIT`, `Unicode-3.0` |
+| `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
+| `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
+| `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+
+## 5. `settings`
+
+Reference: [`settings`](https://yakbd.github.io/spec/reference/settings#settings).
+
+| property | type | default | meaning |
+|---|---|---|---|
+| `normalization` | `enabled`, `disabled` | `enabled` | CLDR `settings/@normalization`. `enabled`: output, matching and context are normalised as CLDR describes (NFC output, NFD matching); `disabled`: exact code points everywhere. Normalisation is that of UAX #15 for **Unicode 18.0.0**, the version of CLDR release 49 (D71). A target that does not normalise while typing (Windows) normalises each output at build time instead (D72, `targets/windows.md` §6); CodeUnits values are never normalised |
+| `capsLockFallback` | boolean | `true` | §9.3: when Caps Lock is on and the layer for the full state has no binding for the key, resolve again without Caps Lock. CLDR has no such rule (its value for imported CLDR files is `false`, D11) |
+| `capsLockOffBy` | `capsLock`, `shift` | `capsLock` | what turns Caps Lock off: pressing Caps Lock again, or pressing Shift ("Shift Lock", typewriter rule). Not in CLDR; Windows `KLLF_SHIFTLOCK` |
+| `bidiMarksOnShiftBackspace` | boolean | `false` | left Shift + Backspace types U+200E LEFT-TO-RIGHT MARK and right Shift + Backspace U+200F RIGHT-TO-LEFT MARK, whatever else is held, without disturbing a pending dead key. Not in CLDR; Windows `KLLF_LRM_RLM` |
+
+## 6. Physical keys
+
+### 6.1 `positions`
+
+Reference: [`positions`](https://yakbd.github.io/spec/reference/positions-forms#positions).
+
+A **position** is one physical key of a hardware keyboard. It is not the same as a CLDR `key` (§8), which is an
+output with gestures that rows place on positions (D8).
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `scanCode` | string | no | PC scan code (set 1 make code) as 2 hex digits (`"1E"`), or 4 with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`). Upper- or lower-case. Unique among positions |
+| `name` | Text | no | the key's name as a user interface shows it (`Esc`, `Num Enter`); Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT` |
+| `numLock` | boolean | no | `true`: the key is a number-pad key subject to Num Lock (§14.1). Default `false` |
+| `description` | Text | no | free text |
+
+Positions SHOULD be named with the `code` values of the W3C "UI Events KeyboardEvent code Values" specification;
+Appendix A lists them with their scan codes. A file MAY use other ids. A position with no binding anywhere is
+still meaningful: it can carry a scan code, a name and target data (for example Escape or F1 on Windows).
+
+### 6.2 `forms`
+
+Reference: [`forms`](https://yakbd.github.io/spec/reference/positions-forms#forms).
+
+A **form** is a hardware arrangement: rows of positions, top to bottom, each row left to right (CLDR `form`,
+whose rows are lists of scan codes; here the scan code lives on the position).
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `rows` | array of array of PositionId | **yes** | the rows; positions only of the non-frame keys, as CLDR |
+| `cldrSpecial` | array of string | no | §18 |
+
+The form ids `us`, `iso`, `abnt2`, `jis` and `ks` mean CLDR's implied forms. A file that uses one MUST include it
+in `forms` (self-containment), with the rows of CLDR's `scanCodes-implied.xml` translated to positions; Appendix A
+gives the translation. The id `touch` is reserved and MUST NOT be a form id.
+
+## 7. Modifiers
+
+### 7.1 Components
+
+A **modifier set** is an array of modifier components that must be active together. The empty array means "no
+modifier" (CLDR `none`); the array `["other"]` means "no other layer matches" (CLDR `other`).
+
+Built-in components (CLDR's): `shift`, `ctrl`, `ctrlL`, `ctrlR`, `alt`, `altL`, `altR`, `caps`, and the two special
+values `none` (written as the empty array) and `other`. Their meaning is CLDR's:
+
+- `shift`: either Shift key held. Left and right Shift are not distinguished (except by
+  `bidiMarksOnShiftBackspace`).
+- `ctrl`: either Control key held; `ctrlL` / `ctrlR`: that key held and the other one not. Same for `alt`, `altL`,
+  `altR`.
+- `caps`: Caps Lock is on (a lock state, not a held key).
+- A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant; `other`
+  stands alone.
+
+Further components are declared in `customModifiers`.
+
+### 7.2 `customModifiers`
+
+Reference: [`customModifiers`](https://yakbd.github.io/spec/reference/modifiers#custommodifiers).
+
+Object from component name to CustomModifier. The name MUST NOT be a built-in component.
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `kind` | `held`, `lock` | **yes** | `held`: active while one of its positions is held (like Shift); `lock`: toggled by pressing one of its positions (like Caps Lock) |
+| `positions` | array of PositionId | **yes** | the keys that operate it; a position MAY operate one `held` and one `lock` component at once (Japanese Kana) |
+| `fallback` | boolean | no | `lock` only: with the lock on and no binding in the matched layer, resolve again without the lock (§9.3), as `settings.capsLockFallback` does for Caps Lock. Default `true` |
+| `description` | Text | no | |
+
+A position that operates a modifier produces no text of its own; a binding on it is an error (§19).
+
+### 7.3 Matching
+
+The **modifier state** S of a key event is: which of Shift, left/right Control, left/right Alt are held, whether
+Caps Lock is on, and which custom components are active. A modifier set M **matches** S when every component of M is
+active in S and every component not in M is inactive, where
+
+- `shift`, `caps`, a custom component: active as defined above;
+- `ctrl` is satisfied by either Control; `ctrlL` requires left held and right not held (likewise `ctrlR`, `alt`,
+  `altL`, `altR`);
+- "every other component inactive" means: no Shift if `shift` is absent; no Control at all if none of
+  `ctrl`/`ctrlL`/`ctrlR` is present; the same for Alt; Caps Lock off if `caps` is absent; every custom component not
+  in M inactive.
+
+The empty set matches only the state with nothing active. `["other"]` is never matched directly (§9.3).
+
+Within one layer set (§9) no two modifier sets of different layers may match the same state (CLDR's no-overlap
+rule); a validator reports `general.layerOverlap`.
+
+## 8. `keys`
+
+Reference: [`keys`](https://yakbd.github.io/spec/reference/keys#keys).
+
+Object from KeyId to Key: CLDR's "bag of keys". A Key is an output definition with gestures and touch properties.
+Hardware layers may refer to keys (§9.2); touch rows always do.
+
+| property | type | meaning |
+|---|---|---|
+| `output` | MarkedText | the text emitted when the key is pressed (CLDR `key/@output`) |
+| `deadKey` | DeadKeyId | the key is that dead key (§10); excludes `output` |
+| `gap` | `true` | the key is an empty space of `width` (CLDR `key/@gap`); excludes every property except `width` |
+| `width` | number 0.01–100 | width in key units, default 1 (CLDR `key/@width`) |
+| `stretch` | `true` | a touch layout may stretch the key (CLDR `key/@stretch`) |
+| `layerId` | LayerId | pressing switches the touch layout to that layer, after the output if any (CLDR `key/@layerId`; ignored for hardware) |
+| `flickId` | FlickId | the key's flicks (§11.1) |
+| `longPressKeyIds` | array of KeyId | long-press choices, in order (CLDR `key/@longPressKeyIds`) |
+| `longPressDefaultKeyId` | KeyId | the default long-press choice; MUST be in `longPressKeyIds` |
+| `multiTapKeyIds` | array of KeyId | key emitted by 2, 3, … quick taps (CLDR `key/@multiTapKeyIds`); MUST NOT contain the key itself |
+| `function` | `backspace`, `enter`, `tab`, `escape`, `shift`, `capsLock`, `space`, `nextKeyboard` | informative identity of a touch key that CLDR cannot express ("this key is Backspace"). A key with `function: "backspace"` and no `output` performs the backspace action (§14.3); what the other functions do without an `output` is in §14.4. `nextKeyboard` (0.3) is the key that switches to the next keyboard or input method of the system (the globe key) |
+| `hint` | Text | A small secondary label on the touch key cap (in a corner, as phones show the long-press default or a digit); display only, never typed. No default: without it there is no hint |
+
+A key with none of `output`, `deadKey`, `gap`, `layerId`, `function` is an error (CLDR requires one of the first
+four).
+
+**Implied keys** (as CLDR, D9): a KeyId that is not defined in `keys` but is used is implied when it is a single
+character in `0`–`9`, `A`–`Z`, `a`–`z` (output = the id), `space` (output `" "`, `stretch: true`) or `gap`
+(`gap: true`). These are rules of this specification, not imported data. A file MAY define a key with such an id;
+the definition wins.
+
+## 9. Layers and bindings
+
+### 9.1 `hardware`
+
+Reference: [`hardware`](https://yakbd.github.io/spec/reference/hardware#hardware).
+
+The layers of the physical keyboard (at most one hardware layer set, as CLDR).
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `formId` | FormId | no | the form the layout was designed on (CLDR `layers/@formId`); MUST be in `forms` when given |
+| `minDeviceWidth` | integer 1–999 | no | CLDR `layers/@minDeviceWidth` |
+| `layers` | array of HardwareLayer | **yes** | |
+| `cldrSpecial` | array of string | no | §18 |
+
+HardwareLayer:
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `id` | LayerId | no | layer id (CLDR `layer/@id`) |
+| `modifiers` | array of modifier set | **yes** | the states this layer serves; CLDR's comma-separated list (§7) |
+| `bindings` | object PositionId → Binding | **yes** | what each position does in this layer; a position not listed does nothing in this layer |
+| `cldrSpecial` | array of string | no | §18 |
+
+### 9.2 Bindings
+
+A **Binding** is one of:
+
+| form | meaning |
+|---|---|
+| a non-empty Text | the key emits this text. Shorthand for `{"output": text}` |
+| `{"output": MarkedText}` | the key emits this text (with markers/variables) |
+| `{"key": KeyId}` | the key behaves as that Key of `keys` (or an implied key) |
+| `{"deadKey": DeadKeyId}` | the key is that dead key |
+| CodeUnits `{"utf16": [...]}` | the key emits exactly these UTF-16 units (Windows only; §2.2) |
+
+An empty output, `{"output": ""}`, is an **explicit nothing**: resolution (§9.3) stops at it, so Caps Lock and lock
+fallback do not apply, and the key emits no text (it does not disturb a pending dead key, §14.2). Where fallback
+should apply, write no binding instead (D64). A text binding consisting of the single character
+U+0008 is the backspace action (§14.3).
+
+### 9.3 Resolution
+
+Given a position P and a modifier state S, the binding of P is found as follows:
+
+```
+resolve(P, S):
+  L := the layer whose modifier sets match S (at most one; §7.3)
+  if L exists and L.bindings has P:            return L.bindings[P]
+  if S has caps and settings.capsLockFallback:  return resolve(P, S without caps)
+  for each custom lock K active in S, in ascending name order:
+      if K.fallback (default true):             return resolve(P, S without K)
+  if L exists:                                  return nothing
+  if a layer with ["other"] exists:             return its binding for P, or nothing
+  return nothing
+```
+
+`nothing` means the key event produces no text and does not disturb a pending dead key (§14.2).
+
+Caps Lock falls back first, then the custom locks with `fallback` (§7.2). A file that wants a lock to give nothing
+for unlisted keys sets its `fallback` (or `settings.capsLockFallback`) to `false`.
+
+### 9.4 `touch`
+
+Reference: [`touch`](https://yakbd.github.io/spec/reference/touch#touch).
+
+Array of TouchLayerSet, each a touch layout for devices at least `minDeviceWidth` millimetres wide (CLDR
+`layers formId="touch"`). At most one set may omit `minDeviceWidth`; widths are distinct. Since sets may
+name an `orientation`, the rule is per orientation: no two sets have the same `minDeviceWidth` (or both none) and
+the same `orientation` (or both none).
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `minDeviceWidth` | integer 1–999 | no | the minimum width of the touch surface, in millimetres, from which the set applies (CLDR's meaning; §14.4) |
+| `layers` | array of TouchLayer | **yes** | one of them has `id` `base` |
+| `orientation` | `portrait`, `landscape` | no | The set is only for this screen orientation. Default: both |
+| `deviceClass` | `phone`, `tablet` | no | A label naming the kind of device the set is for, for formats and targets that sort layouts by device class (kbdgen, Keyman). It never changes which set is chosen (§14.4). No default in the file; a writer that needs a class and finds none derives it (below) |
+| `systemRow` | boolean | no | `true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (what that row holds: the target's document). Default `false`: the rows are the whole layout |
+| `cldrSpecial` | array of string | no | |
+
+TouchLayer: `id` (LayerId, **required**), `modifiers` (array of modifier set, optional), `rows` (**required**:
+array of rows, each an array of KeyId), `cldrSpecial`, and:
+
+| property | type | meaning |
+|---|---|---|
+| `rowHeights` | array of number 0.01–100 | the height of each row, in order, relative to the others (a row of height 2 is twice as tall as one of height 1). Exactly one entry per row (§19, `general.rowHeightsMismatch`). Default: every row 1 |
+| `returnLayerId` | LayerId of the same set | after a key of this layer that has no `layerId` of its own is pressed, the layout switches to this layer: a one-shot layer, such as the shift layer that returns to `base` after one letter (§14.4). Default: none, the layer stays |
+
+Layer switching is by keys with `layerId` (and a layer's `returnLayerId`). Caps lock on a touch layout is
+written with what keys already have (§14.4): the shift key switches to the shift layer and lists, as its
+`multiTapKeyIds`, a key with `function: "capsLock"` whose `layerId` is a caps layer without `returnLayerId`.
+When no touch set fits, an implementation MAY show the hardware layers as a touch layout, with the layer whose
+modifier set is empty as the base layer (CLDR rule).
+
+**Key heights and widths**. Widths are in key units (§8). The widest row of a layer fills the width the
+keyboard has, so one key unit is that width divided by the widest row's total; in a shorter row the space left over
+goes to its `stretch` keys in proportion to their widths, or, when it has none, is split equally before and after
+the row. Heights are relative only: the target chooses the keyboard's height (the platform's own, or what the user
+set), and the rows share it in proportion to `rowHeights`. A key never spans several rows.
+
+**Device class**. Where a writer needs a device class and the set has no `deviceClass`, it takes `tablet`
+when `minDeviceWidth` is 90 or more, otherwise `phone` (90 mm is about the narrow side of a 7-inch tablet), and
+reports `general.deviceClassDerived`. The rule is knowingly simple; a file that cares sets `deviceClass`.
+
+## 10. `deadKeys`
+
+Reference: [`deadKeys`](https://yakbd.github.io/spec/reference/dead-keys#deadkeys).
+
+Dead keys are first-class (D12). Object from DeadKeyId to DeadKey:
+
+| property | type | req. | meaning |
+|---|---|---|---|
+| `spacing` | Text or CodeUnits | **yes** | what the dead key stands for when it does not combine: emitted by `noMatch: emitBoth` and `emitSpacing`, shown by default on the key cap. Windows: the dead character, by default (`targets/windows.md`, rule `deadCharacter`) |
+| `name` | Text | no | the dead key's name (Windows dead-key names, `.klc` `KEYNAME_DEAD`) |
+| `entries` | array of Entry | **yes** (may be empty) | the composition table, in order; the first matching entry wins |
+| `noMatch` | `emitBoth`, `emitText`, `emitSpacing`, `emitNothing` | no | what happens when the next input has no entry (§14.2). Default `emitBoth` |
+| `display` | MarkedText | no | key-cap text when it should differ from `spacing` |
+
+Entry: `{ "base": Text | {"deadKey": DeadKeyId} | CodeUnits, "result": Text | {"deadKey": DeadKeyId} | CodeUnits }`.
+
+- `base` is the text a key event produced (exact match, after Caps Lock has been applied), or another dead key
+  pressed while this one is pending.
+- `result` Text: the text emitted. It may have any length. `{"deadKey": id}`: the result is that dead key, which is
+  now pending (chained dead keys; any depth, cycles allowed).
+- Two entries with the same base are allowed; the later one is unreachable and a validator warns
+  (`general.duplicateDeadKeyEntry`).
+
+## 11. Gestures
+
+### 11.1 `flicks`
+
+Reference: [`flicks`](https://yakbd.github.io/spec/reference/gestures#flicks).
+
+Object FlickId → Flick: `{ "segments": [ { "directions": ["ne", "s"], "keyId": KeyId } ], "cldrSpecial"?: [...] }`.
+`directions` is a non-empty path of `n`, `e`, `s`, `w`, `ne`, `nw`, `se`, `sw`. A flick along that path emits the
+key `keyId` (whose own gestures are ignored). A key uses flicks through `flickId`.
+
+### 11.2 Long press and multi-tap
+
+On the Key: `longPressKeyIds`, `longPressDefaultKeyId`, `multiTapKeyIds` (§8). Gestures of the keys they refer to are
+ignored. Behaviour past the end of a multi-tap list is implementation-defined (as CLDR).
+
+## 12. `displays`
+
+Reference: [`displays`](https://yakbd.github.io/spec/reference/displays#displays).
+
+| property | type | meaning |
+|---|---|---|
+| `entries` | array of `{ "output"?: MarkedText, "keyId"?: KeyId, "display": MarkedText }` | key-cap text: for any key whose output equals `output`, or for the key `keyId` (exactly one of the two). A non-spacing mark in `display` stands on U+25CC (CLDR rule) |
+| `baseCharacter` | Text | hint: show combining marks on this character instead of U+25CC (CLDR `displayOptions/@baseCharacter`) |
+| `cldrSpecial` | array of string | §18 |
+
+## 13. Variables, transforms, markers
+
+These are CLDR's mechanisms, kept with their syntax and meaning (UTS #35 Part 7, "variables", "transforms",
+"markers", "reorder", "backspace transforms").
+
+### 13.1 `variables`
+
+Reference: [`variables`](https://yakbd.github.io/spec/reference/variables-transforms#variables).
+
+Array of `{ "id": VariableId, "type": "string" | "set" | "uset", "value": Pattern }`, in order: a value may refer
+only to variables earlier in the array. Ids are unique across all types. `string`: a string usable in patterns, key
+outputs and displays; `set`: a whitespace-separated list of strings; `uset`: a UnicodeSet (CLDR's subset, no
+properties, no multi-character strings).
+
+### 13.2 `transforms`
+
+Reference: [`transforms`](https://yakbd.github.io/spec/reference/variables-transforms#transforms).
+
+`{ "simple"?: [Group], "backspace"?: [Group], "cldrSpecial"?: { "simple"?: [string], "backspace"?: [string] } }`.
+
+A Group is either `{ "transforms": [ {"from": Pattern, "to"?: Pattern} ] }` or
+`{ "reorders": [ Reorder ] }`, never both and never empty, with an optional `cldrSpecial`.
+
+Reorder: `from` (Pattern, required), `before` (Pattern), `order` (integer −128…127 or array of them), `tertiary`
+(the same), `tertiaryBase` (boolean or array of booleans), `preBase` (boolean or array of booleans). An array gives
+one value per matched element; the last value repeats (CLDR rule).
+
+Semantics (CLDR's): the groups of `simple` run in order after every key event that put text or a marker into the
+context; inside a group the first transform whose `from` matches at the end of the context replaces the match by
+`to` and processing moves to the next group. A `reorders` group sorts the context's last run as CLDR's reorder
+algorithm says. `backspace` groups run when the backspace action happens (§14.3); without a match the default
+backspace removes the last character together with markers adjacent to it.
+
+### 13.3 Markers
+
+A marker is an invisible item in the input context, created by a MarkedText `{"marker": id}` or by `\m{id}` in a
+Pattern `to`, matched by `\m{id}` or `\m{.}` in a `from`. Markers never reach the application and are discarded when
+the insertion point moves. Normalization treats them as CLDR describes ("Normalization and Markers").
+
+## 14. Event processing
+
+This section fixes the meaning of a key event, so that every target and converter agrees on what a file means.
+
+### 14.1 Key event
+
+A key event is a press of position P in modifier state S (§7.3), or a touch gesture on a Key.
+
+1. Modifier and lock positions (Shift, Control, Alt, Caps Lock, custom modifiers) only change S.
+2. A `numLock` position: when Num Lock is on and Shift is not held, its binding is `resolve(P, S)`; otherwise it is a
+   navigation key that produces no text (D14).
+3. If `settings.bidiMarksOnShiftBackspace` and P is the Backspace position (a position whose base-layer binding is
+   the backspace action) and a Shift key is held: emit U+200E (left Shift held) or U+200F (only right Shift),
+   leave a pending dead key pending, and stop.
+4. Otherwise the binding `resolve(P, S)` (§9.3) gives the input: text, a dead key, or nothing.
+
+### 14.2 Dead keys
+
+The dead-key machine runs before transforms. State: the pending dead key D, or none.
+
+```
+on input X:
+  if X is nothing:                      (D unchanged) stop
+  if no D:
+      if X is dead key E:               D := E; stop
+      else:                             emit X; stop
+  # a dead key D is pending
+  entry := first entry of D whose base equals X     (X a dead key E: base {"deadKey": E})
+  if entry:
+      if entry.result is {"deadKey": F}: D := F; stop
+      D := none; emit entry.result; stop
+  D := none
+  T := X, or spacing(E) when X is dead key E      (E does not become pending)
+  noMatch(D_old):  emitBoth  → emit spacing(D_old) then T
+                   emitText  → emit T
+                   emitSpacing → emit spacing(D_old)
+                   emitNothing → emit nothing
+```
+
+"Emit" passes text (with markers) to the transforms (§13.2) and then to the application, normalised per
+`settings.normalization`. The backspace action with a pending dead key is input like any other: if D has an entry
+with base U+0008 it applies; otherwise `noMatch` applies with T = the backspace action. A key-up never changes D.
+
+**One model, every target** (D110). `deadKeys` (§10) and this machine are the only dead-key model of the format.
+Every target builds its own native form from it: Windows its dead-key tables (`targets/windows.md` §8), macOS
+`.keylayout` actions and states (`targets/macos.md`), XKB `dead_*` keysyms with Compose sequences
+(`targets/xkb.md`), and later targets their own forms. No target adds a second dead-key model; a target
+section holds what its form needs beyond the model (as `targets.windows.deadKeys` holds the Windows dead
+character). Each target document has a dead-key section that maps every
+part of the model (`spacing`, `entries` in order, chained results, `noMatch`, the backspace action) to its form, and
+names the loss kind for each part its form cannot express.
+
+### 14.3 Backspace action
+
+The backspace action is a binding whose text is exactly U+0008, or a Key with `function: "backspace"` and no output.
+When it reaches the application (after §14.2) it runs `transforms.backspace` on the context; if that changes
+nothing, the last character before the insertion point is deleted (CLDR default backspace). A target that delivers
+U+0008 to the application instead (Windows) is equivalent for applications that treat it as Backspace.
+
+### 14.4 Touch
+
+A touch key press emits the Key's output or dead key, then switches layers if `layerId` is set. Flicks, long-presses
+and multi-taps emit the chosen Key the same way. In full (the steps spell out that rule and CLDR's set choice):
+
+1. **Choosing the set.** Let W be the width of the touch surface in millimetres as it is now (CLDR: the set with the
+   greatest width that W meets is chosen) and O the current orientation. The candidates are the sets whose
+   `minDeviceWidth` is at most W or absent and whose `orientation` is O or absent. The set with the largest
+   `minDeviceWidth` wins (absent counts as 0); of two with the same width, the one that names O wins. A file
+   that wants a phone turned to landscape to keep its phone layout gives that set `orientation` values rather than
+   relying on width. With no candidate, the hardware layers may be shown (§9.4). The set is chosen again when W or O
+   changes; the layer then starts again at `base`.
+2. **Layout.** The current layer starts as `base`. Its rows are laid out as §9.4 says; with `systemRow` the
+   target adds its bottom row. A `gap` key takes its width and does nothing. A key cap shows the key's display
+   (§12), else its output; a function key without either shows the target's own symbol; `hint` is drawn small.
+3. **A press** of key K (a tap; or the key chosen by a flick, long-press or multi-tap, whose own gestures are then
+   ignored, §11) does, in order:
+   - its input: K's `output`, or its dead key, goes into the dead-key machine of §14.2 and on to the transforms,
+     exactly as a hardware binding does. Without either, K's `function` acts: `backspace` is the backspace action
+     (§14.3); `enter`, `tab`, `escape` and `space` send the platform's Return (or the field's own action), Tab,
+     Escape and space; `nextKeyboard` switches to the next keyboard of the system and ends the press; `shift` and
+     `capsLock` give no input, only their layer switch;
+   - its layer switch: to K's `layerId` when it has one; otherwise to the current layer's `returnLayerId` when
+     that is set; otherwise the layer stays.
+4. **Long press** offers `longPressKeyIds` in order, with `longPressDefaultKeyId` preselected; releasing on a
+   choice presses that key (step 3); releasing outside presses nothing.
+5. **Multi-tap.** Quick taps on the same key form one sequence: the second tap presses `multiTapKeyIds[0]`, the third
+   `multiTapKeyIds[1]`, and so on, each replacing the text the previous tap of the sequence emitted. When the first
+   tap switched layers, a tap at the same place on the new layer still continues the sequence. So a shift key with
+   `layerId: "shift"` and `multiTapKeyIds: ["capsLock"]` gives one-shot shift on one tap (the shift layer has
+   `returnLayerId: "base"`) and caps lock on a double tap (the key `capsLock` has `function: "capsLock"` and
+   `layerId: "caps"`, a layer without `returnLayerId`). How quick a quick tap is, is the target's choice.
+6. **Touch layers and modifiers.** A touch layer's `modifiers` say which modifier state the layer stands for (as in
+   CLDR). They do not change what its keys emit, which is always the key's own output; a target may use them to
+   show the layer while a physical modifier is held.
+
+## 15. `tests`
+
+Reference: [`tests`](https://yakbd.github.io/spec/reference/tests#tests).
+
+Array of TestFile: a CLDR keyboard test file (technical preview in CLDR) held in the file it tests, extended with
+hardware keystrokes.
+
+TestFile: `info` (`{ "name": string (required), "author"?: Text, "keyboard"?: string }`, CLDR `info`),
+`repertoires` (array), `suites` (array), `cldrSpecial` (array of string).
+
+Repertoire: `{ "name": string, "chars": string, "type"?: "default"|"simple"|"gesture"|"flick"|"longPress"|"multiTap"|"hardware" }`
+where `chars` is a UnicodeSet in CLDR test syntax (verbatim; note it uses `\uXXXX`, not `\u{…}`). Meaning: every
+character of the set can be typed by the means `type` names (CLDR).
+
+Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "name": string, "startContext"?: Text,
+"steps": [Step], "cldrSpecial"?: [...] }`. Steps run in order with cumulative effect; tests are independent.
+
+| Step | meaning |
+|---|---|
+| `{ "keystroke": { "key": KeyId, "flick"?: [direction], "longPress"?: integer ≥ 0, "tapCount"?: integer ≥ 2 } }` | CLDR keystroke: press the Key (at most one gesture). `longPress` 0 = the default choice |
+| `{ "keystroke": { "position": PositionId, "modifiers"?: [component], "locks"?: [component] } }` | kbl extension: press a hardware position with these modifiers held and these locks on (`caps`, custom `lock` components). Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl`, `alt` mean the left key. (`shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`.) |
+| `{ "emit": Text }` | input this text as if a key produced it (CLDR `emit`) |
+| `{ "backspace": true }` | the backspace action |
+| `{ "check": Text }` | the text before the insertion point (including `startContext`) must equal this |
+
+A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on such a target: `coverage/cldr-keyboard3.md` §3.7.
+
+## 16. `targets`
+
+`targets` holds, per target or format, the explicit choices for a build or conversion. Every property of a target is
+optional; where it is silent the target's default rules apply. **Pinning** means writing the defaults into the file
+so that the build no longer depends on those rules (`targets/windows.md` §10).
+
+| property | defined in |
+|---|---|
+| `windows` | §16.1 (fields) and `targets/windows.md` (default rules) |
+| `klc` | §16.2 |
+| `cldr` | §16.3 |
+| `macos` | §16.4 (fields) and `targets/macos.md` (default rules) |
+| `xkb` | §16.5 (fields) and `targets/xkb.md` (default rules) |
+| `android` | §16.6 (fields) and `targets/android.md` (default rules) |
+| `androidime` | §16.7 (fields) and `targets/androidime.md` (default rules) |
+| `ios` | §16.8 (fields) and `targets/ios.md` (default rules) |
+| `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules) |
+| `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules) |
+
+Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
+(a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
+family `<target>`, a coverage page that gives every element of the native format a home (`coverage/<target>.md`, or named after
+the native format where it has a name of its own: `coverage/kcm.md` for `android`), and a position table. A
+target without a native file format (`androidime`, `ios`: the build writes the sources of a keyboard that reads the touch model)
+has no coverage page of its own, and a touch-only target has no position table (below).
+
+**Position tables** (D109). Position names (§6.1) are the format's one way to name a physical key. A target whose
+native format names keys by its own codes has one fixed **default table** from position names to those codes,
+used where the file does not pin a code for a position (`targets.<target>.keys.<p>`). Table A of the Windows target
+(`targets/windows-default-vk.tsv`, position → virtual key) was the first; each target has its own:
+
+| target | table | code |
+|---|---|---|
+| `windows` | `targets/windows-default-vk.tsv` (Table A) | virtual key, scan-code flags |
+| `macos` | `targets/macos-default-keycode.tsv` | `.keylayout` key code |
+| `xkb` | `targets/xkb-default-keyname.tsv` | XKB key name |
+| `android` | `targets/android-default-keycode.tsv` | Android `KEYCODE_*` name |
+| `chromeos` | `targets/chromeos-default-code.tsv` | DOM `KeyboardEvent.code` |
+| `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
+| `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
+
+**Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
+never by position, so `androidime` and `ios` have no position table and no `keys` member keyed by position. Where
+such a target also handles a physical keyboard (the Android input method's physical-key mode, `targets/androidime.md`
+§3), it maps hardware key events to positions with the table of `android` and its pins `targets.android.keys`, so
+one layout file gives the same position → key code mapping to both Android builds. The `ios` target compiles only
+the touch layers.
+
+Every table is a tab-separated text file in this repository, normative over any summary of it, with `#` comment
+lines first that cite its sources, then a header line whose first column is `position`, second column the target's
+code and last column `source`; one row per position, positions and codes unique, every row naming its source.
+Table A keeps its own columns, written before this pattern. A table is part of its version: within a minor version
+its rows keep their meaning (`COMPATIBILITY.md`). Two tests keep it from drifting: this repository's checker
+(`npm test`) checks every table's shape; a tool embeds an unchanged copy of each table it uses and has a test that
+compares the copy byte for byte with the file in this repository at the release tag the tool names, so a tool can
+never carry rows of its own.
+
+### 16.1 `targets.windows`
+
+Reference: [`targets.windows`](https://yakbd.github.io/spec/reference/targets-windows#targetswindows).
+
+The default rules are deliberately few and mechanical (a fixed table and one-line rules, D16): they are knowingly
+wrong for many layouts, and a layout that needs something else says so here. **Any** default rule can be overridden
+by the field it names. Every build lists each choice that came from a default rule as a report entry of kind
+`windowsDefault.<rule>` (§17.1), so an author sees what to make explicit; a file that wants to be fully explicit sets
+`"windowsDefault.*": "error"` in `onLoss`.
+
+| property | type | meaning (default rule in `targets/windows.md`) |
+|---|---|---|
+| `dllName` | string `^[A-Za-z][A-Za-z0-9_]{0,7}$` | file name without `.dll` (rule `dllName`) |
+| `builds` | array of `x86`, `x64`, `wow64`, `arm64x` | the DLL builds to make, each one file; one installer per platform carries all of them and installs the right ones (D18). Default: every build the tool can make (rule `builds`, D39); a listed build the tool cannot make is an error. What each build is and where it goes, and when a tool may make `arm64x`: `targets/windows.md` §2.1 |
+| `useTableA` | boolean | `false`: rule `vk` uses no Table A at all, so the file's VKs are exactly its `keys.<p>.vk` pins and no default row is added (written by the DLL importer, D54). Default `true` |
+| `localeFlags` | `{ "altGr"?: bool, "shiftLock"?: bool, "lrmRlm"?: bool }` | `KLLF_ALTGR`, `KLLF_SHIFTLOCK`, `KLLF_LRM_RLM` (rules `altGr`, `shiftLock`, `lrmRlm`) |
+| `kbdVersion` | integer 0–65535 | high word of `fLocaleFlags` (rule `kbdVersion`) |
+| `keyboardType` | `{ "type": integer, "subType": integer }` | `dwType`, `dwSubType` (rule `keyboardType`) |
+| `modifiers` | object | `bits` (array of `{ "vk": VK, "bit": integer, "component": string }`), `modNumber` (array of integer 0–14 or null, index = bit combination), `kanaLockComponent` (string) (rules `modifierBits`, `modNumber`) |
+| `keys` | object PositionId → WindowsKey | per position: `vk` (VK), `scanCodeFlags` (array of `ext`, `multiVk`, `special`, `numpad`, `unicode`, `injectedVk`, `mappedVk`, `break`), `attributes` (array of `CAPLOK`, `SGCAPS`, `CAPLOKALTGR`, `KANALOK`, `GRPSELTAP`) (rules `vk`, `scanCodeFlags`, `attributes`) |
+| `scanCodeTableSize` | integer 1–255 | `bMaxVSCtoVK` (rule `scanCodeTableSize`) |
+| `tables` | array of `{ "width": integer 1–15, "rows": [PositionId or {"vk": VK}] }` | the character tables and their row order (rule `tables`) |
+| `extraRows` | array of `{ "vk": VK, "attributes"?: [...], "cells": [Cell] }` | character rows for a virtual key that no position produces (no default: none). Cell = Text, CodeUnits, `{"deadKey": id}` or null |
+| `deadKeys` | object DeadKeyId → `{ "character": Text or CodeUnits }` | the Windows dead character of each dead key (rule `deadCharacter`) |
+| `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`) |
+| `versionInfo` | `{ "fileVersion"?: "a.b.c.d", "productVersion"?: "a.b.c.d", "companyName"?: Text, "legalCopyright"?: Text, "fileDescription"?: Text }` | the version resource (rule `versionInfo`) |
+| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5) |
+| `install` | `{ "enableForUser"?: bool, "enableForSignInAndNewUsers"?: bool, "productName"?: Text, "productVersion"?: string, "publisher"?: Text }` | installer choices: add the layout to the installing user's list (rule `enableForUser`, default `true`), also to the sign-in screen and to accounts created later (rule `enableForSignInAndNewUsers`, default `false`), the uninstall entry's name, version and publisher (rule `uninstallEntry`); `targets/windows-install.md` |
+| `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
+| `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+VK is a virtual-key name of `targets/windows-vk-names.tsv` (a copy of the reference specification's table,
+generated from windows-sys; without `VK_`, any case, at most 32 characters, D96; `0`–`9`, `A`–`Z`) or `0xNN`.
+
+### 16.2 `targets.klc`
+
+Reference: [`targets.klc`](https://yakbd.github.io/spec/reference/targets-klc#targetsklc).
+
+| property | type | meaning |
+|---|---|---|
+| `msklcEditorCompatible` | boolean | write only what the MSKLC editor keeps (reference `klc-format` §10.1), reporting the rest as `klc.*` losses. Default `false` |
+| `versionLine` | string | the text of the `VERSION` line, kept from a read file |
+| `onLoss` | OnLoss | |
+
+Every other `.klc` value is taken from `targets.windows` and the Windows default rules (a `.klc` file describes a
+Windows layout).
+
+### 16.3 `targets.cldr`
+
+Reference: [`targets.cldr`](https://yakbd.github.io/spec/reference/targets-cldr#targetscldr).
+
+| property | type | meaning |
+|---|---|---|
+| `conformsTo` | integer ≥ 45 | `keyboard3/@conformsTo` to write. Default: the lowest value that supports the data, at least 45 |
+| `locale` | string | `keyboard3/@locale` when it must differ from `metadata.id` |
+| `carryInSpecial` | boolean | write kbl-only data into a `<special>` element (`coverage/cldr-keyboard3.md` §4) so a round trip loses nothing. Default `true` |
+| `onLoss` | OnLoss | |
+
+### 16.4 `targets.macos`
+
+Reference: [`targets.macos`](https://yakbd.github.io/spec/reference/targets-macos#targetsmacos).
+
+macOS keyboard layouts: a `.keylayout` file in a `.bundle` (`targets/macos.md`, `coverage/macos.md`). As for Windows
+(§16.1), the default rules are few and mechanical, every one can be overridden by the field it names, and every
+use is reported as `macosDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/macos.md`) |
+|---|---|---|
+| `layoutName` | string, 1–128 characters, no `/`, `:` or control character | `keyboard/@name`, the `.keylayout` and `.icns` file names and the `KLInfo_<name>` key of `Info.plist` (rule `layoutName`) |
+| `bundleName` | the same | the bundle folder `<bundleName>.bundle` and `CFBundleName` (rule `bundleName`) |
+| `bundleId` | reverse-DNS string | `CFBundleIdentifier` (rule `bundleId`) |
+| `inputSourceId` | reverse-DNS string | `TISInputSourceID`, the id the system enables and selects the layout by (rule `inputSourceId`) |
+| `language` | BCP 47 tag | `TISIntendedLanguage` (rule `language`) |
+| `localizedNames` | object BCP 47 → Text | the layout name per language, written as `<tag>.lproj/InfoPlist.strings` (rule `localizedNames`) |
+| `bundleVersion` | `a`, `a.b` or `a.b.c` (digits) | `CFBundleShortVersionString` and `CFBundleVersion` (rule `bundleVersion`) |
+| `icon` | `{ "icns": base64, "template"?: boolean }` | the layout's icon, `Resources/<layoutName>.icns`, held in the file (§1, self-contained); `template` is `TISIconIsTemplate`. No default: without it the system shows its generic icon |
+| `group` | integer 0–32767 | `keyboard/@group`, the script code; 126 is Unicode (rule `group`) |
+| `id` | integer (32-bit signed) | `keyboard/@id`; Unicode layouts use negative ids (rule `keyboardId`) |
+| `maxout` | integer 1–65535 | `keyboard/@maxout`, the most UTF-16 units of one output; a terminator and the key output that follows it count separately (rule `maxout`) |
+| `hardwareRanges` | array of `{ "first": 0–255, "last": 0–255 }` | the `<layout>` elements, in order, each selecting the one key map set for the hardware keyboard types `first` … `last` (rule `hardwareRanges`) |
+| `keys` | object PositionId → `{ "keyCode": integer 0–255 }` | the virtual key code of each position, `key/@code` (rules `keyCode`, `isoKeys`) |
+| `standardKeys` | boolean | `true`: standard keys the file leaves unbound in a state (Return, Tab, Delete, Escape, arrows, …) get the outputs of the position table (rule `standardKeys`, default `true`) |
+| `commandMap` | `withoutCommand`, `base` | what a state with Command that no layer serves types: the same state without Command, or the base table (rule `commandMap`) |
+| `controlMap` | `controlCharacters`, `withoutControl`, `nothing` | what a state with Control that no layer serves types: the state without Control with the letters `A`–`Z`, `a`–`z` turned into U+0001–U+001A, that state unchanged, or nothing (rule `controlMap`) |
+| `modifiers` | `{ "command"?: component }` | the custom `held` component (§7.2) that is the Command key; no default (without it no layer is reached with Command, rule `commandMap` applies) |
+| `deadKeys` | object DeadKeyId → `{ "state"?: string }` | the `.keylayout` state name of each dead key, an XML NMTOKEN of 1–64 characters (rule `stateName`; `none` is the base state, so a pin of `none` reports `macos.stateNameDuplicate`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.5 `targets.xkb`
+
+Reference: [`targets.xkb`](https://yakbd.github.io/spec/reference/targets-xkb#targetsxkb).
+
+Linux keyboard layouts for Wayland and X11: an XKB symbols file, an entry of the layout registry `rules/evdev.xml`
+and a Compose file for the dead keys (`targets/xkb.md`, `coverage/xkb.md`). As for Windows (§16.1), the default
+rules are few and mechanical, every one can be overridden by the field it names, and every use is reported as
+`xkbDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/xkb.md`) |
+|---|---|---|
+| `symbolsName` | string `^[a-z0-9][a-z0-9_-]{0,63}$` | the symbols file `symbols/<symbolsName>` and the layout's name in the registry, the name a user selects (rule `symbolsName`) |
+| `variant` | the same | the section name. `basic` (the default, rule `variant`): the section is the file's default and the registry lists the layout `symbolsName`; any other name: the layout is the variant `<variant>` of the layout `symbolsName`, which may be a system layout |
+| `description` | Text | the layout's name as the settings apps show it: `name[Group1]` and the registry's `description` (rule `description`) |
+| `shortDescription` | string, 1–16 characters, no control character | the registry's `shortDescription`, the short label of the active layout (rule `shortDescription`) |
+| `languages` | array of ISO 639-2 or 639-3 codes (three letters) | the registry's `languageList`; no default (no list is written) |
+| `characters` | `keysyms`, `utf8` | how characters are written in the symbols file: keysym names and `U` keysyms, which every libxkbcommon and `xkbcomp` read, or UTF-8 strings, which only libxkbcommon 1.9 and later read (rule `characters`) |
+| `keys` | object PositionId → `{ "keyName"?: string, "type"?: KeyType }` | per position: the XKB key name without the angle brackets, `^[0-9A-Za-z_+-]{1,4}$` (rule `keyName`), and the key type (rule `keyType`). KeyType = a stock type of `targets/xkb.md` §3 or a yakbd type, `YAKBD_` followed by 8 or 16 level digits |
+| `customTypes` | boolean | `true`: a key that no stock type fits gets a yakbd type, installed with the layout (libxkbcommon 1.13 and later; X11 with a types option); `false` (default): the closest stock type (rule `keyType`) |
+| `modifiers` | `{ "levelThree"?: component, "levelFive"?: component }` | the component (§7) that is XKB's level-3 shift (`altR`, `alt` or a custom `held` component; rule `levelThree`) and the one that is the level-5 shift (`altR` or a custom `held` component; no default: without it there is no level 5) |
+| `deadKeys` | object DeadKeyId → `{ "keysym"?: string }` | the `dead_*` keysym a dead key's key types, `^dead_[A-Za-z0-9_]{1,40}$` (rule `deadKeysym`) |
+| `compose` | `{ "write"?: boolean, "includeLocale"?: boolean }` | whether the build writes a Compose file (default: when the file has dead keys) and whether it begins with `include "%L"`, which keeps the system's sequences (default `true`) (rule `compose`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.6 `targets.android`
+
+Reference: [`targets.android`](https://yakbd.github.io/spec/reference/targets-android#targetsandroid).
+
+Android physical keyboards: a `.kcm` key character map and the resources that offer it, for a developer to build into their own app, whose layout the system lists under its physical-keyboard settings (`targets/android.md`, `coverage/kcm.md`). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+names, and every use is reported as `androidDefault.<rule>`. One file builds one layout (D150); the app, its name, version and signing are the developer's (D277).
+
+| property | type | meaning (default rule in `targets/android.md`) |
+|---|---|---|
+| `packageName` | Android package name, as `targets.androidime.packageName` | the Java package of the layout's receiver class (part of the layout's descriptor; rule `packageName`) |
+| `label` | Text | the layout's name in the physical-keyboard settings (rule `label`) |
+| `layoutName` | string `^[a-z][a-z0-9_]{0,99}$` | the keyboard layout's `android:name` (part of its descriptor `<package>/<receiver>/<layoutName>`) and the resource `res/raw/<layoutName>.kcm` (rule `layoutName`) |
+| `keyboardLocale` | array of BCP 47 tags, at least one | `android:keyboardLocale`: the languages the layout is for; the system offers and may choose the layout by them (rule `keyboardLocale`) |
+| `keyboardLayoutType` | `qwerty`, `qwertz`, `azerty`, `dvorak`, `colemak`, `workman`, `turkish_q`, `turkish_f`, `extended` | `android:keyboardLayoutType`; no default (not written) |
+| `keys` | object PositionId → `{ "keyCode"?: string, "scanCode"?: integer 0–1023 }` | per position: the Android key code, a `KEYCODE_` name of `KeyEvent` (rule `keyCode`), and the Linux input scan code of the key (rule `scanCode`); together they decide the `map key` lines (`targets/android.md` §2) |
+| `deadKeys` | object DeadKeyId → `{ "accent"?: string }` | the combining character Android composes the dead key with, one of `targets/android.md` §4 (rule `deadKeyAccent`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.7 `targets.androidime`
+
+Reference: [`targets.androidime`](https://yakbd.github.io/spec/reference/targets-androidime#targetsandroidime).
+
+An Android on-screen keyboard: the sources of one input method for this one layout, for a developer to build into their own app, built from the touch layers (§9.4) and, for a physical keyboard used with it, the hardware layers (`targets/androidime.md`). The build compiles the layout and writes it with the input method's Kotlin sources, which the tool carries (D277); the form of the compiled layout is the tool's, not this format's (D280). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+names, and every use is reported as `androidimeDefault.<rule>`. It has no position table (§16).
+
+| property | type | meaning (default rule in `targets/androidime.md`) |
+|---|---|---|
+| `packageName` | Android package name: two or more segments `[A-Za-z][A-Za-z0-9_]*` joined by `.`, at most 255 characters | the Kotlin package of the input method's sources, so one app can hold several keyboards; no segment may be a Java or Kotlin keyword (rule `packageName`) |
+| `language` | BCP 47 tag | the language of the input method's one subtype (rule `language`) |
+| `physicalKeys` | boolean | `true`: while this input method is active, a physical keyboard types the hardware layers (`targets/androidime.md` §3; rule `physicalKeys`) |
+| `returnKeyLabels` | object action → Text, actions `default`, `go`, `search`, `send`, `next`, `done`, `previous` | the Return key's label for each action a text field asks for (rule `returnKeyLabels`) |
+| `popupColumns` | integer 1–16 | long-press choices per row of the popup (rule `popupColumns`) |
+| `systemRow` | array, each `layerSwitch`, `nextKeyboard`, `space`, `enter` or `{ "keyId": KeyId }` | the keys of the bottom row the target adds to a touch set with `systemRow` (§9.4), left to right (rule `systemRow`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.8 `targets.ios`
+
+Reference: [`targets.ios`](https://yakbd.github.io/spec/reference/targets-ios#targetsios).
+
+An iOS on-screen keyboard: the sources of one keyboard extension for this one layout, for a developer to add to their own app, built from the touch layers (§9.4; `targets/ios.md`). The build compiles the layout and writes it with the extension's Swift sources and `Info.plist`, which the tool carries; the app, its bundle ids, version and signing are the developer's, not the file's (D277). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+names, and every use is reported as `iosDefault.<rule>`. It has no position table (§16).
+
+| property | type | meaning (default rule in `targets/ios.md`) |
+|---|---|---|
+| `language` | BCP 47 tag | `PrimaryLanguage` of the keyboard extension (rule `language`) |
+| `returnKeyLabels` | object action → Text, actions `default`, `go`, `google`, `join`, `next`, `route`, `search`, `send`, `yahoo`, `done`, `emergencyCall`, `continue` | the Return key's label for each return key type a text field asks for (rule `returnKeyLabels`) |
+| `popupColumns` | integer 1–16 | long-press choices per row of the popup (rule `popupColumns`) |
+| `systemRow` | as `targets.androidime.systemRow` | the keys of the bottom row the target adds to a touch set with `systemRow` (rule `systemRow`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.9 `targets.chromeos`
+
+Reference: [`targets.chromeos`](https://yakbd.github.io/spec/reference/targets-chromeos#targetschromeos).
+
+ChromeOS: one Manifest V3 extension for this one layout, an input method using `chrome.input.ime`, built from the hardware layers by DOM `code` (`targets/chromeos.md`, `coverage/chromeos.md`). The extension is a fixed runtime written by the tool and the layout as data. As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+names, and every use is reported as `chromeosDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/chromeos.md`) |
+|---|---|---|
+| `name` | string, 1–75 characters, no control character | the manifest `name` and the input component's `name`, the input method's name in the settings (rule `name`) |
+| `engineId` | string `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$` | the input component's `id`, the engine id `chrome.input.ime` passes; not Chrome's extension id (rule `engineId`) |
+| `version` | one to four dot-separated integers 0–65535 without leading zeros | the manifest `version`; an update of an installed build needs a higher one (rule `version`) |
+| `language` | BCP 47 tag | the input component's `language` (rule `language`) |
+| `description` | string, 1–132 characters, no control character | the manifest `description` (rule `description`) |
+| `systemLayout` | string `^[A-Za-z0-9][A-Za-z0-9:()_+-]{0,63}$` | the input component's `layouts` entry: the system layout ChromeOS keeps under the input method, which types what the runtime passes through, Control and Alt shortcuts among it (rule `systemLayout`) |
+| `keys` | object PositionId → `{ "code": string }` | the DOM `KeyboardEvent.code` of each position, `^[A-Za-z][A-Za-z0-9]{0,63}$` (rule `code`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.10 `targets.keyman`
+
+Reference: [`targets.keyman`](https://yakbd.github.io/spec/reference/targets-keyman#targetskeyman).
+
+Keyman: a keyboard package (`.kmp`) holding this one keyboard, compiled by Keyman's own compiler `kmc` from a source the build writes (`targets/keyman.md`). The source is a CLDR keyboard 3.0 file built from the hardware layers, which Keyman for Windows, macOS and Linux install; Keyman for Android, iOS and the web need a source of another kind (`targets/keyman.md` §0). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden by the field it
+names, and every use is reported as `keymanDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/keyman.md`) |
+|---|---|---|
+| `keyboardId` | string `^[a-z_][a-z0-9_]*$` | the Keyman keyboard id: the base name of the keyboard source and of the compiled keyboard, and the keyboard's `ID` in the package (rule `keyboardId`) |
+| `packageId` | string `^[a-z_][a-z0-9_]*$` | the base name of the package source `.kps` and of the package `.kmp` (rule `packageId`) |
+| `name` | string, no control character | the name of the keyboard and of its package (rule `name`) |
+| `version` | `major.minor.patch`, three integers without leading zeros | the keyboard's and the package's version (rule `version`) |
+| `copyright` | string, no control character | the package's copyright line (rule `copyright`) |
+| `languages` | array of BCP 47 tags, at least one | the languages the package lists for the keyboard, in order (rule `languages`) |
+| `kmcVersion` | `major.minor.patch` | the version of `kmc` the layout was tested with; a build with another one says so (rule `kmcVersion`) |
+| `route` | `ldml`, `kmn` | the source kind: `ldml` (the CLDR keyboard above, desktop Keyman) or `kmn` (Keyman's keyboard language with a touch layout, every Keyman platform; `targets/keyman.md` §9) (rule `route`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+### 16.11 Conversion formats
+
+The formats a tool converts from and to have fixed names, used by tools on the command line and in
+`metadata.provenance.format` (§4; `dll` is written `windowsDll` there). A tool's reports may spell them its own way. Each has a coverage page (every element with its home or loss kind) and, where it
+loses data, a loss-kind family of its own (§17.3).
+
+| name | format | coverage | loss family |
+|---|---|---|---|
+| `kbl` | `.kbl.json` (this document) | — | — |
+| `cldr` | CLDR keyboard 3.0 XML | `coverage/cldr-keyboard3.md` | `cldr` |
+| `klc` | MSKLC source `.klc` | `coverage/windows.md` | `klc` |
+| `dll` | Windows layout DLL (`windowsDll` in `provenance.format`) | `coverage/windows.md` | `dll` |
+| `keylayout` | macOS `.keylayout` | `coverage/macos.md` | `macos` |
+| `xkb` | XKB symbols file with Compose | `coverage/xkb.md` | `xkb` |
+| `kcm` | Android key character map `.kcm` | `coverage/kcm.md` | `android` |
+| `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` |
+| `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` |
+| `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` |
+
+An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
+writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
+
+## 17. Losses
+
+### 17.1 Loss reports
+
+Every conversion and build returns a **loss report**: a list of entries
+
+```json
+{ "kind": "windows.altOnlyLayer", "severity": "warning", "path": "/hardware/layers/4",
+  "message": "…", "detail": { } }
+```
+
+Besides losses, a build reports every **defaulted choice**: an entry whose kind is `<target>Default.<rule>`
+(for Windows `windowsDefault.dllName`, …, the rule names of `targets/windows.md`; for macOS `macosDefault.<rule>` and
+for XKB `xkbDefault.<rule>`, the rule indexes of `targets/macos.md` and `targets/xkb.md`; for the other targets
+`androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>` and
+`keymanDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
+`detail.value`. Defaulted entries follow the same policy mechanism; their default policy is `accept`, so a file
+can turn them into warnings or errors (`"windowsDefault.*": "error"`).
+
+`kind` is a loss kind of §17.3 or a defaulted-choice kind; `severity` is the resolved policy (§17.2); `path` is a JSON Pointer into the source
+file (or a format-specific locator such as a `.klc` line number for imports); `message` is the tool's own text;
+`detail` is free-form. A tool also prints a human summary (count per kind and severity). A build or conversion
+**fails** when any entry has severity `error`, and writes nothing.
+
+### 17.2 `onLoss` policy
+
+Reference: [`onLoss`](https://yakbd.github.io/spec/reference/on-loss#onloss).
+
+OnLoss: `{ "default"?: policy, "kinds"?: { <kind or prefix.*>: policy } }`, policy = `error`, `warning`, `accept`.
+`accept` still lists the entry in the report, with severity `accept`; it never hides it.
+
+The policy of a loss of kind K in target T is the first that applies:
+
+1. `targets.T.onLoss.kinds[K]`
+2. `onLoss.kinds[K]`
+3. `targets.T.onLoss.kinds["<prefix>.*"]`, then `onLoss.kinds["<prefix>.*"]` (prefix = part of K before the dot)
+4. `targets.T.onLoss.default`, then `onLoss.default`
+5. the default policy of K in §17.3.
+
+Kinds marked **fatal** are always `error`, whatever the file says.
+
+### 17.3 Loss kinds
+
+The table of loss kinds is in the full documentation and at https://yakbd.github.io/spec/reference/on-loss#loss-kinds.
+
+## 18. Extensions and CLDR `special`
+
+Reference: [`extensions`](https://yakbd.github.io/spec/reference/extensions#extensions), [`cldrSpecial`](https://yakbd.github.io/spec/reference/extensions#cldrspecial).
+
+- `extensions`: object whose property names are absolute URIs or reverse-DNS names owned by the writer
+  (`org.example.mytool`), each with any JSON value. Readers keep it on round trips through `.kbl.json`; other
+  outputs report `general.extensionDropped`.
+- `cldrSpecial`: an array of strings, each the complete XML text of one CLDR `<special>` element, kept in document
+  order at the object that corresponds to the element's parent: the root (`keyboard3`), `displays`, `forms` and each
+  Form, `hardware` and each TouchLayerSet (`layers`), each layer, each Flick, each Group (`transformGroup`),
+  `transforms.cldrSpecial.simple` / `.backspace` (`transforms`), each TestFile, Suite and Test. The `special`
+  children of `keys`, `flicks`, `forms` and `variables`, which have no object of their own here, are kept in the root
+  `cldrSpecial`, each string beginning with the XML comment `<!--kbl:parent=keys-->` (or `flicks`, `forms`, `variables`). The
+  CLDR writer puts every one back in place; other outputs report `general.extensionDropped`.
+
+## 19. Validation rules beyond the schema
+
+A validator MUST check, and report with the kinds given:
+
+1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
+   `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
+   with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
+3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),
+   `longPressDefaultKeyId` inside `longPressKeyIds` (`general.longPressDefaultInvalid`), a key not in its own
+   `multiTapKeyIds` (`general.multiTapSelf`);
+4. no binding on a position that operates a modifier (`general.bindingOnModifier`);
+5. a touch set has a layer `base` (`general.touchBaseMissing`); a layer's `returnLayerId` names a layer of the same
+   set (`general.unresolvedReference`); a layer's `rowHeights` has one entry per row (`general.rowHeightsMismatch`);
+6. a CodeUnits value that is a valid sequence of whole characters should be a Text (`general.codeUnitsAreText`).
+
+---
+
+## Reference: Reference
+
+Source: https://yakbd.github.io/spec/reference/
+
+- `$schema` (string; optional): Schema URL; informative.
+- `kbl` (`"0.4"`; required): Format version. Example: `"0.4"`
+- `targets` (object; optional): Per-target choices (SPEC §16).
+
+## Reference: `metadata`
+
+Source: https://yakbd.github.io/spec/reference/metadata
+
+- `metadata` (object; required): Descriptive data (SPEC §4).
+- `metadata.id` (string; required; at least 1 character): BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale. Example: `"fr-t-k0-azerty"`
+- `metadata.locales` (array of string; optional; each item at least 1 character): Further BCP 47 tags of supported languages, in order (CLDR locales).
+- `metadata.name` (Text; required): The keyboard's name (CLDR info/@name).
+- `metadata.localizedNames` (map from string to Text; optional): The name in further languages, per BCP 47 tag.
+- `metadata.description` (Text; optional): Free text.
+- `metadata.authors` (array of object with `name`, `email`, `url`; optional): Authors of the layout.
+- `metadata.authors[]` (object with `name`, `email`, `url`): An author.
+- `metadata.authors[].name` (Text; required): Name.
+- `metadata.authors[].email` (string; optional): E-mail address.
+- `metadata.authors[].url` (string; optional): Web address.
+- `metadata.attribution` (Text; optional): Originating entity of the design (CLDR info/@attribution).
+- `metadata.layoutPattern` (string; optional): Layout pattern such as QWERTY (CLDR info/@layout).
+- `metadata.indicator` (string; optional): Short switcher label (CLDR info/@indicator).
+- `metadata.version` (string; optional): Version of the layout data; Semantic Versioning recommended (CLDR version/@number).
+- `metadata.license` (string; optional): SPDX licence expression for the layout data.
+- `metadata.copyright` (Text; optional): Copyright statement (.klc COPYRIGHT).
+- `metadata.organization` (Text; optional): Publishing organisation (.klc COMPANY).
+- `metadata.draft` (string, one of `"approved"`, `"contributed"`, `"provisional"`, `"unconfirmed"`; optional): CLDR approval status (keyboard3/@draft).
+- `metadata.provenance` (object; optional): Informative record of where the data came from; never changes behaviour.
+- `metadata.provenance.source` (string; optional): Source file name or description.
+- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"other"`; optional): Format of the source.
+- `metadata.provenance.cldrConformsTo` (integer; optional; at least 45): conformsTo of the CLDR source.
+- `metadata.provenance.cldrImports` (array of string; optional): CLDR import paths that were inlined (cldr: prefix for base=cldr).
+- `metadata.provenance.notes` (Text; optional): Free text.
+
+## Reference: `settings`
+
+Source: https://yakbd.github.io/spec/reference/settings
+
+- `settings` (object; optional): Behaviour settings (SPEC §5).
+- `settings.normalization` (string, one of `"enabled"`, `"disabled"`; optional): CLDR normalisation: enabled (default) or disabled.
+- `settings.capsLockFallback` (boolean; optional): With Caps Lock on and no binding in the matched layer, resolve again without Caps Lock (default true).
+- `settings.capsLockOffBy` (string, one of `"capsLock"`, `"shift"`; optional): What turns Caps Lock off: capsLock (default) or shift (Shift Lock).
+- `settings.bidiMarksOnShiftBackspace` (boolean; optional): Left/right Shift + Backspace type LRM/RLM (default false).
+
+## Reference: `positions` and `forms`
+
+Source: https://yakbd.github.io/spec/reference/positions-forms
+
+- `positions` (map from PositionId to object; optional): Physical keys by PositionId (SPEC §6.1).
+- `positions.*` (object): A physical key (SPEC §6.1).
+- `positions.*.scanCode` (string; optional; matches `^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$`): Set-1 scan code: 2 hex digits, or E0xx / E1xx.
+- `positions.*.name` (Text; optional): The key's display name (Windows key names, .klc KEYNAME).
+- `positions.*.numLock` (boolean; optional): The key is a number-pad key subject to Num Lock (SPEC §14.1).
+- `positions.*.description` (Text; optional): Free text.
+- `forms` (map from Id to object with `rows`, `cldrSpecial`; optional; no name `"touch"`): Hardware forms by FormId (SPEC §6.2).
+- `forms.*` (object with `rows`, `cldrSpecial`): A hardware form (SPEC §6.2).
+- `forms.*.rows` (array of array of PositionId; required; at least 1 item): Rows top to bottom, each a list of positions left to right.
+- `forms.*.rows[]` (array of PositionId): One row.
+- `forms.*.cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this form, in document order (SPEC §18).
+
+## Reference: `customModifiers`
+
+Source: https://yakbd.github.io/spec/reference/modifiers
+
+- `customModifiers` (map from string to object; optional; names match `^[A-Za-z][A-Za-z0-9]{0,31}$`; no name is one of `"none"`, `"other"`, `"shift"`, `"ctrl"`, `"ctrlL"`, `"ctrlR"`, `"alt"`, `"altL"`, `"altR"`, `"caps"`): Custom modifier components (SPEC §7.2).
+- `customModifiers.*` (object): A custom modifier component (SPEC §7.2).
+- `customModifiers.*.kind` (string, one of `"held"`, `"lock"`; required): held: active while held; lock: toggled.
+- `customModifiers.*.positions` (array of PositionId; required; at least 1 item; no item twice): The positions that operate it.
+- `customModifiers.*.fallback` (boolean; optional): lock only: with the lock on and no binding in the matched layer, resolve again without it (SPEC §9.3). Default true.
+- `customModifiers.*.description` (Text; optional): Free text.
+
+## Reference: `keys`
+
+Source: https://yakbd.github.io/spec/reference/keys
+
+- `keys` (map from Id to object; optional): CLDR's bag of keys by KeyId (SPEC §8).
+- `keys.*` (object; needs at least one of `output`, `deadKey`, `gap`, `layerId`, `function`; never `output` and `deadKey` together): A CLDR key: an output with gestures (SPEC §8). Example: `{ "output": "a", "longPressKeyIds": ["a-acute"] }`
+- `keys.*.output` (MarkedText; optional): Emitted text (CLDR key/@output).
+- `keys.*.deadKey` (Id; optional): The key is this dead key.
+- `keys.*.gap` (`true`; optional): The key is empty space (CLDR key/@gap).
+- `keys.*.width` (number; optional; from 0.01 to 100): Width in key units, default 1 (CLDR key/@width). Example: `1.5`
+- `keys.*.stretch` (`true`; optional): May be stretched in a touch row (CLDR key/@stretch).
+- `keys.*.layerId` (Id; optional): Switches the touch layout to this layer (CLDR key/@layerId).
+- `keys.*.flickId` (Id; optional): The key's flicks (CLDR key/@flickId).
+- `keys.*.longPressKeyIds` (array of Id; optional; at least 1 item): Long-press choices in order.
+- `keys.*.longPressDefaultKeyId` (Id; optional): Default long-press choice.
+- `keys.*.multiTapKeyIds` (array of Id; optional; at least 1 item): Keys for 2, 3, … taps.
+- `keys.*.function` (string, one of `"backspace"`, `"enter"`, `"tab"`, `"escape"`, `"shift"`, `"capsLock"`, `"space"`, `"nextKeyboard"`; optional): Informative identity of a touch key.
+- `keys.*.hint` (Text; optional): A small secondary label on the touch key cap, such as its long-press default.
+
+## Reference: `hardware`
+
+Source: https://yakbd.github.io/spec/reference/hardware
+
+- `hardware` (object; optional): The physical keyboard's layers (SPEC §9.1).
+- `hardware.formId` (Id; optional): The form the layout was designed on (CLDR layers/@formId).
+- `hardware.minDeviceWidth` (integer; optional; from 1 to 999): CLDR layers/@minDeviceWidth, millimetres.
+- `hardware.layers` (array of object; required; at least 1 item): The layers.
+- `hardware.layers[]` (object): A hardware layer (SPEC §9.1).
+- `hardware.layers[].id` (Id; optional): Layer id (CLDR layer/@id).
+- `hardware.layers[].modifiers` (Modifiers; required): The modifier sets this layer serves.
+- `hardware.layers[].bindings` (map from PositionId to (string or object with `output` or object with `key` or object with `deadKey` or CodeUnits); required): Binding per position; an absent position does nothing in this layer.
+- `hardware.layers[].bindings.*` (string or object with `output` or object with `key` or object with `deadKey` or CodeUnits): What a position does in a layer (SPEC §9.2).
+- `hardware.layers[].bindings.*.output` (MarkedText; required): The emitted text.
+- `hardware.layers[].bindings.*.key` (Id; required): The KeyId.
+- `hardware.layers[].bindings.*.deadKey` (Id; required): The DeadKeyId.
+- `hardware.layers[].cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this layer, in document order (SPEC §18).
+- `hardware.cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to the hardware layers element, in document order (SPEC §18).
+
+## Reference: `touch`
+
+Source: https://yakbd.github.io/spec/reference/touch
+
+- `touch` (array of object; optional): Touch layouts (SPEC §9.4).
+- `touch[]` (object): A touch layer set.
+- `touch[].minDeviceWidth` (integer; optional; from 1 to 999): Minimum device width in millimetres.
+- `touch[].layers` (array of object; required; at least 1 item): The layers.
+- `touch[].layers[]` (object): A touch layer (SPEC §9.4).
+- `touch[].layers[].id` (Id; required): Layer id; one layer of a set is base.
+- `touch[].layers[].modifiers` (Modifiers; optional): Optional modifier sets.
+- `touch[].layers[].rows` (array of array of Id; required; at least 1 item): Rows of KeyIds.
+- `touch[].layers[].rows[]` (array of Id): One row.
+- `touch[].layers[].cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this layer, in document order (SPEC §18).
+- `touch[].layers[].rowHeights` (array of number; optional; at least 1 item; each item from 0.01 to 100): The height of each row, in order, relative to each other; default 1 each.
+- `touch[].layers[].returnLayerId` (Id; optional): After a key of this layer without a layerId of its own, switch to this layer.
+- `touch[].cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this layers element, in document order (SPEC §18).
+- `touch[].orientation` (string, one of `"portrait"`, `"landscape"`; optional): The screen orientation this set is for; default both.
+- `touch[].deviceClass` (string, one of `"phone"`, `"tablet"`; optional): The device class this set is for, a label for formats that name one.
+- `touch[].systemRow` (boolean; optional): true: the rows leave out the bottom row and the target adds its own. Default false.
+
+## Reference: `deadKeys`
+
+Source: https://yakbd.github.io/spec/reference/dead-keys
+
+- `deadKeys` (map from Id to object; optional): Dead keys by DeadKeyId (SPEC §10).
+- `deadKeys.*` (object): A dead key (SPEC §10).
+- `deadKeys.*.spacing` (TextOrUnits; required): Text the dead key stands for when it does not combine; default Windows dead character.
+- `deadKeys.*.name` (Text; optional): Name of the dead key (.klc KEYNAME_DEAD).
+- `deadKeys.*.entries` (array of object with `base`, `result`; required): Composition table in order; first match wins.
+- `deadKeys.*.entries[]` (object with `base`, `result`): A dead-key table entry (SPEC §10).
+- `deadKeys.*.entries[].base` (Text or DeadKeyRef or CodeUnits; required): The input that composes: text, another dead key, or code units.
+- `deadKeys.*.entries[].result` (Text or DeadKeyRef or CodeUnits; required): The result: text, a chained dead key, or code units.
+- `deadKeys.*.noMatch` (string, one of `"emitBoth"`, `"emitText"`, `"emitSpacing"`, `"emitNothing"`; optional): Behaviour when the next input has no entry (default emitBoth).
+- `deadKeys.*.display` (MarkedText; optional): Key-cap text if different from spacing.
+
+## Reference: `flicks`
+
+Source: https://yakbd.github.io/spec/reference/gestures
+
+- `flicks` (map from Id to object with `segments`, `cldrSpecial`; optional): Flicks by FlickId (SPEC §11.1).
+- `flicks.*` (object with `segments`, `cldrSpecial`): A flick set (SPEC §11.1).
+- `flicks.*.segments` (array of object with `directions`, `keyId`; required; at least 1 item): Flick paths and their results.
+- `flicks.*.segments[]` (object with `directions`, `keyId`): One flick segment.
+- `flicks.*.segments[].directions` (array of string, one of `"n"`, `"e"`, `"s"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`; required; at least 1 item): Path of directions.
+- `flicks.*.segments[].keyId` (Id; required): The resulting key.
+- `flicks.*.cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this flick, in document order (SPEC §18).
+
+## Reference: `displays`
+
+Source: https://yakbd.github.io/spec/reference/displays
+
+- `displays` (object with `entries`, `baseCharacter`, `cldrSpecial`; optional): Key-cap display data (SPEC §12).
+- `displays.entries` (array of object with `output`, `keyId`, `display`; optional): Display rules.
+- `displays.entries[]` (object with `output`, `keyId`, `display`; needs exactly one of `output`, `keyId`): One rule: for keys with this output, or for the key keyId.
+- `displays.entries[].output` (MarkedText; optional): Output whose keys get this cap.
+- `displays.entries[].keyId` (Id; optional): The key that gets this cap.
+- `displays.entries[].display` (MarkedText; required): Text to show.
+- `displays.baseCharacter` (Text; optional): Base for combining marks instead of U+25CC.
+- `displays.cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to displays, in document order (SPEC §18).
+
+## Reference: `variables` and `transforms`
+
+Source: https://yakbd.github.io/spec/reference/variables-transforms
+
+- `variables` (array of object with `id`, `type`, `value`; optional): CLDR variables in order (SPEC §13.1).
+- `variables[]` (object with `id`, `type`, `value`): A CLDR variable (SPEC §13.1).
+- `variables[].id` (VariableId; required): Unique id.
+- `variables[].type` (string, one of `"string"`, `"set"`, `"uset"`; required): string, set or uset.
+- `variables[].value` (Pattern; required): Value in CLDR syntax.
+- `transforms` (object with `simple`, `backspace`, `cldrSpecial`; optional): CLDR transforms (SPEC §13.2).
+- `transforms.simple` (array of (TransformGroup or ReorderGroup); optional): Groups applied after each input.
+- `transforms.backspace` (array of (TransformGroup or ReorderGroup); optional): Groups applied on the backspace action.
+- `transforms.cldrSpecial` (object with `simple`, `backspace`; optional): special children of the transforms elements.
+- `transforms.cldrSpecial.simple` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to transforms type=simple, in document order (SPEC §18).
+- `transforms.cldrSpecial.backspace` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to transforms type=backspace, in document order (SPEC §18).
+- `Pattern` type (string): A CLDR transform/reorder pattern or variable value, verbatim in CLDR syntax (SPEC §2.4).
+- `TransformGroup` type (object with `transforms`, `cldrSpecial`): A group of transforms.
+- `TransformGroup.transforms` (array of object with `from`, `to`; required; at least 1 item): Rules in order; the first match applies.
+- `TransformGroup.transforms[]` (object with `from`, `to`): A transform.
+- `TransformGroup.transforms[].from` (Pattern; required): Match pattern.
+- `TransformGroup.transforms[].to` (Pattern; optional): Replacement; absent deletes.
+- `TransformGroup.cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this transformGroup, in document order (SPEC §18).
+- `ReorderGroup` type (object with `reorders`, `cldrSpecial`): A group of reorders.
+- `ReorderGroup.reorders` (array of object; required; at least 1 item): Reorder rules.
+- `ReorderGroup.reorders[]` (object): A reorder rule.
+- `ReorderGroup.reorders[].from` (Pattern; required): Characters matched.
+- `ReorderGroup.reorders[].before` (Pattern; optional): Required preceding context.
+- `ReorderGroup.reorders[].order` (integer or array of integer; optional; each item from -128 to 127): Primary weights.
+- `ReorderGroup.reorders[].tertiary` (integer or array of integer; optional; each item from -128 to 127): Tertiary weights.
+- `ReorderGroup.reorders[].tertiaryBase` (boolean or array of boolean; optional): May carry tertiary characters.
+- `ReorderGroup.reorders[].preBase` (boolean or array of boolean; optional): Typed before the base.
+- `ReorderGroup.cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this transformGroup, in document order (SPEC §18).
+
+## Reference: `tests`
+
+Source: https://yakbd.github.io/spec/reference/tests
+
+- `tests` (array of object; optional): Test files (SPEC §15).
+- `tests[]` (object): A test file (SPEC §15).
+- `tests[].info` (object with `name`, `author`, `keyboard`; required): Test file information.
+- `tests[].info.name` (string; required): Name.
+- `tests[].info.author` (Text; optional): Author.
+- `tests[].info.keyboard` (string; optional): File name of the tested keyboard.
+- `tests[].repertoires` (array of object with `name`, `chars`, `type`; optional): Repertoire tests.
+- `tests[].repertoires[]` (object with `name`, `chars`, `type`): A repertoire test.
+- `tests[].repertoires[].name` (string; required): Name.
+- `tests[].repertoires[].chars` (string; required): UnicodeSet in CLDR test syntax.
+- `tests[].repertoires[].type` (string, one of `"default"`, `"simple"`, `"gesture"`, `"flick"`, `"longPress"`, `"multiTap"`, `"hardware"`; optional): How the characters must be typeable.
+- `tests[].suites` (array of object with `name`, `tests`, `cldrSpecial`; optional): Test suites.
+- `tests[].suites[]` (object with `name`, `tests`, `cldrSpecial`): A suite.
+- `tests[].suites[].name` (string; required): Name.
+- `tests[].suites[].tests` (array of object; required; at least 1 item): Tests.
+- `tests[].suites[].tests[]` (object): A test.
+- `tests[].suites[].tests[].name` (string; required): Name.
+- `tests[].suites[].tests[].startContext` (Text; optional): Text before the insertion point.
+- `tests[].suites[].tests[].steps` (array of (object with `keystroke` or object with `emit` or object with `backspace` or object with `check`); required): Steps in order.
+- `tests[].suites[].tests[].steps[]` (object with `keystroke` or object with `emit` or object with `backspace` or object with `check`): One test step (SPEC §15).
+- `tests[].suites[].tests[].steps[].keystroke` (object or object with `position`, `modifiers`, `locks`; required): A CLDR key press with optional gesture, or a hardware position press.
+- `tests[].suites[].tests[].steps[].keystroke.key` (Id; required): KeyId.
+- `tests[].suites[].tests[].steps[].keystroke.flick` (array of string, one of `"n"`, `"e"`, `"s"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`; optional; at least 1 item): Flick path.
+- `tests[].suites[].tests[].steps[].keystroke.longPress` (integer; optional; at least 0): Long-press choice; 0 = default.
+- `tests[].suites[].tests[].steps[].keystroke.tapCount` (integer; optional; at least 2): Number of taps, at least 2.
+- `tests[].suites[].tests[].steps[].keystroke.position` (PositionId; required): The position.
+- `tests[].suites[].tests[].steps[].keystroke.modifiers` (array of string; optional; no item twice; each item matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components.
+- `tests[].suites[].tests[].steps[].keystroke.locks` (array of string; optional; no item twice; each item matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): Locks on: caps, custom lock components.
+- `tests[].suites[].tests[].steps[].emit` (Text; required): The text.
+- `tests[].suites[].tests[].steps[].backspace` (`true`; required): Always true.
+- `tests[].suites[].tests[].steps[].check` (Text; required): Expected text before the insertion point.
+- `tests[].suites[].tests[].cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this test, in document order (SPEC §18).
+- `tests[].suites[].cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this suite, in document order (SPEC §18).
+- `tests[].cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to this test file, in document order (SPEC §18).
+
+## Reference: `targets.windows`
+
+Source: https://yakbd.github.io/spec/reference/targets-windows
+
+- `targets.windows` (object; optional): Windows build choices (SPEC §16.1, targets/windows.md).
+- `targets.windows.dllName` (string; optional; matches `^[A-Za-z][A-Za-z0-9_]{0,7}$`): DLL file name without .dll (rule dllName).
+- `targets.windows.builds` (array of string, one of `"x86"`, `"x64"`, `"wow64"`, `"arm64x"`; optional; at least 1 item; no item twice): DLL builds to make (rule builds).
+- `targets.windows.useTableA` (boolean; optional): false: rule vk uses no Table A at all, the file's VKs are exactly its pins (default true; targets/windows.md §5).
+- `targets.windows.localeFlags` (object with `altGr`, `shiftLock`, `lrmRlm`; optional): fLocaleFlags low word.
+- `targets.windows.localeFlags.altGr` (boolean; optional): KLLF_ALTGR (rule altGr).
+- `targets.windows.localeFlags.shiftLock` (boolean; optional): KLLF_SHIFTLOCK (rule shiftLock).
+- `targets.windows.localeFlags.lrmRlm` (boolean; optional): KLLF_LRM_RLM (rule lrmRlm).
+- `targets.windows.kbdVersion` (integer; optional; from 0 to 65535): High word of fLocaleFlags (rule kbdVersion).
+- `targets.windows.keyboardType` (object with `type`, `subType`; optional): dwType and dwSubType (rule keyboardType).
+- `targets.windows.keyboardType.type` (integer; required; from 0 to 4294967295): dwType.
+- `targets.windows.keyboardType.subType` (integer; required; from 0 to 4294967295): dwSubType.
+- `targets.windows.modifiers` (object with `bits`, `modNumber`, `kanaLockComponent`; optional): MODIFIERS (rules modifierBits, modNumber).
+- `targets.windows.modifiers.bits` (array of object with `vk`, `bit`, `component`; optional; at least 1 item): VK_TO_BIT entries in order.
+- `targets.windows.modifiers.bits[]` (object with `vk`, `bit`, `component`): One entry.
+- `targets.windows.modifiers.bits[].vk` (string; required; matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`): The modifier VK.
+- `targets.windows.modifiers.bits[].bit` (number, one of `1`, `2`, `4`, `8`, `16`, `32`, `64`, `128`; required): Its modifier bit (1, 2, 4, 8, 16, 32, 64, 128).
+- `targets.windows.modifiers.bits[].component` (string; required; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The kbl component it stands for.
+- `targets.windows.modifiers.modNumber` (array of (integer or null); optional; at least 1 item; at most 256 items): ModNumber: column per bit combination (index), null = SHFT_INVALID.
+- `targets.windows.modifiers.kanaLockComponent` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The custom lock that is Windows' Kana lock (KANALOK).
+- `targets.windows.keys` (map from PositionId to object with `vk`, `scanCodeFlags`, `attributes`; optional): Windows data per position.
+- `targets.windows.keys.*` (object with `vk`, `scanCodeFlags`, `attributes`): Windows data of one position.
+- `targets.windows.keys.*.vk` (string; optional; matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`): Virtual key of the position (rule vk).
+- `targets.windows.keys.*.scanCodeFlags` (array of string, one of `"ext"`, `"multiVk"`, `"special"`, `"numpad"`, `"unicode"`, `"injectedVk"`, `"mappedVk"`, `"break"`; optional; no item twice): Scan-code flags (rule scanCodeFlags).
+- `targets.windows.keys.*.attributes` (array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`; optional; no item twice): Row attributes (rule attributes).
+- `targets.windows.scanCodeTableSize` (integer; optional; from 1 to 255): bMaxVSCtoVK (rule scanCodeTableSize).
+- `targets.windows.tables` (array of object with `width`, `rows`; optional): Character tables in order (rule tables).
+- `targets.windows.tables[]` (object with `width`, `rows`): One table.
+- `targets.windows.tables[].width` (integer; required; from 1 to 15): Number of columns of the table.
+- `targets.windows.tables[].rows` (array of (PositionId or object with `vk`); required): Rows in order: a position, or a VK of extraRows.
+- `targets.windows.tables[].rows[]` (PositionId or object with `vk`): A row.
+- `targets.windows.tables[].rows[].vk` (string; required; matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`): The VK.
+- `targets.windows.extraRows` (array of object with `vk`, `attributes`, `cells`; optional): Rows for VKs no position produces.
+- `targets.windows.extraRows[]` (object with `vk`, `attributes`, `cells`): One row.
+- `targets.windows.extraRows[].vk` (string; required; matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`): The row's VK.
+- `targets.windows.extraRows[].attributes` (array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`; optional; no item twice): Row attributes.
+- `targets.windows.extraRows[].cells` (array of (Text or CodeUnits or DeadKeyRef or null); required; at least 1 item; at most 15 items): Cells per column.
+- `targets.windows.deadKeys` (map from string to object with `character`; optional): Windows data per dead key.
+- `targets.windows.deadKeys.*` (object with `character`): Windows data of one dead key.
+- `targets.windows.deadKeys.*.character` (TextOrUnits; optional): The dead character, one unit (rule deadCharacter).
+- `targets.windows.strings` (object with `layoutName`, `languageName`, `localeName`; optional): DLL strings (rule strings).
+- `targets.windows.strings.layoutName` (LangIdText; optional): String 1000 per LANGID.
+- `targets.windows.strings.languageName` (LangIdText; optional): String 1100 per LANGID.
+- `targets.windows.strings.localeName` (string; optional): String 1200, a locale name.
+- `targets.windows.versionInfo` (object; optional): Version resource (rule versionInfo).
+- `targets.windows.versionInfo.fileVersion` (Version4; optional): FileVersion.
+- `targets.windows.versionInfo.productVersion` (Version4; optional): ProductVersion.
+- `targets.windows.versionInfo.companyName` (Text; optional): CompanyName.
+- `targets.windows.versionInfo.legalCopyright` (Text; optional): LegalCopyright.
+- `targets.windows.versionInfo.fileDescription` (Text; optional): FileDescription.
+- `targets.windows.registration` (object; optional): Registry data for the installer (rule registration).
+- `targets.windows.registration.klid` (string; optional; matches `^[0-9A-Fa-f]{8}$`): KLID, 8 hex digits.
+- `targets.windows.registration.langId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): LANGID, 4 hex digits (no default).
+- `targets.windows.registration.layoutId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): Layout Id, 4 hex digits.
+- `targets.windows.registration.layoutText` (Text; optional): Layout Text.
+- `targets.windows.registration.localeName` (string; optional): Layout Locale Name (custom locales).
+- `targets.windows.registration.customLanguageName` (Text; optional): Custom Language Name.
+- `targets.windows.registration.productCode` (string; optional; matches `^\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}$`): Product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: ownership marker, uninstall-entry key, upgrade identity (rule productCode, targets/windows-install.md §2).
+- `targets.windows.install` (object; optional): Installer choices (targets/windows-install.md).
+- `targets.windows.install.enableForUser` (boolean; optional): Add the layout to the installing user's input list (rule enableForUser, default true).
+- `targets.windows.install.enableForSignInAndNewUsers` (boolean; optional): Also add the layout to the sign-in screen and to accounts created later (rule enableForSignInAndNewUsers, default false; targets/windows-install.md §7.1).
+- `targets.windows.install.productName` (Text; optional): Display name of the uninstall entry (rule uninstallEntry).
+- `targets.windows.install.productVersion` (string; optional; at least 1 character): Version shown in the uninstall entry, free text (rule uninstallEntry).
+- `targets.windows.install.publisher` (Text; optional): Publisher of the uninstall entry (rule uninstallEntry).
+- `targets.windows.nls` (object; optional): KbdNlsLayerDescriptor table: carried, not compiled.
+- `targets.windows.nls.oemIdentifier` (integer; optional; from 0 to 65535): OEMIdentifier.
+- `targets.windows.nls.layoutInformation` (integer; optional; from 0 to 65535): LayoutInformation.
+- `targets.windows.nls.vkToF` (array of object; optional): VK_F entries.
+- `targets.windows.nls.vkToF[]` (object): One VK_F entry.
+- `targets.windows.nls.vkToF[].vk` (string; required; matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`): Vk.
+- `targets.windows.nls.vkToF[].procType` (integer; required; from 0 to 2): NLSFEProcType 0–2.
+- `targets.windows.nls.vkToF[].procCurrent` (integer; required; from 0 to 255): NLSFEProcCurrent.
+- `targets.windows.nls.vkToF[].procSwitch` (integer; required; from 0 to 255): NLSFEProcSwitch.
+- `targets.windows.nls.vkToF[].proc` (array of object with `index`, `param`; required; at least 8 items; at most 8 items): NLSFEProc[8].
+- `targets.windows.nls.vkToF[].proc[]` (object with `index`, `param`): A VK_FPARAM entry.
+- `targets.windows.nls.vkToF[].proc[].index` (integer; required; from 0 to 15): NLSFEProcIndex, 0–15.
+- `targets.windows.nls.vkToF[].proc[].param` (integer; required; from 0 to 4294967295): NLSFEProcParam.
+- `targets.windows.nls.vkToF[].procAlt` (array of object with `index`, `param`; required; at least 8 items; at most 8 items): NLSFEProcAlt[8].
+- `targets.windows.nls.vkToF[].procAlt[]` (object with `index`, `param`): A VK_FPARAM entry.
+- `targets.windows.nls.vkToF[].procAlt[].index` (integer; required; from 0 to 15): NLSFEProcIndex, 0–15.
+- `targets.windows.nls.vkToF[].procAlt[].param` (integer; required; from 0 to 4294967295): NLSFEProcParam.
+- `targets.windows.nls.mouseVKeys` (array of object with `vk`, `flags`; optional): pusMouseVKey entries.
+- `targets.windows.nls.mouseVKeys[]` (object with `vk`, `flags`): One entry.
+- `targets.windows.nls.mouseVKeys[].vk` (string; required; matches `^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$`): Vk.
+- `targets.windows.nls.mouseVKeys[].flags` (array of string, one of `"ext"`, `"multiVk"`, `"special"`, `"numpad"`; optional; no item twice): Flags.
+- `targets.windows.dispatcher` (object with `tables`, `realDllFile`; optional): Multi-table dispatcher data: carried, not compiled.
+- `targets.windows.dispatcher.tables` (array of object with `dllName`, `type`, `subType`; optional; at most 8 items): KBDTABLE_DESC entries (at most 8).
+- `targets.windows.dispatcher.tables[]` (object with `dllName`, `type`, `subType`): One entry.
+- `targets.windows.dispatcher.tables[].dllName` (string; required): Layout DLL file name.
+- `targets.windows.dispatcher.tables[].type` (integer; required; at least 0): dwType.
+- `targets.windows.dispatcher.tables[].subType` (integer; required; at least 0): dwSubType.
+- `targets.windows.dispatcher.realDllFile` (string; optional): File name returned by KbdLayerRealDllFile.
+- `targets.windows.onLoss` (OnLoss; optional): Loss policy for this target.
+- `LangIdText` type (map from string to Text; names match `^[0-9A-Fa-f]{4}$`): Text per Windows LANGID (four hex digits).
+- `Version4` type (string; matches `^\d{1,5}\.\d{1,5}\.\d{1,5}\.\d{1,5}$`): A Windows four-part version a.b.c.d (each 0–65535).
+
+## Reference: `targets.klc`
+
+Source: https://yakbd.github.io/spec/reference/targets-klc
+
+- `targets.klc` (object with `msklcEditorCompatible`, `versionLine`, `onLoss`; optional): .klc conversion choices (SPEC §16.2).
+- `targets.klc.msklcEditorCompatible` (boolean; optional): Write only what the MSKLC editor keeps (default false).
+- `targets.klc.versionLine` (string; optional): Text of the VERSION line.
+- `targets.klc.onLoss` (OnLoss; optional): Loss policy for .klc conversion.
+
+## Reference: `targets.cldr`
+
+Source: https://yakbd.github.io/spec/reference/targets-cldr
+
+- `targets.cldr` (object; optional): CLDR conversion choices (SPEC §16.3).
+- `targets.cldr.conformsTo` (integer; optional; at least 45): keyboard3/@conformsTo to write.
+- `targets.cldr.locale` (string; optional): keyboard3/@locale if different from metadata.id.
+- `targets.cldr.carryInSpecial` (boolean; optional): Carry kbl-only data in a <special> element (default true).
+- `targets.cldr.onLoss` (OnLoss; optional): Loss policy for CLDR conversion.
+
+## Reference: `targets.macos`
+
+Source: https://yakbd.github.io/spec/reference/targets-macos
+
+- `targets.macos` (object; optional): macOS build choices (SPEC §16.4, targets/macos.md).
+- `targets.macos.layoutName` (string; optional; matches `^[^/:\x00-\x1f\x7f]{1,128}$`): Layout name: keyboard/@name, the .keylayout and .icns file names, the KLInfo_<name> key (rule layoutName).
+- `targets.macos.bundleName` (string; optional; matches `^[^/:\x00-\x1f\x7f]{1,128}$`): Bundle folder name without .bundle, and CFBundleName (rule bundleName).
+- `targets.macos.bundleId` (string; optional; matches `^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$`; at most 255 characters): CFBundleIdentifier (rule bundleId).
+- `targets.macos.inputSourceId` (string; optional; matches `^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$`; at most 255 characters): TISInputSourceID, the input-source id the system selects by (rule inputSourceId).
+- `targets.macos.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): TISIntendedLanguage, a BCP 47 tag (rule language).
+- `targets.macos.localizedNames` (map from string to Text; optional; names match `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): Localised layout names, one InfoPlist.strings per language (rule localizedNames).
+- `targets.macos.bundleVersion` (string; optional; matches `^[0-9]{1,9}(\.[0-9]{1,9}){0,2}$`): CFBundleShortVersionString and CFBundleVersion (rule bundleVersion).
+- `targets.macos.icon` (object with `icns`, `template`; optional): The layout's icon, Resources/<layoutName>.icns (no default: the system's generic icon).
+- `targets.macos.icon.icns` (string; required; matches `^[A-Za-z0-9+/]+={0,2}$`): The .icns file, base64 (RFC 4648 §4, no line breaks).
+- `targets.macos.icon.template` (boolean; optional): TISIconIsTemplate: the icon is a template image the system tints. Default false.
+- `targets.macos.group` (integer; optional; from 0 to 32767): keyboard/@group, the script code; 126 = Unicode (rule group).
+- `targets.macos.id` (integer; optional; from -2147483648 to 2147483647): keyboard/@id; Unicode layouts use negative ids (rule keyboardId).
+- `targets.macos.maxout` (integer; optional; from 1 to 65535): keyboard/@maxout: most UTF-16 units of one output; a terminator and a key output count separately (rule maxout).
+- `targets.macos.hardwareRanges` (array of object with `first`, `last`; optional; at least 1 item): The <layout> elements, in order, all selecting the one key map set (rule hardwareRanges).
+- `targets.macos.hardwareRanges[]` (object with `first`, `last`): One <layout> element.
+- `targets.macos.hardwareRanges[].first` (integer; required; from 0 to 255): layout/@first, first hardware keyboard type.
+- `targets.macos.hardwareRanges[].last` (integer; required; from 0 to 255): layout/@last, last hardware keyboard type.
+- `targets.macos.keys` (map from PositionId to object with `keyCode`; optional): macOS data per position.
+- `targets.macos.keys.*` (object with `keyCode`): macOS data of one position.
+- `targets.macos.keys.*.keyCode` (integer; required; from 0 to 255): Virtual key code, key/@code (rule keyCode).
+- `targets.macos.standardKeys` (boolean; optional): true: unbound standard keys (Return, Tab, arrows, …) get the outputs of the position table (rule standardKeys, default true).
+- `targets.macos.commandMap` (string, one of `"withoutCommand"`, `"base"`; optional): States with Command that no layer serves: the table of the same state without Command, or the base table (rule commandMap).
+- `targets.macos.controlMap` (string, one of `"controlCharacters"`, `"withoutControl"`, `"nothing"`; optional): States with Control that no layer serves: the table without Control with ASCII letters turned into U+0001–U+001A, that table unchanged, or no output (rule controlMap).
+- `targets.macos.modifiers` (object with `command`; optional): Which custom components are macOS modifier keys.
+- `targets.macos.modifiers.command` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The custom held component that is the Command key.
+- `targets.macos.deadKeys` (map from string to object with `state`; optional): macOS data per dead key.
+- `targets.macos.deadKeys.*` (object with `state`): macOS data of one dead key.
+- `targets.macos.deadKeys.*.state` (string; optional; matches `^[A-Za-z0-9._:-]{1,64}$`): The dead key's state name (rule stateName).
+- `targets.macos.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `targets.xkb`
+
+Source: https://yakbd.github.io/spec/reference/targets-xkb
+
+- `targets.xkb` (object; optional): Linux XKB build choices (SPEC §16.5, targets/xkb.md).
+- `targets.xkb.symbolsName` (string; optional; matches `^[a-z0-9][a-z0-9_-]{0,63}$`): The symbols file name and the layout name in rules/evdev.xml (rule symbolsName).
+- `targets.xkb.variant` (string; optional; matches `^[a-z0-9][a-z0-9_-]{0,63}$`): The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant).
+- `targets.xkb.description` (Text; optional): The layout's name: name[Group1] and the registry's <description> (rule description).
+- `targets.xkb.shortDescription` (string; optional; matches `^[^\x00-\x1f\x7f]{1,16}$`): The registry's <shortDescription>, the short label of the layout (rule shortDescription).
+- `targets.xkb.languages` (array of string; optional; at least 1 item; no item twice; each item matches `^[a-z]{3}$`): The registry's <languageList>, three-letter codes; no default (none written).
+- `targets.xkb.characters` (string, one of `"keysyms"`, `"utf8"`; optional): How characters are written in the symbols file: keysym names and Uxxxx (any libxkbcommon, xkbcomp) or UTF-8 strings (libxkbcommon 1.9 and later only) (rule characters).
+- `targets.xkb.keys` (map from PositionId to object with `keyName`, `type`; optional): XKB data per position.
+- `targets.xkb.keys.*` (object with `keyName`, `type`): XKB data of one position.
+- `targets.xkb.keys.*.keyName` (string; optional; matches `^[0-9A-Za-z_+-]{1,4}$`): The XKB key name, without the angle brackets (rule keyName).
+- `targets.xkb.keys.*.type` (string, one of `"ONE_LEVEL"`, `"TWO_LEVEL"`, `"ALPHABETIC"`, `"FOUR_LEVEL"`, `"CTRL+ALT"`, `"FOUR_LEVEL_ALPHABETIC"`, `"FOUR_LEVEL_SEMIALPHABETIC"`, `"FOUR_LEVEL_PLUS_LOCK"`, `"EIGHT_LEVEL"`, `"EIGHT_LEVEL_ALPHABETIC"`, `"EIGHT_LEVEL_SEMIALPHABETIC"` or string; optional): The key type of this key (rule keyType).
+- `targets.xkb.customTypes` (boolean; optional): true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13 or a types option on X11); default false (rule keyType).
+- `targets.xkb.modifiers` (object with `levelThree`, `levelFive`; optional): Which components shift XKB levels.
+- `targets.xkb.modifiers.levelThree` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The component that is the level-3 shift: altR, alt or a custom held component (rule levelThree).
+- `targets.xkb.modifiers.levelFive` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The component that is the level-5 shift: a custom held component or altR; no default (no level 5).
+- `targets.xkb.deadKeys` (map from string to object with `keysym`; optional): XKB data per dead key.
+- `targets.xkb.deadKeys.*` (object with `keysym`): XKB data of one dead key.
+- `targets.xkb.deadKeys.*.keysym` (string; optional; matches `^dead_[A-Za-z0-9_]{1,40}$`): The dead_* keysym the dead key's key types (rule deadKeysym).
+- `targets.xkb.compose` (object with `write`, `includeLocale`; optional): The Compose file of the build (rule compose).
+- `targets.xkb.compose.write` (boolean; optional): Write a Compose file with the dead-key sequences (default: when the file has dead keys).
+- `targets.xkb.compose.includeLocale` (boolean; optional): Start the Compose file with include "%L", keeping the system sequences (default true).
+- `targets.xkb.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `targets.android`
+
+Source: https://yakbd.github.io/spec/reference/targets-android
+
+- `targets.android` (object; optional): Android physical-keyboard build choices (SPEC §16.6, targets/android.md).
+- `targets.android.packageName` (string; optional; matches `^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$`; at most 255 characters): The Java package of the layout's receiver class (rule packageName).
+- `targets.android.label` (Text; optional): The layout's name in the physical-keyboard settings (rule label).
+- `targets.android.layoutName` (string; optional; matches `^[a-z][a-z0-9_]{0,99}$`): The keyboard-layout name and the raw resource res/raw/<layoutName>.kcm (rule layoutName).
+- `targets.android.keyboardLocale` (array of string; optional; at least 1 item; each item matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): android:keyboardLocale, the languages the layout is for (rule keyboardLocale).
+- `targets.android.keyboardLayoutType` (string, one of `"qwerty"`, `"qwertz"`, `"azerty"`, `"dvorak"`, `"colemak"`, `"workman"`, `"turkish_q"`, `"turkish_f"`, `"extended"`; optional): android:keyboardLayoutType (no default: not written).
+- `targets.android.keys` (map from PositionId to object with `keyCode`, `scanCode`; optional): Android data per position.
+- `targets.android.keys.*` (object with `keyCode`, `scanCode`): Android data of one position.
+- `targets.android.keys.*.keyCode` (string; optional; matches `^KEYCODE_[A-Z0-9_]{1,40}$`): The Android key code, a KEYCODE_ name (rule keyCode).
+- `targets.android.keys.*.scanCode` (integer; optional; from 0 to 1023): The Linux input scan code of the key, for a map key line (rule scanCode).
+- `targets.android.deadKeys` (map from Id to object with `accent`; optional): Android data per dead key.
+- `targets.android.deadKeys.*` (object with `accent`): Android data of one dead key.
+- `targets.android.deadKeys.*.accent` (string; optional; matches `^[̀-̵̀-̓]$`): The combining character Android composes this dead key with (rule deadKeyAccent).
+- `targets.android.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `targets.androidime`
+
+Source: https://yakbd.github.io/spec/reference/targets-androidime
+
+- `targets.androidime` (object; optional): Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md).
+- `targets.androidime.packageName` (string; optional; matches `^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$`; at most 255 characters): The Kotlin package of the input method's sources (rule packageName).
+- `targets.androidime.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The language of the input method's one subtype, a BCP 47 tag (rule language).
+- `targets.androidime.physicalKeys` (boolean; optional): true: a physical keyboard typing while this input method is active types the hardware layers (rule physicalKeys).
+- `targets.androidime.returnKeyLabels` (map from string, one of `"default"`, `"go"`, `"search"`, `"send"`, `"next"`, `"done"`, `"previous"` to Text; optional; names: 7 values (listed below)): The Return key's label per action of the text field (rule returnKeyLabels).
+- `targets.androidime.popupColumns` (integer; optional; from 1 to 16): Long-press popup: choices per row (rule popupColumns).
+- `targets.androidime.systemRow` (array of (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`); optional; at least 1 item): The keys of the bottom row added to a touch set with systemRow, left to right (rule systemRow).
+- `targets.androidime.systemRow[]` (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`): One key of the system row.
+- `targets.androidime.systemRow[].keyId` (Id; required): A key of `keys` (or an implied key).
+- `targets.androidime.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `targets.ios`
+
+Source: https://yakbd.github.io/spec/reference/targets-ios
+
+- `targets.ios` (object; optional): iOS keyboard build choices (SPEC §16.8, targets/ios.md).
+- `targets.ios.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): PrimaryLanguage of the keyboard extension, a BCP 47 tag (rule language).
+- `targets.ios.returnKeyLabels` (map from string, one of `"default"`, `"go"`, `"google"`, `"join"`, `"next"`, `"route"`, `"search"`, `"send"`, `"yahoo"`, `"done"`, `"emergencyCall"`, `"continue"` to Text; optional; names: 12 values (listed below)): The Return key's label per action of the text field (rule returnKeyLabels).
+- `targets.ios.popupColumns` (integer; optional; from 1 to 16): Long-press popup: choices per row (rule popupColumns).
+- `targets.ios.systemRow` (array of (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`); optional; at least 1 item): The keys of the bottom row added to a touch set with systemRow, left to right (rule systemRow).
+- `targets.ios.systemRow[]` (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`): One key of the system row.
+- `targets.ios.systemRow[].keyId` (Id; required): A key of `keys` (or an implied key).
+- `targets.ios.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `targets.chromeos`
+
+Source: https://yakbd.github.io/spec/reference/targets-chromeos
+
+- `targets.chromeos` (object; optional): ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md).
+- `targets.chromeos.name` (string; optional; matches `^[^\x00-\x1f\x7f]{1,75}$`): The extension's name and the input method's name in the ChromeOS settings: manifest name and input_components name, at most 75 characters (rule name).
+- `targets.chromeos.engineId` (string; optional; matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`): The input component's id (input_components id), the engine id chrome.input.ime names; not Chrome's extension id (rule engineId).
+- `targets.chromeos.version` (string; optional; matches `^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){0,3}$`): The manifest version: one to four dot-separated integers 0-65535 without leading zeros; Chrome also refuses all zeros (rule version).
+- `targets.chromeos.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The input component's language, a BCP 47 tag (rule language).
+- `targets.chromeos.description` (string; optional; matches `^[^\x00-\x1f\x7f]{1,132}$`): The manifest description, at most 132 characters (rule description).
+- `targets.chromeos.systemLayout` (string; optional; matches `^[A-Za-z0-9][A-Za-z0-9:()_+-]{0,63}$`): The input component's layouts entry: the system keyboard layout ChromeOS keeps under the input method, which gives the keys the layout leaves to the system, Control and Alt shortcuts among them (rule systemLayout).
+- `targets.chromeos.keys` (map from PositionId to object with `code`; optional): Per position: its DOM code (rule code, targets/chromeos-default-code.tsv).
+- `targets.chromeos.keys.*` (object with `code`): One position's ChromeOS key.
+- `targets.chromeos.keys.*.code` (string; required; matches `^[A-Za-z][A-Za-z0-9]{0,63}$`): The DOM KeyboardEvent code of the position (rule code).
+- `targets.chromeos.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `targets.keyman`
+
+Source: https://yakbd.github.io/spec/reference/targets-keyman
+
+- `targets.keyman` (object; optional): Keyman package build choices (SPEC §16.10, targets/keyman.md).
+- `targets.keyman.keyboardId` (string; optional; matches `^[a-z_][a-z0-9_]*$`): The Keyman keyboard id: the base name of the keyboard source and of the compiled .kmx, the keyboard ID of the package; lower case letters, digits and _, not starting with a digit (rule keyboardId).
+- `targets.keyman.packageId` (string; optional; matches `^[a-z_][a-z0-9_]*$`): The base name of the package source (.kps) and of the package (.kmp) (rule packageId).
+- `targets.keyman.name` (string; optional; matches `^[^\x00-\x1f\x7f]+$`): The name of the keyboard and of its package (rule name).
+- `targets.keyman.version` (string; optional; matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`): The keyboard and package version, major.minor.patch: three integers without leading zeros, as kmc requires (rule version).
+- `targets.keyman.copyright` (string; optional; matches `^[^\x00-\x1f\x7f]+$`): The package copyright line (rule copyright).
+- `targets.keyman.languages` (array of string; optional; at least 1 item; each item matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The BCP 47 tags the package lists for the keyboard, in order (rule languages).
+- `targets.keyman.kmcVersion` (string; optional; matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`): The version of Keyman's compiler kmc the build was tested with; a build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion).
+- `targets.keyman.route` (string, one of `"ldml"`, `"kmn"`; optional): The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman only) or kmn (a Keyman keyboard source with its touch layout, every Keyman platform) (rule route, targets/keyman.md §9).
+- `targets.keyman.onLoss` (OnLoss; optional): Loss policy for this target.
+
+## Reference: `onLoss` and loss kinds
+
+Source: https://yakbd.github.io/spec/reference/on-loss
+
+- `onLoss` (OnLoss; optional): Loss policy for every target (SPEC §17.2).
+- `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted.
+- `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2).
+- `OnLoss.default` (Policy; optional): Policy for kinds not listed in `kinds`.
+- `OnLoss.kinds` (map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.keyIdGenerated"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"` to Policy; optional; names: 366 values (listed below)): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.
+
+## Reference: `extensions` and `cldrSpecial`
+
+Source: https://yakbd.github.io/spec/reference/extensions
+
+- `extensions` (map from string to any JSON value; optional; names match `^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$`): Data of other tools, by URI or reverse-DNS name (SPEC §18).
+- `cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to keyboard3 (and keys, flicks, variables with a kbl:parent comment), in document order (SPEC §18).
+
+## Reference: Shared types
+
+Source: https://yakbd.github.io/spec/reference/types
+
+- `Text` type (string): Text (SPEC §2.1): a JSON string of Unicode scalar values; no lone surrogates.
+- `PositionId` type (string; matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`): A position id (SPEC §2.5, §6.1); W3C UI Events code values are recommended. Example: `"KeyA"`
+- `Id` type (string; matches `^[^\s,]{1,64}$`): A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5).
+- `VariableId` type (string; matches `^[0-9A-Za-z_]{1,32}$`): A variable id (SPEC §13.1).
+- `MarkedText` type (Text or array of (Text or object with `marker` or object with `variable`)): MarkedText (SPEC §2.3): a Text, or an array of Texts, markers and string variables.
+- `MarkedText[]` (Text or object with `marker` or object with `variable`): One item.
+- `MarkedText[].marker` (Id; required): The marker id.
+- `MarkedText[].variable` (VariableId; required): The variable id.
+- `Modifiers` type (array of array of string; at least 1 item): The modifier sets a layer serves (CLDR's comma-separated layer/@modifiers).
+- `Modifiers[]` (array of string; no item twice; each item matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches.
+- `CodeUnits` type (object with `utf16`): CodeUnits (SPEC §2.2): exact UTF-16 code units, for values a Text cannot hold (Windows).
+- `CodeUnits.utf16` (array of string; required; at least 1 item; each item matches `^[0-9A-Fa-f]{4}$`): The UTF-16 code units, each four hex digits.
+- `TextOrUnits` type (Text or CodeUnits): A Text or a CodeUnits value.
+- `DeadKeyRef` type (object with `deadKey`): Another dead key.
+- `DeadKeyRef.deadKey` (Id; required): The DeadKeyId.

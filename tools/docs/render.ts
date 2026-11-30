@@ -1,0 +1,484 @@
+// Renders the documentation model (tools/docs/model.ts) as the reference pages, the LLM files and the bundle.
+// Everything here is deterministic: the same source gives the same bytes (no dates, no commit ids).
+import { readdirSync, readFileSync, existsSync } from "node:fs";
+import GithubSlugger from "github-slugger";
+import { published, type Json, type Obj } from "../schema-json.ts";
+import { schemaId } from "../../src/schema.ts";
+import { compactJson, memberLines, oneLine } from "./json-text.ts";
+import { entryAtPath, page, pages, usesOf, type Entry, type Example, type Model, type PageDef } from "./model.ts";
+import { absoluteLinks, headings, mdUrlOf, plain, plainFences, readDoc, specRef, urlOf } from "./text.ts";
+import { bundleSchemaId, type KblDocs } from "./bundle.ts";
+
+export const pagePath = (id: string) => `reference/${id}.md`;
+const exampleFile = (id: string) => `examples/reference/${id}.kbl.json`;
+
+/** The documents of this repository that the LLM files and the bundle carry, in reading order, with their kind. */
+/** The coverage documents (what each import format covers) are in the bundle only, to keep llms-full.txt shorter. */
+export function documents(): { path: string; kind: "spec" | "reference" | "target" | "coverage" | "compatibility"; full: boolean }[] {
+  const targets = ["windows", "windows-install", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman"];
+  const coverage = readdirSync("coverage").filter((f) => f.endsWith(".md")).sort();
+  return [
+    { path: "SPEC.md", kind: "spec", full: true },
+    ...pages.map((p) => ({ path: pagePath(p.id), kind: "reference" as const, full: true })),
+    ...targets.map((t) => ({ path: `targets/${t}.md`, kind: "target" as const, full: true })),
+    { path: "COMPATIBILITY.md", kind: "compatibility", full: true },
+    ...coverage.map((c) => ({ path: `coverage/${c}`, kind: "coverage" as const, full: false })),
+  ];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// loss kinds
+
+export interface LossKind {
+  kind: string;
+  family: string;
+  default: "fatal" | "error" | "warning" | "accept";
+  meaning: string;
+  /** For a default-rule kind (`macosDefault.layoutName`): the target document whose rule index defines it. */
+  source: string;
+}
+
+/** The loss kinds of SPEC §17.3, and the default-rule kinds of each target's rule index, in that order. */
+export function lossKinds(model: Model): LossKind[] {
+  const out: LossKind[] = [];
+  for (const m of readDoc("SPEC.md").matchAll(/^\| `([a-z][A-Za-z0-9]*)\.([a-z][A-Za-z0-9]*)` \| (\*\*fatal\*\*|accept|warning|error) \| (.*) \|$/gm)) {
+    out.push({ kind: `${m[1]}.${m[2]}`, family: m[1], default: m[3] === "**fatal**" ? "fatal" : (m[3] as LossKind["default"]), meaning: m[4], source: "SPEC.md" });
+  }
+  const onLoss = model.schema.$defs as Obj;
+  const kinds = (((onLoss.OnLoss as Obj).properties as Obj).kinds as Obj).propertyNames as Obj;
+  const ruleFiles: Record<string, string[]> = { windows: ["targets/windows.md", "targets/windows-install.md"] };
+  const rules = new Map<string, { decides: string; source: string }>();
+  for (const k of (kinds.enum as string[]).filter((k) => /^[a-z]+Default\.[a-zA-Z]+$/.test(k))) {
+    const [fam, rule] = k.split(".");
+    const t = fam.slice(0, -"Default".length);
+    for (const f of ruleFiles[t] ?? [`targets/${t}.md`]) {
+      const index = /\n## 1\. Rule index\n([\s\S]*?)\n## /.exec(readDoc(f));
+      for (const row of index?.[1].matchAll(/^\| ((?:`[a-zA-Z]+`(?:, )?)+) \| (.*?) \|/gm) ?? []) {
+        for (const r of row[1].matchAll(/`([a-zA-Z]+)`/g)) if (!rules.has(`${t}.${r[1]}`)) rules.set(`${t}.${r[1]}`, { decides: row[2], source: f });
+      }
+    }
+    const r = rules.get(`${t}.${rule}`);
+    if (!r) throw new Error(`loss kind ${k}: rule ${rule} is in no rule index of ${t}`);
+    out.push({ kind: k, family: fam, default: "accept", meaning: `the default rule \`${rule}\` decided: ${r.decides}`, source: r.source });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// pages
+
+interface Anchors {
+  /** entry -> [page id, anchor] */
+  entry: Map<Entry, string>;
+  /** named $defs entry -> its type entry */
+  type: Map<string, Entry>;
+  /** loss family -> anchor on the on-loss page */
+  family: Map<string, string>;
+}
+
+class PageWriter {
+  private slugger = new GithubSlugger();
+  private seen = new Set<string>();
+  readonly lines: string[] = [];
+  readonly errors: string[] = [];
+  constructor(readonly id: string) {}
+  heading(level: number, text: string): string {
+    const base = new GithubSlugger().slug(plain(text));
+    const slug = this.slugger.slug(plain(text));
+    if (this.seen.has(base) || slug !== base) this.errors.push(`${pagePath(this.id)}: two headings make the anchor #${base}`);
+    this.seen.add(base);
+    this.block(`${"#".repeat(level)} ${text}`);
+    return slug;
+  }
+  block(text: string) {
+    if (this.lines.length > 0 && this.lines[this.lines.length - 1] !== "") this.lines.push("");
+    this.lines.push(...text.split("\n"));
+  }
+  text() {
+    while (this.lines[this.lines.length - 1] === "") this.lines.pop();
+    return this.lines.join("\n") + "\n";
+  }
+}
+
+/** A relative link from page `from` to an anchor of page `to`. */
+const rel = (from: string, to: string, anchor: string) => (from === to ? `#${anchor}` : `${to}.md#${anchor}`);
+
+/** Replaces `{{type:Name}}` with a link to the named entry (or its plain name). */
+function types(md: string, from: string | undefined, a: Anchors | undefined): string {
+  return md.replace(/\{\{type:([^}]+)\}\}/g, (_, n: string) => {
+    const t = a?.type.get(n);
+    if (from === undefined || a === undefined || t === undefined) return from === undefined ? n : "`" + n + "`";
+    return `[\`${n}\`](${rel(from, t.page, a.entry.get(t)!)})`;
+  });
+}
+export const plainType = (md: string) => types(md, undefined, undefined);
+
+const fence = (json: Json, info = "json") => "```" + info + "\n" + compactJson(json) + "\n```";
+const specLink = (ref: string, fromDir = "../") => {
+  const r = specRef(ref);
+  return `[${ref.replace(".md", "")} ${r.title.replace(/^[0-9.]+ /, "")}](${fromDir}${r.path}#${r.heading.slug})`;
+};
+
+/** The Markdown of one entry (below its heading). */
+function entryBody(e: Entry, a: Anchors | undefined, model: Model): string {
+  const out: string[] = [];
+  const link = (x: Entry) => (a ? `[\`${x.kind === "type" ? x.path : x.path}\`](${rel(e.page, x.page, a.entry.get(x)!)})` : "`" + x.path + "`");
+  if (e.description) out.push(e.description);
+  const facts: string[] = [];
+  facts.push(`- **Type:** ${types(e.type, e.page, a)}`);
+  if (e.constraints.length) facts.push(`- **Rules:** ${e.constraints.join("; ")}`);
+  if (e.kind === "property") facts.push(`- **Required:** ${e.required ? "yes" : "no"}`);
+  if (e.default !== undefined) facts.push(`- **Default:** \`${oneLine(e.default)}\``);
+  if (e.inner) facts.push(`- **${e.inner.what}:** ${types(e.inner.type, e.page, a)}${e.inner.description ? ` — ${e.inner.description}` : ""}`);
+  if (e.alternatives.length) {
+    facts.push(`- **One of:**`);
+    for (const alt of e.alternatives) {
+      const bits = [types(alt.type, e.page, a), ...alt.constraints].join("; ");
+      facts.push(`  - ${bits}${alt.description ? ` — ${alt.description}` : ""}`);
+    }
+  }
+  if (e.children.length) facts.push(`- **Members:** ${e.children.map(link).join(", ")}`);
+  if (e.kind === "type") {
+    const uses = usesOf(model, e.path);
+    if (uses.length) facts.push(`- **Used by:** ${uses.map(link).join(", ")}`);
+  }
+  if (e.since !== "0.4") facts.push(`- **Since:** ${e.since}`);
+  if (e.deprecated) facts.push(`- **Deprecated:** still accepted; do not write it.`);
+  if (e.spec.length) facts.push(`- **Specification:** ${e.spec.map((s) => specLink(s)).join(", ")}`);
+  out.push(facts.join("\n"));
+  if (e.doc) out.push(e.doc.trim());
+  const valid = e.examples.filter((x) => x.valid);
+  const invalid = e.examples.filter((x) => !x.valid);
+  if (valid.length) {
+    out.push(valid.length === 1 ? "**Example**" : "**Examples**");
+    for (const x of valid) out.push((x.note ? `*${x.note}:*\n\n` : "") + fence(x.json));
+  }
+  if (invalid.length) {
+    out.push(invalid.length === 1 ? "**Invalid example**" : "**Invalid examples**");
+    for (const x of invalid) out.push(`Rejected: ${x.note}.\n\n${fence(x.json)}`);
+  }
+  return out.join("\n\n");
+}
+
+/** The tree of entries as a nested list of links. */
+function tree(es: Entry[], from: string, a: Anchors | undefined, depth = 0): string[] {
+  const out: string[] = [];
+  for (const e of es) {
+    const label = e.kind === "type" ? `\`${e.path}\` type` : "`" + e.path + "`";
+    out.push(`${"  ".repeat(depth)}- ${a ? `[${label}](${rel(from, e.page, a.entry.get(e)!)})` : label}`);
+    out.push(...tree(e.children, from, a, depth + 1));
+  }
+  return out;
+}
+
+const note = (p: PageDef) =>
+  `> Reference of the \`.kbl.json\` format, version 0.4, generated from the schema source (\`src/schema.ts\`) by \`tools/gen-docs.ts\`; every example on this page is checked against the schema. The specification${p.spec.length ? ` (${p.spec.map((s) => specLink(s)).join(", ")})` : ", [SPEC.md](../SPEC.md),"} is the normative text: where the two differ, the specification wins.`;
+
+/** The text of one reference page, and the anchors of its entries. */
+export function renderPage(p: PageDef, model: Model, a: Anchors | undefined, losses: LossKind[]): { text: string; errors: string[]; anchors: Map<Entry, string>; families: Map<string, string> } {
+  const w = new PageWriter(p.id);
+  const anchors = new Map<Entry, string>();
+  const families = new Map<string, string>();
+  const mine = model.entries.filter((e) => e.page === p.id);
+  const roots = mine.filter((e) => !e.parent || e.parent.page !== p.id);
+  w.heading(1, p.id === "index" ? "The `.kbl.json` reference" : p.id === "types" || p.id === "examples" ? p.title : `${p.title} reference`);
+  w.block(note(p));
+  w.block(p.intro);
+
+  if (p.id === "index") {
+    const root = model.nodes.get("")!.json;
+    if (typeof root.description === "string") w.block(root.description);
+    if (typeof root.doc === "string") w.block(root.doc.trim());
+    w.heading(2, "Pages");
+    w.block(pages.filter((q) => q.id !== "index").map((q) => `- [${q.title}](${q.id}.md) — ${q.intro}`).join("\n"));
+    w.heading(2, "The whole file");
+    w.block("Every member of a file, in the order of the specification. `[]` is an item of an array, `.*` the value of any key of a map; a type documented once under its own name is linked where it is used.");
+    const top = model.entries.filter((e) => !e.parent && e.kind !== "type");
+    const named = model.entries.filter((e) => e.kind === "type");
+    w.block(tree(top, "index", a).join("\n"));
+    w.heading(2, "Types");
+    w.block(tree(named, "index", a).join("\n"));
+  }
+
+  if (p.example) {
+    const file = exampleFile(p.id);
+    w.heading(2, "Example");
+    if (!existsSync(file)) {
+      w.errors.push(`${pagePath(p.id)}: no whole-file example ${file}`);
+      w.block(`*No example yet: \`${file}\`.*`);
+    } else {
+      const text = readFileSync(file, "utf8");
+      const lines = memberLines(text);
+      const ranges = p.members.map((m) => lines.get(m)).filter((r) => r !== undefined);
+      const hl = ranges.map(([s, e]) => (s === e ? `${s}` : `${s}-${e}`)).join(",");
+      w.block(`[\`${file}\`](../${file}) is a complete, valid file${ranges.length ? `; the lines of ${p.members.map((m) => "`" + m + "`").join(" and ")} are marked` : ""}.`);
+      w.block("```json" + (hl ? ` {${hl}}` : "") + "\n" + text.trimEnd() + "\n```");
+    }
+  }
+
+  if (p.id === "examples") {
+    for (const f of readdirSync("examples").filter((f) => f.endsWith(".kbl.json")).sort()) {
+      const text = readFileSync(`examples/${f}`, "utf8");
+      const doc = JSON.parse(text) as Obj;
+      const md = (doc.metadata ?? {}) as Obj;
+      w.heading(2, "`" + f + "`");
+      w.block(`**${String(md.name ?? f)}.** ${String(md.description ?? "")}`.trim());
+      w.block("```json\n" + text.trimEnd() + "\n```");
+    }
+    w.heading(2, "Examples on the reference pages");
+    w.block(pages.filter((q) => q.example && existsSync(exampleFile(q.id))).map((q) => `- [\`${exampleFile(q.id)}\`](../${exampleFile(q.id)}): [${q.title}](${q.id}.md#example)`).join("\n"));
+  }
+
+  const fields = roots.filter((e) => e.kind !== "type");
+  const typeRoots = roots.filter((e) => e.kind === "type");
+  const emit = (e: Entry) => {
+    anchors.set(e, w.heading(3, e.heading));
+    w.block(entryBody(e, a, model));
+    for (const c of e.children) if (c.page === p.id) emit(c);
+  };
+  if (fields.length && p.id !== "index") {
+    w.heading(2, "Contents");
+    w.block(tree(fields, p.id, a).join("\n"));
+  }
+  if (fields.length) {
+    w.heading(2, "Fields");
+    fields.forEach(emit);
+  }
+  if (typeRoots.length) {
+    w.heading(2, p.id === "types" ? "Types" : "Types on this page");
+    typeRoots.forEach(emit);
+  }
+
+  if (p.id === "on-loss") {
+    w.heading(2, "Loss kinds");
+    w.block(
+      `Every kind a build or a conversion reports, with its default policy: SPEC §17.3 (${specLink("SPEC.md §17.3")}) is the normative table; the \`<target>Default.<rule>\` kinds come from the rule index of each target's document. \`onLoss.kinds\` also takes \`<family>.*\` for a whole family. A **fatal** kind is always \`error\`, whatever the file says.`,
+    );
+    const fams = [...new Set(losses.map((l) => l.family))];
+    for (const f of fams) {
+      families.set(f, w.heading(3, `Family \`${f}\``));
+      const rows = losses.filter((l) => l.family === f);
+      const src = [...new Set(rows.map((r) => r.source))].map((s) => `[${s}](../${s})`).join(", ");
+      w.block(`${rows.length} kind${rows.length === 1 ? "" : "s"}, from ${src}.`);
+      w.block(["| kind | default | when |", "|---|---|---|", ...rows.map((r) => `| \`${r.kind}\` | ${r.default === "fatal" ? "**fatal**" : r.default} | ${r.meaning} |`)].join("\n"));
+    }
+  }
+  return { text: w.text(), errors: w.errors, anchors, families };
+}
+
+/** Every reference page, rendered twice: once to learn the anchors, once with links. */
+export function renderPages(model: Model): { files: Map<string, string>; anchors: Anchors; errors: string[]; losses: LossKind[] } {
+  const losses = lossKinds(model);
+  const anchors: Anchors = { entry: new Map(), type: new Map(), family: new Map() };
+  for (const p of pages) {
+    const r = renderPage(p, model, undefined, losses);
+    for (const [e, s] of r.anchors) anchors.entry.set(e, s);
+    for (const [f, s] of r.families) anchors.family.set(f, s);
+  }
+  for (const e of model.entries) if (e.kind === "type") anchors.type.set(e.path, e);
+  const files = new Map<string, string>();
+  const errors: string[] = [];
+  for (const p of pages) {
+    const r = renderPage(p, model, anchors, losses);
+    files.set(pagePath(p.id), r.text);
+    errors.push(...r.errors);
+    for (const [e, s] of r.anchors) if (anchors.entry.get(e) !== s) errors.push(`${pagePath(p.id)}: anchor of ${e.path} moved`);
+  }
+  for (const e of model.entries) {
+    anchors.entry.get(e) ?? errors.push(`${e.path}: shown on no page`);
+    e.anchor = anchors.entry.get(e) ?? "";
+  }
+  return { files, anchors, errors, losses };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// LLM files
+
+const header = (title: string, summary: string) => `# ${title}\n\n> ${summary}\n`;
+
+/** A document as one part of an LLM file: its own H1, then `Source:`, links made absolute, no line marks. */
+function part(path: string, text: string): string {
+  const md = plainFences(absoluteLinks(text, path)).trimEnd();
+  const lines = md.split("\n");
+  const h1 = lines.findIndex((l) => l.startsWith("# "));
+  const src = `Source: ${urlOf(path)}`;
+  if (h1 < 0) return `# ${path}\n\n${src}\n\n${md}\n`;
+  lines.splice(h1 + 1, 0, "", src);
+  return lines.join("\n") + "\n";
+}
+
+export function llmsFull(texts: Map<string, string>): string {
+  const all = documents();
+  const docs = all.filter((d) => d.full);
+  const others = all.filter((d) => !d.full);
+  const out = [
+    header(
+      "The .kbl.json keyboard-layout format, version 0.4: complete documentation",
+      "Everything about the .kbl.json format in one Markdown file, for language models and other tools: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, what each import format covers, and the compatibility rules. Each part starts with its title and the URL of its page. Website: https://yakbd.github.io/spec/ · JSON Schema: " +
+        schemaId("0.4") +
+        " · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json",
+    ),
+    "## Parts\n\n" + docs.map((d) => `- [${plain(titleOf(texts.get(d.path)!, d.path))}](${urlOf(d.path)})`).join("\n") + "\n",
+    "## Not in this file\n\nWhat each import format covers (also in kbl-docs.json):\n\n" + others.map((d) => `- [${plain(titleOf(texts.get(d.path)!, d.path))}](${urlOf(d.path)})`).join("\n") + "\n",
+    ...docs.map((d) => part(d.path, texts.get(d.path)!)),
+  ];
+  return out.join("\n");
+}
+
+const titleOf = (md: string, path: string) => headings(md).find((h) => h.level === 1)?.text ?? path;
+
+/** The short form: the specification without its long tables, and one line per member with one example. */
+export function llmsSmall(texts: Map<string, string>, model: Model): string {
+  let spec = texts.get("SPEC.md")!;
+  // §17.3 (the loss-kind table) and Appendix A (position names) are long lists; the short form names them.
+  spec = spec.replace(/(\n### 17\.3 Loss kinds\n)[\s\S]*?(\n## 18\. )/, `$1\nThe table of loss kinds is in the full documentation and at ${urlOf("reference/on-loss.md")}#loss-kinds.\n$2`);
+  spec = spec.replace(/\n## Appendix A\.[\s\S]*$/, "\n");
+  const lines: string[] = [];
+  for (const p of pages) {
+    const es = model.entries.filter((e) => e.page === p.id);
+    if (es.length === 0) continue;
+    lines.push(`## Reference: ${p.title}`, "", `Source: ${urlOf(pagePath(p.id))}`, "");
+    for (const e of es) {
+      const facts = [plainType(e.type), ...(e.kind === "property" ? [e.required ? "required" : "optional"] : []), ...e.constraints];
+      const ex = e.examples.find((x) => x.valid);
+      lines.push(`- \`${e.kind === "type" ? e.path + "` type" : e.path + "`"} (${facts.join("; ")})${e.description ? `: ${e.description}` : ""}${ex ? ` Example: \`${oneLine(ex.json)}\`` : ""}`);
+    }
+    lines.push("");
+  }
+  return [
+    header(
+      "The .kbl.json keyboard-layout format, version 0.4: short documentation",
+      "The specification of the .kbl.json format without its two long tables, and every member of a file with its type, rules and one example. The complete documentation, with every example and the target rules: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: " + schemaId("0.4"),
+    ),
+    part("SPEC.md", spec),
+    plainFences(lines.join("\n")).trimEnd() + "\n",
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// bundle
+
+/** The H2 sections of a document (the text before the first H2 is a section of its own, under the H1). */
+function sectionsOf(path: string, text: string, kind: KblDocs["sections"][number]["kind"], fields: KblDocs["fields"]) {
+  const md = plainFences(absoluteLinks(text, path));
+  const hs = headings(md);
+  const lines = md.split("\n");
+  const cut = [0, ...hs.filter((h) => h.level === 2).map((h) => h.line), lines.length];
+  const docRef = /^(SPEC\.md|targets\/[a-z0-9-]+\.md|coverage\/[a-z0-9-]+\.md)$/.test(path) ? path : undefined;
+  const out: KblDocs["sections"] = [];
+  const route = urlOf(path).slice("https://yakbd.github.io/".length);
+  for (let i = 0; i + 1 < cut.length; i++) {
+    const [s, e] = [cut[i], cut[i + 1]];
+    if (s === e) continue;
+    const own = hs.filter((h) => h.line >= s && h.line < e);
+    const top = own.find((h) => h.level <= 2) ?? own[0];
+    const body = lines.slice(s, e).join("\n").trim();
+    if (body === "") continue;
+    const refs = docRef
+      ? own.map((h) => /^([0-9]+(?:\.[0-9]+)*)(?:\.|) /.exec(plain(h.text))?.[1]).filter((n) => n !== undefined).map((n) => `${docRef} §${n}`)
+      : [];
+    const anchor = top && top.level === 2 ? top.slug : "";
+    out.push({
+      id: anchor ? `${route}#${anchor}` : route,
+      kind,
+      document: path,
+      title: plain(top?.text ?? path),
+      url: urlOf(path) + (anchor ? `#${anchor}` : ""),
+      mdUrl: mdUrlOf(path),
+      headings: own.filter((h) => h !== top).map((h) => ({ level: h.level, title: plain(h.text), url: `${urlOf(path)}#${h.slug}` })),
+      specRefs: refs,
+      schemaPointers: fields.filter((f) => f.spec.some((r) => refs.includes(r.ref)) || (kind === "reference" && f.url.startsWith(urlOf(path) + "#") && anchor === "")).map((f) => f.pointer),
+      markdown: body,
+    });
+  }
+  return out;
+}
+
+export function bundle(model: Model, texts: Map<string, string>, anchors: Anchors, losses: LossKind[]): KblDocs {
+  const fieldUrl = (e: Entry) => `${urlOf(pagePath(e.page))}#${anchors.entry.get(e)}`;
+  const fields: KblDocs["fields"] = model.entries.map((e) => {
+    const n: Obj = { ...(e.inlined?.json ?? {}), ...e.node };
+    return {
+      pointer: "#" + e.pointer,
+      path: e.path,
+      ...(e.kind === "type" ? { usedBy: usesOf(model, e.path).map((u) => u.path) } : { paths: e.paths }),
+      kind: e.kind,
+      page: e.page,
+      url: fieldUrl(e),
+      type: plainType(e.type),
+      ...(e.kind === "property" ? { required: e.required === true } : {}),
+      ...(e.default !== undefined ? { default: e.default } : {}),
+      ...(Array.isArray(n.enum) ? { enum: n.enum } : {}),
+      ...("const" in n ? { const: n.const } : {}),
+      rules: e.constraints.map(plainType),
+      ...(e.alternatives.length ? { oneOf: e.alternatives.map((x) => ({ type: plainType(x.type), rules: x.constraints, ...(x.description ? { description: x.description } : {}) })) } : {}),
+      description: e.description,
+      ...(e.doc ? { doc: plainFences(absoluteLinks(e.doc.trim(), pagePath(e.page))) } : {}),
+      since: e.since,
+      ...(e.deprecated ? { deprecated: true } : {}),
+      spec: e.spec.map((s) => ({ ref: s, title: specRef(s).title, url: specRef(s).url })),
+      examples: e.examples.map((x: Example) => ({ json: x.json, valid: x.valid, ...(x.note ? { note: x.note } : {}) })),
+      ...(e.children.length ? { members: e.children.map((c) => c.path) } : {}),
+    };
+  });
+  const sections = documents().flatMap((d) => sectionsOf(d.path, texts.get(d.path)!, d.kind, fields));
+  const examples: KblDocs["examples"] = [];
+  const files = [
+    ...readdirSync("examples").filter((f) => f.endsWith(".kbl.json")).sort().map((f) => `examples/${f}`),
+    ...pages.filter((p) => p.example && existsSync(exampleFile(p.id))).map((p) => exampleFile(p.id)),
+  ];
+  for (const file of files) {
+    const json = JSON.parse(readFileSync(file, "utf8")) as Obj;
+    const md = (json.metadata ?? {}) as Obj;
+    const pid = file.startsWith("examples/reference/") ? file.slice("examples/reference/".length, -".kbl.json".length) : undefined;
+    examples.push({
+      id: file.slice(0, -".kbl.json".length),
+      title: String(md.name ?? file),
+      ...(typeof md.description === "string" ? { description: md.description } : {}),
+      file,
+      url: pid ? `${urlOf(pagePath(pid))}#example` : `${urlOf(pagePath("examples"))}#${new GithubSlugger().slug(file.slice("examples/".length))}`,
+      json,
+      covers: covers(model, json),
+    });
+  }
+  return {
+    $schema: bundleSchemaId,
+    format: "kbl-docs/1",
+    specVersion: model.version,
+    schemaId: schemaId(model.version),
+    schema: published(model.version),
+    sections,
+    fields,
+    examples,
+    lossKinds: losses.map((l) => ({
+      kind: l.kind,
+      family: l.family,
+      default: l.default,
+      meaning: plainFences(absoluteLinks(l.meaning, l.source)),
+      url: `${urlOf("reference/on-loss.md")}#${anchors.family.get(l.family)}`,
+      source: urlOf(l.source),
+    })),
+  };
+}
+
+/** The canonical paths of the members a file uses. */
+function covers(model: Model, doc: Json): string[] {
+  const hit = new Set<Entry>();
+  const visit = (v: Json, path: string) => {
+    if (path !== "") {
+      const e = entryAtPath(model, path);
+      if (e) hit.add(e);
+    }
+    if (Array.isArray(v)) v.forEach((x) => visit(x, `${path}[]`));
+    else if (v !== null && typeof v === "object") {
+      for (const [k, x] of Object.entries(v)) {
+        const p = path === "" ? k : `${path}.${k}`;
+        visit(x, model.fullPaths.has(p) ? p : `${path}.*`);
+      }
+    }
+  };
+  visit(doc, "");
+  return model.entries.filter((e) => hit.has(e)).map((e) => e.path);
+}
+
+export { page };
