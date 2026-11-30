@@ -44,6 +44,10 @@ it and freeze with the version.
 - Whole-file examples for the reference pages go in `examples/reference/<page>.kbl.json`; they are checked like
   `examples/*.kbl.json` (zod, JSON Schema, the checker's §19 subset).
 - Adding documentation keys never changes `schema/<version>/kbl.schema.json`: `npm run gen` must leave it as it was.
+- The keys are rendered by `tools/gen-docs.ts` into `reference/` and `llm/` (`npm run docs`). `npm test` requires
+  every property to have its own `doc` (a property that is only a `$ref` uses its `$defs` entry's) and an example (its
+  own, or its `$defs` entry's for a `$ref` property), every `$defs` entry a `doc` and an example; documentation keys on
+  a node no page shows (deep inside a `not`, say) fail. Exemptions go in `exempt` in `tools/gen-docs.ts`, with a reason.
 
 ## Other rules
 

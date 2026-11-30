@@ -8,6 +8,7 @@
 // its uses are on several pages.
 import { annotated, type Json, type Node, type Obj } from "../schema-json.ts";
 import { versions, type Version } from "../../src/schema.ts";
+import { visibleJson } from "./json-text.ts";
 
 export interface PageDef {
   id: string;
@@ -142,12 +143,24 @@ const isObj = (v: Json | undefined): v is Obj => v !== null && typeof v === "obj
 const arr = (v: Json | undefined): Json[] => (Array.isArray(v) ? v : []);
 const esc = (s: string) => s.replaceAll("~", "~0").replaceAll("/", "~1");
 const defName = (ref: Json | undefined) => (typeof ref === "string" && ref.startsWith("#/$defs/") ? ref.slice(8) : undefined);
-const code = (v: Json) => "`" + JSON.stringify(v) + "`";
+const code = (v: Json) => "`" + visibleJson(JSON.stringify(v)) + "`";
 const name = (n: string) => "`" + n + "`";
 /** A node that only states `required` names (a branch of an anyOf/oneOf/not written by src/schema.ts). */
 const requiredOnly = (n: Json) => isObj(n) && Object.keys(n).every((k) => k === "required" || k === "description");
 const docKeysOf = ["doc", "examples", "invalidExamples", "spec"] as const;
 export const hasDocKeys = (n: Obj) => docKeysOf.some((k) => k in n);
+
+/** " (each item)", " (each value of each item)": what the trailing `[]` and `.*` of a path are, so that the anchors of
+ * `a`, `a[]` and `a[][]` differ (an anchor drops the brackets). */
+export function eachSuffix(path: string): string {
+  const words: string[] = [];
+  for (let p = path; ; ) {
+    if (p.endsWith("[]")) (words.push("each item"), (p = p.slice(0, -2)));
+    else if (p.endsWith(".*")) (words.push("each value"), (p = p.slice(0, -2)));
+    else break;
+  }
+  return words.length ? ` (${words.join(" of ")})` : "";
+}
 
 /** The part of a path a page claims: the longest member it starts with. */
 export function pageForPath(path: string): string {
@@ -256,7 +269,7 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
 
   function constraintsOf(n: Obj): string[] {
     const c: string[] = [];
-    if (typeof n.pattern === "string") c.push(`matches ${"`" + n.pattern + "`"}`);
+    if (typeof n.pattern === "string") c.push(`matches ${"`" + visibleJson(n.pattern) + "`"}`);
     if (typeof n.minLength === "number") c.push(`at least ${n.minLength} character${n.minLength === 1 ? "" : "s"}`);
     if (typeof n.maxLength === "number") c.push(`at most ${n.maxLength} characters`);
     if (typeof n.minimum === "number" && typeof n.maximum === "number") c.push(`from ${n.minimum} to ${n.maximum}`);
@@ -268,7 +281,7 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
     if (n.uniqueItems === true) c.push("no item twice");
     if (isObj(n.propertyNames)) {
       const pn = n.propertyNames;
-      if (typeof pn.pattern === "string") c.push(`names match ${"`" + pn.pattern + "`"}`);
+      if (typeof pn.pattern === "string") c.push(`names match ${"`" + visibleJson(pn.pattern) + "`"}`);
       if (isObj(pn.not) && "const" in pn.not) c.push(`no name ${code(pn.not.const!)}`);
       if (isObj(pn.not) && Array.isArray(pn.not.enum)) c.push(`no name is one of ${pn.not.enum.map((e) => code(e)).join(", ")}`);
       if (Array.isArray(pn.enum)) c.push(`names: ${pn.enum.length} values (listed below)`);
@@ -344,7 +357,7 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
       path,
       paths: [],
       page: pageOf,
-      heading: typeName ? `\`${typeName}\` type` : "`" + path + "`" + (kind === "item" ? " (each item)" : kind === "value" ? " (each value)" : ""),
+      heading: typeName ? `\`${typeName}\` type` : "`" + path + "`" + eachSuffix(path),
       anchor: "",
       node: own,
       ...(inlinedName ? { inlined: { name: inlinedName, json: inl! } } : {}),

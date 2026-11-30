@@ -1357,7 +1357,7 @@ The complete sample layouts of the specification, each one valid.
           "KeyN": "ŋ",
           "KeyO": "ø",
           "KeyA": "æ",
-          "KeyQ": "á",
+          "KeyQ": "a\u0301",
           "KeyM": "𝔪",
           "Digit6": {
             "deadKey": "circumflex"
@@ -1390,7 +1390,7 @@ The complete sample layouts of the specification, each one valid.
           "KeyN": "Ŋ",
           "KeyO": "Ø",
           "KeyA": "Æ",
-          "KeyQ": "Á",
+          "KeyQ": "A\u0301",
           "KeyM": "𝔐"
         }
       },
@@ -1408,7 +1408,7 @@ The complete sample layouts of the specification, each one valid.
           "KeyN": "Ŋ",
           "KeyO": "Ø",
           "KeyA": "Æ",
-          "KeyQ": "Á",
+          "KeyQ": "A\u0301",
           "KeyM": "𝔐"
         }
       },
@@ -1427,7 +1427,7 @@ The complete sample layouts of the specification, each one valid.
           "KeyN": "ŋ",
           "KeyO": "ø",
           "KeyA": "æ",
-          "KeyQ": "á",
+          "KeyQ": "a\u0301",
           "KeyM": "𝔪"
         }
       }
@@ -1587,12 +1587,12 @@ The complete sample layouts of the specification, each one valid.
           "result": "¨"
         },
         {
-          "base": "á",
-          "result": "ä́"
+          "base": "a\u0301",
+          "result": "ä\u0301"
         },
         {
-          "base": "Á",
-          "result": "Ä́"
+          "base": "A\u0301",
+          "result": "Ä\u0301"
         }
       ]
     },
@@ -1627,7 +1627,7 @@ The complete sample layouts of the specification, each one valid.
       ]
     },
     "dotBelow": {
-      "spacing": "̣",
+      "spacing": "\u0323",
       "name": "COMBINING DOT BELOW",
       "noMatch": "emitText",
       "entries": [
@@ -1797,7 +1797,7 @@ The complete sample layouts of the specification, each one valid.
                   }
                 },
                 {
-                  "check": "ä́"
+                  "check": "ä\u0301"
                 }
               ]
             },
@@ -2003,7 +2003,7 @@ The complete sample layouts of the specification, each one valid.
           },
           "KeyA": "æ",
           "KeyO": "ø",
-          "Space": " "
+          "Space": "\u00a0"
         }
       },
       {
@@ -3847,7 +3847,7 @@ The complete sample layouts of the specification, each one valid.
           ]
         ],
         "bindings": {
-          "Backspace": "",
+          "Backspace": "\u007f",
           "Enter": "\n",
           "NumpadEnter": "\n",
           "Escape": "\u001b"
@@ -4145,7 +4145,7 @@ The complete sample layouts of the specification, each one valid.
                   }
                 },
                 {
-                  "check": "‏"
+                  "check": "\u200f"
                 }
               ]
             },
@@ -4752,3 +4752,29 @@ The complete sample layouts of the specification, each one valid.
 ```
 
 ## Examples on the reference pages
+
+- [`examples/reference/metadata.kbl.json`](../examples/reference/metadata.kbl.json): [`metadata`](metadata.md#example)
+- [`examples/reference/settings.kbl.json`](../examples/reference/settings.kbl.json): [`settings`](settings.md#example)
+- [`examples/reference/positions-forms.kbl.json`](../examples/reference/positions-forms.kbl.json): [`positions` and `forms`](positions-forms.md#example)
+- [`examples/reference/modifiers.kbl.json`](../examples/reference/modifiers.kbl.json): [`customModifiers`](modifiers.md#example)
+- [`examples/reference/keys.kbl.json`](../examples/reference/keys.kbl.json): [`keys`](keys.md#example)
+- [`examples/reference/hardware.kbl.json`](../examples/reference/hardware.kbl.json): [`hardware`](hardware.md#example)
+- [`examples/reference/touch.kbl.json`](../examples/reference/touch.kbl.json): [`touch`](touch.md#example)
+- [`examples/reference/dead-keys.kbl.json`](../examples/reference/dead-keys.kbl.json): [`deadKeys`](dead-keys.md#example)
+- [`examples/reference/gestures.kbl.json`](../examples/reference/gestures.kbl.json): [`flicks`](gestures.md#example)
+- [`examples/reference/displays.kbl.json`](../examples/reference/displays.kbl.json): [`displays`](displays.md#example)
+- [`examples/reference/variables-transforms.kbl.json`](../examples/reference/variables-transforms.kbl.json): [`variables` and `transforms`](variables-transforms.md#example)
+- [`examples/reference/tests.kbl.json`](../examples/reference/tests.kbl.json): [`tests`](tests.md#example)
+- [`examples/reference/targets-windows.kbl.json`](../examples/reference/targets-windows.kbl.json): [`targets.windows`](targets-windows.md#examples)
+- [`examples/reference/targets-windows-install.kbl.json`](../examples/reference/targets-windows-install.kbl.json): [`targets.windows`](targets-windows.md#examples)
+- [`examples/reference/targets-klc.kbl.json`](../examples/reference/targets-klc.kbl.json): [`targets.klc`](targets-klc.md#example)
+- [`examples/reference/targets-cldr.kbl.json`](../examples/reference/targets-cldr.kbl.json): [`targets.cldr`](targets-cldr.md#example)
+- [`examples/reference/targets-macos.kbl.json`](../examples/reference/targets-macos.kbl.json): [`targets.macos`](targets-macos.md#example)
+- [`examples/reference/targets-xkb.kbl.json`](../examples/reference/targets-xkb.kbl.json): [`targets.xkb`](targets-xkb.md#example)
+- [`examples/reference/targets-android.kbl.json`](../examples/reference/targets-android.kbl.json): [`targets.android`](targets-android.md#example)
+- [`examples/reference/targets-androidime.kbl.json`](../examples/reference/targets-androidime.kbl.json): [`targets.androidime`](targets-androidime.md#example)
+- [`examples/reference/targets-ios.kbl.json`](../examples/reference/targets-ios.kbl.json): [`targets.ios`](targets-ios.md#example)
+- [`examples/reference/targets-chromeos.kbl.json`](../examples/reference/targets-chromeos.kbl.json): [`targets.chromeos`](targets-chromeos.md#example)
+- [`examples/reference/targets-keyman.kbl.json`](../examples/reference/targets-keyman.kbl.json): [`targets.keyman`](targets-keyman.md#example)
+- [`examples/reference/on-loss.kbl.json`](../examples/reference/on-loss.kbl.json): [`onLoss` and loss kinds](on-loss.md#example)
+- [`examples/reference/extensions.kbl.json`](../examples/reference/extensions.kbl.json): [`extensions` and `cldrSpecial`](extensions.md#example)

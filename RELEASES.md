@@ -8,13 +8,14 @@ for people who want to self-host the schema or pin its bytes.
 | file | what it is |
 |---|---|
 | `kbl.schema.json` | `schema/<version>/kbl.schema.json` at the tag, byte for byte, and the same bytes its `$id` URL served when the release was made |
-| `SHA256SUMS` | its SHA-256, in the format of `sha256sum` |
+| `kbl-docs.json`, `kbl-docs.schema.json`, `llms-full.txt`, `llms-small.txt` | `llm/` at the tag, byte for byte: the documentation of that version for language models and tools (generated, committed, checked fresh by `npm test`) |
+| `SHA256SUMS` | the SHA-256 of every other file, in the format of `sha256sum` |
 
 The notes are a few lines: the canonical `$id` URL, the `"$schema"` line to put in a layout file, a link to
 `SPEC.md` at the tag, and how to self-host (serve the file unchanged; its `$id` stays the canonical URL, so a
 validator that resolves `$schema` by `$id` finds the same schema). Only the release of the newest version is marked
-latest. There is no build workflow and no attestation: the file is the committed JSON, and its hash is pinned by
-`tools/check` (`frozen`) and listed in `SHA256SUMS`.
+latest. There is no build workflow and no attestation: the files are committed, the schema's hash is pinned by
+`tools/check` (`frozen`), and every hash is listed in `SHA256SUMS`.
 
 **From `v0.4.0` on, the specification's tags and releases are never moved or deleted** (unlike the releases of the
 tool and the editor, which replace each other). A layout file names its schema version for good, so the file of
@@ -29,9 +30,10 @@ pinning the hash of `schema/<v>/kbl.schema.json` in `frozen` (`tools/check/main.
 1. `git show vV:schema/<v>/kbl.schema.json > kbl.schema.json`, then `curl -fsSL <the $id in that file> | cmp - kbl.schema.json`
    (once Pages has published the commit) and compare `sha256sum kbl.schema.json` with `frozen` in
    `tools/check/main.ts` at the tag. Any difference: stop and find out why.
-2. `sha256sum kbl.schema.json > SHA256SUMS`.
+2. `for f in kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt; do git show vV:llm/$f > $f; done`, then
+   `sha256sum kbl.schema.json kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt > SHA256SUMS`.
 3. Write the notes as above (copy them from the previous release and change the version, URL and tag).
-4. `gh release create vV --verify-tag --latest --title ".kbl.json <v> schema" --notes-file notes.md kbl.schema.json SHA256SUMS`
+4. `gh release create vV --verify-tag --latest --title ".kbl.json <v> schema" --notes-file notes.md kbl.schema.json kbl-docs.json kbl-docs.schema.json llms-full.txt llms-small.txt SHA256SUMS`
    (`--verify-tag`: gh must never create the tag). The previous latest release stays, unmarked.
 5. Download the assets from the release and `cmp` them with the local files.
 

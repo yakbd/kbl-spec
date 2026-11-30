@@ -6,7 +6,53 @@ What a build or conversion does when the output cannot express part of the file:
 
 ## Example
 
-*No example yet: `examples/reference/on-loss.kbl.json`.*
+[`examples/reference/on-loss.kbl.json`](../examples/reference/on-loss.kbl.json) is a complete, valid file; the lines of `onLoss` are marked. Reference example for onLoss: every kind the file does not list becomes a warning (fatal kinds stay errors), dropped metadata is accepted, and every defaulted Windows choice is an error, except the DLL name, which the Windows section accepts for its own build.
+
+```json {27-33}
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblloss",
+    "name": "Loss policy (example)",
+    "license": "MIT-0",
+    "description": "Reference example for onLoss: every kind the file does not list becomes a warning (fatal kinds stay errors), dropped metadata is accepted, and every defaulted Windows choice is an error, except the DLL name, which the Windows section accepts for its own build."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a"
+        }
+      }
+    ]
+  },
+  "onLoss": {
+    "default": "warning",
+    "kinds": {
+      "general.metadataDropped": "accept",
+      "windowsDefault.*": "error"
+    }
+  },
+  "targets": {
+    "windows": {
+      "onLoss": {
+        "kinds": {
+          "windowsDefault.dllName": "accept"
+        }
+      }
+    }
+  }
+}
+```
 
 ## Contents
 
@@ -16,10 +62,23 @@ What a build or conversion does when the output cannot express part of the file:
 
 ### `onLoss`
 
-Loss policy for every target (SPEC §17.2).
+Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.
 
 - **Type:** [`OnLoss`](#onloss-type)
 - **Required:** no
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
+
+The file's loss policy for every build and conversion. A target's own `targets.<target>.onLoss` is consulted first, kind by kind (SPEC §17.2). Kinds marked fatal stay errors.
+
+**Examples**
+
+```json
+{ "default": "warning" }
+```
+
+```json
+{ "kinds": { "general.metadataDropped": "accept", "windowsDefault.*": "error" } }
+```
 
 ## Types on this page
 
@@ -29,21 +88,89 @@ error: the build or conversion fails; warning: reported; accept: reported as acc
 
 - **Type:** string, one of `"error"`, `"warning"`, `"accept"`
 - **Used by:** [`OnLoss.default`](#onlossdefault), [`OnLoss.kinds`](#onlosskinds)
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
+
+What a loss or defaulted choice does: `error` makes the build or conversion fail (it writes nothing), `warning` reports it, `accept` still lists it in the report with severity `accept` (it never hides it). Kinds marked fatal in SPEC §17.3 are always `error`.
+
+**Examples**
+
+```json
+"error"
+```
+
+```json
+"warning"
+```
+
+```json
+"accept"
+```
+
+**Invalid example**
+
+Rejected: the policies are error, warning and accept.
+
+```json
+"ignore"
+```
 
 ### `OnLoss` type
 
-Loss policy (SPEC §17.2).
+Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard.
 
 - **Type:** object with `default`, `kinds`
-- **Members:** [`OnLoss.default`](#onlossdefault), [`OnLoss.kinds`](#onlosskinds)
+- **Members:** [`default`](#onlossdefault), [`kinds`](#onlosskinds)
 - **Used by:** [`targets.windows.onLoss`](targets-windows.md#targetswindowsonloss), [`targets.klc.onLoss`](targets-klc.md#targetsklconloss), [`targets.cldr.onLoss`](targets-cldr.md#targetscldronloss), [`targets.macos.onLoss`](targets-macos.md#targetsmacosonloss), [`targets.xkb.onLoss`](targets-xkb.md#targetsxkbonloss), [`targets.android.onLoss`](targets-android.md#targetsandroidonloss), [`targets.androidime.onLoss`](targets-androidime.md#targetsandroidimeonloss), [`targets.ios.onLoss`](targets-ios.md#targetsiosonloss), [`targets.chromeos.onLoss`](targets-chromeos.md#targetschromeosonloss), [`targets.keyman.onLoss`](targets-keyman.md#targetskeymanonloss), [`onLoss`](#onloss)
+- **Specification:** [SPEC §17.1 Loss reports](../SPEC.md#171-loss-reports), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
+
+How the losses and defaulted choices of a build or conversion are treated. The policy of a kind K in target T is the first that applies: `targets.T.onLoss.kinds[K]`, `onLoss.kinds[K]`, `targets.T.onLoss.kinds["<prefix>.*"]`, `onLoss.kinds["<prefix>.*"]`, `targets.T.onLoss.default`, `onLoss.default`, and finally the kind's default policy in SPEC §17.3. Kinds marked fatal are always `error`, whatever the file says. A build fails, writing nothing, when any entry has severity `error`.
+
+**Examples**
+
+```json
+{ "default": "warning" }
+```
+
+```json
+{ "default": "error", "kinds": { "general.metadataDropped": "accept" } }
+```
+
+```json
+{ "kinds": { "windowsDefault.*": "error" } }
+```
+
+**Invalid examples**
+
+Rejected: OnLoss has only default and kinds.
+
+```json
+{ "policy": "error" }
+```
+
+Rejected: OnLoss is an object; write {"default": "error"}.
+
+```json
+"error"
+```
 
 ### `OnLoss.default`
 
-Policy for kinds not listed in `kinds`.
+Policy for every kind that `kinds` does not name, directly or by its prefix wildcard.
 
 - **Type:** [`Policy`](#policy-type)
 - **Required:** no
+
+The policy for a kind that no entry of `kinds` names, by its full name or by its `<prefix>.*` wildcard. Without it, each kind keeps its default policy of SPEC §17.3. In a target's `onLoss`, `default` comes after both `kinds` maps (step 4 of SPEC §17.2).
+
+**Examples**
+
+```json
+"warning"
+```
+
+```json
+"error"
+```
 
 ### `OnLoss.kinds`
 
@@ -53,6 +180,37 @@ Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>De
 - **Rules:** names: 366 values (listed below)
 - **Required:** no
 - **Values:** [`Policy`](#policy-type)
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
+
+A policy per loss kind (SPEC §17.3), per family wildcard `<family>.*` (the part before the dot), or per defaulted-choice kind `<target>Default.<rule>`. A full name wins over a wildcard, and a target's own entry over the file's (SPEC §17.2). Only kinds defined for this version are accepted. A file that wants every Windows choice explicit sets `"windowsDefault.*": "error"`.
+
+**Examples**
+
+```json
+{ "windows.altOnlyLayer": "accept" }
+```
+
+```json
+{ "general.*": "warning", "general.noLayers": "error" }
+```
+
+```json
+{ "windowsDefault.*": "error" }
+```
+
+**Invalid examples**
+
+Rejected: a policy is error, warning or accept.
+
+```json
+{ "windows.altOnlyLayer": "ignore" }
+```
+
+Rejected: the key is a defined loss kind or wildcard.
+
+```json
+{ "general.notAKind": "error" }
+```
 
 ## Loss kinds
 
@@ -185,7 +343,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows |
 | `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
 | `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
-| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (0.3, D267) |
+| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (D267) |
 
 ### Family `macos`
 

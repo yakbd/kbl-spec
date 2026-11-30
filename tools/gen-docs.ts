@@ -23,11 +23,11 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { buildModel, hasDocKeys, pages } from "./docs/model.ts";
 import { bundle, documents, llmsFull, llmsSmall, pagePath, renderPages } from "./docs/render.ts";
 import { bundleJsonSchema, KblDocs } from "./docs/bundle.ts";
-import { compactJson } from "./docs/json-text.ts";
+import { compactJson, visibleJson } from "./docs/json-text.ts";
 import { headings, readDoc, resolve, rewriteLinks, section } from "./docs/text.ts";
 
 /** Coverage gaps fail `npm test` once this is true. */
-const strictCoverage = false;
+const strictCoverage = true;
 /** Nodes (JSON Pointers of the annotated schema) that need no documentation of their own, each with the reason. */
 const exempt: Record<string, string> = {};
 
@@ -99,7 +99,7 @@ for (const e of model.entries) {
 }
 const exampleFiles = [...readdirSync("examples").filter((f) => f.endsWith(".kbl.json")).map((f) => `examples/${f}`), ...(existsSync("examples/reference") ? readdirSync("examples/reference").filter((f) => f.endsWith(".kbl.json")).map((f) => `examples/reference/${f}`) : [])];
 for (const f of exampleFiles) {
-  const t = readFileSync(f, "utf8").trimEnd();
+  const t = visibleJson(readFileSync(f, "utf8")).trimEnd();
   if (![...pageFiles.values()].some((p) => p.includes(t))) errs.push(`${f}: on no reference page`);
   if (!full.includes(t)) errs.push(`${f}: not in llms-full.txt`);
   if (!docs.examples.some((x) => x.file === f)) errs.push(`${f}: not in the bundle`);
@@ -124,15 +124,13 @@ for (const e of model.entries) {
 }
 for (const p of pages) if (p.example && !existsSync(`examples/reference/${p.id}.kbl.json`)) gaps.push(`${pagePath(p.id)}: no examples/reference/${p.id}.kbl.json`);
 for (const k of Object.keys(exempt)) if (!model.byPointer.has(k)) errs.push(`exempt: ${k} is no documented node`);
-// the "no whole-file example" errors of the pages are coverage gaps
-for (let i = errs.length - 1; i >= 0; i--) if (/: no whole-file example /.test(errs[i])) errs.splice(i, 1);
 if (strictCoverage) errs.push(...gaps);
 
 // outputs
 const outputs = new Map<string, string>(pageFiles);
 outputs.set("llm/llms-full.txt", full);
 outputs.set("llm/llms-small.txt", small);
-outputs.set("llm/kbl-docs.json", JSON.stringify(docs, null, 1) + "\n");
+outputs.set("llm/kbl-docs.json", visibleJson(JSON.stringify(docs, null, 1)) + "\n");
 outputs.set("llm/kbl-docs.schema.json", JSON.stringify(docsSchema, null, 2) + "\n");
 
 let stale = 0;

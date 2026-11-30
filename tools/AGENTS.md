@@ -1,4 +1,4 @@
-# tools/: schema generator and repository checker
+# tools/: schema generator, documentation generator and repository checker
 
 - `schema-json.ts` makes the JSON Schema of each version from `src/schema.ts`: `published(v)` / `publishedText(v)`,
   the committed file without the documentation keys (`docKeys`), and `annotated(v)`, the same schema with them and
@@ -10,6 +10,18 @@
   SHA-256 (`frozen` in `check/main.ts`), set when the version is released (RELEASES.md).
 - `check/main.ts` is the repository checker (`npm run check`). Its header lists its nine checks; keep that list
   true when you add one. It runs from the repository root and reads files by relative path.
+- `gen-docs.ts` writes the generated documentation (`npm run docs`; `--check` is part of `npm test`): `reference/<page>.md`,
+  `llm/llms-full.txt`, `llm/llms-small.txt`, `llm/kbl-docs.json` and `llm/kbl-docs.schema.json`. Its header lists its
+  checks (documented nodes shown, unique anchors, links, SPEC sections linking their page, every example everywhere,
+  the bundle against its schema, coverage). `docs/model.ts` places every position of a file on one page under one
+  path (`.name`, `[]`, `.*`); a `$defs` entry used more than once is a named type. `docs/render.ts` renders pages,
+  LLM files and bundle from that one model; `docs/bundle.ts` is the zod schema of the bundle (`kbl-docs/1`: add
+  members as optional, a breaking change is `kbl-docs/2`); `docs/text.ts` has the anchors (github-slugger, as GitHub
+  and the website make them) and the website routes (keep them equal to the site's `sources.json`).
+- Generated output is deterministic: no dates, no commit ids, `compactJson`/`visibleJson` for every JSON shown
+  (invisible characters as `\uXXXX`). A new reference page is a line in `pages` (`docs/model.ts`), with its whole-file
+  example `examples/reference/<page>.kbl.json` (more as `<page>-<name>.kbl.json`) and a `Reference:` link in the
+  SPEC section that defines it.
 - Targets are one list at the top of `check/main.ts` (`targets`: name, rule-index files, position table); a new
   build target adds a line there.
 - The checker parses prose by shape, so these formats are contracts:

@@ -79,6 +79,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
         - [`targets.windows.extraRows[].vk`](targets-windows.md#targetswindowsextrarowsvk)
         - [`targets.windows.extraRows[].attributes`](targets-windows.md#targetswindowsextrarowsattributes)
         - [`targets.windows.extraRows[].cells`](targets-windows.md#targetswindowsextrarowscells)
+          - [`targets.windows.extraRows[].cells[]`](targets-windows.md#targetswindowsextrarowscells-each-item)
     - [`targets.windows.deadKeys`](targets-windows.md#targetswindowsdeadkeys)
       - [`targets.windows.deadKeys.*`](targets-windows.md#targetswindowsdeadkeys-each-value)
         - [`targets.windows.deadKeys.*.character`](targets-windows.md#targetswindowsdeadkeyscharacter)
@@ -252,8 +253,10 @@ Every member of a file, in the order of the specification. `[]` is an item of an
 - [`metadata`](metadata.md#metadata)
   - [`metadata.id`](metadata.md#metadataid)
   - [`metadata.locales`](metadata.md#metadatalocales)
+    - [`metadata.locales[]`](metadata.md#metadatalocales-each-item)
   - [`metadata.name`](metadata.md#metadataname)
   - [`metadata.localizedNames`](metadata.md#metadatalocalizednames)
+    - [`metadata.localizedNames.*`](metadata.md#metadatalocalizednames-each-value)
   - [`metadata.description`](metadata.md#metadatadescription)
   - [`metadata.authors`](metadata.md#metadataauthors)
     - [`metadata.authors[]`](metadata.md#metadataauthors-each-item)
@@ -273,6 +276,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`metadata.provenance.format`](metadata.md#metadataprovenanceformat)
     - [`metadata.provenance.cldrConformsTo`](metadata.md#metadataprovenancecldrconformsto)
     - [`metadata.provenance.cldrImports`](metadata.md#metadataprovenancecldrimports)
+      - [`metadata.provenance.cldrImports[]`](metadata.md#metadataprovenancecldrimports-each-item)
     - [`metadata.provenance.notes`](metadata.md#metadataprovenancenotes)
 - [`settings`](settings.md#settings)
   - [`settings.normalization`](settings.md#settingsnormalization)
@@ -290,6 +294,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`forms.*.rows`](positions-forms.md#formsrows)
       - [`forms.*.rows[]`](positions-forms.md#formsrows-each-item)
     - [`forms.*.cldrSpecial`](positions-forms.md#formscldrspecial)
+      - [`forms.*.cldrSpecial[]`](positions-forms.md#formscldrspecial-each-item)
 - [`customModifiers`](modifiers.md#custommodifiers)
   - [`customModifiers.*`](modifiers.md#custommodifiers-each-value)
     - [`customModifiers.*.kind`](modifiers.md#custommodifierskind)
@@ -306,8 +311,10 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`keys.*.layerId`](keys.md#keyslayerid)
     - [`keys.*.flickId`](keys.md#keysflickid)
     - [`keys.*.longPressKeyIds`](keys.md#keyslongpresskeyids)
+      - [`keys.*.longPressKeyIds[]`](keys.md#keyslongpresskeyids-each-item)
     - [`keys.*.longPressDefaultKeyId`](keys.md#keyslongpressdefaultkeyid)
     - [`keys.*.multiTapKeyIds`](keys.md#keysmultitapkeyids)
+      - [`keys.*.multiTapKeyIds[]`](keys.md#keysmultitapkeyids-each-item)
     - [`keys.*.function`](keys.md#keysfunction)
     - [`keys.*.hint`](keys.md#keyshint)
 - [`hardware`](hardware.md#hardware)
@@ -323,7 +330,9 @@ Every member of a file, in the order of the specification. `[]` is an item of an
           - [`hardware.layers[].bindings.*.key`](hardware.md#hardwarelayersbindingskey)
           - [`hardware.layers[].bindings.*.deadKey`](hardware.md#hardwarelayersbindingsdeadkey)
       - [`hardware.layers[].cldrSpecial`](hardware.md#hardwarelayerscldrspecial)
+        - [`hardware.layers[].cldrSpecial[]`](hardware.md#hardwarelayerscldrspecial-each-item)
   - [`hardware.cldrSpecial`](hardware.md#hardwarecldrspecial)
+    - [`hardware.cldrSpecial[]`](hardware.md#hardwarecldrspecial-each-item)
 - [`touch`](touch.md#touch)
   - [`touch[]`](touch.md#touch-each-item)
     - [`touch[].minDeviceWidth`](touch.md#touchmindevicewidth)
@@ -333,10 +342,14 @@ Every member of a file, in the order of the specification. `[]` is an item of an
         - [`touch[].layers[].modifiers`](touch.md#touchlayersmodifiers)
         - [`touch[].layers[].rows`](touch.md#touchlayersrows)
           - [`touch[].layers[].rows[]`](touch.md#touchlayersrows-each-item)
+            - [`touch[].layers[].rows[][]`](touch.md#touchlayersrows-each-item-of-each-item)
         - [`touch[].layers[].cldrSpecial`](touch.md#touchlayerscldrspecial)
+          - [`touch[].layers[].cldrSpecial[]`](touch.md#touchlayerscldrspecial-each-item)
         - [`touch[].layers[].rowHeights`](touch.md#touchlayersrowheights)
+          - [`touch[].layers[].rowHeights[]`](touch.md#touchlayersrowheights-each-item)
         - [`touch[].layers[].returnLayerId`](touch.md#touchlayersreturnlayerid)
     - [`touch[].cldrSpecial`](touch.md#touchcldrspecial)
+      - [`touch[].cldrSpecial[]`](touch.md#touchcldrspecial-each-item)
     - [`touch[].orientation`](touch.md#touchorientation)
     - [`touch[].deviceClass`](touch.md#touchdeviceclass)
     - [`touch[].systemRow`](touch.md#touchsystemrow)
@@ -355,8 +368,10 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`flicks.*.segments`](gestures.md#flickssegments)
       - [`flicks.*.segments[]`](gestures.md#flickssegments-each-item)
         - [`flicks.*.segments[].directions`](gestures.md#flickssegmentsdirections)
+          - [`flicks.*.segments[].directions[]`](gestures.md#flickssegmentsdirections-each-item)
         - [`flicks.*.segments[].keyId`](gestures.md#flickssegmentskeyid)
     - [`flicks.*.cldrSpecial`](gestures.md#flickscldrspecial)
+      - [`flicks.*.cldrSpecial[]`](gestures.md#flickscldrspecial-each-item)
 - [`displays`](displays.md#displays)
   - [`displays.entries`](displays.md#displaysentries)
     - [`displays.entries[]`](displays.md#displaysentries-each-item)
@@ -365,6 +380,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
       - [`displays.entries[].display`](displays.md#displaysentriesdisplay)
   - [`displays.baseCharacter`](displays.md#displaysbasecharacter)
   - [`displays.cldrSpecial`](displays.md#displayscldrspecial)
+    - [`displays.cldrSpecial[]`](displays.md#displayscldrspecial-each-item)
 - [`variables`](variables-transforms.md#variables)
   - [`variables[]`](variables-transforms.md#variables-each-item)
     - [`variables[].id`](variables-transforms.md#variablesid)
@@ -372,10 +388,14 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`variables[].value`](variables-transforms.md#variablesvalue)
 - [`transforms`](variables-transforms.md#transforms)
   - [`transforms.simple`](variables-transforms.md#transformssimple)
+    - [`transforms.simple[]`](variables-transforms.md#transformssimple-each-item)
   - [`transforms.backspace`](variables-transforms.md#transformsbackspace)
+    - [`transforms.backspace[]`](variables-transforms.md#transformsbackspace-each-item)
   - [`transforms.cldrSpecial`](variables-transforms.md#transformscldrspecial)
     - [`transforms.cldrSpecial.simple`](variables-transforms.md#transformscldrspecialsimple)
+      - [`transforms.cldrSpecial.simple[]`](variables-transforms.md#transformscldrspecialsimple-each-item)
     - [`transforms.cldrSpecial.backspace`](variables-transforms.md#transformscldrspecialbackspace)
+      - [`transforms.cldrSpecial.backspace[]`](variables-transforms.md#transformscldrspecialbackspace-each-item)
 - [`tests`](tests.md#tests)
   - [`tests[]`](tests.md#tests-each-item)
     - [`tests[].info`](tests.md#testsinfo)
@@ -399,20 +419,27 @@ Every member of a file, in the order of the specification. `[]` is an item of an
                 - [`tests[].suites[].tests[].steps[].keystroke`](tests.md#testssuitestestsstepskeystroke)
                   - [`tests[].suites[].tests[].steps[].keystroke.key`](tests.md#testssuitestestsstepskeystrokekey)
                   - [`tests[].suites[].tests[].steps[].keystroke.flick`](tests.md#testssuitestestsstepskeystrokeflick)
+                    - [`tests[].suites[].tests[].steps[].keystroke.flick[]`](tests.md#testssuitestestsstepskeystrokeflick-each-item)
                   - [`tests[].suites[].tests[].steps[].keystroke.longPress`](tests.md#testssuitestestsstepskeystrokelongpress)
                   - [`tests[].suites[].tests[].steps[].keystroke.tapCount`](tests.md#testssuitestestsstepskeystroketapcount)
                   - [`tests[].suites[].tests[].steps[].keystroke.position`](tests.md#testssuitestestsstepskeystrokeposition)
                   - [`tests[].suites[].tests[].steps[].keystroke.modifiers`](tests.md#testssuitestestsstepskeystrokemodifiers)
+                    - [`tests[].suites[].tests[].steps[].keystroke.modifiers[]`](tests.md#testssuitestestsstepskeystrokemodifiers-each-item)
                   - [`tests[].suites[].tests[].steps[].keystroke.locks`](tests.md#testssuitestestsstepskeystrokelocks)
+                    - [`tests[].suites[].tests[].steps[].keystroke.locks[]`](tests.md#testssuitestestsstepskeystrokelocks-each-item)
                 - [`tests[].suites[].tests[].steps[].emit`](tests.md#testssuitestestsstepsemit)
                 - [`tests[].suites[].tests[].steps[].backspace`](tests.md#testssuitestestsstepsbackspace)
                 - [`tests[].suites[].tests[].steps[].check`](tests.md#testssuitestestsstepscheck)
             - [`tests[].suites[].tests[].cldrSpecial`](tests.md#testssuitestestscldrspecial)
+              - [`tests[].suites[].tests[].cldrSpecial[]`](tests.md#testssuitestestscldrspecial-each-item)
         - [`tests[].suites[].cldrSpecial`](tests.md#testssuitescldrspecial)
+          - [`tests[].suites[].cldrSpecial[]`](tests.md#testssuitescldrspecial-each-item)
     - [`tests[].cldrSpecial`](tests.md#testscldrspecial)
+      - [`tests[].cldrSpecial[]`](tests.md#testscldrspecial-each-item)
 - [`onLoss`](on-loss.md#onloss)
 - [`extensions`](extensions.md#extensions)
 - [`cldrSpecial`](extensions.md#cldrspecial)
+  - [`cldrSpecial[]`](extensions.md#cldrspecial-each-item)
 
 ## Types
 
@@ -423,6 +450,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
       - [`TransformGroup.transforms[].from`](variables-transforms.md#transformgrouptransformsfrom)
       - [`TransformGroup.transforms[].to`](variables-transforms.md#transformgrouptransformsto)
   - [`TransformGroup.cldrSpecial`](variables-transforms.md#transformgroupcldrspecial)
+    - [`TransformGroup.cldrSpecial[]`](variables-transforms.md#transformgroupcldrspecial-each-item)
 - [`ReorderGroup` type](variables-transforms.md#reordergroup-type)
   - [`ReorderGroup.reorders`](variables-transforms.md#reordergroupreorders)
     - [`ReorderGroup.reorders[]`](variables-transforms.md#reordergroupreorders-each-item)
@@ -433,6 +461,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
       - [`ReorderGroup.reorders[].tertiaryBase`](variables-transforms.md#reordergroupreorderstertiarybase)
       - [`ReorderGroup.reorders[].preBase`](variables-transforms.md#reordergroupreordersprebase)
   - [`ReorderGroup.cldrSpecial`](variables-transforms.md#reordergroupcldrspecial)
+    - [`ReorderGroup.cldrSpecial[]`](variables-transforms.md#reordergroupcldrspecial-each-item)
 - [`LangIdText` type](targets-windows.md#langidtext-type)
 - [`Version4` type](targets-windows.md#version4-type)
 - [`Policy` type](on-loss.md#policy-type)
@@ -449,8 +478,10 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`MarkedText[].variable`](types.md#markedtextvariable)
 - [`Modifiers` type](types.md#modifiers-type)
   - [`Modifiers[]`](types.md#modifiers-each-item)
+    - [`Modifiers[][]`](types.md#modifiers-each-item-of-each-item)
 - [`CodeUnits` type](types.md#codeunits-type)
   - [`CodeUnits.utf16`](types.md#codeunitsutf16)
+    - [`CodeUnits.utf16[]`](types.md#codeunitsutf16-each-item)
 - [`TextOrUnits` type](types.md#textorunits-type)
 - [`DeadKeyRef` type](types.md#deadkeyref-type)
   - [`DeadKeyRef.deadKey`](types.md#deadkeyrefdeadkey)
@@ -459,20 +490,29 @@ Every member of a file, in the order of the specification. `[]` is an item of an
 
 ### `$schema`
 
-Schema URL; informative.
+The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names.
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions), [SPEC §3 Top level](../SPEC.md#3-top-level)
+
+The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+
+**Example**
+
+```json
+"https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"
+```
 
 ### `kbl`
 
-Format version.
+The format version, "0.4".
 
 - **Type:** `"0.4"`
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.4"`. A reader rejects a file whose version it does not implement. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.
+The format version of the file, `"0.4"`. Required. A reader rejects a file whose version it does not implement; it never guesses. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.
 
 **Example**
 
@@ -480,7 +520,7 @@ The format version of the file, `"0.4"`. A reader rejects a file whose version i
 "0.4"
 ```
 
-**Invalid example**
+**Invalid examples**
 
 Rejected: 0.4 reads only 0.4 files.
 
@@ -488,10 +528,47 @@ Rejected: 0.4 reads only 0.4 files.
 "0.3"
 ```
 
+Rejected: kbl is a string.
+
+```json
+0.4
+```
+
 ### `targets`
 
-Per-target choices (SPEC §16).
+Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules.
 
 - **Type:** object
 - **Required:** no
-- **Members:** [`targets.windows`](targets-windows.md#targetswindows), [`targets.klc`](targets-klc.md#targetsklc), [`targets.cldr`](targets-cldr.md#targetscldr), [`targets.macos`](targets-macos.md#targetsmacos), [`targets.xkb`](targets-xkb.md#targetsxkb), [`targets.android`](targets-android.md#targetsandroid), [`targets.androidime`](targets-androidime.md#targetsandroidime), [`targets.ios`](targets-ios.md#targetsios), [`targets.chromeos`](targets-chromeos.md#targetschromeos), [`targets.keyman`](targets-keyman.md#targetskeyman)
+- **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman)
+- **Specification:** [SPEC §16 targets](../SPEC.md#16-targets), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
+
+One member per build target (`windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`) and per conversion format with choices of its own (`klc`, `cldr`). Every property of a target is optional: where it is silent the target's default rules apply, and each use of a default rule is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`) so that a build no longer depends on the rules. A target's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
+
+**Examples**
+
+```json
+{ "windows": { "registration": { "langId": "0438" } } }
+```
+
+```json
+{
+  "windows": { "dllName": "kbldoc", "registration": { "langId": "0438" } },
+  "klc": { "versionLine": "1.0" },
+  "cldr": { "conformsTo": 45 }
+}
+```
+
+**Invalid examples**
+
+Rejected: Unknown target: the members are the targets and formats of SPEC §16..
+
+```json
+{ "notATarget": {} }
+```
+
+Rejected: Target names are lower case..
+
+```json
+{ "Windows": { "registration": { "langId": "0438" } } }
+```

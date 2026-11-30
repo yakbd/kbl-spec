@@ -6,7 +6,93 @@ The physical keys (positions) and the hardware arrangements they form.
 
 ## Example
 
-*No example yet: `examples/reference/positions-forms.kbl.json`.*
+[`examples/reference/positions-forms.kbl.json`](../examples/reference/positions-forms.kbl.json) is a complete, valid file; the lines of `positions` and `forms` are marked. Reference example for positions and forms: positions with scan codes, names, a Num Lock key and a description; a custom form; a position (Escape) with no binding that still carries its scan code and name.
+
+```json {10-44,45-62}
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblpos",
+    "name": "Positions and forms (example)",
+    "license": "MIT-0",
+    "description": "Reference example for positions and forms: positions with scan codes, names, a Num Lock key and a description; a custom form; a position (Escape) with no binding that still carries its scan code and name."
+  },
+  "positions": {
+    "Escape": {
+      "scanCode": "01",
+      "name": "Esc"
+    },
+    "KeyQ": {
+      "scanCode": "10"
+    },
+    "KeyW": {
+      "scanCode": "11"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyS": {
+      "scanCode": "1F"
+    },
+    "IntlBackslash": {
+      "scanCode": "56",
+      "description": "The extra key left of Z on ISO keyboards."
+    },
+    "Numpad7": {
+      "scanCode": "47",
+      "name": "Num 7",
+      "numLock": true
+    },
+    "NumpadEnter": {
+      "scanCode": "E01C",
+      "name": "Num Enter"
+    },
+    "Space": {
+      "scanCode": "39",
+      "name": "Space"
+    }
+  },
+  "forms": {
+    "mini": {
+      "rows": [
+        [
+          "KeyQ",
+          "KeyW"
+        ],
+        [
+          "IntlBackslash",
+          "KeyA",
+          "KeyS"
+        ],
+        [
+          "Space"
+        ]
+      ]
+    }
+  },
+  "hardware": {
+    "formId": "mini",
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyA": "a",
+          "KeyS": "s",
+          "IntlBackslash": "<",
+          "Numpad7": "7",
+          "NumpadEnter": "\r",
+          "Space": " "
+        }
+      }
+    ]
+  }
+}
+```
 
 ## Contents
 
@@ -21,6 +107,7 @@ The physical keys (positions) and the hardware arrangements they form.
     - [`forms.*.rows`](#formsrows)
       - [`forms.*.rows[]`](#formsrows-each-item)
     - [`forms.*.cldrSpecial`](#formscldrspecial)
+      - [`forms.*.cldrSpecial[]`](#formscldrspecial-each-item)
 
 ## Fields
 
@@ -30,43 +117,177 @@ Physical keys by PositionId (SPEC §6.1).
 
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object
 - **Required:** no
-- **Members:** [`positions.*`](#positions-each-value)
+- **Each value:** [`*`](#positions-each-value)
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
+
+The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A); other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.
+
+**Example**
+
+```json
+{
+  "KeyA": { "scanCode": "1E" },
+  "IntlBackslash": { "scanCode": "56" },
+  "Escape": { "scanCode": "01", "name": "Esc" }
+}
+```
+
+**Invalid example**
+
+Rejected: a position id starts with a letter.
+
+```json
+{ "1": { "scanCode": "02" } }
+```
 
 ### `positions.*` (each value)
 
-A physical key (SPEC §6.1).
+A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour.
 
 - **Type:** object
-- **Members:** [`positions.*.scanCode`](#positionsscancode), [`positions.*.name`](#positionsname), [`positions.*.numLock`](#positionsnumlock), [`positions.*.description`](#positionsdescription)
+- **Members:** [`scanCode`](#positionsscancode), [`name`](#positionsname), [`numLock`](#positionsnumlock), [`description`](#positionsdescription)
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
+
+One physical key of a hardware keyboard, which is not the same as a CLDR key (SPEC §8): the layers bind positions to outputs. Every member is optional. A position with no binding anywhere still means something: it can carry a scan code, a name and target data (Escape or F1 on Windows).
+
+**Examples**
+
+```json
+{ "scanCode": "1E" }
+```
+
+```json
+{ "scanCode": "01", "name": "Esc" }
+```
+
+```json
+{ "scanCode": "47", "numLock": true }
+```
+
+```json
+{}
+```
+
+**Invalid example**
+
+Rejected: virtual keys go in targets.windows.keys, not in positions.
+
+```json
+{ "scanCode": "1E", "vk": "A" }
+```
 
 ### `positions.*.scanCode`
 
-Set-1 scan code: 2 hex digits, or E0xx / E1xx.
+PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; unique among positions.
 
 - **Type:** string
 - **Rules:** matches `^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$`
 - **Required:** no
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
+
+The key's PC scan code, the set-1 make code: two hexadecimal digits (`"1E"`), or four with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`, Pause); either case. Two positions may not have the same scan code (`general.duplicateScanCode`, fatal). SPEC Appendix A lists the codes of the recommended position names; a file always states its own.
+
+**Examples**
+
+```json
+"1E"
+```
+
+```json
+"E01D"
+```
+
+```json
+"E11D"
+```
+
+```json
+"56"
+```
+
+**Invalid examples**
+
+Rejected: a scan code is plain hex digits, no 0x.
+
+```json
+"0x1E"
+```
+
+Rejected: a four-digit scan code starts with E0 or E1.
+
+```json
+"E21D"
+```
+
+Rejected: a scan code is a string of hex digits.
+
+```json
+30
+```
 
 ### `positions.*.name`
 
-The key's display name (Windows key names, .klc KEYNAME).
+The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
+
+The key's name as a user interface shows it (`Esc`, `Num Enter`): the Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`. It names the physical key; what the key types is in the layers.
+
+**Examples**
+
+```json
+"Esc"
+```
+
+```json
+"Num Enter"
+```
+
+```json
+"Backspace"
+```
 
 ### `positions.*.numLock`
 
-The key is a number-pad key subject to Num Lock (SPEC §14.1).
+true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false.
 
 - **Type:** boolean
 - **Required:** no
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §14.1 Key event](../SPEC.md#141-key-event)
+
+`true`: a number-pad key subject to Num Lock. With Num Lock on and Shift not held, its binding is resolved as usual; otherwise it is a navigation key that produces no text (SPEC §14.1 step 2). Default `false`.
+
+**Example**
+
+```json
+true
+```
+
+**Invalid example**
+
+Rejected: the value is a JSON boolean.
+
+```json
+"on"
+```
 
 ### `positions.*.description`
 
-Free text.
+Free text about the position.
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
+
+Free text about the physical key, for people reading the file.
+
+**Example**
+
+```json
+"The extra key left of Z on ISO keyboards."
+```
 
 ### `forms`
 
@@ -75,30 +296,93 @@ Hardware forms by FormId (SPEC §6.2).
 - **Type:** map from [`Id`](types.md#id-type) to object with `rows`, `cldrSpecial`
 - **Rules:** no name `"touch"`
 - **Required:** no
-- **Members:** [`forms.*`](#forms-each-value)
+- **Each value:** [`*`](#forms-each-value)
+- **Specification:** [SPEC §6.2 forms](../SPEC.md#62-forms)
+
+Hardware arrangements by FormId. The ids `us`, `iso`, `abnt2`, `jis` and `ks` mean CLDR's implied forms: a file that uses one MUST still include it here (a file is self-contained), with CLDR's rows translated to positions (SPEC Appendix A). The id `touch` is reserved. `hardware.formId` names the form the layout was designed on.
+
+**Example**
+
+```json
+{ "ergo": { "rows": [["KeyQ", "KeyW", "KeyE"], ["KeyA", "KeyS", "KeyD"]] } }
+```
+
+**Invalid example**
+
+Rejected: the form id touch is reserved.
+
+```json
+{ "touch": { "rows": [["KeyQ"]] } }
+```
 
 ### `forms.*` (each value)
 
-A hardware form (SPEC §6.2).
+A hardware form (SPEC §6.2): rows of positions (CLDR form).
 
 - **Type:** object with `rows`, `cldrSpecial`
-- **Members:** [`forms.*.rows`](#formsrows), [`forms.*.cldrSpecial`](#formscldrspecial)
+- **Members:** [`rows`](#formsrows), [`cldrSpecial`](#formscldrspecial)
+- **Specification:** [SPEC §6.2 forms](../SPEC.md#62-forms)
+
+A hardware arrangement: rows of positions, top to bottom and left to right (CLDR `form`, whose rows list scan codes; here the scan code lives on the position).
+
+**Example**
+
+```json
+{ "rows": [["KeyQ", "KeyW", "KeyE"], ["KeyA", "KeyS", "KeyD"], ["Space"]] }
+```
+
+**Invalid example**
+
+Rejected: a form has only rows and cldrSpecial.
+
+```json
+{ "rows": [["KeyQ"]], "name": "mini" }
+```
 
 ### `forms.*.rows`
 
-Rows top to bottom, each a list of positions left to right.
+Rows top to bottom, each a list of positions left to right; only the non-frame keys.
 
 - **Type:** array of array of [`PositionId`](types.md#positionid-type)
 - **Rules:** at least 1 item
 - **Required:** yes
-- **Members:** [`forms.*.rows[]`](#formsrows-each-item)
+- **Each item:** [`[]`](#formsrows-each-item)
+- **Specification:** [SPEC §6.2 forms](../SPEC.md#62-forms)
+
+The rows of the form, top to bottom, each an array of PositionIds left to right. As in CLDR, only the non-frame keys are listed (the implied forms in SPEC Appendix A show which). Every position used must be defined in `positions` (`general.unresolvedReference`).
+
+**Example**
+
+```json
+[["Digit1", "Digit2", "Digit3"], ["KeyQ", "KeyW", "KeyE"], ["Space"]]
+```
+
+**Invalid examples**
+
+Rejected: a form has at least one row.
+
+```json
+[]
+```
+
+Rejected: rows is an array of rows, each an array.
+
+```json
+["KeyQ", "KeyW"]
+```
 
 ### `forms.*.rows[]` (each item)
 
-One row.
+One row, its positions left to right.
 
 - **Type:** array of [`PositionId`](types.md#positionid-type)
 - **Items:** [`PositionId`](types.md#positionid-type)
+
+**Example**
+
+```json
+["KeyZ", "KeyX", "KeyC"]
+```
 
 ### `forms.*.cldrSpecial`
 
@@ -106,4 +390,33 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 
 - **Type:** array of string
 - **Required:** no
-- **Items:** string — The XML text of one <special> element.
+- **Each item:** [`[]`](#formscldrspecial-each-item)
+- **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
+
+The CLDR `<special>` elements of the CLDR element that corresponds to this form, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+
+**Example**
+
+```json
+["<special xmlns:ex=\"https://example.org/ns\"><ex:note>kept verbatim</ex:note></special>"]
+```
+
+**Invalid example**
+
+Rejected: cldrSpecial is an array of strings, even for one element.
+
+```json
+"<special/>"
+```
+
+### `forms.*.cldrSpecial[]` (each item)
+
+The complete XML text of one CLDR <special> element, kept verbatim.
+
+- **Type:** string
+
+**Example**
+
+```json
+"<special xmlns:ex=\"https://example.org/ns\"><ex:note>kept verbatim</ex:note></special>"
+```

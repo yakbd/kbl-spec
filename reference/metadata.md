@@ -6,15 +6,72 @@ Who made the layout, what it is called, where it came from.
 
 ## Example
 
-*No example yet: `examples/reference/metadata.kbl.json`.*
+[`examples/reference/metadata.kbl.json`](../examples/reference/metadata.kbl.json) is a complete, valid file; the lines of `metadata` are marked. Reference example for metadata: every member of metadata and the provenance members of a file written by hand (cldrConformsTo and cldrImports apply to CLDR sources), on a layout of one key.
+
+```json {4-34}
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kblmeta",
+    "locales": [
+      "da"
+    ],
+    "name": "Faroese (metadata example)",
+    "localizedNames": {
+      "fo": "Føroyskt (dømi)",
+      "da": "Færøsk (eksempel)"
+    },
+    "description": "Reference example for metadata: every member of metadata and the provenance members of a file written by hand (cldrConformsTo and cldrImports apply to CLDR sources), on a layout of one key.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors",
+        "url": "https://yakbd.github.io/"
+      }
+    ],
+    "attribution": "Example design",
+    "layoutPattern": "QWERTY",
+    "indicator": "FO",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "copyright": "No rights reserved (MIT-0)",
+    "organization": "Example Keyboards",
+    "draft": "contributed",
+    "provenance": {
+      "source": "written by hand",
+      "format": "kbl",
+      "notes": "Not imported; cldrConformsTo and cldrImports describe CLDR sources."
+    }
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a"
+        }
+      }
+    ]
+  }
+}
+```
 
 ## Contents
 
 - [`metadata`](#metadata)
   - [`metadata.id`](#metadataid)
   - [`metadata.locales`](#metadatalocales)
+    - [`metadata.locales[]`](#metadatalocales-each-item)
   - [`metadata.name`](#metadataname)
   - [`metadata.localizedNames`](#metadatalocalizednames)
+    - [`metadata.localizedNames.*`](#metadatalocalizednames-each-value)
   - [`metadata.description`](#metadatadescription)
   - [`metadata.authors`](#metadataauthors)
     - [`metadata.authors[]`](#metadataauthors-each-item)
@@ -34,17 +91,52 @@ Who made the layout, what it is called, where it came from.
     - [`metadata.provenance.format`](#metadataprovenanceformat)
     - [`metadata.provenance.cldrConformsTo`](#metadataprovenancecldrconformsto)
     - [`metadata.provenance.cldrImports`](#metadataprovenancecldrimports)
+      - [`metadata.provenance.cldrImports[]`](#metadataprovenancecldrimports-each-item)
     - [`metadata.provenance.notes`](#metadataprovenancenotes)
 
 ## Fields
 
 ### `metadata`
 
-Descriptive data (SPEC §4).
+Descriptive data (SPEC §4): id, name, authors, licence, version and provenance.
 
 - **Type:** object
 - **Required:** yes
-- **Members:** [`metadata.id`](#metadataid), [`metadata.locales`](#metadatalocales), [`metadata.name`](#metadataname), [`metadata.localizedNames`](#metadatalocalizednames), [`metadata.description`](#metadatadescription), [`metadata.authors`](#metadataauthors), [`metadata.attribution`](#metadataattribution), [`metadata.layoutPattern`](#metadatalayoutpattern), [`metadata.indicator`](#metadataindicator), [`metadata.version`](#metadataversion), [`metadata.license`](#metadatalicense), [`metadata.copyright`](#metadatacopyright), [`metadata.organization`](#metadataorganization), [`metadata.draft`](#metadatadraft), [`metadata.provenance`](#metadataprovenance)
+- **Members:** [`id`](#metadataid), [`locales`](#metadatalocales), [`name`](#metadataname), [`localizedNames`](#metadatalocalizednames), [`description`](#metadatadescription), [`authors`](#metadataauthors), [`attribution`](#metadataattribution), [`layoutPattern`](#metadatalayoutpattern), [`indicator`](#metadataindicator), [`version`](#metadataversion), [`license`](#metadatalicense), [`copyright`](#metadatacopyright), [`organization`](#metadataorganization), [`draft`](#metadatadraft), [`provenance`](#metadataprovenance)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types; targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.
+
+**Examples**
+
+```json
+{ "id": "fr-t-k0-azerty", "name": "French (AZERTY)" }
+```
+
+```json
+{
+  "id": "fo",
+  "name": "Føroyskt",
+  "locales": ["da"],
+  "version": "1.0.0",
+  "license": "MIT-0",
+  "authors": [{ "name": "Ana Silva" }]
+}
+```
+
+**Invalid examples**
+
+Rejected: metadata needs a name.
+
+```json
+{ "id": "fr-t-k0-azerty" }
+```
+
+Rejected: metadata has no member title.
+
+```json
+{ "id": "fr", "name": "French", "title": "French" }
+```
 
 ### `metadata.id`
 
@@ -55,6 +147,8 @@ BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is t
 - **Required:** yes
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
+The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.
+
 **Examples**
 
 ```json
@@ -63,6 +157,10 @@ BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is t
 
 ```json
 "pt-t-k0-abnt2"
+```
+
+```json
+"en"
 ```
 
 **Invalid example**
@@ -75,19 +173,85 @@ Rejected: the id is not empty.
 
 ### `metadata.locales`
 
-Further BCP 47 tags of supported languages, in order (CLDR locales).
+Further BCP 47 tags of languages this keyboard intentionally supports, in order (CLDR locales).
 
 - **Type:** array of string
-- **Rules:** each item at least 1 character
 - **Required:** no
-- **Items:** string — A BCP 47 tag.
+- **Each item:** [`[]`](#metadatalocales-each-item)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+Further languages the keyboard intentionally supports beyond the language of `metadata.id`, as BCP 47 tags in order (CLDR `locales/locale/@id`).
+
+**Examples**
+
+```json
+["br", "oc"]
+```
+
+```json
+["de-CH"]
+```
+
+**Invalid example**
+
+Rejected: locales is an array of tags.
+
+```json
+"br oc"
+```
+
+### `metadata.locales[]` (each item)
+
+A BCP 47 tag of a further language the keyboard supports.
+
+- **Type:** string
+- **Rules:** at least 1 character
+
+**Examples**
+
+```json
+"br"
+```
+
+```json
+"oc"
+```
+
+**Invalid example**
+
+Rejected: a tag is not empty.
+
+```json
+""
+```
 
 ### `metadata.name`
 
-The keyboard's name (CLDR info/@name).
+The keyboard's name (CLDR info/@name); the default display name everywhere.
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** yes
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The keyboard's name (CLDR `info/@name`), the default display name in every target. Required. Names in further languages go in `localizedNames`.
+
+**Examples**
+
+```json
+"French (AZERTY)"
+```
+
+```json
+"Føroyskt"
+```
+
+**Invalid example**
+
+Rejected: name is one Text; translations go in localizedNames.
+
+```json
+{ "en": "French" }
+```
 
 ### `metadata.localizedNames`
 
@@ -95,85 +259,267 @@ The name in further languages, per BCP 47 tag.
 
 - **Type:** map from string to [`Text`](types.md#text-type)
 - **Required:** no
-- **Values:** [`Text`](types.md#text-type)
+- **Each value:** [`*`](#metadatalocalizednames-each-value)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The keyboard's name in further languages, an object from BCP 47 tag to Text. `name` stays the default name. Outputs with no field for localised names report `general.metadataDropped`.
+
+**Example**
+
+```json
+{ "fr": "Français (AZERTY)", "de": "Französisch (AZERTY)" }
+```
+
+**Invalid example**
+
+Rejected: localizedNames is one object from tag to name.
+
+```json
+[{ "fr": "Français" }]
+```
+
+### `metadata.localizedNames.*` (each value)
+
+The name in that language.
+
+- **Type:** [`Text`](types.md#text-type)
+
+**Example**
+
+```json
+"Français (AZERTY)"
+```
 
 ### `metadata.description`
 
-Free text.
+Free text describing the keyboard.
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+Free text describing the keyboard: what it is for, what is special about it. Outputs without such a field report `general.metadataDropped`.
+
+**Example**
+
+```json
+"AZERTY with the dead keys of the French typewriter tradition."
+```
 
 ### `metadata.authors`
 
-Authors of the layout.
+The authors of the layout, in order.
 
 - **Type:** array of object with `name`, `email`, `url`
 - **Required:** no
-- **Members:** [`metadata.authors[]`](#metadataauthors-each-item)
+- **Each item:** [`[]`](#metadataauthors-each-item)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The authors of the layout, in order. Outputs that hold only one author keep the first and report `general.metadataDropped` for the others.
+
+**Example**
+
+```json
+[{ "name": "Ana Silva", "email": "ana@example.org", "url": "https://example.org/keyboards" }]
+```
 
 ### `metadata.authors[]` (each item)
 
-An author.
+An author: a name, and optionally an e-mail address and a web address.
 
 - **Type:** object with `name`, `email`, `url`
-- **Members:** [`metadata.authors[].name`](#metadataauthorsname), [`metadata.authors[].email`](#metadataauthorsemail), [`metadata.authors[].url`](#metadataauthorsurl)
+- **Members:** [`name`](#metadataauthorsname), [`email`](#metadataauthorsemail), [`url`](#metadataauthorsurl)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+One author of the layout: `name` (required), and optionally `email` and `url`. CLDR's `info/@author` is one string.
+
+**Examples**
+
+```json
+{ "name": "Ana Silva", "email": "ana@example.org" }
+```
+
+```json
+{ "name": "The YAKBD contributors" }
+```
+
+**Invalid examples**
+
+Rejected: an author is an object with a name.
+
+```json
+"Ana Silva"
+```
+
+Rejected: an author needs a name.
+
+```json
+{ "email": "ana@example.org" }
+```
 
 ### `metadata.authors[].name`
 
-Name.
+The author's name.
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** yes
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The author's name, a person or a group. Required for each author.
+
+**Examples**
+
+```json
+"The YAKBD contributors"
+```
+
+```json
+"Ana Silva"
+```
 
 ### `metadata.authors[].email`
 
-E-mail address.
+The author's e-mail address.
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The author's e-mail address, a plain string.
+
+**Example**
+
+```json
+"ana@example.org"
+```
 
 ### `metadata.authors[].url`
 
-Web address.
+The author's web address.
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+A web address for the author or the project.
+
+**Example**
+
+```json
+"https://example.org/keyboards"
+```
 
 ### `metadata.attribution`
 
-Originating entity of the design (CLDR info/@attribution).
+The originating entity of the design, if not the author (CLDR info/@attribution).
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The entity the design originates from, when that is not the author: a standards body or the maker of the original layout (CLDR `info/@attribution`).
+
+**Example**
+
+```json
+"AFNOR"
+```
 
 ### `metadata.layoutPattern`
 
-Layout pattern such as QWERTY (CLDR info/@layout).
+The layout pattern, such as QWERTY, AZERTY or INSCRIPT (CLDR info/@layout); not localised.
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The layout pattern the keyboard follows, such as `QWERTY`, `AZERTY` or `INSCRIPT` (CLDR `info/@layout`). Not localised.
+
+**Examples**
+
+```json
+"QWERTY"
+```
+
+```json
+"AZERTY"
+```
+
+```json
+"INSCRIPT"
+```
 
 ### `metadata.indicator`
 
-Short switcher label (CLDR info/@indicator).
+Short identifier for a layout switcher, such as FR (CLDR info/@indicator).
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`).
+
+**Examples**
+
+```json
+"FR"
+```
+
+```json
+"FO"
+```
 
 ### `metadata.version`
 
-Version of the layout data; Semantic Versioning recommended (CLDR version/@number).
+Version of the layout data; Semantic Versioning 2.0.0 recommended (CLDR version/@number).
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The version of the layout data, a string that SHOULD follow Semantic Versioning 2.0.0 (CLDR `version/@number`). It versions the layout, not the format (`kbl`). Targets derive their own version numbers from its leading numbers (for example Windows `versionInfo`, the macOS bundle version); one that cannot hold it reports a loss such as `windows.versionUnrepresentable`.
+
+**Examples**
+
+```json
+"1.0.0"
+```
+
+```json
+"2.1.0-beta.1"
+```
+
+**Invalid example**
+
+Rejected: the version is a string.
+
+```json
+1
+```
 
 ### `metadata.license`
 
-SPDX licence expression for the layout data.
+SPDX licence expression for the layout data, such as CC0-1.0 or MIT.
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The licence of the layout data as an SPDX licence expression, for example `CC0-1.0`, `MIT` or `Unicode-3.0`.
+
+**Examples**
+
+```json
+"CC0-1.0"
+```
+
+```json
+"MIT"
+```
+
+```json
+"MIT-0"
+```
 
 ### `metadata.copyright`
 
@@ -181,6 +527,15 @@ Copyright statement (.klc COPYRIGHT).
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The copyright statement of the layout (`.klc` `COPYRIGHT`). Targets that carry one (the Windows version resource, the Keyman package) take it from here.
+
+**Example**
+
+```json
+"© 2026 Ana Silva"
+```
 
 ### `metadata.organization`
 
@@ -188,13 +543,39 @@ Publishing organisation (.klc COMPANY).
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The organisation that publishes the layout (`.klc` `COMPANY`). Targets that name a publisher or company (the Windows version resource and uninstall entry) take it from here; without it they name none.
+
+**Example**
+
+```json
+"Example Keyboards"
+```
 
 ### `metadata.draft`
 
-CLDR approval status (keyboard3/@draft).
+CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed.
 
 - **Type:** string, one of `"approved"`, `"contributed"`, `"provisional"`, `"unconfirmed"`
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The CLDR approval status of the whole file (`keyboard3/@draft`): `approved`, `contributed`, `provisional` or `unconfirmed`.
+
+**Example**
+
+```json
+"contributed"
+```
+
+**Invalid example**
+
+Rejected: the status is approved, contributed, provisional or unconfirmed.
+
+```json
+"draft"
+```
 
 ### `metadata.provenance`
 
@@ -202,29 +583,115 @@ Informative record of where the data came from; never changes behaviour.
 
 - **Type:** object
 - **Required:** no
-- **Members:** [`metadata.provenance.source`](#metadataprovenancesource), [`metadata.provenance.format`](#metadataprovenanceformat), [`metadata.provenance.cldrConformsTo`](#metadataprovenancecldrconformsto), [`metadata.provenance.cldrImports`](#metadataprovenancecldrimports), [`metadata.provenance.notes`](#metadataprovenancenotes)
+- **Members:** [`source`](#metadataprovenancesource), [`format`](#metadataprovenanceformat), [`cldrConformsTo`](#metadataprovenancecldrconformsto), [`cldrImports`](#metadataprovenancecldrimports), [`notes`](#metadataprovenancenotes)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+An informative record of where the layout data came from: the source, its format, CLDR details and notes. Importers fill it; it never changes what the file means or what any build does. Outputs without a field for it report `general.metadataDropped`.
+
+**Examples**
+
+```json
+{ "source": "kbdfr.klc", "format": "klc" }
+```
+
+```json
+{ "format": "cldr", "cldrConformsTo": 45, "cldrImports": ["cldr:45/keys-Zyyy-punctuation.xml"] }
+```
+
+**Invalid example**
+
+Rejected: provenance has only source, format, cldrConformsTo, cldrImports and notes.
+
+```json
+{ "tool": "yakbd" }
+```
 
 ### `metadata.provenance.source`
 
-Source file name or description.
+The source the data came from, such as a file name.
 
 - **Type:** string
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The source the layout data came from, for example the name of the imported file. Informative only.
+
+**Examples**
+
+```json
+"kbdfr.klc"
+```
+
+```json
+"pt-t-k0-abnt2.xml"
+```
 
 ### `metadata.provenance.format`
 
-Format of the source.
+The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other.
 
 - **Type:** string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"other"`
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout) or `other`. Informative only.
+
+**Examples**
+
+```json
+"cldr"
+```
+
+```json
+"klc"
+```
+
+```json
+"other"
+```
+
+**Invalid example**
+
+Rejected: the format is one of the listed source formats; use other.
+
+```json
+"json"
+```
 
 ### `metadata.provenance.cldrConformsTo`
 
-conformsTo of the CLDR source.
+The keyboard3/@conformsTo of a CLDR source, an integer of at least 45.
 
 - **Type:** integer
 - **Rules:** at least 45
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+For a CLDR source: its `keyboard3/@conformsTo` value (the CLDR release it conforms to). Informative only.
+
+**Examples**
+
+```json
+45
+```
+
+```json
+49
+```
+
+**Invalid examples**
+
+Rejected: conformsTo is an integer, not a string.
+
+```json
+"45"
+```
+
+Rejected: Keyboard 3.0 files conform to 45 or later.
+
+```json
+44
+```
 
 ### `metadata.provenance.cldrImports`
 
@@ -232,11 +699,41 @@ CLDR import paths that were inlined (cldr: prefix for base=cldr).
 
 - **Type:** array of string
 - **Required:** no
-- **Items:** string — One import path.
+- **Each item:** [`[]`](#metadataprovenancecldrimports-each-item)
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+The CLDR `import` paths whose data an importer inlined into this file (a file is self-contained, SPEC §1); `cldr:` marks an import with `base="cldr"`. Informative only: the data itself is in the file.
+
+**Example**
+
+```json
+["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]
+```
+
+### `metadata.provenance.cldrImports[]` (each item)
+
+One CLDR import path that was inlined.
+
+- **Type:** string
+
+**Example**
+
+```json
+"cldr:45/keys-Zyyy-punctuation.xml"
+```
 
 ### `metadata.provenance.notes`
 
-Free text.
+Free text about where the data came from.
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** no
+- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
+
+Free text about the origin of the data, such as how it was converted or checked. Informative only.
+
+**Example**
+
+```json
+"Imported from a .klc file and checked by hand."
+```

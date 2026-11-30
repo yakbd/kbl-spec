@@ -10,14 +10,15 @@ Run everything from the repository root, on Node.js 22 (`engines` `>=22 <23` wit
 other majors).
 
     npm ci                           # exact pins from package-lock.json
-    npm test                         # tsc + schema freshness + tools/check; this is what CI runs
+    npm test                         # tsc + schema freshness + tools/check + docs freshness; this is what CI runs
     npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4)
     npm run check                    # checker only (examples, schema cases, cross-document checks)
+    npm run docs                     # rewrite the generated reference/ and llm/ (after any doc, schema or SPEC edit)
     npx tsx tools/gen-schema.ts --check   # schema freshness only
 
 CI (`.github/workflows/validate.yml`) runs `npm ci && npm test` on push to `main` only when a filtered path changes
-(`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `targets/`, `coverage/`, `SPEC.md`, package files, the
-workflow); a push that touches none of them (root docs only), and every push to another branch, starts no run. Start
+(`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `targets/`, `coverage/`, `reference/`, `llm/`, `SPEC.md`,
+`COMPATIBILITY.md`, package files, the workflow); a push that touches none of them (root docs only), and every push to another branch, starts no run. Start
 one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 
 ## Which text wins
@@ -43,6 +44,9 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 
 - Edited `src/schema.ts` without `npm run gen` -> `npm test` fails "is not what src/schema.ts generates". Commit
   the source and the generated file together.
+- Edited `src/schema.ts`, SPEC.md, `targets/`, COMPATIBILITY.md or an example without `npm run docs` -> `npm test`
+  fails "is not what tools/gen-docs.ts generates". `reference/` and `llm/` are generated: never edit them by hand;
+  after a merge or rebase conflict in them, take either side and run `npm run docs`.
 - Added or renamed a loss kind or a default rule -> update all of: SPEC §17.3, the schema's `onLoss` kinds (each
   target's kinds in its own list, `lossKindsMacos`, `lossKindsXkb`, …; the touch core's in `lossKindsTouch`), and
   the "Rule index" of the target's document (`targets/<target>.md`); `tools/check` fails on any mismatch. A loss

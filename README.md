@@ -23,7 +23,7 @@ layouts and kbdgen bundles. A file of the withdrawn previews 0.1–0.3 becomes a
 The documentation is on the website:
 
 - [The format: why, an example, validating a file](https://yakbd.github.io/spec/)
-- [Specification](https://yakbd.github.io/spec/format)
+- [Specification](https://yakbd.github.io/spec/format) · [reference of every member, with examples](https://yakbd.github.io/spec/reference/)
 - Target builds: [Windows](https://yakbd.github.io/spec/windows), [macOS](https://yakbd.github.io/spec/macos),
   [Linux (XKB)](https://yakbd.github.io/spec/xkb), [Android](https://yakbd.github.io/spec/android),
   [Android on-screen](https://yakbd.github.io/spec/androidime), [iOS](https://yakbd.github.io/spec/ios),
@@ -31,6 +31,9 @@ The documentation is on the website:
 - [Compatibility and versions](https://yakbd.github.io/spec/compatibility) ·
   [status and changelog](https://yakbd.github.io/spec/status)
 - [Design decisions](https://yakbd.github.io/spec/decisions)
+- For language models and tools: [llms-full.txt](https://yakbd.github.io/spec/llms-full.txt),
+  [llms-small.txt](https://yakbd.github.io/spec/llms-small.txt), [kbl-docs.json](https://yakbd.github.io/spec/kbl-docs.json)
+  (its schema: [kbl-docs.schema.json](https://yakbd.github.io/spec/kbl-docs.schema.json)); in this repository under [`llm/`](llm/)
 
 The JSON Schema is in [`schema/`](schema/), published at
 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json` (the newest version also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
