@@ -1,0 +1,7 @@
+# Keyboard types for targets.windows.keyboardType.type (dwType), from targets/windows.md §3 and dll §6.2 of the
+# reference specification (CLEAN-ROOM.md). Windows reports 0 as the attached keyboard's type. Other values are valid.
+value	label
+0	Default: Windows reports the attached keyboard's type
+4	Generic 101/102-key keyboard
+7	Japanese keyboard
+8	Korean keyboard

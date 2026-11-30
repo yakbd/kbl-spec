@@ -14,7 +14,7 @@ import * as z from "zod";
 import { schemas, type Version } from "../src/schema.ts";
 
 /** The documentation keys of src/schema.ts that the published schema leaves out (src/AGENTS.md). */
-export const docKeys = ["doc", "examples", "invalidExamples", "spec", "since"] as const;
+export const docKeys = ["doc", "examples", "invalidExamples", "spec", "since", "knownValues"] as const;
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type Obj = { [key: string]: Json };

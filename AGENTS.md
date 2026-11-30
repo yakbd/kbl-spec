@@ -17,7 +17,7 @@ other majors).
     npx tsx tools/gen-schema.ts --check   # schema freshness only
 
 CI (`.github/workflows/validate.yml`) runs `npm ci && npm test` on push to `main` only when a filtered path changes
-(`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `targets/`, `coverage/`, `reference/`, `llm/`, `SPEC.md`,
+(`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `data/`, `targets/`, `coverage/`, `reference/`, `llm/`, `SPEC.md`,
 `COMPATIBILITY.md`, package files, the workflow); a push that touches none of them (root docs only), and every push to another branch, starts no run. Start
 one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 

@@ -9,6 +9,7 @@ on:
       - "examples/**"
       - "testdata/**"
       - "tools/**"
+      - "data/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"

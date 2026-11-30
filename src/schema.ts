@@ -27,6 +27,9 @@ declare module "zod" {
     spec?: string[];
     /** The format version that added the field; absent means 0.4. */
     since?: string;
+    /** The id of a list of known values for the field (data/known-values/, tools/known-values.ts): labels for
+     * editors and messages. The field's schema decides whether other values are valid. */
+    knownValues?: string;
     /** The field is still accepted but should not be written; kept in the published schema (JSON Schema keyword). */
     deprecated?: boolean;
   }
@@ -854,6 +857,7 @@ export const LangIdText = z
       .regex(/^[0-9A-Fa-f]{4}$/u)
       .meta({
         description: "A Windows LANGID: four hexadecimal digits.",
+        knownValues: "windowsLangId",
         examples: ["0409", "040C"],
         invalidExamples: [{ json: "en-US", error: "a LANGID is four hex digits, not a BCP 47 tag" }],
       }),
@@ -2586,6 +2590,7 @@ const TargetsWindowsModifiers = z
               .string()
               .regex(vkPattern)
               .meta({
+                knownValues: "windowsVk",
                 description: "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).",
                 doc: `${vkDoc} \`SHIFT\`, \`CONTROL\` and \`MENU\` for the three standard bits; for a custom modifier the VK of its first position (\`keys.<p>.vk\`), which has no default: without it the build reports \`windows.modifierUnmapped\`.`,
                 examples: ["SHIFT", "MENU", "OEM_8"],
@@ -2727,6 +2732,7 @@ const TargetsWindowsKeysEntry = z
       .string()
       .regex(vkPattern)
       .meta({
+        knownValues: "windowsVk",
         description: "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).",
         doc: `${vkDoc} Default (rule \`vk\`): the VK Table A (\`targets/windows-default-vk.tsv\`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with \`useTableA: false\` only this pin. A position with a binding and no VK reports \`windows.vkMissing\`. \`_none_\` (VK \`FF\`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (\`windows.sharedVkRowConflict\`), and the same VK on two positions is \`windows.vkDuplicate\` except in the cases of D38, D59 and D86.`,
         examples: ["OEM_102", "A", "_none_", "0xC1"],
@@ -2834,6 +2840,7 @@ const TargetsWindowsTables = z
                   .string()
                   .regex(vkPattern)
                   .meta({
+                    knownValues: "windowsVk",
                     description: "The VK of an entry of extraRows, a VK name without VK_ or 0xNN.",
                     doc: `${vkDoc} It names the entry of \`extraRows\` with that \`vk\`.`,
                     examples: ["DECIMAL", "SEPARATOR"],
@@ -2877,6 +2884,7 @@ const TargetsWindowsExtraRows = z
       .string()
       .regex(vkPattern)
       .meta({
+        knownValues: "windowsVk",
         description: "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.",
         doc: `${vkDoc} The VK must be one that no position of the file produces; for example a \`.klc\` import keeps the implied row of NumpadDivide's \`DIVIDE\` here when the file maps that scan code to another VK (\`coverage/windows.md\` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule \`tables\`), or where a pinned \`tables\` lists it as \`{\"vk\"}\`.`,
         examples: ["DECIMAL", "SEPARATOR", "DIVIDE"],
@@ -2951,6 +2959,7 @@ const TargetsWindowsRegistration = z
         description:
           "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing).",
         doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default** (D30): a Windows build without it fails with `windows.langIdMissing`. It is the one member of `registration` a Windows build needs.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
+        knownValues: "windowsLangId",
         examples: ["0438", "0409", "0C00"],
         invalidExamples: [
           { json: "438", error: "A LANGID is exactly 4 hex digits." },
@@ -3114,6 +3123,7 @@ const TargetsWindowsNlsVkToF = z
       .string()
       .regex(vkPattern)
       .meta({
+        knownValues: "windowsVk",
         description: "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.",
         doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
         examples: ["CAPITAL"],
@@ -3231,6 +3241,7 @@ const TargetsWindowsNls = z
               .string()
               .regex(vkPattern)
               .meta({
+                knownValues: "windowsVk",
                 description: "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.",
                 doc: `${vkDoc} ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
                 examples: ["CLEAR"],
@@ -3469,6 +3480,7 @@ const TargetsWindows =
             .meta({
               description: "dwType: the keyboard type the layout reports, an unsigned 32-bit integer.",
               doc: "Written into the DLL's `KBDTABLES` as `dwType`, the keyboard type reported by `GetKeyboardType`. Default (rule `keyboardType`): `0`.",
+              knownValues: "windowsKeyboardType",
               examples: [0, 4],
               invalidExamples: [
                 { json: -1, error: "dwType is not negative" },

@@ -27,6 +27,7 @@ import { bundle, documents, llmsFull, llmsSmall, pagePath, renderPages } from ".
 import { bundleJsonSchema, KblDocs } from "./docs/bundle.ts";
 import { compactJson, visibleJson } from "./docs/json-text.ts";
 import { headings, readDoc, resolve, rewriteLinks, section } from "./docs/text.ts";
+import { fieldLists, publishedListsText, readLists } from "./known-values.ts";
 
 /** Coverage gaps fail `npm test` once this is true. */
 const strictCoverage = true;
@@ -163,6 +164,7 @@ outputs.set("llm/llms-full.txt", full);
 outputs.set("llm/llms-small.txt", small);
 outputs.set("llm/kbl-docs.json", visibleJson(JSON.stringify(docs, null, 1)) + "\n");
 outputs.set("llm/kbl-docs.schema.json", JSON.stringify(docsSchema, null, 2) + "\n");
+outputs.set(`schema/${model.version}/kbl.known-values.json`, publishedListsText(model.version, fieldLists([...model.nodes.values()]), readLists()));
 
 let stale = 0;
 for (const [path, text] of outputs) {
