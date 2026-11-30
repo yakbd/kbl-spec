@@ -137,3 +137,6 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   unique `targets.keyman.languages`, the 28 Android accents, the §19 target references of android, macos and xkb); the
   other fixes are text (`levelFive` takes `alt`, Keyman route kinds, the `.klc` `VERSION` line, `0C00` registration
   defaults, `conformsTo` bound, `(0.3)` markers).
+- 2026-11-30 (branch `spec-0.4`): the VK name pattern is written with character classes (`[Vv]`, `[Kk]`; it accepts
+  the same names); `targets/xkb.md` §3 says that the key type chosen when none fits gives every state without Caps
+  Lock its output, as its note already said; the docs link check ignores code spans as it ignores fenced code.

@@ -107,15 +107,51 @@ export function specRef(ref: string): { path: string; heading: Heading; url: str
   return { path: m[1], heading: h, url: `${urlOf(m[1])}#${h.slug}`, title: plain(h.text) };
 }
 
-/** Rewrites every Markdown link of `md` (a document at repository path `from`) with `f(href)`; code stays as it is. */
+/** Rewrites every Markdown link of `md` (a document at repository path `from`) with `f(href)`; code (fenced code and
+ *  code spans) stays as it is. */
 export function rewriteLinks(md: string, f: (href: string) => string): string {
   const lines = md.split("\n");
   eachTextLine(md, (line, i) => {
-    lines[i] = line
-      .replace(/^(\s{0,3}\[[^\]]+\]:\s*)(\S+)/, (_, a: string, h: string) => a + f(h))
-      .replace(/\]\((<?)([^)\s>]+)(>?)((?:\s+"[^"]*")?)\)/g, (_, lt: string, h: string, gt: string, t: string) => `](${lt}${f(h)}${gt}${t})`);
+    lines[i] = outsideCodeSpans(line, (text, first) =>
+      (first ? text.replace(/^(\s{0,3}\[[^\]]+\]:\s*)(\S+)/, (_, a: string, h: string) => a + f(h)) : text)
+        .replace(/\]\((<?)([^)\s>]+)(>?)((?:\s+"[^"]*")?)\)/g, (_, lt: string, h: string, gt: string, t: string) => `](${lt}${f(h)}${gt}${t})`),
+    );
   });
   return lines.join("\n");
+}
+
+/** Applies `f` to the parts of a line outside code spans (a run of backticks up to the next run of the same length;
+ *  a run with no such end is literal text); `first` marks the part that starts the line. */
+export function outsideCodeSpans(line: string, f: (text: string, first: boolean) => string): string {
+  let out = "";
+  let text = "";
+  let first = true;
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] !== "`") {
+      text += line[i++];
+      continue;
+    }
+    let n = 0;
+    while (line[i + n] === "`") n++;
+    const run = "`".repeat(n);
+    let end = line.indexOf(run, i + n);
+    while (end >= 0 && line[end + n] === "`") {
+      let m = n;
+      while (line[end + m] === "`") m++;
+      end = line.indexOf(run, end + m);
+    }
+    if (end < 0) {
+      text += run;
+      i += n;
+      continue;
+    }
+    out += f(text, first) + line.slice(i, end + n);
+    text = "";
+    first = false;
+    i = end + n;
+  }
+  return out + f(text, first);
 }
 
 /** Resolves a relative link of the document at `from` to [repository path, fragment]; undefined for absolute links. */

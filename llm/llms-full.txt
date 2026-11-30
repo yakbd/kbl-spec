@@ -9795,7 +9795,7 @@ One VK_TO_BIT entry: a modifier key's VK, its bit and the component it stands fo
 Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).
 
 - **Type:** string
-- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §4 Modifiers and columns (dll §4.1, wb §4)
 
@@ -10054,7 +10054,7 @@ Rejected: unknown member: the member is scanCodeFlags.
 The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).
 
 - **Type:** string
-- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** no
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](https://yakbd.github.io/spec/coverage/windows#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
 
@@ -10385,7 +10385,7 @@ One row: a PositionId, or {vk} for a row of extraRows.
 The VK of an entry of extraRows, a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §7 Tables (dll §4.2)
 
@@ -10469,7 +10469,7 @@ Rejected: an extra row has cells.
 The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** SPEC §16.1 targets.windows, [coverage/windows §4 Character tables (dll §4.2, wb §5)](https://yakbd.github.io/spec/coverage/windows#4-character-tables-dll-42-wb-5), [coverage/windows §10 Importer conventions (.klc → .kbl.json)](https://yakbd.github.io/spec/coverage/windows#10-importer-conventions-klc--kbljson)
 
@@ -11639,7 +11639,7 @@ Rejected: a VK_F entry has all of its members.
 The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §11 Carried, not compiled
 
@@ -12025,7 +12025,7 @@ One pusMouseVKey entry: a VK and its flags.
 The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.
 
 - **Type:** string
-- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
+- **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk](https://github.com/yakbd/kbl-spec/blob/main/reference/[A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
 - **Required:** yes
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §11 Carried, not compiled
 
@@ -26533,10 +26533,11 @@ fifth level for Control+Alt, which no build state reaches.
 **`keyType`.** A key's type is `keys.<p>.type`; otherwise the first type of the table that fits it, where the keys
 `<FK01>` to `<FK12>`, `<KPMU>`, `<KPDV>`, `<KPSU>` and `<KPAD>` try `CTRL+ALT` first and the other keys never try it. When none fits:
 
-- `customTypes` `false` (the default): the type of the table that gives the most states their output, the earlier
-  on a tie, and `xkb.capsLockNotExpressible` (the states that differ all have Caps Lock on: `FOUR_LEVEL` or
-  `EIGHT_LEVEL` always fit the states without it). The usual case is a level-3 letter that Caps Lock must leave
-  alone (þ with AltGr and Caps Lock): `FOUR_LEVEL_SEMIALPHABETIC` preserves Lock there and gives Þ **[LNX]**.
+- `customTypes` `false` (the default): of the types of the table that give every state without Caps Lock its output
+  (`FOUR_LEVEL` or `EIGHT_LEVEL` always do), the one that gives the most states their output, the earlier on a tie,
+  and `xkb.capsLockNotExpressible` (the states that differ all have Caps Lock on). The usual case is a level-3
+  letter that Caps Lock must leave alone (þ with AltGr and Caps Lock): `FOUR_LEVEL_SEMIALPHABETIC` preserves Lock
+  there and gives Þ **[LNX]**.
 - `customTypes` `true`: a **yakbd type**, named `YAKBD_` followed by one digit per state, the level of that state
   (8 digits for the states 0 to 7, or 16 with LevelFive). A state with a modifier the build does not use (LevelThree
   in a build without it) gets the digit of the same state without that modifier. Levels are numbered in the order

@@ -18,6 +18,7 @@
 //  7. coverage: every property has its own `doc` (a property that is only a `$ref` uses its `$defs` entry's), every
 //     property and `$defs` entry at least one example, every page with an example its file. Until `strictCoverage`
 //     is set the gaps are listed, not failed; `exempt` lists the nodes that need no documentation, with the reason.
+//  8. the link check reads links outside code only: `[Vv](K)` in a code span or fenced code is no link.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -58,6 +59,13 @@ for (const [path, text] of linked) {
     else if (frag && target.endsWith(".md") && !headings(body).some((h) => `#${h.slug}` === frag)) errs.push(`${path}: link to a missing heading ${href}`);
     return href;
   });
+}
+
+// 8. links in code are not links
+{
+  const seen: string[] = [];
+  rewriteLinks("[a](x.md) `[Vv](K)` ``[b](`c`)`` [d](y.md#z) `\n```\n[e](f)\n```\n[g]: z.md\n`[h]: no.md`", (h) => (seen.push(h), h));
+  if (seen.join(" ") !== "x.md y.md#z z.md") errs.push(`tools/docs/text.ts: rewriteLinks reads links in code: ${seen.join(" ")}`);
 }
 
 // 4. SPEC sections link to their page
@@ -181,3 +189,5 @@ console.log(
   `${check ? "checked" : "wrote"} ${outputs.size} files: ${pageFiles.size} reference pages, ${model.entries.length} fields, ${nNodeExamples} field examples in the schema (${nExamples} shown at their fields), ${exampleFiles.length} example files, ${losses.length} loss kinds; llms-full.txt ${kb(full)}, llms-small.txt ${kb(small)}, kbl-docs.json ${kb(outputs.get("llm/kbl-docs.json")!)}; ${gaps.length} coverage gap(s)${strictCoverage ? "" : " (listed, not failed)"}, ${errs.length} error(s)`,
 );
 if (errs.length > 0) process.exit(1);
+//  8. the link check reads links only outside code: a regular expression such as `[Vv](K)` in a code span or in fenced
+//     code is no link.

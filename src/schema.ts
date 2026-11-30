@@ -2524,7 +2524,7 @@ const vkDoc =
  * second character other than K, or VK and a third character other than `_`.
  */
 const vkPattern =
-  /^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|(V|v)([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|(V|v)(K|k)([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$/u;
+  /^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$/u;
 
 /** Documentation of the carried NLS and dispatcher data (targets/windows.md §11): kept as read, never built. */
 const carriedDoc = (what: string, kind: string) =>
