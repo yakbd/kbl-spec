@@ -1,7 +1,7 @@
 # Status
 
 Format version: **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry.
-The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-11-29.
+The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-11-30.
 
 ## In short
 
@@ -139,4 +139,6 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   defaults, `conformsTo` bound, `(0.3)` markers).
 - 2026-11-30 (branch `spec-0.4`): the VK name pattern is written with character classes (`[Vv]`, `[Kk]`; it accepts
   the same names); `targets/xkb.md` §3 says that the key type chosen when none fits gives every state without Caps
-  Lock its output, as its note already said; the docs link check ignores code spans as it ignores fenced code.
+  Lock its output, as its note already said (D283); the docs link check ignores code spans as it ignores fenced code.
+- 2026-11-30 (`main`, tag `v0.4.0`): 0.4 released; the hash of `schema/0.4/kbl.schema.json` is pinned in `frozen`
+  (`tools/check/main.ts`), so the file can no longer change within 0.4.

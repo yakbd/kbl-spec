@@ -1480,3 +1480,13 @@ one);
 the dispatcher's `type` and `subType`, `GRPSELTAP` and the iOS return key types. Reason: 0.4 is the compatibility
 reset, and after `v0.4.0` each of these would wait for 0.5; so D281's "exactly the shapes of 0.3" now holds except for
 these seven checks, and a 0.3 file that relied on one of them needs that value corrected too (`COMPATIBILITY.md`).
+
+**D283 (2026-11-30). When no stock XKB key type fits, the type chosen gives every state without Caps Lock its
+output.** `targets/xkb.md` §3 (`keyType`, `customTypes` `false`): of the types of the table that give every state
+without Caps Lock its output (`FOUR_LEVEL` and `EIGHT_LEVEL` always do), the one that gives the most states their
+output is chosen, the earlier on a tie, with `xkb.capsLockNotExpressible`. The rule said "the most states, the earlier
+on a tie" alone, and its note said the states that differ all have Caps Lock on; with LevelFive and no level-3 layer,
+`FOUR_LEVEL_PLUS_LOCK` and `EIGHT_LEVEL` tied, and the earlier one put the level-5 output on its Lock level, against
+the note. This is a bug fix of the rule before 0.4 is released: the output changes only in that tie, where the old
+rule lost an output that a file states. Reason: the note was the intent, and a fallback that drops a non-Caps-Lock
+output is a wrong build, not a loss the file can expect.
