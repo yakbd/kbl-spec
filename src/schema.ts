@@ -2848,6 +2848,7 @@ const TargetsWindowsTables = z
   })
   .meta({
     id: "WindowsTable",
+    doc: "One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column).",
     description: "One character table: its width and its rows in order (rule tables).",
     examples: [
       { width: 2, rows: ["KeyA", "Space"] },
@@ -2906,6 +2907,7 @@ const TargetsWindowsExtraRows = z
   })
   .meta({
     id: "WindowsExtraRow",
+    doc: "A row of the character tables for a virtual key that no position produces (no default: none). It joins the table of its width after the position rows, in file order (`targets/windows.md` §7). A `.klc` cannot write one (`klc.notRepresentable`).",
     description: "A character row for a virtual key that no position of the file produces.",
     examples: [{ vk: "DECIMAL", cells: [","] }],
     invalidExamples: [{ json: { vk: "DECIMAL" }, error: "an extra row has cells" }],
@@ -3165,6 +3167,7 @@ const TargetsWindowsNlsVkToF = z
   })
   .meta({
     id: "WindowsVkF",
+    doc: "One `VK_F` entry of `targets.windows.nls` (the `KbdNlsLayerDescriptor` table). The table is filled when a DLL is imported and kept by `pin`, but the build does not emit it (`windows.nlsNotCompiled`).",
     description: "One VK_F entry of the KbdNlsLayerDescriptor table: a VK and its NLSFEProc data.",
     examples: [vkFExample],
     invalidExamples: [{ json: { vk: "CAPITAL", procType: 1 }, error: "a VK_F entry has all of its members" }],
@@ -4798,6 +4801,8 @@ const TargetsAndroid =
     })
     .meta({
       id: "TargetsAndroid",
+      doc: "Build choices for Android physical keyboards: a `.kcm` key character map and the resources that offer it, for a developer to build into their own app, whose layout the system lists under its physical-keyboard settings. One file builds one layout; the app, its name, version and signing are the developer's. Every member is optional: an absent one is supplied by its default rule in `targets/android.md`, reported as `androidDefault.<rule>`.",
+      spec: ["SPEC.md §16.6"],
       description:
         "Android physical-keyboard build choices: a .kcm key character map and its resources for the developer's app (SPEC §16.6, targets/android.md).",
       examples: [
@@ -5014,6 +5019,8 @@ const TargetsAndroidime =
     })
     .meta({
       id: "TargetsAndroidime",
+      doc: "Build choices for an Android on-screen keyboard: the sources of one input method for this layout, built from the touch layers and, for a physical keyboard used with it, the hardware layers. The app is the developer's. Every member is optional: an absent one is supplied by its default rule in `targets/androidime.md`, reported as `androidimeDefault.<rule>`. The target has no position table.",
+      spec: ["SPEC.md §16.7"],
       description:
         "Android on-screen keyboard build choices: the sources of one input method for this layout (SPEC §16.7, targets/androidime.md).",
       examples: [
@@ -5134,6 +5141,8 @@ const TargetsIos =
     })
     .meta({
       id: "TargetsIos",
+      doc: "Build choices for an iOS on-screen keyboard: the sources of one keyboard extension for this layout, built from the touch layers. The app, its bundle ids, version and signing are the developer's, not the file's. Every member is optional: an absent one is supplied by its default rule in `targets/ios.md`, reported as `iosDefault.<rule>`. The target has no position table.",
+      spec: ["SPEC.md §16.8"],
       description:
         "iOS on-screen keyboard build choices: the sources of one keyboard extension for this layout (SPEC §16.8, targets/ios.md).",
       examples: [
