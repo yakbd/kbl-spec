@@ -188,7 +188,7 @@ Keyman package build choices (SPEC §16.10, targets/keyman.md).
 
 Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build writes. Every member overrides one default rule of `targets/keyman.md`; each default used is reported as `keymanDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 {
@@ -197,6 +197,20 @@ Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build wr
   "version": "1.0.0",
   "languages": ["fo"],
   "route": "ldml"
+}
+```
+
+```json
+{
+  "keyboardId": "yakbd_fo_fo",
+  "packageId": "yakbd_fo_fo",
+  "name": "Nordic Latin (example)",
+  "version": "2.1.0",
+  "copyright": "© 2026 The YAKBD contributors",
+  "languages": ["fo", "da"],
+  "kmcVersion": "18.0.255",
+  "route": "ldml",
+  "onLoss": { "kinds": { "keymanDefault.*": "error" } }
 }
 ```
 

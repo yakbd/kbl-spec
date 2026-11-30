@@ -59,6 +59,7 @@ const Field = z
       .array(z.strictObject({ ref: z.string(), title: z.string(), url }))
       .meta({ description: "The sections that define it (`ref` as in `sections[].specRefs`)." }),
     examples: z.array(Example).meta({ description: "Every example of the field, valid and invalid." }),
+    keyExamples: z.array(Example).optional().meta({ description: "For a map: example names of its keys (the schema's `propertyNames`), valid and invalid." }),
     members: z.array(z.string()).optional().meta({ description: "The paths of its members, items or values that have a field of their own." }),
   })
   .meta({ description: "One documented position of a file, or a type documented under its own name." });

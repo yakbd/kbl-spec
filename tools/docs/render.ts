@@ -171,6 +171,10 @@ function entryBody(e: Entry, a: Anchors | undefined, model: Model): string {
     out.push(invalid.length === 1 ? "**Invalid example**" : "**Invalid examples**");
     for (const x of invalid) out.push(`Rejected: ${x.note}.\n\n${fence(x.json)}`);
   }
+  if (e.keyExamples.length) {
+    out.push("**Names of the map**");
+    for (const x of e.keyExamples) out.push((x.valid ? "" : `Rejected as a name: ${x.note}.\n\n`) + fence(x.json));
+  }
   return out.join("\n\n");
 }
 
@@ -343,9 +347,13 @@ export function llmsFull(texts: Map<string, string>): string {
   return out.join("\n");
 }
 
-/** SPEC.md with the rows of §17.3 replaced by a pointer to the reference's per-family tables (the same rows). */
+/** SPEC.md with the table rows of §17.3 replaced by a pointer to the reference's per-family tables (the same rows);
+ * the prose of the section stays. */
 const withoutLossTable = (spec: string) =>
-  spec.replace(/(\n### 17\.3 Loss kinds\n)[\s\S]*?(\n## 18\. )/, `$1\nThe table of loss kinds, by family and with the default-rule kinds of each target, is at ${urlOf("reference/on-loss.md")}#loss-kinds (the onLoss reference part).\n$2`);
+  spec.replace(/(\n### 17\.3 Loss kinds\n)([\s\S]*?)(\n## 18\. )/, (_, h: string, body: string, next: string) => {
+    const kept = body.replace(/(?:^\|.*\n)+/m, `The table of loss kinds, by family and with the default-rule kinds of each target, is at ${urlOf("reference/on-loss.md")}#loss-kinds (the onLoss reference part).\n`);
+    return h + kept + next;
+  });
 
 /** Links of `md` (a document at `from`): to a document in `included` their text, every other one absolute. */
 function inlineLinks(md: string, from: string, included: Set<string>): string {
@@ -365,7 +373,7 @@ const titleOf = (md: string, path: string) => headings(md).find((h) => h.level =
 
 /** The short form: the specification without its long tables, and one line per member with one example. */
 export function llmsSmall(texts: Map<string, string>, model: Model): string {
-  // §17.3 (the loss-kind table) and Appendix A (position names) are long lists; the short form names them.
+  // §17.3's table (its rows) and Appendix A (position names) are long lists; the short form names them.
   let spec = withoutLossTable(texts.get("SPEC.md")!);
   spec = spec.replace(/\n## Appendix A\.[\s\S]*$/, "\n");
   const lines: string[] = [];
@@ -453,6 +461,7 @@ export function bundle(model: Model, texts: Map<string, string>, anchors: Anchor
       ...(e.deprecated ? { deprecated: true } : {}),
       spec: e.spec.map((s) => ({ ref: s, title: specRef(s).title, url: specRef(s).url })),
       examples: e.examples.map((x: Example) => ({ json: x.json, valid: x.valid, ...(x.note ? { note: x.note } : {}) })),
+      ...(e.keyExamples.length ? { keyExamples: e.keyExamples.map((x: Example) => ({ json: x.json, valid: x.valid, ...(x.note ? { note: x.note } : {}) })) } : {}),
       ...(e.children.length ? { members: e.children.map((c) => c.path) } : {}),
     };
   });

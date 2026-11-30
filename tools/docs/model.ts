@@ -109,6 +109,8 @@ export interface Entry {
   /** Whether `doc` is the node's own (not inherited from a `$defs` entry). */
   ownDoc: boolean;
   examples: Example[];
+  /** Examples of the names of a map (its `propertyNames`). */
+  keyExamples: Example[];
   /** Whether the examples come from the node (or, for a `$ref` property, its entry), not only from alternatives. */
   ownExamples: boolean;
   spec: string[];
@@ -348,7 +350,10 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
     });
 
     const own1 = examplesOf(own);
-    const fromDef = own.examples === undefined && own.invalidExamples === undefined && inl ? examplesOf(inl) : [];
+    // an inlined entry's examples follow the use site's own (zod would replace them; the reference shows both)
+    const seen = new Set(own1.map((x) => `${x.valid}${JSON.stringify(x.json)}`));
+    const fromDef = inl ? examplesOf(inl).filter((x) => !seen.has(`${x.valid}${JSON.stringify(x.json)}`)) : [];
+    const names = isObj(eff.propertyNames) ? examplesOf(eff.propertyNames) : [];
     const docOwn = typeof own.doc === "string";
     const bareRef = d !== undefined && Object.keys(own).every((k) => k === "$ref");
     const entry: Entry = {
@@ -367,6 +372,7 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
       ...(typeof eff.doc === "string" ? { doc: eff.doc } : {}),
       ownDoc: docOwn || (bareRef && typeof eff.doc === "string"),
       examples: [...own1, ...fromDef, ...altExamples],
+      keyExamples: names,
       ownExamples: own1.some((e) => e.valid) || fromDef.some((e) => e.valid),
       spec: arr(eff.spec).map(String),
       since: (typeof eff.since === "string" ? eff.since : "0.4") as Version,

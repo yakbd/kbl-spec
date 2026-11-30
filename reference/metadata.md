@@ -278,6 +278,16 @@ Rejected: localizedNames is one object from tag to name.
 [{ "fr": "Français" }]
 ```
 
+**Names of the map**
+
+```json
+"fr"
+```
+
+```json
+"de-CH"
+```
+
 ### `metadata.localizedNames.*` (each value)
 
 The name in that language.

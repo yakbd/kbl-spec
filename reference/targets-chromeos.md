@@ -210,10 +210,23 @@ ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md).
 
 ChromeOS: one Manifest V3 input-method extension, built from the hardware layers by DOM `code`. Every member overrides one default rule of `targets/chromeos.md`; each default used is reported as `chromeosDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 { "name": "Faroese (example)", "engineId": "fo-example", "version": "1.0", "language": "fo" }
+```
+
+```json
+{
+  "name": "Latin AltGr (example)",
+  "engineId": "yakbd-en-t-k0-kblcros",
+  "version": "1.2.0",
+  "language": "en",
+  "description": "A small Latin layout with an AltGr layer and an acute dead key.",
+  "systemLayout": "us",
+  "keys": { "KeyQ": { "code": "KeyQ" }, "KeyA": { "code": "KeyA" } },
+  "onLoss": { "kinds": { "chromeosDefault.*": "error" } }
+}
 ```
 
 **Invalid example**

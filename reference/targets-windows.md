@@ -678,6 +678,15 @@ Windows: a keyboard layout DLL per build and one installer per platform. Every m
 }
 ```
 
+```json
+{
+  "dllName": "winref",
+  "localeFlags": { "altGr": true },
+  "deadKeys": { "grave": { "character": "`" } },
+  "onLoss": { "kinds": { "windowsDefault.*": "warning" } }
+}
+```
+
 **Invalid examples**
 
 Rejected: enableForSignInAndNewUsers is a boolean..
@@ -3682,6 +3691,22 @@ Rejected: keys are LANGIDs, four hex digits.
 
 ```json
 { "en-US": "French" }
+```
+
+**Names of the map**
+
+```json
+"0409"
+```
+
+```json
+"040C"
+```
+
+Rejected as a name: a LANGID is four hex digits, not a BCP 47 tag.
+
+```json
+"en-US"
 ```
 
 ### `Version4` type

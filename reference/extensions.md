@@ -90,6 +90,28 @@ Rejected: an extension name is an absolute URI or a reverse-DNS name.
 { "mytool": {} }
 ```
 
+**Names of the map**
+
+```json
+"org.example.mytool"
+```
+
+```json
+"https://example.org/kbl-ext"
+```
+
+Rejected as a name: an extension name is an absolute URI or a reverse-DNS name with a dot.
+
+```json
+"mytool"
+```
+
+Rejected as a name: a reverse-DNS name is lower case.
+
+```json
+"Org.Example"
+```
+
 ### `cldrSpecial`
 
 Complete XML text of each CLDR <special> element whose parent corresponds to keyboard3 (and keys, flicks, variables with a kbl:parent comment), in document order (SPEC §18).

@@ -167,6 +167,32 @@ Rejected: caps is built in and cannot be redefined.
 { "caps": { "kind": "lock", "positions": ["CapsLock"] } }
 ```
 
+**Names of the map**
+
+```json
+"kana"
+```
+
+```json
+"level5"
+```
+
+```json
+"fn"
+```
+
+Rejected as a name: a built-in component name cannot be redefined.
+
+```json
+"shift"
+```
+
+Rejected as a name: a component name has letters and digits only.
+
+```json
+"level_5"
+```
+
 ### `customModifiers.*` (each value)
 
 A custom modifier component (SPEC §7.2): held or lock, and the positions that operate it.

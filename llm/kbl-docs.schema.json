@@ -300,6 +300,32 @@
             },
             "description": "Every example of the field, valid and invalid."
           },
+          "keyExamples": {
+            "description": "For a map: example names of its keys (the schema's `propertyNames`), valid and invalid.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "json": {
+                  "description": "The value."
+                },
+                "valid": {
+                  "type": "boolean",
+                  "description": "true: the schema accepts it at this position; false: it rejects it (a common mistake)."
+                },
+                "note": {
+                  "description": "For an invalid example, the rule it breaks; otherwise which alternative it shows.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "json",
+                "valid"
+              ],
+              "additionalProperties": false,
+              "description": "An example value, checked against the schema at this position."
+            }
+          },
           "members": {
             "description": "The paths of its members, items or values that have a field of their own.",
             "type": "array",

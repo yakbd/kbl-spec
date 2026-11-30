@@ -315,6 +315,20 @@ Rejected: the form id touch is reserved.
 { "touch": { "rows": [["KeyQ"]] } }
 ```
 
+**Names of the map**
+
+```json
+"us"
+```
+
+```json
+"iso"
+```
+
+```json
+"ergo60"
+```
+
 ### `forms.*` (each value)
 
 A hardware form (SPEC §6.2): rows of positions (CLDR form).

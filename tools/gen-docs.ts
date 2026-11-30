@@ -12,7 +12,8 @@
 //  2. no page has two headings with the same anchor;
 //  3. every relative link of a page names an existing file and, with a #fragment, one of its headings;
 //  4. every SPEC section a page documents links to that page;
-//  5. every example (field and file) is on its page, in llms-full.txt and in the bundle;
+//  5. every example (field and file) is on its page, in llms-full.txt and in the bundle; also counted node by node from
+//     the annotated schema, so an example the model drops is found;
 //  6. the bundle is accepted by its zod schema and by its JSON Schema;
 //  7. coverage: every property has its own `doc` (a property that is only a `$ref` uses its `$defs` entry's), every
 //     property and `$defs` entry at least one example, every page with an example its file. Until `strictCoverage`
@@ -97,6 +98,23 @@ for (const e of model.entries) {
     if (!field?.examples.some((y) => JSON.stringify(y.json) === JSON.stringify(x.json) && y.valid === x.valid)) errs.push(`${e.path}: an example is not in the bundle`);
   }
 }
+// every example value of the annotated schema, node by node (the checker's count), whatever the model made of it
+const shown = [...pageFiles.values()].join("\n");
+const inBundle = new Set(docs.fields.flatMap((f) => [...f.examples, ...(f.keyExamples ?? [])].map((x) => `${x.valid}${JSON.stringify(x.json)}`)));
+let nNodeExamples = 0;
+for (const n of model.nodes.values()) {
+  const values = [
+    ...(Array.isArray(n.json.examples) ? n.json.examples.map((json) => ({ json, valid: true })) : []),
+    ...(Array.isArray(n.json.invalidExamples) ? n.json.invalidExamples.map((it) => ({ json: (it as { json: unknown }).json, valid: false })) : []),
+  ];
+  for (const x of values) {
+    nNodeExamples++;
+    const t = exampleTexts(x.json);
+    if (!shown.includes(t)) errs.push(`#${n.pointer}: example ${JSON.stringify(x.json).slice(0, 60)} is on no page`);
+    if (!full.includes(t)) errs.push(`#${n.pointer}: example ${JSON.stringify(x.json).slice(0, 60)} is not in llms-full.txt`);
+    if (!inBundle.has(`${x.valid}${JSON.stringify(x.json)}`)) errs.push(`#${n.pointer}: example ${JSON.stringify(x.json).slice(0, 60)} is not in the bundle`);
+  }
+}
 const exampleFiles = [...readdirSync("examples").filter((f) => f.endsWith(".kbl.json")).map((f) => `examples/${f}`), ...(existsSync("examples/reference") ? readdirSync("examples/reference").filter((f) => f.endsWith(".kbl.json")).map((f) => `examples/reference/${f}`) : [])];
 for (const f of exampleFiles) {
   const t = visibleJson(readFileSync(f, "utf8")).trimEnd();
@@ -119,11 +137,16 @@ for (const e of model.entries) {
   const where = `${e.path} (#${e.pointer})`;
   if (exempt[e.pointer]) continue;
   if (e.kind === "property" && !e.ownDoc) gaps.push(`${where}: no doc`);
-  if (e.kind === "type" && !e.doc) gaps.push(`${where}: no doc`);
   if ((e.kind === "property" || e.kind === "type") && !e.ownExamples) gaps.push(`${where}: no example`);
 }
+// every $defs entry, wherever it is shown (named type, inlined at a property, item, map value or branch)
+for (const n of model.nodes.values()) {
+  if (!/^\/\$defs\/[^/]+$/.test(n.pointer) || exempt[n.pointer]) continue;
+  if (typeof n.json.doc !== "string") gaps.push(`#${n.pointer}: no doc`);
+  if (!Array.isArray(n.json.examples) || n.json.examples.length === 0) gaps.push(`#${n.pointer}: no example`);
+}
 for (const p of pages) if (p.example && !existsSync(`examples/reference/${p.id}.kbl.json`)) gaps.push(`${pagePath(p.id)}: no examples/reference/${p.id}.kbl.json`);
-for (const k of Object.keys(exempt)) if (!model.byPointer.has(k)) errs.push(`exempt: ${k} is no documented node`);
+for (const k of Object.keys(exempt)) if (!model.nodes.has(k)) errs.push(`exempt: ${k} is no documented node`);
 if (strictCoverage) errs.push(...gaps);
 
 // outputs
@@ -155,6 +178,6 @@ const kb = (s: string) => `${Math.round(Buffer.byteLength(s) / 1024)} kB ≈ ${M
 for (const g of strictCoverage || check ? [] : gaps) console.log("GAP", g);
 for (const e of errs) console.log("ERROR", e);
 console.log(
-  `${check ? "checked" : "wrote"} ${outputs.size} files: ${pageFiles.size} reference pages, ${model.entries.length} fields, ${nExamples} field examples, ${exampleFiles.length} example files, ${losses.length} loss kinds; llms-full.txt ${kb(full)}, llms-small.txt ${kb(small)}, kbl-docs.json ${kb(outputs.get("llm/kbl-docs.json")!)}; ${gaps.length} coverage gap(s)${strictCoverage ? "" : " (listed, not failed)"}, ${errs.length} error(s)`,
+  `${check ? "checked" : "wrote"} ${outputs.size} files: ${pageFiles.size} reference pages, ${model.entries.length} fields, ${nNodeExamples} field examples in the schema (${nExamples} shown at their fields), ${exampleFiles.length} example files, ${losses.length} loss kinds; llms-full.txt ${kb(full)}, llms-small.txt ${kb(small)}, kbl-docs.json ${kb(outputs.get("llm/kbl-docs.json")!)}; ${gaps.length} coverage gap(s)${strictCoverage ? "" : " (listed, not failed)"}, ${errs.length} error(s)`,
 );
 if (errs.length > 0) process.exit(1);

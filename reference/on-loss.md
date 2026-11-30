@@ -212,6 +212,36 @@ Rejected: the key is a defined loss kind or wildcard.
 { "general.notAKind": "error" }
 ```
 
+**Names of the map**
+
+```json
+"windows.altOnlyLayer"
+```
+
+```json
+"general.*"
+```
+
+```json
+"windowsDefault.dllName"
+```
+
+```json
+"windowsDefault.*"
+```
+
+Rejected as a name: only the kinds of SPEC §17.3 (and their wildcards) are accepted.
+
+```json
+"windows.notAKind"
+```
+
+Rejected as a name: a wildcard names its family: <family>.*.
+
+```json
+"*"
+```
+
 ## Loss kinds
 
 Every kind a build or a conversion reports, with its default policy: SPEC §17.3 ([SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)) is the normative table; the `<target>Default.<rule>` kinds come from the rule index of each target's document. `onLoss.kinds` also takes `<family>.*` for a whole family. A **fatal** kind is always `error`, whatever the file says.

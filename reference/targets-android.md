@@ -272,7 +272,7 @@ Android physical-keyboard build choices: a .kcm key character map and its resour
 
 Android physical keyboards: a `.kcm` key character map and its resources, for a developer's own app. Every member overrides one default rule of `targets/android.md`; each default used is reported as `androidDefault.<rule>`. Its `keys` pins also serve `androidime` for a physical keyboard.
 
-**Example**
+**Examples**
 
 ```json
 {
@@ -283,12 +283,30 @@ Android physical keyboards: a `.kcm` key character map and its resources, for a 
 }
 ```
 
-**Invalid example**
+```json
+{
+  "packageName": "org.example.keyboards.de_ref.kcm",
+  "label": "German (reference example)",
+  "layoutName": "de_ref",
+  "keyboardLocale": ["de", "de-AT"],
+  "keyboardLayoutType": "qwertz",
+  "keys": { "KeyY": { "keyCode": "KEYCODE_Z" }, "KeyZ": { "keyCode": "KEYCODE_Y" } },
+  "deadKeys": { "acute": { "accent": "\u0301" } }
+}
+```
+
+**Invalid examples**
 
 Rejected: Unknown member: the app's version is the developer's, not the file's..
 
 ```json
 { "versionCode": 1 }
+```
+
+Rejected: targets.android is a closed object.
+
+```json
+{ "notAMember": true }
 ```
 
 ### `targets.android.packageName`

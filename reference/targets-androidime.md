@@ -437,18 +437,41 @@ Android on-screen keyboard build choices: the sources of one input method for th
 
 An Android on-screen keyboard: the sources of one input method, built from the touch layers. Every member overrides one default rule of `targets/androidime.md`; each default used is reported as `androidimeDefault.<rule>`. No position table and no `keys` member.
 
-**Example**
+**Examples**
 
 ```json
 { "packageName": "org.example.keyboards.fo", "language": "fo", "popupColumns": 5 }
 ```
 
-**Invalid example**
+```json
+{
+  "packageName": "org.example.keyboards.sv_ref.ime",
+  "language": "sv",
+  "physicalKeys": true,
+  "returnKeyLabels": { "done": "Klar" },
+  "popupColumns": 5,
+  "systemRow": ["layerSwitch", "nextKeyboard", "space", "enter"]
+}
+```
+
+**Invalid examples**
 
 Rejected: Unknown member: the app and its name are the developer's..
 
 ```json
 { "appName": "Faroese" }
+```
+
+Rejected: the app's name is the developer's, not a member of targets.androidime.
+
+```json
+{ "appName": "Case" }
+```
+
+Rejected: targets.androidime is a closed object.
+
+```json
+{ "notAMember": true }
 ```
 
 ### `targets.androidime.packageName`

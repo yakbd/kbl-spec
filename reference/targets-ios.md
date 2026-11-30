@@ -574,18 +574,39 @@ iOS on-screen keyboard build choices: the sources of one keyboard extension for 
 
 An iOS on-screen keyboard: the sources of one keyboard extension, built from the touch layers. Every member overrides one default rule of `targets/ios.md`; each default used is reported as `iosDefault.<rule>`. No position table and no `keys` member.
 
-**Example**
+**Examples**
 
 ```json
 { "language": "fo", "popupColumns": 5, "returnKeyLabels": { "default": "Enter" } }
 ```
 
-**Invalid example**
+```json
+{
+  "language": "sv",
+  "returnKeyLabels": { "done": "Klar" },
+  "popupColumns": 5,
+  "systemRow": ["nextKeyboard", "layerSwitch", "space", "enter"]
+}
+```
+
+**Invalid examples**
 
 Rejected: Unknown member: bundle ids are the developer's..
 
 ```json
 { "bundleId": "org.example.fo" }
+```
+
+Rejected: bundle ids are the developer's build settings, not a member of targets.ios.
+
+```json
+{ "bundleId": "org.example.fo-case" }
+```
+
+Rejected: targets.ios is a closed object.
+
+```json
+{ "notAMember": true }
 ```
 
 ### `targets.ios.language`

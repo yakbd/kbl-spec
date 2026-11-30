@@ -924,7 +924,15 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 
 ### 17.3 Loss kinds
 
+Reference: [loss kinds by family](https://yakbd.github.io/spec/reference/on-loss#loss-kinds).
+
 The table of loss kinds, by family and with the default-rule kinds of each target, is at https://yakbd.github.io/spec/reference/on-loss#loss-kinds (the onLoss reference part).
+
+A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
+an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
+`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn` and
+`keymantouch` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
 

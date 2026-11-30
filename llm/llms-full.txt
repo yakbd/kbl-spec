@@ -979,7 +979,15 @@ Kinds marked **fatal** are always `error`, whatever the file says.
 
 ### 17.3 Loss kinds
 
+Reference: loss kinds by family.
+
 The table of loss kinds, by family and with the default-rule kinds of each target, is at https://yakbd.github.io/spec/reference/on-loss#loss-kinds (the onLoss reference part).
+
+A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
+an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
+`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn` and
+`keymantouch` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
 
@@ -1899,6 +1907,16 @@ Rejected: localizedNames is one object from tag to name.
 
 ```json
 [{ "fr": "Français" }]
+```
+
+**Names of the map**
+
+```json
+"fr"
+```
+
+```json
+"de-CH"
 ```
 
 ### `metadata.localizedNames.*` (each value)
@@ -2950,6 +2968,20 @@ Rejected: the form id touch is reserved.
 { "touch": { "rows": [["KeyQ"]] } }
 ```
 
+**Names of the map**
+
+```json
+"us"
+```
+
+```json
+"iso"
+```
+
+```json
+"ergo60"
+```
+
 ### `forms.*` (each value)
 
 A hardware form (SPEC §6.2): rows of positions (CLDR form).
@@ -3216,6 +3248,32 @@ Rejected: caps is built in and cannot be redefined.
 
 ```json
 { "caps": { "kind": "lock", "positions": ["CapsLock"] } }
+```
+
+**Names of the map**
+
+```json
+"kana"
+```
+
+```json
+"level5"
+```
+
+```json
+"fn"
+```
+
+Rejected as a name: a built-in component name cannot be redefined.
+
+```json
+"shift"
+```
+
+Rejected as a name: a component name has letters and digits only.
+
+```json
+"level_5"
 ```
 
 ### `customModifiers.*` (each value)
@@ -9236,6 +9294,15 @@ Windows: a keyboard layout DLL per build and one installer per platform. Every m
 }
 ```
 
+```json
+{
+  "dllName": "winref",
+  "localeFlags": { "altGr": true },
+  "deadKeys": { "grave": { "character": "`" } },
+  "onLoss": { "kinds": { "windowsDefault.*": "warning" } }
+}
+```
+
 **Invalid examples**
 
 Rejected: enableForSignInAndNewUsers is a boolean..
@@ -12242,6 +12309,22 @@ Rejected: keys are LANGIDs, four hex digits.
 { "en-US": "French" }
 ```
 
+**Names of the map**
+
+```json
+"0409"
+```
+
+```json
+"040C"
+```
+
+Rejected as a name: a LANGID is four hex digits, not a BCP 47 tag.
+
+```json
+"en-US"
+```
+
 ### `Version4` type
 
 A Windows four-part version a.b.c.d (each 0–65535).
@@ -13148,10 +13231,18 @@ macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.m
 
 macOS: a `.keylayout` file in a `.bundle`. Every member overrides one default rule of `targets/macos.md`; each default used is reported as `macosDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 { "layoutName": "Faroese (example)", "bundleId": "org.example.keyboards.fo", "language": "fo" }
+```
+
+```json
+{
+  "bundleId": "org.example.keyboardlayout.nordic",
+  "modifiers": { "command": "cmd" },
+  "onLoss": { "kinds": { "macos.sideModifierWidened": "error" } }
+}
 ```
 
 **Invalid example**
@@ -14435,10 +14526,20 @@ Linux XKB build choices: the symbols file, its registry entry and the Compose fi
 
 Linux (XKB, Wayland and X11): a symbols file, a registry entry and a Compose file. Every member overrides one default rule of `targets/xkb.md`; each default used is reported as `xkbDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 { "symbolsName": "fo_example", "description": "Faroese (example)", "languages": ["fao"] }
+```
+
+```json
+{
+  "symbolsName": "yakbd-nordic",
+  "description": "Nordic Extended (yakbd)",
+  "languages": ["fao"],
+  "customTypes": true,
+  "onLoss": { "kinds": { "xkb.customKeyType": "accept" } }
+}
 ```
 
 **Invalid example**
@@ -15491,7 +15592,7 @@ Android physical-keyboard build choices: a .kcm key character map and its resour
 
 Android physical keyboards: a `.kcm` key character map and its resources, for a developer's own app. Every member overrides one default rule of `targets/android.md`; each default used is reported as `androidDefault.<rule>`. Its `keys` pins also serve `androidime` for a physical keyboard.
 
-**Example**
+**Examples**
 
 ```json
 {
@@ -15502,12 +15603,30 @@ Android physical keyboards: a `.kcm` key character map and its resources, for a 
 }
 ```
 
-**Invalid example**
+```json
+{
+  "packageName": "org.example.keyboards.de_ref.kcm",
+  "label": "German (reference example)",
+  "layoutName": "de_ref",
+  "keyboardLocale": ["de", "de-AT"],
+  "keyboardLayoutType": "qwertz",
+  "keys": { "KeyY": { "keyCode": "KEYCODE_Z" }, "KeyZ": { "keyCode": "KEYCODE_Y" } },
+  "deadKeys": { "acute": { "accent": "\u0301" } }
+}
+```
+
+**Invalid examples**
 
 Rejected: Unknown member: the app's version is the developer's, not the file's..
 
 ```json
 { "versionCode": 1 }
+```
+
+Rejected: targets.android is a closed object.
+
+```json
+{ "notAMember": true }
 ```
 
 ### `targets.android.packageName`
@@ -16426,18 +16545,41 @@ Android on-screen keyboard build choices: the sources of one input method for th
 
 An Android on-screen keyboard: the sources of one input method, built from the touch layers. Every member overrides one default rule of `targets/androidime.md`; each default used is reported as `androidimeDefault.<rule>`. No position table and no `keys` member.
 
-**Example**
+**Examples**
 
 ```json
 { "packageName": "org.example.keyboards.fo", "language": "fo", "popupColumns": 5 }
 ```
 
-**Invalid example**
+```json
+{
+  "packageName": "org.example.keyboards.sv_ref.ime",
+  "language": "sv",
+  "physicalKeys": true,
+  "returnKeyLabels": { "done": "Klar" },
+  "popupColumns": 5,
+  "systemRow": ["layerSwitch", "nextKeyboard", "space", "enter"]
+}
+```
+
+**Invalid examples**
 
 Rejected: Unknown member: the app and its name are the developer's..
 
 ```json
 { "appName": "Faroese" }
+```
+
+Rejected: the app's name is the developer's, not a member of targets.androidime.
+
+```json
+{ "appName": "Case" }
+```
+
+Rejected: targets.androidime is a closed object.
+
+```json
+{ "notAMember": true }
 ```
 
 ### `targets.androidime.packageName`
@@ -17368,18 +17510,39 @@ iOS on-screen keyboard build choices: the sources of one keyboard extension for 
 
 An iOS on-screen keyboard: the sources of one keyboard extension, built from the touch layers. Every member overrides one default rule of `targets/ios.md`; each default used is reported as `iosDefault.<rule>`. No position table and no `keys` member.
 
-**Example**
+**Examples**
 
 ```json
 { "language": "fo", "popupColumns": 5, "returnKeyLabels": { "default": "Enter" } }
 ```
 
-**Invalid example**
+```json
+{
+  "language": "sv",
+  "returnKeyLabels": { "done": "Klar" },
+  "popupColumns": 5,
+  "systemRow": ["nextKeyboard", "layerSwitch", "space", "enter"]
+}
+```
+
+**Invalid examples**
 
 Rejected: Unknown member: bundle ids are the developer's..
 
 ```json
 { "bundleId": "org.example.fo" }
+```
+
+Rejected: bundle ids are the developer's build settings, not a member of targets.ios.
+
+```json
+{ "bundleId": "org.example.fo-case" }
+```
+
+Rejected: targets.ios is a closed object.
+
+```json
+{ "notAMember": true }
 ```
 
 ### `targets.ios.language`
@@ -17853,10 +18016,23 @@ ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md).
 
 ChromeOS: one Manifest V3 input-method extension, built from the hardware layers by DOM `code`. Every member overrides one default rule of `targets/chromeos.md`; each default used is reported as `chromeosDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 { "name": "Faroese (example)", "engineId": "fo-example", "version": "1.0", "language": "fo" }
+```
+
+```json
+{
+  "name": "Latin AltGr (example)",
+  "engineId": "yakbd-en-t-k0-kblcros",
+  "version": "1.2.0",
+  "language": "en",
+  "description": "A small Latin layout with an AltGr layer and an acute dead key.",
+  "systemLayout": "us",
+  "keys": { "KeyQ": { "code": "KeyQ" }, "KeyA": { "code": "KeyA" } },
+  "onLoss": { "kinds": { "chromeosDefault.*": "error" } }
+}
 ```
 
 **Invalid example**
@@ -18457,7 +18633,7 @@ Keyman package build choices (SPEC §16.10, targets/keyman.md).
 
 Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build writes. Every member overrides one default rule of `targets/keyman.md`; each default used is reported as `keymanDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 {
@@ -18466,6 +18642,20 @@ Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build wr
   "version": "1.0.0",
   "languages": ["fo"],
   "route": "ldml"
+}
+```
+
+```json
+{
+  "keyboardId": "yakbd_fo_fo",
+  "packageId": "yakbd_fo_fo",
+  "name": "Nordic Latin (example)",
+  "version": "2.1.0",
+  "copyright": "© 2026 The YAKBD contributors",
+  "languages": ["fo", "da"],
+  "kmcVersion": "18.0.255",
+  "route": "ldml",
+  "onLoss": { "kinds": { "keymanDefault.*": "error" } }
 }
 ```
 
@@ -19058,6 +19248,36 @@ Rejected: the key is a defined loss kind or wildcard.
 
 ```json
 { "general.notAKind": "error" }
+```
+
+**Names of the map**
+
+```json
+"windows.altOnlyLayer"
+```
+
+```json
+"general.*"
+```
+
+```json
+"windowsDefault.dllName"
+```
+
+```json
+"windowsDefault.*"
+```
+
+Rejected as a name: only the kinds of SPEC §17.3 (and their wildcards) are accepted.
+
+```json
+"windows.notAKind"
+```
+
+Rejected as a name: a wildcard names its family: <family>.*.
+
+```json
+"*"
 ```
 
 ## Loss kinds
@@ -19654,6 +19874,28 @@ Rejected: an extension name is an absolute URI or a reverse-DNS name.
 
 ```json
 { "mytool": {} }
+```
+
+**Names of the map**
+
+```json
+"org.example.mytool"
+```
+
+```json
+"https://example.org/kbl-ext"
+```
+
+Rejected as a name: an extension name is an absolute URI or a reverse-DNS name with a dot.
+
+```json
+"mytool"
+```
+
+Rejected as a name: a reverse-DNS name is lower case.
+
+```json
+"Org.Example"
 ```
 
 ### `cldrSpecial`

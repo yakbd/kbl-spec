@@ -354,10 +354,18 @@ macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.m
 
 macOS: a `.keylayout` file in a `.bundle`. Every member overrides one default rule of `targets/macos.md`; each default used is reported as `macosDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 { "layoutName": "Faroese (example)", "bundleId": "org.example.keyboards.fo", "language": "fo" }
+```
+
+```json
+{
+  "bundleId": "org.example.keyboardlayout.nordic",
+  "modifiers": { "command": "cmd" },
+  "onLoss": { "kinds": { "macos.sideModifierWidened": "error" } }
+}
 ```
 
 **Invalid example**

@@ -269,10 +269,20 @@ Linux XKB build choices: the symbols file, its registry entry and the Compose fi
 
 Linux (XKB, Wayland and X11): a symbols file, a registry entry and a Compose file. Every member overrides one default rule of `targets/xkb.md`; each default used is reported as `xkbDefault.<rule>`.
 
-**Example**
+**Examples**
 
 ```json
 { "symbolsName": "fo_example", "description": "Faroese (example)", "languages": ["fao"] }
+```
+
+```json
+{
+  "symbolsName": "yakbd-nordic",
+  "description": "Nordic Extended (yakbd)",
+  "languages": ["fao"],
+  "customTypes": true,
+  "onLoss": { "kinds": { "xkb.customKeyType": "accept" } }
+}
 ```
 
 **Invalid example**
