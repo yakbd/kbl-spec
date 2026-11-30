@@ -1354,7 +1354,7 @@
               "description": "One flag per matched element, in order; the last repeats."
             }
           ],
-          "description": "Whether the element is a base that tertiary characters may follow: one for all, or one per element."
+          "description": "May carry tertiary characters (CLDR reorder/@tertiaryBase): one value for all, or one per element."
         },
         "preBase": {
           "oneOf": [
@@ -1372,7 +1372,7 @@
               "description": "One flag per matched element, in order; the last repeats."
             }
           ],
-          "description": "Whether the element is typed before the base it belongs to: one for all, or one per element."
+          "description": "Typed before the base (CLDR reorder/@preBase): one value for all, or one per element."
         }
       },
       "required": [

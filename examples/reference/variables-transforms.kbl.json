@@ -38,7 +38,7 @@
     {
       "id": "vowelsigns",
       "type": "set",
-      "value": "ि ी"
+      "value": "\u093F \u0940"
     }
   ],
   "hardware": {
@@ -64,7 +64,7 @@
               }
             ]
           },
-          "KeyD": "ि"
+          "KeyD": "\u093F"
         }
       }
     ]

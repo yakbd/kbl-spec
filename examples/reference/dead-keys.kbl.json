@@ -60,7 +60,7 @@
           }
         }
       ],
-      "display": "◌́"
+      "display": "◌\u0301"
     },
     "doubleAcute": {
       "spacing": "˝",

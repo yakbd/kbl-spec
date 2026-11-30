@@ -127,6 +127,6 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-11-29 (branch `spec-0.4`, commit `3b1b042`): documentation keys (`doc`, `examples`, `invalidExamples`,
   `spec`, `since`) in `src/schema.ts`, left out of the published schema; `npm test` validates every example. No
   change to the schema file.
-- 2026-11-30 (branch `spec-0.4`): the one-line `description`s of every member outside `targets` say what the member
+- 2026-11-30 (branch `spec-0.4`, commit `023878e`): the one-line `description`s of every member outside `targets` say what the member
   is (the files the schema accepts do not change; the schema file changes in its descriptions only); `doc`, `spec`,
   `examples` and `invalidExamples` for every member outside `targets`; whole-file examples in `examples/reference/`.

@@ -11,7 +11,7 @@
       "fo": "Føroyskt (dømi)",
       "da": "Færøsk (eksempel)"
     },
-    "description": "Reference example for metadata: every member of metadata and metadata.provenance, on a layout of one key.",
+    "description": "Reference example for metadata: every member of metadata and the provenance members of a file written by hand (cldrConformsTo and cldrImports apply to CLDR sources), on a layout of one key.",
     "authors": [
       {
         "name": "The YAKBD contributors",

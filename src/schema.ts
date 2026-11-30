@@ -78,7 +78,7 @@ export const CodeUnits = z
           .regex(/^[0-9A-Fa-f]{4}$/u)
           .meta({
             description: "One UTF-16 code unit: exactly four hexadecimal digits, either case.",
-            examples: ["D800", "f000"],
+            examples: ["D800", "f001"],
             invalidExamples: [
               { json: "E9", error: "a code unit has exactly four hex digits" },
               { json: "1F600", error: "a code unit is 16 bits; a character above U+FFFF is two units" },
@@ -89,7 +89,7 @@ export const CodeUnits = z
       .meta({
         description: "The UTF-16 code units in order, each four hex digits; at least one.",
         doc: "The exact UTF-16 code units, in order, each written as four hexadecimal digits (either case). Use it only for what a Text cannot hold, such as a lone surrogate or `F000`–`F002`.",
-        examples: [["D800"], ["F000"], ["0041", "DC00"]],
+        examples: [["D800"], ["F001"], ["0041", "DC00"]],
         invalidExamples: [{ json: [], error: "CodeUnits holds at least one unit" }],
       }),
   })
@@ -97,7 +97,7 @@ export const CodeUnits = z
     id: "CodeUnits",
     description: "CodeUnits (SPEC §2.2): exact UTF-16 code units, for values a Text cannot hold (Windows).",
     doc: "Exact UTF-16 code units, `{\"utf16\": [...]}`, for the Windows targets, which can emit sequences that are not valid Unicode text: a lone surrogate, or the values `F000`–`F002`. Write anything a Text can hold as a Text: a CodeUnits value that is a valid sequence of whole characters (such as the surrogate pair `D83D DE00`) is reported as `general.codeUnitsAreText` (SPEC §19). CodeUnits are never normalised.",
-    examples: [{ utf16: ["D800"] }, { utf16: ["F000"] }],
+    examples: [{ utf16: ["D800"] }, { utf16: ["DFFF"] }],
     invalidExamples: [
       { json: { utf16: [] }, error: "CodeUnits holds at least one unit" },
       { json: { utf16: ["12G4"] }, error: "a code unit is four hexadecimal digits" },
@@ -110,7 +110,7 @@ export const TextOrUnits = z.xor([Text, CodeUnits]).meta({
   id: "TextOrUnits",
   description: "A Text, or a CodeUnits value for what a Text cannot hold.",
   doc: "A Text (SPEC §2.1), or CodeUnits (SPEC §2.2) for a value only the Windows targets can emit. Prefer the Text form whenever it can hold the value.",
-  examples: ["´", { utf16: ["F000"] }],
+  examples: ["´", { utf16: ["D800"] }],
   spec: ["SPEC.md §2.1", "SPEC.md §2.2"],
 });
 
@@ -120,7 +120,7 @@ export const Id = z
   .meta({
     id: "Id",
     description: "A KeyId, FlickId, LayerId, DeadKeyId, MarkerId or FormId (SPEC §2.5): 1–64 characters, no blank, no comma.",
-    doc: "The identifier of a key, flick, layer, dead key, marker or form: 1 to 64 characters, none of them white space or a comma (CLDR uses XML NMTOKENs; any such token is accepted). Ids are case-sensitive. Where an id refers to something, it must be defined, or be an implied key (SPEC §8), or SPEC §19 reports `general.unresolvedReference`.",
+    doc: "The identifier of a key, flick, layer, dead key, marker or form: 1 to 64 characters, none of them white space or a comma (CLDR uses XML NMTOKENs; any such token is accepted). Where an id refers to something, it must be defined, or be an implied key (SPEC §8), or SPEC §19 reports `general.unresolvedReference`.",
     examples: ["acute", "a-acute", "shift", "ü"],
     invalidExamples: [
       { json: "dead acute", error: "an id contains no white space" },
@@ -314,7 +314,7 @@ export const Binding = z
     id: "Binding",
     description: "What a position does in a layer (SPEC §9.2): text, a Key, a dead key or CodeUnits.",
     doc: "What a position does in one hardware layer. A non-empty Text is shorthand for `{\"output\": text}`; `{\"output\": MarkedText}` emits text with markers or variables; `{\"key\": KeyId}` behaves as that Key of `keys` (or an implied key, SPEC §8); `{\"deadKey\": DeadKeyId}` is that dead key; CodeUnits emit exact UTF-16 units (Windows only). `{\"output\": \"\"}` is the **explicit nothing**: resolution stops there, so Caps Lock and lock fallback do not apply and a pending dead key is not disturbed; where fallback should apply, leave the position out instead (D64). A text of exactly U+0008 is the backspace action (SPEC §14.3). A position that operates a modifier may not have a binding (`general.bindingOnModifier`).",
-    examples: ["a", { output: "" }, { key: "a-acute" }, { deadKey: "acute" }, { utf16: ["F000"] }, "\b"],
+    examples: ["a", { output: "" }, { key: "a-acute" }, { deadKey: "acute" }, { utf16: ["D800"] }, "\b"],
     invalidExamples: [
       { json: "", error: "the shorthand is non-empty; the explicit nothing is {\"output\": \"\"}" },
       { json: { key: "a", deadKey: "acute" }, error: "a binding is one of its forms, never two at once" },
@@ -860,7 +860,7 @@ export const LangIdText = z
     id: "LangIdText",
     description: "Text per Windows LANGID (four hex digits).",
     doc: "An object from Windows LANGID (four hexadecimal digits) to Text: one string per language, as Windows string resources hold them.",
-    examples: [{ "0409": "Example layout", "040C": "Disposition d’exemple" }],
+    examples: [{ "0409": "Example layout" }],
     invalidExamples: [{ json: { "en-US": "French" }, error: "keys are LANGIDs, four hex digits" }],
     spec: ["SPEC.md §16.1"],
   });
@@ -876,7 +876,7 @@ export const WinCell = z
     id: "WinCell",
     description: "A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE).",
     doc: "One cell of a Windows character row that no position produces (`targets.windows.extraRows`): a Text, CodeUnits, a dead key `{\"deadKey\": id}`, or `null` for no character (`WCH_NONE`).",
-    examples: ["a", { utf16: ["F000"] }, { deadKey: "acute" }, null],
+    examples: ["a", { utf16: ["DC00"] }, { deadKey: "acute" }, null],
     invalidExamples: [{ json: 97, error: "a cell is Text, CodeUnits, a dead key or null" }],
     spec: ["SPEC.md §16.1"],
   });
@@ -968,7 +968,7 @@ const Metadata =
     .strictObject({
       id: z.string().min(1).meta({
         description: "BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale.",
-        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. CLDR's keyboard tags use the `-t-k0-` extension to name the layout (`fr-t-k0-azerty`). Required.",
+        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.",
         examples: ["fr-t-k0-azerty", "pt-t-k0-abnt2", "en"],
         invalidExamples: [{ json: "", error: "the id is not empty" }],
         spec: ["SPEC.md §4"],
@@ -983,7 +983,7 @@ const Metadata =
         )
         .meta({
           description: "Further BCP 47 tags of languages this keyboard intentionally supports, in order (CLDR locales).",
-          doc: "Further languages the keyboard intentionally supports beyond the language of `metadata.id`, as BCP 47 tags in order of preference (CLDR `locales/locale/@id`).",
+          doc: "Further languages the keyboard intentionally supports beyond the language of `metadata.id`, as BCP 47 tags in order (CLDR `locales/locale/@id`).",
           examples: [["br", "oc"], ["de-CH"]],
           invalidExamples: [{ json: "br oc", error: "locales is an array of tags" }],
           spec: ["SPEC.md §4"],
@@ -2039,7 +2039,7 @@ const Reorder = z
   .strictObject({
     from: Pattern.meta({
       description: "The characters matched (CLDR reorder/@from).",
-      doc: "The characters the rule applies to, in CLDR's reorder `from` syntax: a sequence of characters or character classes, one per matched element. Required.",
+      doc: "The characters the rule applies to, in CLDR's reorder `from` syntax. Required.",
       examples: ["\\u{93F}", "[\\u{1A55}\\u{1A56}]"],
       spec: ["SPEC.md §13.2"],
     }),
@@ -2070,15 +2070,15 @@ const Reorder = z
       .optional(),
     tertiaryBase: reorderValue(z.boolean(), "flag", [true, [false, true]], [{ json: "true", error: "the flag is a JSON boolean" }])
       .meta({
-        description: "Whether the element is a base that tertiary characters may follow: one for all, or one per element.",
-        doc: "Whether the matched element is a base for tertiary characters (CLDR `reorder/@tertiaryBase`): a boolean, or one per element with the last repeating.",
+        description: "May carry tertiary characters (CLDR reorder/@tertiaryBase): one value for all, or one per element.",
+        doc: "Whether the matched element may carry tertiary characters (CLDR `reorder/@tertiaryBase`): a boolean, or one per element with the last repeating.",
         spec: ["SPEC.md §13.2"],
       })
       .optional(),
     preBase: reorderValue(z.boolean(), "flag", [true, [true, false]], [{ json: 1, error: "the flag is a JSON boolean" }])
       .meta({
-        description: "Whether the element is typed before the base it belongs to: one for all, or one per element.",
-        doc: "Whether the matched element is typed before its base (CLDR `reorder/@preBase`): a boolean, or one per element with the last repeating.",
+        description: "Typed before the base (CLDR reorder/@preBase): one value for all, or one per element.",
+        doc: "Whether the matched element is typed before the base (CLDR `reorder/@preBase`): a boolean, or one per element with the last repeating.",
         spec: ["SPEC.md §13.2"],
       })
       .optional(),
@@ -5810,7 +5810,7 @@ export const KblFile04 = z
           .strictObject({
             id: VariableId.meta({
               description: "The variable's id, unique across all types (CLDR variable/@id).",
-              doc: "The variable's id: 1–32 ASCII letters, digits or underscores, unique across all types (`general.duplicateVariableId`, fatal). Patterns use it as `${id}` (string) or `$[id]` (set, uset); MarkedText as `{\"variable\": id}`.",
+              doc: "The variable's id: 1–32 ASCII letters, digits or underscores, unique across all types (`general.duplicateVariableId`, fatal). Patterns refer to it with the `${…}` and `$[…]` forms of CLDR syntax; a MarkedText with `{\"variable\": id}`.",
               examples: ["vowels", "virama"],
               spec: ["SPEC.md §13.1"],
             }),

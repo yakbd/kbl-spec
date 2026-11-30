@@ -9,22 +9,22 @@
   },
   "keys": {
     "acute": {
-      "output": "́"
+      "output": "\u0301"
     },
     "grave": {
-      "output": "̀"
+      "output": "\u0300"
     },
     "bksp": {
       "function": "backspace"
     },
     "zwnj": {
-      "output": "‌"
+      "output": "\u200C"
     }
   },
   "displays": {
     "entries": [
       {
-        "output": "́",
+        "output": "\u0301",
         "display": "´"
       },
       {
