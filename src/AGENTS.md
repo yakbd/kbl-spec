@@ -8,19 +8,49 @@
   `$defs` entry: renaming an id renames a published `$defs` name.
 - A JSON Schema keyword zod does not generate (`uniqueItems`, `not` on property names, `required` under
   `anyOf`/`oneOf`/`not`) goes into `.meta()` **and** is enforced by a `.refine()` that checks the same thing. Then
-  add an invalid case to `testdata/schema/<version>/invalid/` that only that rule rejects: the checker proves zod and the
+  add an invalid case to `testdata/schema/0.4/invalid/` that only that rule rejects: the checker proves zod and the
   JSON Schema agree on it.
-- `z.int()` bounds of ±(2⁵³−1) are dropped from the JSON Schema by `tools/gen-schema.ts`; zod alone keeps them.
+- `z.int()` bounds of ±(2⁵³−1) are dropped from the JSON Schema by `tools/schema-json.ts`; zod alone keeps them.
   Any other difference between the two is a bug.
-- Three versions come from this one file (D108, D150). Shared schemas are module-level constants; what differs per
-  version (`onLoss` kinds, provenance formats, `targets`, the touch members, `kbl`, `$id`) is built in
-  `kblFile(v)` at the end and the factories it calls. 0.1 and 0.2 are frozen: an edit that changes their schema files
-  fails `npm test` (pinned hashes). A member of a newer version goes in `kblFile()` or a factory taking the version
-  (or the version's `OnLoss`), never into a shared constant.
-- Each platform target edits only its own factory (`targetsMacos`, `targetsXkb`, `targetsAndroid`,
-  `targetsAndroidime`, `targetsIos`, `targetsChromeos`, `targetsKeyman`) and its own kind list (`lossKinds<Name>`),
-  so two targets never edit the same lines. The touch core (keys, touch layers, `lossKindsCore03`) belongs to the
-  spec core; a target that needs a change there asks for it.
+- One version comes from this file: 0.4 (D281). `versions`, `schemas` and `schemaPath`/`schemaId` stay keyed by
+  version, so that a later minor version can be added beside it; until then every schema is a module-level constant
+  and the file itself is `KblFile04`. A released version is frozen: an edit that changes its schema file fails
+  `npm test` (pinned hash).
+- Each platform target edits only its own object (`TargetsWindows`, `TargetsMacos`, `TargetsXkb`,
+  `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`) and its own kind
+  list (`lossKinds<Name>`), so two targets never edit the same lines. The touch core (keys, touch layers,
+  `lossKindsTouch`) belongs to the spec core; a target that needs a change there asks for it.
+## Documentation keys
+
+Next to `description`, each schema may carry documentation in `.meta()` (typed by the `GlobalMeta` augmentation at
+the top of `schema.ts`). The published schema leaves these keys out (`docKeys` in `tools/schema-json.ts`), so they
+can be improved after a version is released without changing its frozen file; `description` and `title` stay in
+it and freeze with the version.
+
+| key | what | checked by `npm test` |
+|---|---|---|
+| `doc` | Markdown: meaning, default, interactions, the SPEC §19 rules that concern the field | — |
+| `examples` | values valid at this position: whole values of this schema, never fragments | each accepted by the node's zod schema and by the published JSON Schema at the node's pointer |
+| `invalidExamples` | `{ json, error }`: a value a writer might try and the rule it breaks (`error`, one short sentence) | each rejected by both |
+| `spec` | sections that define the field: `"SPEC.md §8"`, `"targets/windows.md §1"`, `"coverage/kmn.md §3"` | the file has that numbered heading |
+| `since` | the version that added the field; absent = `"0.4"` | a version of `versions` |
+| `deprecated` | still accepted, not to be written; a JSON Schema keyword, so it **stays** in the published schema | — |
+
+- Put the keys on the property where it is used (`Id.meta({ description, doc, examples })`), unless they hold for
+  every use of a shared `$defs` entry (`PositionId`'s examples). A `.meta()` copy inherits every key of the schema
+  it copies except `id`; in the JSON a use site holds only the keys that differ from the entry, next to its `$ref`.
+  So an `examples` list on a use site replaces the entry's for that use; it is not added to it.
+- `.meta()` goes last in a chain (`.refine()` returns a new schema without it), as for `description`.
+- Whole-file examples for the reference pages go in `examples/reference/<page>.kbl.json`; they are checked like
+  `examples/*.kbl.json` (zod, JSON Schema, the checker's §19 subset).
+- Adding documentation keys never changes `schema/<version>/kbl.schema.json`: `npm run gen` must leave it as it was.
+- The keys are rendered by `tools/gen-docs.ts` into `reference/` and `llm/` (`npm run docs`). `npm test` requires
+  every property to have its own `doc` (a property that is only a `$ref` uses its `$defs` entry's) and an example (its
+  own, or its `$defs` entry's for a `$ref` property), every `$defs` entry a `doc` and an example; documentation keys on
+  a node no page shows (deep inside a `not`, say) fail. Exemptions go in `exempt` in `tools/gen-docs.ts`, with a reason.
+
+## Other rules
+
 - Cross-field rules (references, layer overlap, unique scan codes: SPEC §19) do not belong here; they go in
   `tools/check`.
 - `z.compile()` is not used: the checker is no hot path. Where the zod skill's performance rules suggest otherwise,

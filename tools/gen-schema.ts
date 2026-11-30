@@ -1,32 +1,16 @@
 // Writes schema/<version>/kbl.schema.json for every version from the zod source src/schema.ts (`npm run gen`).
 // With --check it writes nothing and fails when a committed file differs from what the source generates (CI).
+// The text itself is made by tools/schema-json.ts (`publishedText`), without the documentation keys.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import * as z from "zod";
-import { schemaPath, schemas, versions, type Version } from "../src/schema.ts";
-
-/** The JSON Schema text of one version: draft 2020-12, root keywords first, `$defs` last. */
-export function generate(v: Version): string {
-  const generated = z.toJSONSchema(schemas[v], {
-    target: "draft-2020-12",
-    unrepresentable: "throw",
-    cycles: "throw",
-    // z.int() adds the safe-integer bounds ±(2^53-1); the format has no such bound, so the JSON Schema leaves them out.
-    override: ({ jsonSchema: s }) => {
-      if (s.type !== "integer") return;
-      if (s.maximum === Number.MAX_SAFE_INTEGER) delete s.maximum;
-      if (s.minimum === Number.MIN_SAFE_INTEGER) delete s.minimum;
-    },
-  });
-  const { $schema, $id, title, description, $defs, ...rest } = generated;
-  return JSON.stringify({ $schema, $id, title, description, ...rest, $defs }, null, 2) + "\n";
-}
+import { schemaPath, versions } from "../src/schema.ts";
+import { publishedText } from "./schema-json.ts";
 
 const check = process.argv.includes("--check");
 let stale = false;
-const outputs: [string, () => string][] = versions.map((v) => [schemaPath(v), () => generate(v)]);
-for (const [path, make] of outputs) {
-  const text = make();
+for (const v of versions) {
+  const path = schemaPath(v);
+  const text = publishedText(v);
   if (check) {
     let committed = "";
     try {

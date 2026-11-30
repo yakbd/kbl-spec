@@ -1,4 +1,4 @@
-# Target `macos`: default rules and pinning (0.2 preview, normative)
+# Target `macos`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes a macOS keyboard layout, a `.keylayout` file in a `.bundle`, when `targets.macos`
 (SPEC §16.4) is silent. Facts about macOS are cited by source: **TN2056** = Apple's archived technical note

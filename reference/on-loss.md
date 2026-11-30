@@ -1,0 +1,751 @@
+# `onLoss` and loss kinds reference
+
+> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)) is the normative text: where the two differ, the specification wins.
+
+What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
+
+## Example
+
+[`examples/reference/on-loss.kbl.json`](../examples/reference/on-loss.kbl.json) is a complete, valid file; the lines of `onLoss` are marked. Reference example for onLoss: every kind the file does not list becomes a warning (fatal kinds stay errors), dropped metadata is accepted, and every defaulted Windows choice is an error, except the DLL name, which the Windows section accepts for its own build.
+
+```json {27-33}
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblloss",
+    "name": "Loss policy (example)",
+    "license": "MIT-0",
+    "description": "Reference example for onLoss: every kind the file does not list becomes a warning (fatal kinds stay errors), dropped metadata is accepted, and every defaulted Windows choice is an error, except the DLL name, which the Windows section accepts for its own build."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a"
+        }
+      }
+    ]
+  },
+  "onLoss": {
+    "default": "warning",
+    "kinds": {
+      "general.metadataDropped": "accept",
+      "windowsDefault.*": "error"
+    }
+  },
+  "targets": {
+    "windows": {
+      "onLoss": {
+        "kinds": {
+          "windowsDefault.dllName": "accept"
+        }
+      }
+    }
+  }
+}
+```
+
+## Contents
+
+- [`onLoss`](#onloss)
+
+## Fields
+
+### `onLoss`
+
+Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.
+
+- **Type:** [`OnLoss`](#onloss-type)
+- **Required:** no
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
+
+The file's loss policy for every build and conversion. A target's own `targets.<target>.onLoss` is consulted first, kind by kind (SPEC §17.2). Kinds marked fatal stay errors.
+
+**Examples**
+
+```json
+{ "default": "warning" }
+```
+
+```json
+{ "kinds": { "general.metadataDropped": "accept", "windowsDefault.*": "error" } }
+```
+
+## Types on this page
+
+### `Policy` type
+
+error: the build or conversion fails; warning: reported; accept: reported as accepted.
+
+- **Type:** string, one of `"error"`, `"warning"`, `"accept"`
+- **Used by:** [`OnLoss.default`](#onlossdefault), [`OnLoss.kinds`](#onlosskinds)
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
+
+What a loss or defaulted choice does: `error` makes the build or conversion fail (it writes nothing), `warning` reports it, `accept` still lists it in the report with severity `accept` (it never hides it). Kinds marked fatal in SPEC §17.3 are always `error`.
+
+**Examples**
+
+```json
+"error"
+```
+
+```json
+"warning"
+```
+
+```json
+"accept"
+```
+
+**Invalid example**
+
+Rejected: the policies are error, warning and accept.
+
+```json
+"ignore"
+```
+
+### `OnLoss` type
+
+Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard.
+
+- **Type:** object with `default`, `kinds`
+- **Members:** [`default`](#onlossdefault), [`kinds`](#onlosskinds)
+- **Used by:** [`targets.windows.onLoss`](targets-windows.md#targetswindowsonloss), [`targets.klc.onLoss`](targets-klc.md#targetsklconloss), [`targets.cldr.onLoss`](targets-cldr.md#targetscldronloss), [`targets.macos.onLoss`](targets-macos.md#targetsmacosonloss), [`targets.xkb.onLoss`](targets-xkb.md#targetsxkbonloss), [`targets.android.onLoss`](targets-android.md#targetsandroidonloss), [`targets.androidime.onLoss`](targets-androidime.md#targetsandroidimeonloss), [`targets.ios.onLoss`](targets-ios.md#targetsiosonloss), [`targets.chromeos.onLoss`](targets-chromeos.md#targetschromeosonloss), [`targets.keyman.onLoss`](targets-keyman.md#targetskeymanonloss), [`onLoss`](#onloss)
+- **Specification:** [SPEC §17.1 Loss reports](../SPEC.md#171-loss-reports), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
+
+How the losses and defaulted choices of a build or conversion are treated. The policy of a kind K in target T is the first that applies: `targets.T.onLoss.kinds[K]`, `onLoss.kinds[K]`, `targets.T.onLoss.kinds["<prefix>.*"]`, `onLoss.kinds["<prefix>.*"]`, `targets.T.onLoss.default`, `onLoss.default`, and finally the kind's default policy in SPEC §17.3. Kinds marked fatal are always `error`, whatever the file says. A build fails, writing nothing, when any entry has severity `error`.
+
+**Examples**
+
+```json
+{ "default": "warning" }
+```
+
+```json
+{ "default": "error", "kinds": { "general.metadataDropped": "accept" } }
+```
+
+```json
+{ "kinds": { "windowsDefault.*": "error" } }
+```
+
+**Invalid examples**
+
+Rejected: OnLoss has only default and kinds.
+
+```json
+{ "policy": "error" }
+```
+
+Rejected: OnLoss is an object; write {"default": "error"}.
+
+```json
+"error"
+```
+
+### `OnLoss.default`
+
+Policy for every kind that `kinds` does not name, directly or by its prefix wildcard.
+
+- **Type:** [`Policy`](#policy-type)
+- **Required:** no
+
+The policy for a kind that no entry of `kinds` names, by its full name or by its `<prefix>.*` wildcard. Without it, each kind keeps its default policy of SPEC §17.3. In a target's `onLoss`, `default` comes after both `kinds` maps (step 4 of SPEC §17.2).
+
+**Examples**
+
+```json
+"warning"
+```
+
+```json
+"error"
+```
+
+### `OnLoss.kinds`
+
+Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.
+
+- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.keyIdGenerated"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"` to [`Policy`](#policy-type)
+- **Rules:** names: 366 values (listed below)
+- **Required:** no
+- **Values:** [`Policy`](#policy-type)
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
+
+A policy per loss kind (SPEC §17.3), per family wildcard `<family>.*` (the part before the dot), or per defaulted-choice kind `<target>Default.<rule>`. A full name wins over a wildcard, and a target's own entry over the file's (SPEC §17.2). Only kinds defined for this version are accepted. A file that wants every Windows choice explicit sets `"windowsDefault.*": "error"`.
+
+**Examples**
+
+```json
+{ "windows.altOnlyLayer": "accept" }
+```
+
+```json
+{ "general.*": "warning", "general.noLayers": "error" }
+```
+
+```json
+{ "windowsDefault.*": "error" }
+```
+
+**Invalid examples**
+
+Rejected: a policy is error, warning or accept.
+
+```json
+{ "windows.altOnlyLayer": "ignore" }
+```
+
+Rejected: the key is a defined loss kind or wildcard.
+
+```json
+{ "general.notAKind": "error" }
+```
+
+**Names of the map**
+
+```json
+"windows.altOnlyLayer"
+```
+
+```json
+"general.*"
+```
+
+```json
+"windowsDefault.dllName"
+```
+
+```json
+"windowsDefault.*"
+```
+
+Rejected as a name: only the kinds of SPEC §17.3 (and their wildcards) are accepted.
+
+```json
+"windows.notAKind"
+```
+
+Rejected as a name: a wildcard names its family: <family>.*.
+
+```json
+"*"
+```
+
+## Loss kinds
+
+Every kind a build or a conversion reports, with its default policy: SPEC §17.3 ([SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)) is the normative table; the `<target>Default.<rule>` kinds come from the rule index of each target's document. `onLoss.kinds` also takes `<family>.*` for a whole family. A **fatal** kind is always `error`, whatever the file says.
+
+### Family `general`
+
+22 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `general.noLayers` | warning | the file has neither `hardware` nor `touch` |
+| `general.layerOverlap` | **fatal** | two layers of one set match the same state (§7.3) |
+| `general.unresolvedReference` | **fatal** | a KeyId, DeadKeyId, FlickId, FormId, PositionId, VariableId or component is used but not defined (and not implied) |
+| `general.duplicateDeadKeyEntry` | warning | an entry of a dead key is unreachable |
+| `general.modifierSetInvalid` | **fatal** | a modifier set mixes `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, a left with a right variant, or `none`/`other` with anything (§7.1) |
+| `general.duplicateScanCode` | **fatal** | two positions have the same `scanCode` |
+| `general.duplicateVariableId` | **fatal** | two variables have the same id |
+| `general.longPressDefaultInvalid` | error | `longPressDefaultKeyId` is not in `longPressKeyIds` |
+| `general.multiTapSelf` | error | a key is in its own `multiTapKeyIds` |
+| `general.bindingOnModifier` | error | a position that operates a modifier or lock has a binding |
+| `general.touchBaseMissing` | error | a touch layer set has no layer `base` |
+| `general.codeUnitsAreText` | warning | a CodeUnits value is valid text and should be a Text |
+| `general.importInlined` | accept | an importer inlined imported data (CLDR `import`, implied forms) |
+| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance) |
+| `general.normalizationNotApplied` | accept | `settings.normalization` is `enabled` and the target does not normalise while typing: each output was NFC-normalised at build time, but text that several keystrokes make together is not (D73) |
+| `general.outputNormalized` | accept | an output was changed by build-time NFC (D72, D73): one entry per changed output, its path and the text before and after in `detail`; a Windows limit the normalised output then exceeds reports its own kind |
+| `general.touchDropped` | accept | touch layer sets, flicks, long-press and multi-tap are not part of the output |
+| `general.deviceClassDerived` | accept | a writer needed a device class for a touch set without `deviceClass` and derived it from `minDeviceWidth` (§9.4; the class in `detail.value`) |
+| `general.rowHeightsMismatch` | error | a touch layer's `rowHeights` does not have exactly one entry per row |
+| `general.displayDropped` | accept | `displays` not part of the output |
+| `general.testsDropped` | accept | `tests` not part of the output |
+| `general.extensionDropped` | accept | `extensions` or `cldrSpecial` not part of the output |
+
+### Family `windows`
+
+45 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `windows.vkMissing` | error | a position needs a virtual key and has none (no pin, no default) |
+| `windows.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the DLL would hold only Table A's default rows (D89) |
+| `windows.vkDuplicate` | error | two positions get the same virtual key, except where Table A gives both positions that VK and both keep it (D38), between a position of the file and a Table A row added for a scan code no position uses (D86), in a file with `useTableA: false`, and for `_none_` (D59) |
+| `windows.scanCodeMissing` | error | a position with bindings has no `scanCode` |
+| `windows.scanCodeUnsupported` | error | a scan code Windows tables cannot hold (an `E1` scan code other than `E11D`) |
+| `windows.sideModifierWidened` | warning | a layer for `ctrlL`/`ctrlR`/`altL` (or `altR` without AltGr) also answers the other side on Windows |
+| `windows.altGrConflict` | error | with AltGr, `altR` and Ctrl+Alt states need different outputs in one column |
+| `windows.altOnlyLayer` | warning | a layer is reached only with Alt and without Ctrl: Windows never reaches it |
+| `windows.tooManyColumns` | error | more than 15 shift-state columns are needed |
+| `windows.modifierUnmapped` | error | a custom modifier has no Windows bit or no usable virtual key |
+| `windows.lockUnmapped` | error | a custom lock other than the pinned Kana lock |
+| `windows.capsNotExpressible` | error | the Caps Lock outputs of a key cannot be expressed by CAPLOK, SGCAPS or CAPLOKALTGR |
+| `windows.capsUnmatched` | warning | in some column the file gives nothing with Caps Lock on (no fallback) where it gives something without; Windows types the output without Caps Lock (one entry per build, D40) |
+| `windows.kanaLockNotExpressible` | error | Kana-lock outputs of a key are neither those of the Kana layer nor of the base (KANALOK) |
+| `windows.ctrlLetterFallback` | accept | Windows types control characters U+0001–U+001A for Ctrl+letter keys that the file leaves without output |
+| `windows.unreachableState` | warning | a layer serves only states that Windows maps to no column (for example states above `wMaxModBits`) |
+| `windows.sgcapsDeadKey` | error | a key is SGCAPS and dead in a shape Windows cannot express (reference `dll-format` §4.2) |
+| `windows.sgcapsLigature` | error | an SGCAPS Caps Lock output needs more than one unit |
+| `windows.outputUnencodable` | error | an output Windows cannot emit from a key (U+F000 alone; an empty CodeUnits) |
+| `windows.sharedVkRowConflict` | warning | two positions with the same VK (Enter and number-pad Enter) need different cells; Windows has one row per VK, the position with the lower scan code wins |
+| `windows.deadKeyFirstUnitComposes` | warning | a pending dead key meets a multi-unit output that has no entry of its own while an entry exists for its first unit: Windows composes the first unit (wb §6.2), the file says `noMatch` |
+| `windows.ligatureTooLong` | error | an output of more than 125 units |
+| `windows.ligatureTruncatedTyped` | warning | an output of 17 to 125 units: `ToUnicodeEx` returns it, typing delivers only the first 16 units |
+| `windows.markerNotCompiled` | warning | a binding emits a marker that is not a recognised dead-key pattern |
+| `windows.transformNotCompiled` | warning | a transform, reorder or backspace transform that is not compiled into dead keys |
+| `windows.deadCharacterInvalid` | error | a dead character is not exactly one unit |
+| `windows.deadCharacterCollision` | error | two dead keys get the same dead character |
+| `windows.deadKeyBaseUnencodable` | error | an entry's base is not one unit and not a multi-unit output whose first unit can carry it (`targets/windows.md` §6) |
+| `windows.deadKeyResultUnencodable` | error | an entry's result cannot be encoded (`targets/windows.md` §6) |
+| `windows.deadKeyNoMatchExpanded` | accept | `noMatch: emitText` was compiled by adding an entry per reachable character |
+| `windows.deadKeyNoMatchNotExpressible` | error | `noMatch` `emitSpacing` or `emitNothing`, or `emitText` for inputs that cannot be enumerated |
+| `windows.bidiMarksConflict` | warning | `bidiMarksOnShiftBackspace` hides other Shift+Backspace outputs |
+| `windows.numpadShiftUnreachable` | warning | a `numLock` position has outputs in Shift layers; Windows turns Shift+number-pad into navigation |
+| `windows.frameKeyWithoutText` | warning | Enter, Backspace, Tab or Escape has no base-layer text; many applications need the character |
+| `windows.nlsNotCompiled` | warning | `targets.windows.nls` is carried but not built |
+| `windows.dispatcherNotCompiled` | warning | `targets.windows.dispatcher` is carried but not built |
+| `windows.architectureUnsupported` | error | the file lists a build in `targets.windows.builds` that the tool cannot make yet (`arm64x` for a tool whose ARM64X writer has not passed the test of `targets/windows.md` §2.1, D44; yakbd's has, D66). Defaulted builds the tool cannot make are skipped and listed in `windowsDefault.builds` (D39) |
+| `windows.registrationInvalid` | error | `registration` values that cannot work: a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, a `langId` of `1000`, `1400` or a transient LANGID; `install.enableForSignInAndNewUsers` `true` with `langId` `0C00` (`targets/windows-install.md` §2) |
+| `windows.installerMachinesMissing` | warning | an installer lacks the builds for some machine kind (x86, x64, ARM64) and will refuse to install there (`targets/windows-install.md` §3); one entry per installer listing the machine kinds |
+| `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
+| `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins |
+| `windows.langIdMissing` | error | no LANGID for registration or strings, and none can be derived (Q2) |
+| `windows.stringLanguageUnmapped` | warning | a localised name whose language has no LANGID |
+| `windows.versionUnrepresentable` | warning | `metadata.version` does not fit four 16-bit numbers |
+| `windows.sizeLimit` | **fatal** | the DLL would exceed 262,144 bytes |
+
+### Family `klc`
+
+4 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `klc.nameTooLong` | error | DLL name or description beyond the `.klc` limits (8 / 255) |
+| `klc.notRepresentable` | error | a Windows table feature a `.klc` cannot write (scan-code flags other than the defaults, `modNumber` with several states in one column, `extraRows`, keyboard type, version word, ligature beyond 5 units, a one-unit output that is a lone surrogate half (D79), `tables` order, `useTableA: false` when it changes the tables, a Ctrl+Alt column without `localeFlags.altGr`, which MSKLC always gives `KLLF_ALTGR`, D93) |
+| `klc.editorDropped` | warning | with `msklcEditorCompatible`: something the MSKLC editor would drop or refuse (chained dead keys, E0 scan codes, 5-unit ligatures, keywords in texts) |
+| `klc.impliedRows` | accept | the `.klc` importer wrote the rows MSKLC adds to every layout (D36), or the exporter left them out because they equal those rows, or the exported file gains them: a cell the source leaves empty in a state the `.klc` declares (states 0, 1 and 2 always, D78) is one MSKLC fills, so the `.klc` types more than the source (one entry per export, the cells in `detail`) |
+
+### Family `dll`
+
+16 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `dll.malformed` | **fatal** | the input is not a readable layout DLL: not a PE file, no `KbdLayerDescriptor`, a descriptor function of no shape of reference `dll-format` §1.4, a pointer, count or size outside the file or beyond the limits of `dll-format` §1.2 and §4, a loop, a dead-key cell without its following row (`coverage/windows.md` §11) |
+| `dll.architectureUnsupported` | error | a Machine the importer does not read (IA64, ARM32; `coverage/windows.md` §11 item 1) |
+| `dll.containerIgnored` | accept | PE details that are the writer's choices and not layout data (header values, sections, alignment, padding, time stamp, linker version, debug data, relocations, signature, the shape of the descriptor function) are not kept |
+| `dll.resourceDropped` | warning | a resource that cannot be read (skipped, the layout is still imported), resources other than the strings 1000, 1100, 1200 and the version resource, and version-resource fields without a home in `versionInfo` (product name, internal and original file name, comments, trademarks, further translations) |
+| `dll.keyboardTypeNotTrusted` | accept | `dwType` / `dwSubType` were read and not kept (reference `dll-format` §3: not to be trusted in a file one did not write); kept in `keyboardType` only when the importer is told to |
+| `dll.unreachableColumn` | warning | a column of the character tables that no bit combination selects (`ModNumber`); its cells are dropped |
+| `dll.duplicateRow` | warning | a second character row for a VK that already has one; only the first is kept (a file holds one row per VK, D27) |
+| `dll.ligatureMismatch` | warning | a `WCH_LGTR` cell without a ligature entry (imported as no output), or a ligature entry no cell refers to (dropped) |
+| `dll.unknownFlags` | warning | bits outside the defined sets: scan-code flag bits other than the eight of SPEC §16.1, row attribute bits other than the five, locale-flag bits other than the three; dropped |
+| `dll.unreachableData` | warning | data the importer drops because Windows never reaches it or the format has no place for it (stray FF rows, empty tables, dead-row cells outside dead columns, second DEADKEY pairs, second E0/E1 entries, second or empty key names, cells beyond column 15; `coverage/windows.md` §11 item 4) |
+| `dll.unusualShape` | warning | a shape other writers do not produce, imported as if well formed: a dead-character row whose VK is not `FF`, an SGCAPS row at the end of a table |
+| `dll.modifierDropped` | error | a `VK_TO_BIT` entry with several bits, which no custom component can express (one bit each); dropped, so the rebuilt layout types differently with that key held |
+| `dll.capsCellUnexpressed` | warning | a Caps Lock cell the layers cannot say: a `CAPLOK` / `CAPLOKALTGR` key with one partner column empty, Caps Lock cells beyond column 1, the Caps Lock row of an extra row (`coverage/windows.md` §11 item 5; an SGCAPS `WCH_NONE` cell is the explicit nothing, D64) |
+| `dll.nlsUnreadable` | warning | export 2 (`KbdNlsLayerDescriptor`) points at a table that cannot be read; it is dropped, the layout is imported |
+| `dll.dispatcherNotRead` | warning | the DLL has dispatcher exports (3, 5, 6), which are code; nothing is carried into `targets.windows.dispatcher` |
+| `dll.registrationMissing` | warning | registration data that no DLL contains and the importer was not given: `langId`, and always `klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values; one entry listing them |
+
+### Family `cldr`
+
+7 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `cldr.customModifierDropped` | error | a custom modifier or lock, which CLDR cannot express |
+| `cldr.capsFallbackExpanded` | accept | `capsLockFallback` was expressed by writing Caps Lock layers explicitly |
+| `cldr.windowsOnlyDropped` | warning | Windows-only data (`settings.capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace`, CodeUnits outputs, `targets.windows`) not representable in CLDR elements; carried in `<special>` when `carryInSpecial` |
+| `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows |
+| `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
+| `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
+| `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (D267) |
+
+### Family `macos`
+
+23 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the layout would hold only the standard keys |
+| `macos.keyCodeMissing` | error | a position with bindings has no key code (no pin, no row of `targets/macos-default-keycode.tsv`) and is not a position of another target's table (`macos.positionWithoutKey`) |
+| `macos.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`, `PrintScreen`, media keys) and this target's table has not: the macOS build has no key for it, and its bindings are left out (`targets/macos.md` §2) |
+| `macos.keyCodeDuplicate` | error | two positions get the same key code (rules `keyCode`, `isoKeys`) |
+| `macos.sideModifierWidened` | warning | a layer for `ctrlL`, `ctrlR`, `altL` or `altR` is built for either side (`anyControl`, `anyOption`); where two layers then serve the same state, the earlier layer wins (`targets/macos.md` §3) |
+| `macos.modifierUnmapped` | error | a layer needs a custom `held` component that is not `modifiers.command`; macOS key maps select by Shift, Option, Control, Command and Caps Lock only |
+| `macos.lockUnmapped` | error | a layer needs a custom `lock` component; Caps Lock is the only lock of a `.keylayout` |
+| `macos.settingNotCompiled` | warning | a setting the `.keylayout` cannot express: `capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace` |
+| `macos.numLockIgnored` | accept | a `numLock` position always types its binding: macOS has no Num Lock (the key there is Clear) |
+| `macos.outputBeyondMaxout` | error | an output (a key's, a dead-key result, a terminator) has more UTF-16 units than a pinned `maxout` |
+| `macos.outputUnencodable` | error | an output a `.keylayout` cannot hold: U+0000, or CodeUnits that are not well-formed UTF-16 (a lone surrogate) |
+| `macos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
+| `macos.transformNotCompiled` | warning | a transform, reorder or backspace transform; a macOS build compiles `deadKeys` only |
+| `macos.deadKeyEndedByEmptyKey` | warning | the layout has dead keys and a key code with a key (a row of `targets/macos-default-keycode.tsv` that is not a modifier, or a pinned code) that types nothing in some key map: pressed while a dead key is pending, macOS emits the terminator and ends the dead key, where the model keeps it pending (`targets/macos.md` §4); one entry per build, the dead keys in `detail` |
+| `macos.deadKeyNoMatchExpanded` | accept | `noMatch` other than `emitBoth`, or a dead key pressed while another one is pending, was compiled by giving keys an explicit `when` for the pending state (`targets/macos.md` §4) |
+| `macos.stateNameDuplicate` | error | two dead keys get the same state name (rule `stateName`), or a dead key gets the name `none` of the base state |
+| `macos.malformed` | **fatal** | the input is not a readable `.keylayout`: not well-formed XML, a missing required element or attribute, a reference (`modifiers`, `mapSet`, `action`, `baseMapSet`/`baseIndex`) that resolves to nothing, a loop of `baseMapSet` references (`coverage/macos.md` §2) |
+| `macos.xmlDetailsIgnored` | accept | XML details that are not layout data (declaration, DOCTYPE, comments, white space, attribute order, character references against literal characters, action and table numbering) are not kept |
+| `macos.keyCodeUnknown` | accept | an imported key code that no row of the position table names became the position `MacKey<code>` with a `keys.<p>.keyCode` pin; a code above 255 is dropped |
+| `macos.keyMapSetDropped` | warning | a `<layout>` element that selects another key map set or modifier map than the first one (for example a JIS set); one `.kbl.json` file holds one set (`coverage/macos.md` §3) |
+| `macos.sideModifierDropped` | warning | an imported modifier map gives a right-side state (`rightShift`, `rightOption`, `rightControl`) another table than its left-side state; the left side's table is kept |
+| `macos.rangeActionDropped` | warning | a `when` with `through` or `multiplier` (range actions, for example hex input) has no counterpart in `deadKeys`; dropped |
+| `macos.stateNotExpressible` | warning | an imported state-machine shape the dead-key model cannot say, imported as close as it can: a `when` with both `output` and `next`, a dead key pressed in a state without its own `when` (macOS emits the terminator and starts the new dead key), an action without a `none` state, keys whose actions differ for the same base text (`coverage/macos.md` §4); the shapes in `detail` |
+
+### Family `xkb`
+
+38 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `xkb.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): there is nothing to build |
+| `xkb.keyNameMissing` | error | a position with bindings has no XKB key name (no pin, no row of `targets/xkb-default-keyname.tsv`) and is not a position of another target's table (`xkb.positionWithoutKey`) |
+| `xkb.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`) and this target's table has not: XKB gives it no key of its own, and its bindings are left out (`targets/xkb.md` §2) |
+| `xkb.keyNameDuplicate` | error | two positions get the same key name (rule `keyName`) |
+| `xkb.modifierUnmapped` | error | a layer needs a custom `held` component that is neither `modifiers.levelThree` nor `modifiers.levelFive`; XKB levels are selected by Shift, Caps Lock and the two level shifts only |
+| `xkb.lockUnmapped` | error | a layer needs a custom `lock` component; Caps Lock is the only lock an XKB build uses |
+| `xkb.controlAltLayerDropped` | warning | a layer, or one of its modifier sets, needs Control or an Alt key that is not the level-3 shift; Linux programs read Control and Alt shortcuts from the levels themselves, so the build leaves it out (`targets/xkb.md` §3) |
+| `xkb.capsLockNotExpressible` | warning | no stock key type gives every state of a key its output, so the build uses the closest one (rule `keyType`); the keys and the states that differ, all with Caps Lock on, in `detail` |
+| `xkb.capsLockStacks` | warning | a key types a letter that Caps Lock leaves lower case (its output with Caps Lock alone is not case-stable): GTK 4 on X11 types its upper case whatever the key type (measured; `targets/xkb.md` §3); one entry per build listing the positions |
+| `xkb.customKeyType` | warning | the build wrote a yakbd key type (`customTypes`, or a pin): it works with libxkbcommon 1.13 and later, and on X11 when the types are named when loading the layout; older libxkbcommon and `xkbcomp` without the types fall back to another type (`targets/xkb.md` §5) |
+| `xkb.keyTypeNotExact` | warning | a pinned key type does not give some state of the key its output; each level gets the output of the first state that selects it |
+| `xkb.tooManyLevels` | error | a yakbd key type would need more than 8 levels, the most that X11 and libxkbcommon before 1.11 accept |
+| `xkb.multiCharacterOutput` | warning | a level types several characters (several keysyms): libxkbcommon and Qt type them and GTK 4 types nothing (measured), an X11 server refuses the whole layout (measured: Xvfb 21.1), so the build adds the X11 section, in which those levels are empty (`targets/xkb.md` §3, §5); the level cannot be the base of a Compose sequence |
+| `xkb.outputUnencodable` | error | an output no keysym carries: U+0000, a control character other than Backspace, Tab, Line Feed, Vertical Tab, Return, Escape and Delete, or CodeUnits that are not well-formed UTF-16 |
+| `xkb.utf8Characters` | warning | the file pins `characters` `utf8`: libxkbcommon before 1.9 and `xkbcomp` (X11) reject the symbols file (measured) |
+| `xkb.systemLayoutShadowed` | warning | a variant whose symbols name does not begin with `yakbd-`: if the name is a system layout, the user's symbols file hides it, and libxkbcommon before 1.13.2 gives the variant for the layout alone (measured; `targets/xkb.md` §5) |
+| `xkb.numLockKeyReduced` | warning | a `numLock` position is built with XKB's `KEYPAD` type: its navigation keysym and, with Num Lock on, its base binding; its other layers are left out; with Num Lock on, Shift gives the base binding with xkeyboard-config 2.48 and later and the navigation keysym (no text) with 2.42 and 2.46 (measured) |
+| `xkb.settingNotCompiled` | warning | a setting an XKB layout cannot express: `capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace` |
+| `xkb.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
+| `xkb.transformNotCompiled` | warning | a transform, reorder or backspace transform; an XKB build compiles `deadKeys` only |
+| `xkb.deadKeysymMissing` | error | a dead key that a key types gets no keysym: no pin, and rule `deadKeysym` has none left |
+| `xkb.deadKeysymDuplicate` | error | two dead keys get the same keysym |
+| `xkb.deadKeyChainCut` | warning | a chain of dead-key results comes back to a dead key already in the sequence; a Compose sequence cannot loop, so the sequence ends there (`targets/xkb.md` §4) |
+| `xkb.composeBaseNotSingle` | warning | an entry whose base is more than one character: each step of a Compose sequence is one keysym, so the entry is not written |
+| `xkb.deadKeyNoMatchNotCompiled` | warning | `noMatch` is not compiled: what a key without a sequence types after a dead key is decided by the program's input method (`targets/xkb.md` §4); one entry per build, the dead keys and their `noMatch` in `detail` |
+| `xkb.deadKeyStacks` | warning | the dead keys work only where the input stack reads the Compose file: measured to work with libxkbcommon, Qt, and GTK 4 on X11 and weston, and to fail in GTK 4 on sway, KWin and mutter without an input method (`targets/xkb.md` §8); one entry per build with dead keys |
+| `xkb.systemComposeSequences` | accept | with `include "%L"`, the system's sequences for the same dead keysyms also apply where the file has no entry, and the file's sequences replace the system's for the same keys, in every layout of the user |
+| `xkb.malformed` | **fatal** | the input is not a readable symbols, registry or Compose file: a syntax error, an unterminated block or string, invalid UTF-8 (`coverage/xkb.md` §2) |
+| `xkb.syntaxDetailsIgnored` | accept | text that is not layout data (comments, white space, section flags, merge modes, how a keysym is spelled, the order of sections) is not kept |
+| `xkb.includeUnresolved` | warning | an `include` that names no file and section the importer was given; it is left out |
+| `xkb.groupDropped` | warning | groups other than the first (`symbols[Group2]` …); a `.kbl.json` file is one layout |
+| `xkb.keyNameUnknown` | accept | an imported key name that no row of the position table names (neither as `keyName` nor as an alias) became the position `Xkb<name>` with a `keys.<p>.keyName` pin |
+| `xkb.keysymNotText` | warning | a keysym with no character and no dead-key meaning (function keys, `XF86` keysyms); its level is imported as no binding (`VoidSymbol` is an explicit nothing and reports nothing) |
+| `xkb.keyTypeUnknown` | warning | a key type that is neither a stock type of `targets/xkb.md` §3 nor defined in what the importer was given; the key is read with the type libxkbcommon gives a key without one (`coverage/xkb.md` §3) |
+| `xkb.typeModifierDropped` | warning | a key type uses modifiers other than Shift, Lock, LevelThree and LevelFive (Control, Alt, NumLock, …); those states are not imported (a `KEYPAD` key becomes a `numLock` position) |
+| `xkb.actionsDropped` | warning | explicit actions, `virtualMods`, `repeat`, key behaviours (locks, overlays, radio groups) and `modifier_map` entries other than those of the level shifts have no home |
+| `xkb.composeSequenceDropped` | warning | an imported Compose sequence that does not start with a dead keysym of the layout, contains `Multi_key` or a keysym no key types, or has no text result |
+| `xkb.deadKeyNoCompose` | warning | the symbols file has dead keysyms and no Compose file was given; the dead keys are imported without entries |
+
+### Family `android`
+
+22 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `android.noHardwareLayers` | error | the file has no hardware layers: there is no key character map to build |
+| `android.keyCodeMissing` | warning | a position with bindings has no Android key code (no pin `keys.<p>.keyCode`, no row of `targets/android-default-keycode.tsv`); its bindings are left out |
+| `android.keyCodeUnknown` | error | a pinned key code is not a key code name Android 15 knows (`targets/android.md` §2): the system would refuse the whole key character map |
+| `android.keyCodeDuplicate` | error | two positions get the same key code (rule `keyCode`) |
+| `android.scanCodeDuplicate` | error | two positions get the same scan code (rule `scanCode`) |
+| `android.nameInvalid` | error | a pinned `packageName` that is not an Android package name, or a `layoutName` that is not a resource name |
+| `android.systemKeyKept` | warning | a position whose key code is a system key of the position table (Enter, Backspace, Tab, Escape, modifiers, navigation, function keys) binds something other than the control character that key types; Android keeps the key's own behaviour (`targets/android.md` §2) |
+| `android.outputMultiCharacter` | warning | an output of more than one UTF-16 unit (a string); a key character map types one character per key and state; left out |
+| `android.outputOutsideBmp` | warning | an output that is one character outside the BMP (two UTF-16 units); a key character map holds one UTF-16 unit; left out |
+| `android.outputUnencodable` | warning | an output a key character map cannot hold: U+0000 or a lone surrogate; left out |
+| `android.combiningIsDeadKey` | warning | an output that is one of Android's combining accents (`targets/android.md` §4): Android makes the key a dead key, where the file types the character |
+| `android.deadKeyNoAccent` | warning | a dead key without a pinned `accent` for which no Android accent composes any entry; its keys type its `spacing` when that is one UTF-16 unit, else nothing |
+| `android.deadKeyEntryDiffers` | warning | entries of a dead key that Android's composition with its accent (Unicode NFC plus the platform's own pairs) gives differently; the entries in `detail` |
+| `android.modifierUnmapped` | warning | a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and Alt only, so those modifier sets are not compiled |
+| `android.numLockKeyReduced` | warning | a `numLock` position is built with Num Lock only: with Num Lock on its base binding (Shift too), without it navigation; its other layers are left out |
+| `android.settingNotCompiled` | warning | `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace |
+| `android.transformNotCompiled` | warning | a transform, reorder or backspace transform; a key character map has none |
+| `android.kcmNotOverlay` | accept | import: the `.kcm` file is a device's base map (`type FULL` and the like), imported as a layout overlay |
+| `android.kcmLabelDropped` | accept | import: a key's `label` or `number` that differs from what a build derives is not kept |
+| `android.kcmFallbackDropped` | warning | import: `fallback` and `replace` key codes, other than those the build writes itself, have no home |
+| `android.kcmUsageMapDropped` | warning | import: `map key usage` lines (HID usages) have no home |
+| `android.kcmModifierDropped` | warning | import: a key types something with right Shift alone, Meta, Sym, Fn, Num Lock, Scroll Lock, or both Control or both Alt keys, that a modifier set of this format cannot say; those behaviours are not imported |
+
+### Family `androidime`
+
+10 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `androidime.noTouchLayout` | error | the file has no touch layer set and no hardware layers to derive one from (rule `touchFromHardware`); there is nothing to build |
+| `androidime.layerNotDerived` | warning | rule `touchFromHardware` built the touch layout from the hardware layers without modifiers and with Shift only; each other hardware layer (AltGr, Caps Lock, …) is not on the touch keyboard (it still types in physical-key mode) |
+| `androidime.transformNotCompiled` | warning | a transform whose `from` cannot be expanded into at most 1024 literal texts, whose `to` uses what a literal rule cannot say, or a `reorders` group (`targets/androidime.md` §4.1); left out |
+| `androidime.tooManyMarkers` | warning | the file uses more than 32 markers; outputs and transforms with the others are built without them |
+| `androidime.flickPathDropped` | warning | a flick segment with more than one direction; the runtime knows one-direction flicks only |
+| `androidime.outputUnencodable` | warning | an output that is not text: CodeUnits that are not well-formed UTF-16, or U+0000; left out |
+| `androidime.keyCodeMissing` | warning | physical-key mode: a position with bindings has no Android key code (no pin in `targets.android.keys`, no row of the table of `android`); it is left to the system |
+| `androidime.modifierUnmapped` | warning | physical-key mode: a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and left and right Alt only, so the layer is not compiled |
+| `androidime.sideModifierWidened` | warning | physical-key mode: a layer for `ctrlL` or `ctrlR` is built for either Control |
+| `androidime.settingNotCompiled` | warning | physical-key mode: `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace. Also, as an error, a `packageName` the sources cannot use (a segment that is a Java or Kotlin keyword) |
+
+### Family `ios`
+
+8 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `ios.noTouchLayout` | error | as `androidime.noTouchLayout` |
+| `ios.layerNotDerived` | warning | as `androidime.layerNotDerived` (iOS has no physical-key mode, so those layers are lost) |
+| `ios.hardwareDropped` | accept | the file has touch layer sets and hardware layers; an iOS keyboard extension cannot serve a physical keyboard, so the hardware layers are not part of the build |
+| `ios.transformNotCompiled` | warning | as `androidime.transformNotCompiled` |
+| `ios.tooManyMarkers` | warning | as `androidime.tooManyMarkers` |
+| `ios.flickPathDropped` | warning | as `androidime.flickPathDropped` |
+| `ios.outputUnencodable` | warning | as `androidime.outputUnencodable` |
+| `ios.functionNotSupported` | warning | a key with `function` `escape` and no output: a keyboard extension cannot send Escape; the key does nothing |
+
+### Family `chromeos`
+
+12 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `chromeos.noHardwareLayers` | error | the file has no hardware layers: a ChromeOS input method types a physical keyboard |
+| `chromeos.codeMissing` | error | a position with bindings has no DOM code (no pin, no row of `targets/chromeos-default-code.tsv`) and is not a position of another target's table |
+| `chromeos.positionWithoutCode` | warning | a position with bindings that another target's position table has (`Break`, `SysRq`) and this target's has not; its bindings are left out |
+| `chromeos.codeDuplicate` | error | two positions get the same DOM code (rule `code`) |
+| `chromeos.modifierUnmapped` | warning | a modifier set needs a fifth or later custom component; the runtime tracks four, so the set is left out (`targets/chromeos.md` §3) |
+| `chromeos.shortcutsFollowSystemLayout` | warning | Control and Alt presses that type nothing are passed through as shortcuts to the system layout `us`, and the base layer types another ASCII letter than `us` at some positions: there a shortcut follows the `us` letter, not the layout's; one entry per build listing the positions |
+| `chromeos.controlCharacterDropped` | warning | an output with a control character other than the backspace action, Return, Tab, Escape and Delete on their own keys and one control character with Control (a shortcut); it is built as nothing |
+| `chromeos.outputUnencodable` | warning | an output or dead-key value that is not text (CodeUnits with a lone surrogate); it is built as nothing, the entry left out |
+| `chromeos.settingNotCompiled` | warning | `capsLockOffBy` `shift`: Caps Lock is the system's |
+| `chromeos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
+| `chromeos.transformNotCompiled` | warning | a transform that cannot be expanded into literal rules (`targets/androidime.md` §4.1) or that has a marker; left out |
+| `chromeos.reorderNotCompiled` | warning | a `reorders` group; left out |
+
+### Family `keyman`
+
+7 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `keyman.noHardwareLayers` | error | route `ldml`: the file has no hardware layers, and the CLDR keyboard source types a physical keyboard (`targets/keyman.md` §9: route `kmn` does not report it) |
+| `keyman.desktopOnly` | accept | every build of route `ldml` (not route `kmn`, `targets/keyman.md` §9): the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
+| `keyman.touchNotCompiled` | warning | the file has touch layer sets or flicks; they are not part of the package |
+| `keyman.positionUnreachable` | warning | a position with bindings that is not in the form of the build (`targets/keyman.md` §2: the number pad, the function keys, Backspace, Enter, …); its bindings are left out and Keyman leaves the key to the system; one entry per position |
+| `keyman.controlKeyLeftOut` | accept | bindings that type one control character (U+0000–U+001F, U+007F), on any position, are left out and the key is left to the system, which does Backspace, Tab, Enter and Escape on its own keys and keeps Control shortcuts; one entry per build listing the positions |
+| `keyman.compilerRejected` | **fatal** | `kmc` ran and failed; its error messages are in `detail` |
+| `keyman.kmcVersionUntested` | warning | `kmc` ran and its version is not `kmcVersion` (rule `kmcVersion`) |
+
+### Family `kbdgen`
+
+14 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `kbdgen.malformed` | **fatal** | the input is not a readable bundle: a YAML feature outside the subset of `coverage/kbdgen.md` §4, a missing `project.yaml` or `layouts/`, a layout file that is not a mapping |
+| `kbdgen.bundleDataDropped` | accept | bundle-level data with no home, reported in the report of every layout: `project.yaml` `dependencies`, store, signing, version and app data of `targets/*.yaml`, kbdgen's own installer data, `resources/` (`coverage/kbdgen.md` §2; never the values) |
+| `kbdgen.layoutDataDropped` | accept | layout data with no home: `decimal`, the sections' `config` (speller packages, locale and id overrides) |
+| `kbdgen.hardwareSectionsDiffer` | warning | the `windows`, `macOS` and `chromeOS` sections type differently; the file holds the layers of one of them (`coverage/kbdgen.md` §3.1), the differences are in `detail` |
+| `kbdgen.layerUnmapped` | warning | a hardware layer with no modifier set of this format: the macOS Command layers |
+| `kbdgen.touchSectionDropped` | warning | the layout has `iOS` and `android` sections that type differently; the `iOS` ones are imported |
+| `kbdgen.specialKeyDropped` | warning | a special key `\s{…}` without a home: `keyboardMode` and any name `coverage/kbdgen.md` §3.2 does not list; left out |
+| `kbdgen.layerUnreachable` | warning | an imported touch layer that no key of its set and no system-row key switches to (kbdgen's iOS `alt` layers, reached by a template key); kept for export |
+| `kbdgen.layerNotExpressible` | warning | export: a hardware layer whose modifier set, or a touch layer whose id, has no kbdgen layer name (Android keeps `default` and `shift` only), or a position outside kbdgen's ISO order |
+| `kbdgen.setNotExpressible` | warning | export: a touch set beyond the device blocks kbdgen has (`primary`, `tablet-600`, `iPad-9in`, `iPad-12in`), or a set with `orientation` |
+| `kbdgen.geometryDropped` | warning | export: `rowHeights`, `stretch`, `hint`, Android widths, a set with `systemRow: false` (kbdgen adds its own bottom row) |
+| `kbdgen.gestureDropped` | warning | export: `multiTapKeyIds`, flicks, and long-press lists that differ between keys of the same text (kbdgen's `longpress` is one list per text) |
+| `kbdgen.deadKeyNotExpressible` | warning | export: a dead key's `noMatch` other than `emitBoth`, its `name` or `display`, or a cycle of chained dead keys |
+| `kbdgen.transformNotExpressible` | warning | export: CLDR `transforms` (kbdgen's transforms are dead-key trees only) |
+
+### Family `kmn`
+
+19 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `kmn.malformed` | **fatal** | the input is not a keyboard source: an unclosed string or bracket, a line that is neither a statement nor a rule, no `begin`, a begin group that does not exist (`coverage/kmn.md` §4) |
+| `kmn.sourceMissing` | error | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported |
+| `kmn.touchLayoutMissing` | warning | the touch layout `&LAYOUTFILE` names cannot be read; the layout has no touch sets |
+| `kmn.languageUnknown` | warning | neither the source (`&ETHNOLOGUECODE`) nor a package names a language: `metadata.id` is `und-x-` and the keyboard id (D275) |
+| `kmn.storeDropped` | accept | system stores without a home: `&VERSION`, `&TARGETS`, `&BITMAP`, `&VISUALKEYBOARD`, `&HOTKEY`, `&DISPLAYMAP`, `&KMW_*`, … (one entry listing them) |
+| `kmn.capsRuleDropped` | warning | `&CASEDKEYS`, `&CAPSALWAYSOFF`, `&CAPSONONLY` |
+| `kmn.mnemonicLayout` | warning | `&MNEMONICLAYOUT '1'`: keys named by the character of the user's own layout are read as US English positions |
+| `kmn.beginDropped` | warning | `begin ANSI` beside `begin Unicode`, `begin NewContext`, `begin PostKeystroke` |
+| `kmn.optionFixed` | warning | an option store a rule tests with `if()`, read at its initial value; one entry per store |
+| `kmn.ruleNotExpressible` | warning | a rule, or a group, the format cannot hold (`coverage/kmn.md` §3: `notany()`, `nul` contexts, `call()`, `beep`, options set at run time, `baselayout()`, platform names of an operating system or browser, `use()` inside a rule, `nomatch` in the key group, groups nothing reaches); one entry per rule |
+| `kmn.deadKeyNotExpressible` | warning | a deadkey rule that is no dead-key entry: the key types nothing (or a marker) without the dead key, or two keys of one text have different results |
+| `kmn.passThroughKeys` | accept | import: key states without a rule, where Keyman types the US English character, written as bindings (one entry with the count); export: a layout without hardware layers, where Keyman types US English on a hardware keyboard |
+| `kmn.contextRuleAsTransform` | accept | rules with a context became transforms on their key's own output: such a transform also applies when another key types the same text after that context (one entry with the count) |
+| `kmn.layerNotExpressible` | warning | export: a hardware layer whose modifier set has a custom modifier (Keyman has none) |
+| `kmn.positionNotExpressible` | warning | export: a position with no Keyman virtual key (`coverage/kmn.md` §6) |
+| `kmn.outputNotExpressible` | warning | export: CodeUnits that are not text, the backspace action on a key other than Backspace, a variable in an output that is not a string variable |
+| `kmn.transformNotExpressible` | warning | export: a transform outside the pattern subset of `coverage/kmn.md` §5, a reorder group, backspace transforms |
+| `kmn.transformOrderChanged` | warning | export: a transform longer than an earlier one with a set or marker: Keyman tries longer contexts first, so it may now win |
+| `kmn.settingDropped` | warning | export: `settings.bidiMarksOnShiftBackspace` |
+
+### Family `keymantouch`
+
+10 kinds, from [SPEC.md](../SPEC.md).
+
+| kind | default | when |
+|---|---|---|
+| `keymantouch.malformed` | **fatal** | the input is not a touch layout: invalid JSON, or a file the schema named in `coverage/keymantouch.md` §1 rejects |
+| `keymantouch.platformDropped` | warning | the `desktop` platform |
+| `keymantouch.presentationDropped` | accept | fonts and font sizes, `displayUnderlying`, `defaultHint` `dot`, key styles (`sp` 1, 2, 8, `dk`), special labels other than those of the functions |
+| `keymantouch.modifierOverrideDropped` | warning | a key's `layer` (the modifier state its key event carries for the rules) that names a layer without modifiers, so it has none to carry; a `layer` naming a modifier layer is read (`coverage/keymantouch.md` §3) |
+| `keymantouch.keyNotExpressible` | warning | a `K_` key without a character or a function of SPEC §8: `K_ROPT` (hide the keyboard), Control, arrows, … |
+| `keymantouch.noOutput` | warning | a key whose output only the `.kmn` rules give (`T_` ids, `K_` ids outside the base and Shift layers), imported without them |
+| `keymantouch.setNotExpressible` | warning | export: a second touch set of the same device class, or a set with `orientation` |
+| `keymantouch.geometryDropped` | warning | export: `rowHeights` and `stretch` |
+| `keymantouch.outputNeedsRules` | warning | export without a `.kmn`: dead keys and markers, which a touch layout cannot type by itself |
+| `keymantouch.flickPathDropped` | warning | export: a flick of more than one direction |
+
+### Family `windowsDefault`
+
+22 kinds, from [targets/windows.md](../targets/windows.md), [targets/windows-install.md](../targets/windows-install.md).
+
+| kind | default | when |
+|---|---|---|
+| `windowsDefault.altGr` | accept | the default rule `altGr` decided: locale flags |
+| `windowsDefault.attributes` | accept | the default rule `attributes` decided: `CAPLOK`, `SGCAPS`, `CAPLOKALTGR`, `KANALOK` |
+| `windowsDefault.builds` | accept | the default rule `builds` decided: which DLL builds |
+| `windowsDefault.deadCharacter` | accept | the default rule `deadCharacter` decided: dead character per dead key |
+| `windowsDefault.dllName` | accept | the default rule `dllName` decided: file name |
+| `windowsDefault.enableForSignInAndNewUsers` | accept | the default rule `enableForSignInAndNewUsers` decided: whether the installer also puts the layout on the sign-in screen and into the profile new accounts are made from |
+| `windowsDefault.enableForUser` | accept | the default rule `enableForUser` decided: whether the installer adds the layout to the installing user's input list |
+| `windowsDefault.kbdVersion` | accept | the default rule `kbdVersion` decided: version word |
+| `windowsDefault.keyboardType` | accept | the default rule `keyboardType` decided: `dwType`, `dwSubType` |
+| `windowsDefault.lrmRlm` | accept | the default rule `lrmRlm` decided: locale flags |
+| `windowsDefault.modNumber` | accept | the default rule `modNumber` decided: `ModNumber`, columns |
+| `windowsDefault.modifierBits` | accept | the default rule `modifierBits` decided: `VK_TO_BIT` |
+| `windowsDefault.productCode` | accept | the default rule `productCode` decided: the product GUID: ownership marker of the KLID, key of the uninstall entry, upgrade identity |
+| `windowsDefault.registration` | accept | the default rule `registration` decided: `Layout Text`, locale and custom-language values |
+| `windowsDefault.scanCodeFlags` | accept | the default rule `scanCodeFlags` decided: flags per scan code |
+| `windowsDefault.scanCodeTableSize` | accept | the default rule `scanCodeTableSize` decided: `bMaxVSCtoVK` |
+| `windowsDefault.shiftLock` | accept | the default rule `shiftLock` decided: locale flags |
+| `windowsDefault.strings` | accept | the default rule `strings` decided: strings 1000, 1100, 1200 |
+| `windowsDefault.tables` | accept | the default rule `tables` decided: table widths and row order |
+| `windowsDefault.uninstallEntry` | accept | the default rule `uninstallEntry` decided: product name, version and publisher of the uninstall entry |
+| `windowsDefault.versionInfo` | accept | the default rule `versionInfo` decided: version resource |
+| `windowsDefault.vk` | accept | the default rule `vk` decided: VK per position, standard keys |
+
+### Family `macosDefault`
+
+17 kinds, from [targets/macos.md](../targets/macos.md).
+
+| kind | default | when |
+|---|---|---|
+| `macosDefault.bundleId` | accept | the default rule `bundleId` decided: `org.yakbd.keyboardlayout.` + slug of `metadata.id` |
+| `macosDefault.bundleName` | accept | the default rule `bundleName` decided: bundle name = the layout name |
+| `macosDefault.bundleVersion` | accept | the default rule `bundleVersion` decided: the leading `a`, `a.b` or `a.b.c` digits of `metadata.version`; `1.0` if there are none |
+| `macosDefault.commandMap` | accept | the default rule `commandMap` decided: a state with Command that no layer serves types as the same state without Command |
+| `macosDefault.controlMap` | accept | the default rule `controlMap` decided: a state with Control that no layer serves types as the state without Control, the letters `A`–`Z`, `a`–`z` turned into U+0001–U+001A |
+| `macosDefault.group` | accept | the default rule `group` decided: `126` (Unicode) |
+| `macosDefault.hardwareRanges` | accept | the default rule `hardwareRanges` decided: one `<layout first="0" last="255">` |
+| `macosDefault.inputSourceId` | accept | the default rule `inputSourceId` decided: bundle id + `.` + slug of the layout name |
+| `macosDefault.isoKeys` | accept | the default rule `isoKeys` decided: when a layer binds `IntlBackslash`: `Backquote` on 10 and `IntlBackslash` on 50 (the table's two codes swapped) |
+| `macosDefault.keyCode` | accept | the default rule `keyCode` decided: key code per position from `targets/macos-default-keycode.tsv` |
+| `macosDefault.keyboardId` | accept | the default rule `keyboardId` decided: −2 − (FNV-1a 32 of the UTF-8 input-source id, mod 32767): a number from −32768 to −2 |
+| `macosDefault.language` | accept | the default rule `language` decided: the language subtag of `metadata.id` |
+| `macosDefault.layoutName` | accept | the default rule `layoutName` decided: layout name: `metadata.name` with `/`, `:` and control characters removed, cut to 128 characters; `metadata.id` if that is empty |
+| `macosDefault.localizedNames` | accept | the default rule `localizedNames` decided: `metadata.localizedNames` |
+| `macosDefault.maxout` | accept | the default rule `maxout` decided: the longest single output in UTF-16 units: a terminator, a key or a `when` output (at least 1) |
+| `macosDefault.standardKeys` | accept | the default rule `standardKeys` decided: standard keys the file leaves unbound get the table's `output` |
+| `macosDefault.stateName` | accept | the default rule `stateName` decided: state name of a dead key: its id when that is an XML NMTOKEN of at most 64 characters other than `none`, else `dk<n>` (n = its 1-based place in ascending id order) |
+
+### Family `xkbDefault`
+
+10 kinds, from [targets/xkb.md](../targets/xkb.md).
+
+| kind | default | when |
+|---|---|---|
+| `xkbDefault.characters` | accept | the default rule `characters` decided: `keysyms`: keysym names and `U` keysyms |
+| `xkbDefault.compose` | accept | the default rule `compose` decided: a Compose file when the file has dead keys, beginning with `include "%L"` |
+| `xkbDefault.deadKeysym` | accept | the default rule `deadKeysym` decided: `dead_` + the dead key's id when that is a dead keysym; else by its `spacing` (§4 table); else the first free spare keysym |
+| `xkbDefault.description` | accept | the default rule `description` decided: `metadata.name` |
+| `xkbDefault.keyName` | accept | the default rule `keyName` decided: key name per position from `targets/xkb-default-keyname.tsv` |
+| `xkbDefault.keyType` | accept | the default rule `keyType` decided: per key, the first stock type of §3 that gives every state its output; else the closest one (or a yakbd type with `customTypes`) |
+| `xkbDefault.levelThree` | accept | the default rule `levelThree` decided: `altR` is the level-3 shift (Right Alt, AltGr) |
+| `xkbDefault.shortDescription` | accept | the default rule `shortDescription` decided: the language subtag of `metadata.id` |
+| `xkbDefault.symbolsName` | accept | the default rule `symbolsName` decided: symbols file and layout name: `yakbd-` + slug of `metadata.id` |
+| `xkbDefault.variant` | accept | the default rule `variant` decided: `basic`: the one section is the file's default, a layout of its own |
+
+### Family `androidDefault`
+
+7 kinds, from [targets/android.md](../targets/android.md).
+
+| kind | default | when |
+|---|---|---|
+| `androidDefault.deadKeyAccent` | accept | the default rule `deadKeyAccent` decided: the combining character of each dead key: the one whose spacing accent is the dead key's `spacing`, else the one that composes the most entries (the lowest on a tie) |
+| `androidDefault.keyCode` | accept | the default rule `keyCode` decided: key code per position from `targets/android-default-keycode.tsv` |
+| `androidDefault.keyboardLocale` | accept | the default rule `keyboardLocale` decided: the language subtag of `metadata.id`, then `metadata.locales`, without repeats |
+| `androidDefault.label` | accept | the default rule `label` decided: `metadata.name` (`metadata.id` when empty) |
+| `androidDefault.layoutName` | accept | the default rule `layoutName` decided: the package slug of `metadata.id` |
+| `androidDefault.packageName` | accept | the default rule `packageName` decided: `org.yakbd.keyboard.` + package slug of `metadata.id` + `.kcm` |
+| `androidDefault.scanCode` | accept | the default rule `scanCode` decided: scan code per position from `targets/android-default-keycode.tsv` |
+
+### Family `androidimeDefault`
+
+8 kinds, from [targets/androidime.md](../targets/androidime.md).
+
+| kind | default | when |
+|---|---|---|
+| `androidimeDefault.keyCode` | accept | the default rule `keyCode` decided: key code per position from `targets.android.keys`, else the table of `android` (`targets/android-default-keycode.tsv`) |
+| `androidimeDefault.language` | accept | the default rule `language` decided: the language subtag of `metadata.id` |
+| `androidimeDefault.packageName` | accept | the default rule `packageName` decided: `org.yakbd.keyboard.` + package slug of `metadata.id` + `.ime` |
+| `androidimeDefault.physicalKeys` | accept | the default rule `physicalKeys` decided: `true` when the file has hardware layers, else `false` |
+| `androidimeDefault.popupColumns` | accept | the default rule `popupColumns` decided: 8 |
+| `androidimeDefault.returnKeyLabels` | accept | the default rule `returnKeyLabels` decided: `default` ⏎ (U+23CE), `go` Go, `search` Search, `send` Send, `next` Next, `done` Done, `previous` Previous |
+| `androidimeDefault.systemRow` | accept | the default rule `systemRow` decided: the bottom row of a set with `systemRow`: `layerSwitch`, `nextKeyboard`, `space`, `enter` (§2.1) |
+| `androidimeDefault.touchFromHardware` | accept | the default rule `touchFromHardware` decided: a file without touch layer sets gets one, derived from its hardware layers (§2.2) |
+
+### Family `iosDefault`
+
+6 kinds, from [targets/ios.md](../targets/ios.md).
+
+| kind | default | when |
+|---|---|---|
+| `iosDefault.language` | accept | the default rule `language` decided: the language subtag of `metadata.id` |
+| `iosDefault.nextKeyboardKey` | accept | the default rule `nextKeyboardKey` decided: a layer of a set without `systemRow` that places no key with `function` `nextKeyboard` gets one (width 1) at the start of its last row |
+| `iosDefault.popupColumns` | accept | the default rule `popupColumns` decided: 8 |
+| `iosDefault.returnKeyLabels` | accept | the default rule `returnKeyLabels` decided: `default` ⏎ (U+23CE), `go` Go, `google` Google, `join` Join, `next` Next, `route` Route, `search` Search, `send` Send, `yahoo` Yahoo, `done` Done, `emergencyCall` Emergency, `continue` Continue |
+| `iosDefault.systemRow` | accept | the default rule `systemRow` decided: the bottom row of a set with `systemRow`: `layerSwitch`, `nextKeyboard`, `space`, `enter`, as `targets/androidime.md` §2.1 |
+| `iosDefault.touchFromHardware` | accept | the default rule `touchFromHardware` decided: a file without touch layer sets gets one, derived from its hardware layers, as `targets/androidime.md` §2.2 |
+
+### Family `chromeosDefault`
+
+7 kinds, from [targets/chromeos.md](../targets/chromeos.md).
+
+| kind | default | when |
+|---|---|---|
+| `chromeosDefault.code` | accept | the default rule `code` decided: the DOM code per position from `targets/chromeos-default-code.tsv` |
+| `chromeosDefault.description` | accept | the default rule `description` decided: `metadata.description`, else `metadata.name`; cut to 132 characters |
+| `chromeosDefault.engineId` | accept | the default rule `engineId` decided: `yakbd-` + slug of `metadata.id` (as `targets/macos.md` §1), cut to 64 characters |
+| `chromeosDefault.language` | accept | the default rule `language` decided: the language subtag of `metadata.id` |
+| `chromeosDefault.name` | accept | the default rule `name` decided: `metadata.name`, cut to 75 characters |
+| `chromeosDefault.systemLayout` | accept | the default rule `systemLayout` decided: `us` |
+| `chromeosDefault.version` | accept | the default rule `version` decided: the leading `a`, `a.b`, `a.b.c` or `a.b.c.d` digits of `metadata.version` when each is 0–65535, has no leading zero and not all are 0; `1.0` otherwise |
+
+### Family `keymanDefault`
+
+9 kinds, from [targets/keyman.md](../targets/keyman.md).
+
+| kind | default | when |
+|---|---|---|
+| `keymanDefault.copyright` | accept | the default rule `copyright` decided: `metadata.copyright`; without it the package has no copyright line |
+| `keymanDefault.form` | accept | the default rule `form` decided: `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` |
+| `keymanDefault.keyboardId` | accept | the default rule `keyboardId` decided: `yakbd_` + slug of `metadata.id`: lower case, each run of characters other than `a`–`z` and `0`–`9` becomes one `_`, no `_` at the start or end |
+| `keymanDefault.kmcVersion` | accept | the default rule `kmcVersion` decided: `18.0.255` |
+| `keymanDefault.languages` | accept | the default rule `languages` decided: the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats (a pinned list, too, names each tag once) |
+| `keymanDefault.name` | accept | the default rule `name` decided: `metadata.name` |
+| `keymanDefault.packageId` | accept | the default rule `packageId` decided: the keyboard id |
+| `keymanDefault.route` | accept | the default rule `route` decided: `kmn` when the file has touch layer sets, else `ldml` |
+| `keymanDefault.version` | accept | the default rule `version` decided: the leading one, two or three dot-separated integers of `metadata.version`, padded with `.0` to three; `1.0.0` when it has none |

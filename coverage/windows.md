@@ -7,7 +7,7 @@ target-neutral part of the file; "pin" means a field of `targets.windows` (SPEC 
 field when the file is silent is named in `targets/windows.md`.
 
 **Carried, not compiled** marks data the format holds so that nothing is lost when a DLL or `.klc` is read, but
-that the 0.1 tool does not build (reported as a loss when building).
+that the tool does not build (reported as a loss when building).
 
 ## 1. PE container (dll §1)
 
@@ -117,7 +117,7 @@ that the 0.1 tool does not build (reported as a loss when building).
 | `COMPANY` | `metadata.organization` (and `versionInfo.companyName`) |
 | `LOCALENAME` | `targets.windows.strings.localeName`; also a candidate for `metadata.id` when reading |
 | `LOCALEID` | `targets.windows.registration.langId` (low word; the file's 8 hex digits) |
-| `VERSION` | `targets.klc.versionLine`; `metadata.version` when it parses |
+| `VERSION` | `targets.klc.versionLine`; `metadata.version` when it parses. The writer writes `versionLine` unchanged, `1.0` without it (D282) |
 | `MODIFIERS` | `customModifiers` + `targets.windows.modifiers.bits` |
 | `SHIFTSTATE` | the layers' modifier sets; the order → `targets.windows.modifiers.modNumber`. The exporter always writes 0, 1 and 2 (klc §3: at least two, state 2 required), a state no layer serves with `-1` cells, and reports the rows MSKLC then adds as `klc.impliedRows` (D78) |
 | `ATTRIBUTES` `ALTGR`, `SHIFTLOCK`, `LRM_RLM` | `targets.windows.localeFlags`; `settings.capsLockOffBy`, `settings.bidiMarksOnShiftBackspace` |
@@ -151,7 +151,7 @@ that the 0.1 tool does not build (reported as a loss when building).
 | enabling for the installing user | `targets.windows.install.enableForUser` (rule `enableForUser`) |
 | uninstall entry: name, version, publisher | `targets.windows.install.productName`, `.productVersion`, `.publisher` (rule `uninstallEntry`) |
 | sign-in (welcome) screen and new users | `targets.windows.install.enableForSignInAndNewUsers` (rule `enableForSignInAndNewUsers`, default off; `targets/windows-install.md` §7.1) |
-| other existing users, default input method | not in 0.1: an installer never changes them (`targets/windows-install.md` §7) |
+| other existing users, default input method | not done: an installer never changes them (`targets/windows-install.md` §7) |
 | what goes where on each machine, upgrade, repair, uninstall | installer behaviour, `targets/windows-install.md` §3–§9 |
 
 ## 9. Windows behaviour that is not data

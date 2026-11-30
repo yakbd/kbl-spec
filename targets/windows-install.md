@@ -1,4 +1,4 @@
-# Target `windows`: installation (0.1 draft, normative)
+# Target `windows`: installation (normative)
 
 What a `.kbl.json` file says about installing its Windows layout, the default rules where it is silent, and what an
 installer built from it does on each kind of machine and when it is uninstalled. Facts about Windows are cited from
@@ -47,8 +47,8 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional except 
 | `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId` | allocated on the machine (§5) |
 | `registration.layoutId` | a fixed `Layout Id` (`0001`–`0FFF`, inst §3.3) | allocated on the machine (§5) |
 | `registration.layoutText` | `Layout Text` (inst §3.2) | rule `registration`: `metadata.name` |
-| `registration.localeName` | `Layout Locale Name` and the language tag enabled for a `0C00` layout (§6) | rule `registration`: `strings.localeName` |
-| `registration.customLanguageName` | `Custom Language Name` (§6) | rule `registration`: the `languageName` string |
+| `registration.localeName` | `Layout Locale Name` and the language tag enabled for a `0C00` layout (§6) | for a `0C00` layout, rule `registration`: `strings.localeName` (`targets/windows.md` §9); for any other `langId`, nothing is written |
+| `registration.customLanguageName` | `Custom Language Name` (§6) | for a `0C00` layout, rule `registration`: the `languageName` string; for any other `langId`, nothing is written |
 | `registration.productCode` | product GUID, `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}` | rule `productCode` (below) |
 | `install.enableForUser` | add the layout to the installing user's list (§7) | rule `enableForUser`: `true` |
 | `install.enableForSignInAndNewUsers` | also add it to the sign-in screen and to accounts created later (§7.1) | rule `enableForSignInAndNewUsers`: `false` |

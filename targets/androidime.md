@@ -1,4 +1,4 @@
-# Target `androidime`: default rules and pinning (0.3, normative)
+# Target `androidime`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes an Android on-screen keyboard: the sources of one input method for this one layout
 (SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout and writes it, with the Kotlin
@@ -264,7 +264,7 @@ In the verification run of 2026-11-29 (emulator runs 46208836456 and 46209965127
 36, 15 of 15 cases on each; the second run repeated two cases after a harness fix): seven APKs of different layouts
 install side by side; long press types the held default and a choice reached by moving onto the popup; multi-tap
 (also Shift tapped twice for Caps Lock); flicks; transforms, including one whose `from` ends inside a character;
-builds of the 0.3 example, of a kbdgen bundle (giellalt `fao`) and of a Keyman package source (`basic_kbdfr.kps`,
+builds of the touch example, of a kbdgen bundle (giellalt `fao`) and of a Keyman package source (`basic_kbdfr.kps`,
 converted first) type their expected text; with several input methods enabled the runtime shows its next-keyboard key.
 
 Not yet measured: the folder built into a host app on an emulator (the check of `tools/androidime-check` in

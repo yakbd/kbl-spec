@@ -1,4 +1,4 @@
-# Target `keyman`: default rules and pinning (0.3, normative)
+# Target `keyman`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes a Keyman keyboard package: one `.kmp` holding this one keyboard (SPEC §16.10), when
 `targets.keyman` is silent. The build writes the sources, a CLDR keyboard 3.0 file and a package source `.kps`, and
@@ -35,7 +35,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 | `name` | `metadata.name` | `name` | 5 |
 | `version` | the leading one, two or three dot-separated integers of `metadata.version`, padded with `.0` to three; `1.0.0` when it has none | `version` | 3 |
 | `copyright` | `metadata.copyright`; without it the package has no copyright line | `copyright` | 5 |
-| `languages` | the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats | `languages` | 5 |
+| `languages` | the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` the same way, without repeats (a pinned list, too, names each tag once) | `languages` | 5 |
 | `form` | `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` | `hardware.formId`, naming a form of `forms` (SPEC §6.2) | 2 |
 | `kmcVersion` | `18.0.255` | `kmcVersion` | 6 |
 | `route` | `kmn` when the file has touch layer sets, else `ldml` | `route` (or the command line's `-route`) | 9 |
@@ -138,7 +138,7 @@ the package then has none). `kmcVersion` names the `kmc` a layout was tested wit
   keyboard of Keyman for Android, iOS and the web, is the second source kind (format `kmn`, SPEC §16.11); when this
   target builds from it, the package holds that keyboard too. Keyman announces CLDR keyboards on those platforms for
   a later Keyman version (19 is in beta; unmeasured).
-- The kbl data of the CLDR `<special>` element (`targets.*`, `onLoss`, the 0.3 touch members) is not carried; the
+- The kbl data of the CLDR `<special>` element (`targets.*`, `onLoss`, the touch members of SPEC §8 and §9.4) is not carried; the
   `.kbl.json` file is the source of truth.
 
 ## 8. Measured and unmeasured (informative)
@@ -159,7 +159,7 @@ The verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`, every venue) rep
 pass, the 40 failures are the ibus limits named here and in `tools/keyman-check/README.md` (`IntlRo`, the number pad
 the target leaves to the system, the Windows features example).
 
-## 9. Route `kmn`: Keyman's keyboard language (0.3)
+## 9. Route `kmn`: Keyman's keyboard language
 
 With `route` `kmn` (rule `route`: when the file has touch layer sets) the build writes, instead of the CLDR keyboard,
 a keyboard source in Keyman's own language and, with touch sets, its touch layout, as `convert -to kmn` writes them
@@ -190,7 +190,7 @@ Measured **[CHECK]** (local runs on 2026-11-28 with yakbd-cli `6f99740` and `64e
   points and rules on `[U_xxxx]` match. These are the reasons of D251.
 - in the verification run of 2026-11-29 (local, yakbd-cli `ea2c83c`), touch venue 46 of 46: long press to a
   subkey, multi-tap and flicks (KeymanWeb starts a flick at 0.75 row heights; the check drags 1.2 key heights), and
-  route B of the 0.3 example, of a kbdgen bundle (giellalt `fao`) and of a keymanapp keyboard (`basic_kbdfr`).
+  route B of the touch example, of a kbdgen bundle (giellalt `fao`) and of a keymanapp keyboard (`basic_kbdfr`).
 
 Unmeasured: the `.js` in Keyman for Android and iOS themselves (KeymanWeb in Chromium stands in), the hardware
 rules of this route on desktop Keyman.

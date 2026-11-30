@@ -32,7 +32,7 @@ the specification follow in §3.
 |---|---|---|
 | `keyboard3` | root element of a keyboard | the file's root object |
 | `keyboard3/@locale` | BCP 47 id of the keyboard, primary language first | `metadata.id`; `targets.cldr.locale` if a CLDR export must differ |
-| `keyboard3/@conformsTo` | lowest CLDR version (45–49) needed to read the file | `metadata.provenance.cldrConformsTo` (read); `targets.cldr.conformsTo` (write) |
+| `keyboard3/@conformsTo` | lowest CLDR version (45 or later; 49 is the newest this page was checked against) needed to read the file | `metadata.provenance.cldrConformsTo` (read); `targets.cldr.conformsTo` (write) |
 | `keyboard3/@xmlns` | CLDR keyboard namespace URI | implied by `conformsTo`; the writer emits `https://schemas.unicode.org/cldr/<n>/keyboard3`. A different value read is kept in `metadata.provenance.notes` |
 | `keyboard3/@draft` | approval status of the whole file | `metadata.draft` |
 | `import` | pulls elements from a CLDR or local file into the parent | inlined by the importer (self-containment, D2); the paths in `metadata.provenance.cldrImports`; report `general.importInlined` |
@@ -222,12 +222,11 @@ What CLDR elements cannot hold is written, when `targets.cldr.carryInSpecial` is
 `<special>` element in the namespace `https://yakbd.github.io/kbl-spec/ns/0.1` with the JSON of the properties
 concerned (`settings.capsLockOffBy`, `settings.bidiMarksOnShiftBackspace`, `customModifiers` and the layers that use
 them, CodeUnits bindings, `positions` names and `numLock`, `metadata` fields beyond `info`, `targets`,
-`extensions`, and in 0.3 the touch data of `cldr.touchDataDropped`: `function`, `hint`, `rowHeights`, `returnLayerId`,
+`extensions`, and the touch data of `cldr.touchDataDropped`: `function`, `hint`, `rowHeights`, `returnLayerId`,
 `orientation`, `deviceClass`, `systemRow`); a reader of `.kbl.json`-written CLDR files restores them. Every key with
-a `function`, whatever its value and the file's version, is one `cldr.touchDataDropped` entry (D267; in a 0.1 or 0.2
-file always a warning); a key with
+a `function`, whatever its value, is one `cldr.touchDataDropped` entry (D267); a key with
 none of `output`, `deadKey`, `gap`, `layerId` (a Backspace key that only has its function) is written as a `gap` of
 its width, since CLDR requires one of them. Report kinds:
-`cldr.touchDataDropped` (0.3), `cldr.windowsOnlyDropped`,
+`cldr.touchDataDropped`, `cldr.windowsOnlyDropped`,
 `cldr.customModifierDropped` (the layers themselves cannot be written as CLDR layers), `cldr.capsFallbackExpanded`,
 `cldr.positionNotInForm`, `cldr.customForm`, `cldr.keyIdGenerated`, `general.metadataDropped`.

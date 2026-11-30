@@ -1,4 +1,4 @@
-# Target `xkb`: default rules and pinning (0.2 preview, normative)
+# Target `xkb`: default rules and pinning (normative)
 
 How a `.kbl.json` file becomes a Linux keyboard layout for Wayland and X11, an XKB symbols file with its registry
 entry and a Compose file, when `targets.xkb` (SPEC §16.5) is silent. Facts about Linux are cited by source:
@@ -122,10 +122,11 @@ fifth level for Control+Alt, which no build state reaches.
 **`keyType`.** A key's type is `keys.<p>.type`; otherwise the first type of the table that fits it, where the keys
 `<FK01>` to `<FK12>`, `<KPMU>`, `<KPDV>`, `<KPSU>` and `<KPAD>` try `CTRL+ALT` first and the other keys never try it. When none fits:
 
-- `customTypes` `false` (the default): the type of the table that gives the most states their output, the earlier
-  on a tie, and `xkb.capsLockNotExpressible` (the states that differ all have Caps Lock on: `FOUR_LEVEL` or
-  `EIGHT_LEVEL` always fit the states without it). The usual case is a level-3 letter that Caps Lock must leave
-  alone (þ with AltGr and Caps Lock): `FOUR_LEVEL_SEMIALPHABETIC` preserves Lock there and gives Þ **[LNX]**.
+- `customTypes` `false` (the default): of the types of the table that give every state without Caps Lock its output
+  (`FOUR_LEVEL` or `EIGHT_LEVEL` always do), the one that gives the most states their output, the earlier on a tie,
+  and `xkb.capsLockNotExpressible` (the states that differ all have Caps Lock on). The usual case is a level-3
+  letter that Caps Lock must leave alone (þ with AltGr and Caps Lock): `FOUR_LEVEL_SEMIALPHABETIC` preserves Lock
+  there and gives Þ **[LNX]**.
 - `customTypes` `true`: a **yakbd type**, named `YAKBD_` followed by one digit per state, the level of that state
   (8 digits for the states 0 to 7, or 16 with LevelFive). A state with a modifier the build does not use (LevelThree
   in a build without it) gets the digit of the same state without that modifier. Levels are numbered in the order

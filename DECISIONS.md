@@ -1426,3 +1426,57 @@ layout author relies on stays here: the set choice by width, compiled key ids, k
 gestures (`targets/androidime.md` §2.4), physical keys (§3) and the literal transform expansion (§4.1, D202).
 Nothing a `.kbl.json` file says or means changes. Reason: one format file; a second schema in the specification
 made an internal build detail look like something users must know, and froze it with the format.
+
+**D281 (owner, 2026-11-29; changes D101, D106, D108, D150, D266, D267, D280; closes Q16, supersedes the answer to
+Q20). Version 0.4 is a reset; the previews 0.1–0.3 are withdrawn.** 0.4 has exactly the shapes of 0.3 (members,
+targets, loss kinds, default rules, position tables); only `kbl` (`"0.4"`), the schema's `$id`
+(`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`), its title and the documentation change. The
+schemas, test cases, tags and releases of 0.1, 0.2 and 0.3 are removed, and a reader of 0.4 does not read them; their
+schema URLs are no longer served (D106 otherwise unchanged: `schema/latest/` follows the newest version). With them
+go the version mechanics of D108 and D150: "each version holds the ones before", the reader that reads older
+versions, and the rule that a tool writes the lowest version that holds the file (Q16). There is no conversion
+command: a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"` to `"0.4"` and `"$schema"` to the 0.4 `$id`,
+and means what it meant before. The two exceptions are the rules that the answer to Q20 relaxed for 0.1 and 0.2 files and that
+now hold as they did for 0.3: the D266 rule is an error (it was a warning), and the `cldr.touchDataDropped` entries
+of D267 follow the file's `onLoss` (they were always warnings). `src/schema.ts`
+keeps `versions`, `schemas`, `schemaPath` and `schemaId` keyed by version, so that 0.5 is added beside 0.4. From
+`v0.4.0` on the specification's tags and releases are never moved or deleted (`RELEASES.md`); the tags
+`v0.1.0-preview` to `v0.3.0-preview` are deleted with their releases once 0.4 is released (the copy D280 mentions
+goes with them). A patch version (0.4.1) is a recorded bug fix and keeps `kbl` `"0.4"`; the format's version moves only
+when the format changes, independently of the tool's and the editor's (owner). Reason: the previews have no
+confirmed users, and carrying three frozen versions, their warnings and their writing rules costs every tool and
+every document; a reset now, while it is free, leaves one version to implement, document and test.
+
+**D282 (2026-11-30; changes D281). Before 0.4 is frozen, the schema, SPEC, the target documents and the tool agree;
+seven checks are tightened.** Where they disagreed, SPEC won; where SPEC contradicted itself, the simpler rule won.
+The tightenings (each rejects a file the schema or tool accepted before):
+- a part of a Windows four-part version (`versionInfo.fileVersion`, `versionInfo.productVersion`) is at most 65535;
+- a VK name (`targets.windows`) is written without the `VK_` prefix, as SPEC §16.1 says (`OEM_1`, not `VK_OEM_1`);
+- the keys of `targets.windows.deadKeys`, `targets.macos.deadKeys` and `targets.xkb.deadKeys` are DeadKeyIds (1–64
+  characters, no blank, no comma);
+- `targets.chromeos.version`: each part at most 65535 and not every part 0;
+- `targets.keyman.languages` names each tag once;
+- `targets.android.deadKeys.<id>.accent` is one of the 28 accents of `targets/android.md` §4 (it was any character of
+  U+0300–U+0335 or U+0340–U+0343);
+- the target references of SPEC §19 item 1 (`general.unresolvedReference`): the keys of `targets.android.keys` and
+  `targets.android.deadKeys` (new in item 1), and, which `yakbd validate` did not check before, the keys of
+  `targets.macos.keys`/`deadKeys` and `targets.xkb.keys`/`deadKeys`, `targets.macos.modifiers.command` and
+  `targets.xkb.modifiers.levelThree`/`levelFive`;
+
+The other disagreements were fixed in the text, and no valid file changes its meaning:
+`targets.xkb.modifiers.levelFive`
+takes `altR`, `alt` or a `held` custom component, as `levelThree` does (SPEC §16.5 said `altR` or `held`, §19
+item 1 said all three; the simpler rule is one list for both, and tools already accepted `alt`);
+`keyman.desktopOnly` and `keyman.noHardwareLayers` are reported on route `ldml` only (SPEC §17.3 said every
+build, against §16.10 and `targets/keyman.md` §9); the `.klc` writer writes `targets.klc.versionLine` unchanged as
+the `VERSION` line and `1.0` without it, so a read `.klc` file round-trips (SPEC §16.2 keeps the line for that; the
+tool rewrote every other text to `1.0` under a kind SPEC does not define, which is gone); `registration.localeName`
+and `customLanguageName` have defaults only for `langId` `0C00` (`targets/windows.md` §9; `targets/windows-install.md`
+§2 now says so); `targets.cldr.conformsTo` has no upper bound (SPEC §16.3; `coverage/cldr-keyboard3.md` named 49 as
+one);
+`cldr.positionNotInForm` is an error by default (SPEC §17.3; the tool already reported it so); SPEC §16.9 and
+`targets/chromeos.md` state the §19 rule for `targets.chromeos.keys`; the `onLoss` example of SPEC §16.1 has its
+`kinds` member. Left as carried fields, because no source in this repository gives them a meaning: the `nls` members,
+the dispatcher's `type` and `subType`, `GRPSELTAP` and the iOS return key types. Reason: 0.4 is the compatibility
+reset, and after `v0.4.0` each of these would wait for 0.5; so D281's "exactly the shapes of 0.3" now holds except for
+these seven checks, and a 0.3 file that relied on one of them needs that value corrected too (`COMPATIBILITY.md`).

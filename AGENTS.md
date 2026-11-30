@@ -10,14 +10,15 @@ Run everything from the repository root, on Node.js 22 (`engines` `>=22 <23` wit
 other majors).
 
     npm ci                           # exact pins from package-lock.json
-    npm test                         # tsc + schema freshness + tools/check; this is what CI runs
-    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.1–0.3)
+    npm test                         # tsc + schema freshness + tools/check + docs freshness; this is what CI runs
+    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4)
     npm run check                    # checker only (examples, schema cases, cross-document checks)
+    npm run docs                     # rewrite the generated reference/ and llm/ (after any doc, schema or SPEC edit)
     npx tsx tools/gen-schema.ts --check   # schema freshness only
 
 CI (`.github/workflows/validate.yml`) runs `npm ci && npm test` on push to `main` only when a filtered path changes
-(`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `targets/`, `coverage/`, `SPEC.md`, package files, the
-workflow); a push that touches none of them (root docs only), and every push to another branch, starts no run. Start
+(`src/`, `schema/`, `examples/`, `testdata/`, `tools/`, `targets/`, `coverage/`, `reference/`, `llm/`, `SPEC.md`,
+`COMPATIBILITY.md`, package files, the workflow); a push that touches none of them (root docs only), and every push to another branch, starts no run. Start
 one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 
 ## Which text wins
@@ -29,8 +30,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D108, D150): `main` writes **0.3** (preview: Android, iOS, ChromeOS, Keyman, touch geometry;
-  tag `v0.3.0-preview`). 0.1, 0.2 and 0.3 are released and frozen: the checker pins the hashes of their schema files.
+- Versions (SPEC §1.1, D281): the source writes **0.4** alone (tag `v0.4.0`); the previews 0.1–0.3 were withdrawn.
+  A released version is frozen: the checker pins the hash of its schema file (`frozen`, set at release).
   Pages publishes `main`, and `schema/latest/` is the newest `schema/<version>/` there: work on a next minor version
   stays on its own branch until the owner merges it.
 - Record every format design decision as the next numbered entry of `DECISIONS.md`, with its reason; a later
@@ -43,29 +44,32 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 
 - Edited `src/schema.ts` without `npm run gen` -> `npm test` fails "is not what src/schema.ts generates". Commit
   the source and the generated file together.
-- Added or renamed a loss kind or a default rule -> update all of: SPEC §17.3, the schema's `onLoss` kinds (0.2
-  kinds in the target's own list, `lossKindsMacos` / `lossKindsXkb`), and the "Rule index" of the target's document
-  (`targets/<target>.md`); `tools/check` fails on any mismatch. A loss kind named in `targets/` or `coverage/`
-  must be defined in SPEC. A new family goes into `familiesSince` in `tools/check/main.ts`; a 0.3 kind of an old
-  family (`general`, `cldr`) into `lossKindsCore03`.
-- `npm test` fails "0.1 is frozen" (or 0.2) -> an edit to a shared part of `src/schema.ts` changed an older schema.
-  Build the change per version in `kblFile()` (or a factory it calls) instead; only a recorded bug fix of that
-  version may change it (then update the pinned hash `frozen` in `tools/check/main.ts`).
+- Edited `src/schema.ts`, SPEC.md, `targets/`, COMPATIBILITY.md or an example without `npm run docs` -> `npm test`
+  fails "is not what tools/gen-docs.ts generates". `reference/` and `llm/` are generated: never edit them by hand;
+  after a merge or rebase conflict in them, take either side and run `npm run docs`.
+- Added or renamed a loss kind or a default rule -> update all of: SPEC §17.3, the schema's `onLoss` kinds (each
+  target's kinds in its own list, `lossKindsMacos`, `lossKindsXkb`, …; the touch core's in `lossKindsTouch`), and
+  the "Rule index" of the target's document (`targets/<target>.md`); `tools/check` fails on any mismatch. A loss
+  kind named in `targets/` or `coverage/` must be defined in SPEC.
+- `npm test` fails "<version> is frozen" -> an edit to `src/schema.ts` changed a released schema. Only a recorded bug
+  fix of that version may change it (then update the pinned hash `frozen` in `tools/check/main.ts`); anything
+  else waits for the next minor version.
 - The checker reads those tables and headings by their text shape: reformatting a loss-kind row of SPEC §17.3 or
   the `## 1. Rule index` heading breaks `npm test` (formats in `tools/AGENTS.md`).
 - Added a schema property -> mention its name in `SPEC.md` (checked) and give it a description (checked).
-- Changed the shape of the format (schema, `targets.windows`, loss kinds, default rules) -> add a line to the
+- Documenting a field -> the documentation keys `doc`, `examples`, `invalidExamples`, `spec`, `since` in its `.meta()`
+  (`src/AGENTS.md`); they are not part of the published schema, and every example is validated by `npm test`.
+- Changed the shape of the format (schema, `targets.*`, loss kinds, default rules) -> add a line to the
   changelog at the end of `STATUS.md` naming the commit; the tool repository follows that changelog.
 - New example in `examples/` -> it must pass zod, the JSON Schema and the checker's §19 subset; list it in `STATUS.md`.
 - The schema `$id`s (`https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json`) serve the copies that
   `.github/workflows/pages.yml` last published; it publishes only `schema/` plus a generated `schema/latest/` (D106),
   so never commit `schema/latest/`. Validate against the local files. Keep the `$id`s as they are (D100).
-- Examples are 0.1 files except those that need a later version (0.2: `macos-option-deadkeys`, `xkb-caps-deadkeys`;
-  0.3: the touch examples); the tool repository copies them, and reads every version. Each version's shapes are also
-  tested by `testdata/schema/<version>/`.
-- A change that would make a valid 0.1 file invalid or change its meaning is not a 0.1 change: it waits for a new
-  minor version with its own schema path (`COMPATIBILITY.md`). This includes the default rules and Table A.
-  Bug fixes (a schema that follows SPEC, a rule that follows its text) are the exception.
+- Examples are 0.4 files; the tool repository copies them. The schema's shapes are also tested by
+  `testdata/schema/0.4/`.
+- Once 0.4 is released, a change that would make a valid 0.4 file invalid or change its meaning is not a 0.4 change:
+  it waits for a new minor version with its own schema path (`COMPATIBILITY.md`). This includes the default rules
+  and the position tables. Bug fixes (a schema that follows SPEC, a rule that follows its text) are the exception.
 
 ## Clean room (binding)
 
@@ -88,8 +92,9 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 ## Repository rules
 
 - No Python, anywhere. Tooling is TypeScript here and Go in the tool repository.
-- Visibility, GitHub Pages and tags are the owner's: never change them, never move or delete a tag. Each tag gets a
-  release with its `kbl.schema.json` as `RELEASES.md` says; these releases are never deleted.
+- Visibility and GitHub Pages are the owner's: never change them. From `v0.4.0` on, the specification's tags and
+  releases are never moved or deleted; the release agent tags a version and makes its release as `RELEASES.md` says
+  (the previews before 0.4 were withdrawn with their tags and releases, D281).
 - Licence MIT-0 (`LICENSE`). Third-party material keeps its licence and gets an entry in `NOTICE`; CLDR fixtures
   stay unmodified in `testdata/third_party/` with the Unicode License v3 text.
 - Windows tests run on disposable VMs outside this repository; their results are recorded in
@@ -102,14 +107,14 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - People read the documentation on the website, https://yakbd.github.io/ (repository `yakbd/yakbd.github.io`). It
   fetches this repository's reference files (SPEC.md, `targets/*.md`, `coverage/`, COMPATIBILITY.md, STATUS.md,
   DECISIONS.md) at the commit pinned in its `sources.json`; the format's introduction (`/spec/`) is a page of the
-  website itself. `README.md` stays a short front door: one sentence, the targets table, links to the site's pages.
+  website itself. `README.md` stays a short front door: one sentence, the targets list, links to the site's pages.
   Explanatory text goes into the document it belongs to or a website page, not into the README.
 - **Part of every tagged version** (and of every change on `main` that adds, removes or changes what the format
-  can express): update this repository's documents (README targets table, `STATUS.md`, the documents the change
+  can express): update this repository's documents (README targets list, `STATUS.md`, the documents the change
   touches) and prepare the website change in `yakbd/yakbd.github.io`: re-pin `kbl-spec` in `sources.json` to the
   version's commit, add or update the pages the change needs (a new target gets its spec and coverage pages, a new
   fetched file its entry in `sources.json`), and update the landing page's platform list and `/spec/` page. The
-  owner tags; its release follows `RELEASES.md`. A version is not finished while the website still describes the
+  release agent tags; its release follows `RELEASES.md`. A version is not finished while the website still describes the
   previous one.
 
 ## Schema and checker work

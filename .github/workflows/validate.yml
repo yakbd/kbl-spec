@@ -13,6 +13,9 @@ on:
       - "package-lock.json"
       - "tsconfig.json"
       - "SPEC.md"
+      - "COMPATIBILITY.md"
+      - "reference/**"
+      - "llm/**"
       - "targets/**"
       - "coverage/**"
       - ".github/workflows/validate.yml"
@@ -35,5 +38,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Type-check, check that schema/0.1/kbl.schema.json is what src/schema.ts generates, run the checker
+      - name: Type-check, check that schema/<version>/kbl.schema.json is what src/schema.ts generates, run the checker
         run: npm test
