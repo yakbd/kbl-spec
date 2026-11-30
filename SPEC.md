@@ -596,6 +596,10 @@ Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "n
 
 A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on such a target: `coverage/cldr-keyboard3.md` §3.7.
 
+Informative: this section says what a test means, not which tool runs it. yakbd 0.4 and earlier carry tests without
+running them (a Windows, macOS or XKB build reports `general.testsDropped`); yakbd runs them from 0.5.0. A file that
+validates is not a tested file until a tool has run its tests.
+
 ## 16. `targets`
 
 `targets` holds, per target or format, the explicit choices for a build or conversion. Every property of a target is

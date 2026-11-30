@@ -30,10 +30,13 @@ export function exampleFiles(id: string): string[] {
 
 /** The documents of this repository that the LLM files and the bundle carry, in reading order, with their kind. */
 /** The coverage documents (what each import format covers) are in the bundle only, to keep llms-full.txt shorter. */
-export function documents(): { path: string; kind: "spec" | "reference" | "target" | "coverage" | "compatibility"; full: boolean }[] {
+/** RECIPES.md (procedures for language models) leads both LLM files; it is no section of the bundle (the bundle's
+ *  section `kind` is a closed enum in kbl-docs/1). */
+export function documents(): { path: string; kind: "recipes" | "spec" | "reference" | "target" | "coverage" | "compatibility"; full: boolean }[] {
   const targets = ["windows", "windows-install", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman"];
   const coverage = readdirSync("coverage").filter((f) => f.endsWith(".md")).sort();
   return [
+    { path: "RECIPES.md", kind: "recipes", full: true },
     { path: "SPEC.md", kind: "spec", full: true },
     ...pages.map((p) => ({ path: pagePath(p.id), kind: "reference" as const, full: true })),
     { path: knownValuesPath, kind: "reference", full: true },
@@ -415,6 +418,41 @@ function inlineLinks(md: string, from: string, included: Set<string>): string {
 const titleOf = (md: string, path: string) => headings(md).find((h) => h.level === 1)?.text ?? path;
 
 /** The short form: the specification without its long tables, and one line per member with one example. */
+/** A list of more than 20 backticked values (`one of \`a\`, \`b\`, …`) shortened to its size and where it is listed. */
+const shortLists = (facts: string, where: string) =>
+  facts.replace(/one of ((?:`[^`]*`, ){20,}`[^`]*`)/g, (_, list: string) => `one of ${list.split(", ").length} names, listed at ${where}`).replace(/ values \(listed below\)/g, ` values, listed at ${where}`);
+
+/** The table that follows the line starting with `marker` in `md`: its rows up to the first line that is not one. */
+function tableAfter(md: string, marker: string, doc: string): string {
+  const lines = md.split("\n");
+  const i = lines.findIndex((l) => l.startsWith(marker));
+  const start = i < 0 ? -1 : lines.findIndex((l, j) => j > i && l.startsWith("|"));
+  if (start < 0) throw new Error(`${doc}: no table after ${marker}`);
+  let end = start;
+  while (end < lines.length && lines[end].startsWith("|")) end++;
+  return lines.slice(start, end).join("\n");
+}
+
+/** The two Windows encoding tables (targets/windows.md §6 cells, §8 dead-key entries): the build rules that most
+ *  often decide whether an edit can be typed on Windows. */
+function windowsLimits(texts: Map<string, string>): string {
+  const w = texts.get("targets/windows.md")!;
+  return [
+    "# Windows limits",
+    "",
+    `Source: ${urlOf("targets/windows.md")} (§6 and §8 of the Windows build rules; every target's build rules are in llms-full.txt and at https://yakbd.github.io/spec/<target>.md)`,
+    "",
+    "What one binding becomes in a Windows layout DLL (§6; a unit is a UTF-16 code unit):",
+    "",
+    tableAfter(w, "**A binding becomes cells**", "targets/windows.md §6"),
+    "",
+    "What a dead-key entry becomes (§8). An entry that cannot be written is dropped, and Windows then types the dead key's character followed by the base, as for a base without an entry:",
+    "",
+    tableAfter(w, "**Entries**", "targets/windows.md §8"),
+    "",
+  ].join("\n");
+}
+
 export function llmsSmall(texts: Map<string, string>, model: Model): string {
   // §17.3's table (its rows) and Appendix A (position names) are long lists; the short form names them.
   let spec = withoutLossTable(texts.get("SPEC.md")!);
@@ -429,16 +467,18 @@ export function llmsSmall(texts: Map<string, string>, model: Model): string {
       const ex = e.examples.find((x) => x.valid);
       const kv = [e.knownValues, e.keyKnownValues].flatMap((id) => (id && lists().get(id) ? [lists().get(id)!] : []));
       const known = kv.map((l) => `${ex ? "." : ""} Known values: ${l.title} (${l.values.length}), ${urlOf(knownValuesPath)}#${listAnchor(l)}.`).join("");
-      lines.push(`- \`${e.kind === "type" ? e.path + "` type" : e.path + "`"} (${facts.join("; ")})${e.description ? `: ${e.description}` : ""}${ex ? ` Example: \`${oneLine(ex.json)}\`` : ""}${known}`);
+      lines.push(`- \`${e.kind === "type" ? e.path + "` type" : e.path + "`"} (${shortLists(facts.join("; "), urlOf(pagePath(p.id)))})${e.description ? `: ${e.description}` : ""}${ex ? ` Example: \`${oneLine(ex.json)}\`` : ""}${known}`);
     }
     lines.push("");
   }
   return [
     header(
       "The .kbl.json keyboard-layout format, version 0.4: short documentation",
-      "The specification of the .kbl.json format without its two long tables, and every member of a file with its type, rules and one example. The complete documentation, with every example and the target rules: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: " + schemaId("0.4"),
+      "Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: " + schemaId("0.4"),
     ),
-    part("SPEC.md", spec, new Set(["SPEC.md"])),
+    part("RECIPES.md", texts.get("RECIPES.md")!, new Set(["RECIPES.md", "SPEC.md"])),
+    part("SPEC.md", spec, new Set(["RECIPES.md", "SPEC.md"])),
+    windowsLimits(texts),
     plainFences(lines.join("\n")).trimEnd() + "\n",
   ].join("\n");
 }
@@ -512,7 +552,7 @@ export function bundle(model: Model, texts: Map<string, string>, anchors: Anchor
       ...(e.children.length ? { members: e.children.map((c) => c.path) } : {}),
     };
   });
-  const sections = documents().flatMap((d) => sectionsOf(d.path, texts.get(d.path)!, d.kind, fields));
+  const sections = documents().flatMap((d) => (d.kind === "recipes" ? [] : sectionsOf(d.path, texts.get(d.path)!, d.kind, fields)));
   const examples: KblDocs["examples"] = [];
   const files = [
     ...readdirSync("examples").filter((f) => f.endsWith(".kbl.json")).sort().map((f) => `examples/${f}`),

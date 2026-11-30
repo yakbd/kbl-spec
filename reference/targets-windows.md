@@ -2474,6 +2474,7 @@ The Windows language identifier the layout belongs to, 4 hex digits without a pr
 
 - **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.
 - Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].
+- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file never guesses: it asks the person, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A language the list lacks (no LCID) is `0C00` with `localeName`.
 - `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.
 - `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.
 

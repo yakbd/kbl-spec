@@ -149,6 +149,11 @@ BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is t
 
 The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.
 
+- **Write it as** the language (and region, when it matters) the layout is for, then `-t-k0-` and a name of the layout of at most 8 letters or digits (each BCP 47 subtag is 1–8 characters): `fo-t-k0-extended`, `da-DK-t-k0-mylayout`. Without the extension (`fo`) it is valid but does not tell two layouts of one language apart.
+- **What it drives**: the defaults of many build rules. Windows: `dllName` (`targets/windows.md` §2), `languageName` and `localeName` (the language subtag, and the tag up to its first singleton), and the installer's `productCode` (`targets/windows-install.md` §2). macOS: `bundleId` `org.yakbd.keyboardlayout.<slug>` and `language`; XKB: the symbols file `yakbd-<slug>` and its short description; Android, ChromeOS, iOS and Keyman: package names, engine and keyboard ids and languages (each target's rule index).
+- **`und`** (undetermined) is valid, and importers write `und` or `und-x-<name>` when the source names no language. Replace it with the real language before building: with `und` the built files say `und` where the language belongs, and every layout whose id is a bare `und` gets the same macOS bundle id and XKB symbols name, and, with the default `dllName`, the same DLL name and installer product code.
+- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it): pin `targets.windows.registration.productCode` first (`yakbd pin`) to upgrade the installed layout in place.
+
 **Examples**
 
 ```json

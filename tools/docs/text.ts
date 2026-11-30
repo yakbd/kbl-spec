@@ -12,6 +12,7 @@ export const repoBlob = "https://github.com/yakbd/kbl-spec/blob/main/";
 /** The route of a repository file on the website (its sources.json), or undefined when the site does not carry it. */
 export function route(path: string): string | undefined {
   if (path === "SPEC.md") return "/spec/format";
+  if (path === "RECIPES.md") return "/spec/recipes";
   if (path === "COMPATIBILITY.md") return "/spec/compatibility";
   if (path === "STATUS.md") return "/spec/status";
   if (path === "DECISIONS.md") return "/spec/decisions";

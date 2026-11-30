@@ -196,6 +196,8 @@ Test files (SPEC §15), CLDR keyboard tests held in the layout.
 
 CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).
 
+**Which tools run them**: yakbd 0.4 and earlier only carry them; a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. From yakbd 0.5.0 the tool runs them and reports a failing test as an error. Until a tool has run them, a file that validates is not a tested file.
+
 **Example**
 
 ```json

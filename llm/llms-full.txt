@@ -4,6 +4,7 @@
 
 ## Parts
 
+- [Recipes for language models](https://yakbd.github.io/spec/recipes)
 - [The .kbl.json keyboard-layout format, version 0.4](https://yakbd.github.io/spec/format)
 - [The .kbl.json reference](https://yakbd.github.io/spec/reference/)
 - [metadata reference](https://yakbd.github.io/spec/reference/metadata)
@@ -57,6 +58,111 @@ What each import format covers (also in kbl-docs.json):
 - [Coverage: macOS .keylayout files and bundles → .kbl.json](https://yakbd.github.io/spec/coverage/macos)
 - [Coverage: Windows layout DLLs and .klc files → .kbl.json](https://yakbd.github.io/spec/coverage/windows)
 - [Coverage: Linux XKB symbols and Compose files → .kbl.json](https://yakbd.github.io/spec/coverage/xkb)
+
+# Recipes for language models
+
+Source: https://yakbd.github.io/spec/recipes
+
+Short, checked procedures for a language model or a coding agent that writes or changes a `.kbl.json` file for a
+person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
+specification and the reference; where a recipe and those differ, they win.
+
+## Start here: the pages to read before you edit a layout
+
+These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
+agents that can search a file instead of reading it whole.
+
+1. This page.
+2. Compatibility: which version a file is, and how a file from before 0.4 becomes a 0.4 file.
+3. `metadata`: `id`, `name`, authors, `attribution`, `copyright`.
+4. `hardware`: layers, modifier sets, Caps Lock layers and bindings.
+5. `deadKeys`: dead keys, `spacing`, `noMatch`.
+6. `positions` and `forms`: the physical keys and their names.
+7. Windows builds, §6 (what one key can type) and §8 (what a dead key can compose), when the
+   layout is built for Windows.
+8. The [Windows guide](https://yakbd.github.io/guide/windows.md) and the list of
+   Windows LANGIDs, when you have to choose
+   `targets.windows.registration.langId`.
+
+Read further pages when the task needs them: `keys` for keys that type several characters or
+have touch gestures, `tests`, the build rules of the other targets (`/spec/macos`, `/spec/xkb`,
+…), and `onLoss` and loss kinds when a build reports a loss you must explain.
+
+## Edit an existing layout
+
+1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
+   0.4 do not read it.
+2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
+   Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
+   file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
+3. **Do not move what the layout already types without asking.** If the request needs a key that already types
+   something (on many layouts AltGr+2 types `@`), tell the person what would be lost and offer another place
+   (another modifier, Shift+AltGr) before you change it. Keep every other key as it was.
+4. **Make the change** with the reference pages above. Letters on a new layer need their capitals on Shift and, for
+   Caps Lock, layers of their own (`hardware` has an example with AltGr letters, Shift and
+   Caps Lock). Dead keys are in `deadKeys`, several characters on one key in
+   `keys`.
+5. **Pinned files.** A file written by `yakbd pin`, or imported from a Windows DLL (`metadata.provenance.format`
+   `"dll"`), states the Windows build in full: `targets.windows.modifiers.modNumber` (one column per modifier state),
+   `targets.windows.keys.<position>.attributes` (Caps Lock behaviour), `targets.windows.tables`. These pins do not
+   follow your change. When you add a layer or a Caps Lock layer, extend `modNumber` with a column for the new state,
+   update `attributes` and `tables`, or delete those pins so that the default rules of
+   Windows builds work them out again. A pin that contradicts the layers wins, with only a
+   `windows.pinOverridesModel` warning.
+6. **`metadata.id`** is a real BCP 47 tag: the layout's language, `-t-k0-` and a name of at most 8 letters or digits
+   (`fo-t-k0-extended`). Importers write `und` (undetermined) when the source names no language; replace it, because
+   the id becomes the language and the names of the built files on every target
+   (`metadata.id`). Ask the person which language the layout is for when you
+   cannot tell.
+7. **`targets.windows.registration.langId`** (Windows only) is never invented. Take it from the
+   list of Windows LANGIDs for the language the person
+   names (`0438` Faroese, `0406` Danish). If you do not know the language, ask, or leave `langId` out and say so: an
+   installer (`yakbd installer`) then installs the layout for the keyboard language the user has switched to when
+   installing; only a bare DLL (`yakbd compile -target windows`) needs it. In yakbd 0.4.x every Windows build, and
+   `validate -target windows`, still needs it; from 0.5.0 only the bare DLL does.
+8. **A derived layout names its new author.** Put the person in `metadata.authors`, keep the maker of the original
+   in `metadata.attribution`, and do not keep another vendor's copyright line as if the new layout were theirs:
+   `metadata.copyright` (and a pinned `targets.windows.versionInfo.legalCopyright`) names the new author, for
+   example "© 2026 Ana Silva, based on the Danish layout by …". Ask the person when unsure.
+9. **The Windows DLL name.** A file imported from a Windows DLL keeps that DLL's name in
+   `targets.windows.dllName` (`kbdda` for Danish). Give a changed layout a new name (a letter, then up to 7 letters, digits or
+   underscores): an installer never overwrites a file of that name that is not its own, so it refuses a layout
+   named like a Windows DLL.
+10. **Check the result** (below) for every target the person builds for, and tell the person what each target types
+    differently. A dead key that composes several characters from one key is the common case: Windows cannot
+    compile it (Windows builds §8, `windows.deadKeyResultUnencodable`, an error unless
+    `onLoss` says otherwise) and types the dead key's character and then the key instead; macOS and Linux type the
+    whole result. The `deadKeys` page has an example with fractions.
+
+## Upgrade a file from 0.1, 0.2 or 0.3
+
+0.4 replaced the withdrawn previews and has their shapes, so the upgrade is two strings:
+
+- `"kbl": "0.4"`;
+- `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"`.
+
+Then run `yakbd validate`. It reports the few values that 0.4 checks more strictly than the previews did (for
+example a VK name written with a `VK_` prefix, or a part of a Windows version above 65535); the list is in
+Compatibility (D282). Fix those values and nothing else. There is no conversion tool. Files from the
+YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
+
+## Check your work
+
+- `yakbd validate <file>` checks the **format only**: the schema, and the rules a schema cannot express
+  (SPEC §19). A file can pass it and still fail every build.
+- `yakbd validate -target <target> <file>` checks that the file **builds** for that target, without writing
+  anything: its errors are those `yakbd compile` or `yakbd installer` would stop on, and it lists every loss and
+  every default it used. Run it once per target the person cares about.
+- Add **`tests`** to the file for what you changed (`tests`): keystrokes and the text they
+  must type. yakbd runs them from 0.5.0; yakbd 0.4 and earlier only carry them, so tell the person that the tests
+  have not run.
+- Report what you checked, every error and warning you left, and what you could not check. Do not call a file
+  tested or "working on Windows" because it validates.
+
+## Write a new layout
+
+Start from the example files closest to what the person wants (`minimal-qwerty` is the
+smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
 # The `.kbl.json` keyboard-layout format, version 0.4
 
@@ -657,6 +763,10 @@ Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "n
 | `{ "check": Text }` | the text before the insertion point (including `startContext`) must equal this |
 
 A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on such a target: `coverage/cldr-keyboard3.md` §3.7.
+
+Informative: this section says what a test means, not which tool runs it. yakbd 0.4 and earlier carry tests without
+running them (a Windows, macOS or XKB build reports `general.testsDropped`); yakbd runs them from 0.5.0. A file that
+validates is not a tested file until a tool has run its tests.
 
 ## 16. `targets`
 
@@ -1781,6 +1891,11 @@ BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is t
 - **Specification:** SPEC §4 metadata
 
 The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.
+
+- **Write it as** the language (and region, when it matters) the layout is for, then `-t-k0-` and a name of the layout of at most 8 letters or digits (each BCP 47 subtag is 1–8 characters): `fo-t-k0-extended`, `da-DK-t-k0-mylayout`. Without the extension (`fo`) it is valid but does not tell two layouts of one language apart.
+- **What it drives**: the defaults of many build rules. Windows: `dllName` (`targets/windows.md` §2), `languageName` and `localeName` (the language subtag, and the tag up to its first singleton), and the installer's `productCode` (`targets/windows-install.md` §2). macOS: `bundleId` `org.yakbd.keyboardlayout.<slug>` and `language`; XKB: the symbols file `yakbd-<slug>` and its short description; Android, ChromeOS, iOS and Keyman: package names, engine and keyboard ids and languages (each target's rule index).
+- **`und`** (undetermined) is valid, and importers write `und` or `und-x-<name>` when the source names no language. Replace it with the real language before building: with `und` the built files say `und` where the language belongs, and every layout whose id is a bare `und` gets the same macOS bundle id and XKB symbols name, and, with the default `dllName`, the same DLL name and installer product code.
+- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it): pin `targets.windows.registration.productCode` first (`yakbd pin`) to upgrade the installed layout in place.
 
 **Examples**
 
@@ -3420,7 +3535,7 @@ Source: https://yakbd.github.io/spec/reference/keys
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 
-## Example
+## Examples
 
 [`examples/reference/keys.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/keys.kbl.json) is a complete, valid file; the lines of `keys` are marked. Reference example for keys: outputs, a dead key, long press with its default and hint, multi-tap, a gap, widths and stretch, function keys, a layer switch, implied keys (a, s, n, space), and a hardware binding to a key of the bag.
 
@@ -3579,6 +3694,139 @@ The bag of keys: what a key types and its touch gestures, referred to by layers.
       ]
     }
   ]
+}
+```
+
+[`examples/reference/keys-ligature.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/keys-ligature.kbl.json) is a complete, valid file; the lines of `keys` are marked. Reference example for keys: one key types several characters. AltGr+' types a backtick and Shift+AltGr+' three backticks (a Markdown code fence), through the key fence of the bag. On Windows an output of 2 to 125 UTF-16 units becomes a WCH_LGTR cell with a ligature entry (Windows build rules §6); more than 16 units are reported as windows.ligatureTruncatedTyped. A dead key cannot compose from such an output unless the result keeps its other units (§8).
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kbllgtr",
+    "name": "Ligature key (example)",
+    "license": "MIT-0",
+    "description": "Reference example for keys: one key types several characters. AltGr+' types a backtick and Shift+AltGr+' three backticks (a Markdown code fence), through the key fence of the bag. On Windows an output of 2 to 125 UTF-16 units becomes a WCH_LGTR cell with a ligature entry (Windows build rules §6); more than 16 units are reported as windows.ligatureTruncatedTyped. A dead key cannot compose from such an output unless the result keeps its other units (§8)."
+  },
+  "keys": {
+    "fence": {
+      "output": "```"
+    }
+  },
+  "positions": {
+    "Quote": {
+      "scanCode": "28"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Quote": "'",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "Quote": "\"",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Quote": "`"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Quote": {
+            "key": "fence"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "ligature"
+      },
+      "suites": [
+        {
+          "name": "fence",
+          "tests": [
+            {
+              "name": "AltGr+'",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Quote",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "`"
+                }
+              ]
+            },
+            {
+              "name": "Shift+AltGr+'",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Quote",
+                    "modifiers": [
+                      "shift",
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "```"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "windows": {
+      "registration": {
+        "langId": "0409"
+      }
+    }
+  }
 }
 ```
 
@@ -3993,7 +4241,7 @@ Source: https://yakbd.github.io/spec/reference/hardware
 
 The layers of the physical keyboard and what each position does in them.
 
-## Example
+## Examples
 
 [`examples/reference/hardware.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/hardware.kbl.json) is a complete, valid file; the lines of `hardware` are marked. Reference example for hardware: a form, base, Shift, Caps Lock and AltGr layers, the shorthand and object bindings, CodeUnits, the explicit nothing that stops Caps Lock fallback (Digit1 with Caps Lock), and an absent binding that falls back (KeyQ with Caps Lock).
 
@@ -4172,6 +4420,257 @@ The layers of the physical keyboard and what each position does in them.
       ]
     }
   ]
+}
+```
+
+[`examples/reference/hardware-altgr-letters.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/hardware-altgr-letters.kbl.json) is a complete, valid file; the lines of `hardware` are marked. Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "fo-t-k0-kblaltgr",
+    "name": "AltGr letters (example)",
+    "license": "MIT-0",
+    "description": "Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438."
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyD": {
+      "scanCode": "20"
+    },
+    "KeyO": {
+      "scanCode": "18"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyD": "d",
+          "KeyO": "o",
+          "Space": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyD": "D",
+          "KeyO": "O",
+          "Space": " "
+        }
+      },
+      {
+        "id": "caps",
+        "modifiers": [
+          [
+            "caps"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyD": "D",
+          "KeyO": "O"
+        }
+      },
+      {
+        "id": "capsShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyD": "d",
+          "KeyO": "o"
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "á",
+          "KeyD": "ð",
+          "KeyO": "ó"
+        }
+      },
+      {
+        "id": "altgrShift",
+        "modifiers": [
+          [
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "Á",
+          "KeyD": "Ð",
+          "KeyO": "Ó"
+        }
+      },
+      {
+        "id": "capsAltgr",
+        "modifiers": [
+          [
+            "caps",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "Á",
+          "KeyD": "Ð",
+          "KeyO": "Ó"
+        }
+      },
+      {
+        "id": "capsAltgrShift",
+        "modifiers": [
+          [
+            "caps",
+            "shift",
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "á",
+          "KeyD": "ð",
+          "KeyO": "ó"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "altgr letters"
+      },
+      "suites": [
+        {
+          "name": "letters",
+          "tests": [
+            {
+              "name": "AltGr+d",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyD",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "ð"
+                }
+              ]
+            },
+            {
+              "name": "Shift+AltGr+d",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyD",
+                    "modifiers": [
+                      "shift",
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "check": "Ð"
+                }
+              ]
+            },
+            {
+              "name": "Caps Lock, a",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyA",
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "A"
+                }
+              ]
+            },
+            {
+              "name": "Caps Lock, AltGr+a",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyA",
+                    "modifiers": [
+                      "altR"
+                    ],
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "Á"
+                }
+              ]
+            },
+            {
+              "name": "Caps Lock, Shift+AltGr+o",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "KeyO",
+                    "modifiers": [
+                      "shift",
+                      "altR"
+                    ],
+                    "locks": [
+                      "caps"
+                    ]
+                  }
+                },
+                {
+                  "check": "ó"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "windows": {
+      "registration": {
+        "langId": "0438"
+      }
+    }
+  }
 }
 ```
 
@@ -5381,7 +5880,7 @@ Source: https://yakbd.github.io/spec/reference/dead-keys
 
 Dead keys and their tables.
 
-## Example
+## Examples
 
 [`examples/reference/dead-keys.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/dead-keys.kbl.json) is a complete, valid file; the lines of `deadKeys` are marked. Reference example for deadKeys: an acute dead key with an entry for space and a key-cap display, chained to a double-acute dead key when pressed twice; a circumflex that emits both texts when nothing matches (the default) and a grave that emits only the next text.
 
@@ -5600,6 +6099,247 @@ Dead keys and their tables.
       ]
     }
   ]
+}
+```
+
+[`examples/reference/dead-keys-number-row.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/dead-keys-number-row.kbl.json) is a complete, valid file; the lines of `deadKeys` are marked. Reference example for deadKeys: AltGr+1 and AltGr+3 are dead keys for the numerator of a fraction, and the next digit is the denominator (0 means 10): AltGr+1 then 2 gives ½. Space gives the numerator as a superscript. Unicode has a one-character fraction for only some pairs; the others are written with superscript digits, U+2044 FRACTION SLASH and subscript digits (³⁄₇, three characters). Windows composes one character from one character only, so those results cannot be compiled for it (Windows build rules §8): onLoss makes windows.deadKeyResultUnencodable a warning (its default is error), and on Windows AltGr+3 then 7 types the dead key's character and the digit, ³7, as for a key with no entry. macOS and Linux type the whole result. The tests check only what every target types.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
+  "kbl": "0.4",
+  "metadata": {
+    "id": "en-t-k0-kblfrac",
+    "name": "Fraction dead keys (example)",
+    "license": "MIT-0",
+    "description": "Reference example for deadKeys: AltGr+1 and AltGr+3 are dead keys for the numerator of a fraction, and the next digit is the denominator (0 means 10): AltGr+1 then 2 gives ½. Space gives the numerator as a superscript. Unicode has a one-character fraction for only some pairs; the others are written with superscript digits, U+2044 FRACTION SLASH and subscript digits (³⁄₇, three characters). Windows composes one character from one character only, so those results cannot be compiled for it (Windows build rules §8): onLoss makes windows.deadKeyResultUnencodable a warning (its default is error), and on Windows AltGr+3 then 7 types the dead key's character and the digit, ³7, as for a key with no entry. macOS and Linux type the whole result. The tests check only what every target types."
+  },
+  "positions": {
+    "Digit1": {
+      "scanCode": "02"
+    },
+    "Digit2": {
+      "scanCode": "03"
+    },
+    "Digit3": {
+      "scanCode": "04"
+    },
+    "Digit4": {
+      "scanCode": "05"
+    },
+    "Digit7": {
+      "scanCode": "08"
+    },
+    "Digit0": {
+      "scanCode": "0B"
+    },
+    "Space": {
+      "scanCode": "39"
+    }
+  },
+  "deadKeys": {
+    "num1": {
+      "spacing": "¹",
+      "name": "FRACTION ONE OVER",
+      "entries": [
+        {
+          "base": "2",
+          "result": "½"
+        },
+        {
+          "base": "3",
+          "result": "⅓"
+        },
+        {
+          "base": "4",
+          "result": "¼"
+        },
+        {
+          "base": "7",
+          "result": "⅐"
+        },
+        {
+          "base": "0",
+          "result": "⅒"
+        },
+        {
+          "base": "1",
+          "result": "¹⁄₁"
+        },
+        {
+          "base": " ",
+          "result": "¹"
+        }
+      ]
+    },
+    "num3": {
+      "spacing": "³",
+      "name": "FRACTION THREE OVER",
+      "entries": [
+        {
+          "base": "4",
+          "result": "¾"
+        },
+        {
+          "base": "2",
+          "result": "³⁄₂"
+        },
+        {
+          "base": "7",
+          "result": "³⁄₇"
+        },
+        {
+          "base": " ",
+          "result": "³"
+        }
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "Digit1": "1",
+          "Digit2": "2",
+          "Digit3": "3",
+          "Digit4": "4",
+          "Digit7": "7",
+          "Digit0": "0",
+          "Space": " "
+        }
+      },
+      {
+        "id": "altgr",
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "Digit1": {
+            "deadKey": "num1"
+          },
+          "Digit3": {
+            "deadKey": "num3"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "fractions"
+      },
+      "suites": [
+        {
+          "name": "fractions",
+          "tests": [
+            {
+              "name": "one half",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit1",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit2"
+                  }
+                },
+                {
+                  "check": "½"
+                }
+              ]
+            },
+            {
+              "name": "one tenth",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit1",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit0"
+                  }
+                },
+                {
+                  "check": "⅒"
+                }
+              ]
+            },
+            {
+              "name": "three quarters",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit3",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Digit4"
+                  }
+                },
+                {
+                  "check": "¾"
+                }
+              ]
+            },
+            {
+              "name": "space gives the numerator",
+              "steps": [
+                {
+                  "keystroke": {
+                    "position": "Digit3",
+                    "modifiers": [
+                      "altR"
+                    ]
+                  }
+                },
+                {
+                  "keystroke": {
+                    "position": "Space"
+                  }
+                },
+                {
+                  "check": "³"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "onLoss": {
+    "kinds": {
+      "windows.deadKeyResultUnencodable": "warning"
+    }
+  },
+  "targets": {
+    "windows": {
+      "registration": {
+        "langId": "0409"
+      }
+    }
+  }
 }
 ```
 
@@ -7722,6 +8462,8 @@ Test files (SPEC §15), CLDR keyboard tests held in the layout.
 - **Specification:** SPEC §15 tests
 
 CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).
+
+**Which tools run them**: yakbd 0.4 and earlier only carry them; a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. From yakbd 0.5.0 the tool runs them and reports a failing test as an error. Until a tool has run them, a file that validates is not a tested file.
 
 **Example**
 
@@ -11092,6 +11834,7 @@ The Windows language identifier the layout belongs to, 4 hex digits without a pr
 
 - **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.
 - Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].
+- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file never guesses: it asks the person, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A language the list lacks (no LCID) is `0C00` with `localeName`.
 - `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.
 - `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.
 
@@ -25377,9 +26120,12 @@ The complete sample layouts of the specification, each one valid.
 - [`examples/reference/positions-forms.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/positions-forms.kbl.json): `positions` and `forms`
 - [`examples/reference/modifiers.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/modifiers.kbl.json): `customModifiers`
 - [`examples/reference/keys.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/keys.kbl.json): `keys`
+- [`examples/reference/keys-ligature.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/keys-ligature.kbl.json): `keys`
 - [`examples/reference/hardware.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/hardware.kbl.json): `hardware`
+- [`examples/reference/hardware-altgr-letters.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/hardware-altgr-letters.kbl.json): `hardware`
 - [`examples/reference/touch.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/touch.kbl.json): `touch`
 - [`examples/reference/dead-keys.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/dead-keys.kbl.json): `deadKeys`
+- [`examples/reference/dead-keys-number-row.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/dead-keys-number-row.kbl.json): `deadKeys`
 - [`examples/reference/gestures.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/gestures.kbl.json): `flicks`
 - [`examples/reference/displays.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/displays.kbl.json): `displays`
 - [`examples/reference/variables-transforms.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/variables-transforms.kbl.json): `variables` and `transforms`
