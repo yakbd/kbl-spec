@@ -1738,7 +1738,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Per-target choices (SPEC §16)."
+      "description": "Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules."
     },
     "TargetsWindows": {
       "type": "object",
@@ -1746,7 +1746,7 @@
         "dllName": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_]{0,7}$",
-          "description": "DLL file name without .dll (rule dllName)."
+          "description": "The DLL's file name without .dll: a letter, then up to 7 letters, digits or underscores (rule dllName)."
         },
         "builds": {
           "minItems": 1,
@@ -1759,10 +1759,10 @@
               "wow64",
               "arm64x"
             ],
-            "description": "One build."
+            "description": "A DLL build: x86, x64, wow64 or arm64x (targets/windows.md §2.1)."
           },
           "uniqueItems": true,
-          "description": "DLL builds to make (rule builds)."
+          "description": "The DLL builds to make, each one file, each at most once (rule builds)."
         },
         "useTableA": {
           "type": "boolean",
@@ -1773,25 +1773,25 @@
           "properties": {
             "altGr": {
               "type": "boolean",
-              "description": "KLLF_ALTGR (rule altGr)."
+              "description": "KLLF_ALTGR: right Alt acts as Ctrl+Alt (rule altGr)."
             },
             "shiftLock": {
               "type": "boolean",
-              "description": "KLLF_SHIFTLOCK (rule shiftLock)."
+              "description": "KLLF_SHIFTLOCK: pressing Shift turns Caps Lock off (rule shiftLock)."
             },
             "lrmRlm": {
               "type": "boolean",
-              "description": "KLLF_LRM_RLM (rule lrmRlm)."
+              "description": "KLLF_LRM_RLM: Shift+Backspace types LRM (left Shift) or RLM (right Shift) (rule lrmRlm)."
             }
           },
           "additionalProperties": false,
-          "description": "fLocaleFlags low word."
+          "description": "The low word of fLocaleFlags: KLLF_ALTGR, KLLF_SHIFTLOCK, KLLF_LRM_RLM (rules altGr, shiftLock, lrmRlm)."
         },
         "kbdVersion": {
           "type": "integer",
           "minimum": 0,
           "maximum": 65535,
-          "description": "High word of fLocaleFlags (rule kbdVersion)."
+          "description": "The high word of fLocaleFlags, the version word KBD_VERSION, 0–65535 (rule kbdVersion)."
         },
         "keyboardType": {
           "type": "object",
@@ -1800,13 +1800,13 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295,
-              "description": "dwType."
+              "description": "dwType: the keyboard type the layout reports, an unsigned 32-bit integer."
             },
             "subType": {
               "type": "integer",
               "minimum": 0,
               "maximum": 4294967295,
-              "description": "dwSubType."
+              "description": "dwSubType: the keyboard subtype the layout reports, an unsigned 32-bit integer."
             }
           },
           "required": [
@@ -1814,7 +1814,7 @@
             "subType"
           ],
           "additionalProperties": false,
-          "description": "dwType and dwSubType (rule keyboardType)."
+          "description": "dwType and dwSubType, the keyboard type and subtype the layout reports (rule keyboardType)."
         },
         "modifiers": {
           "$ref": "#/$defs/WindowsModifiers"
@@ -1827,91 +1827,92 @@
           "additionalProperties": {
             "$ref": "#/$defs/WindowsKey"
           },
-          "description": "Windows data per position."
+          "description": "Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes."
         },
         "scanCodeTableSize": {
           "type": "integer",
           "minimum": 1,
           "maximum": 255,
-          "description": "bMaxVSCtoVK (rule scanCodeTableSize)."
+          "description": "bMaxVSCtoVK, the number of entries of the unprefixed scan-code table, 1–255 (rule scanCodeTableSize)."
         },
         "tables": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/WindowsTable"
           },
-          "description": "Character tables in order (rule tables)."
+          "description": "The character tables in order, each with its width and rows (rule tables)."
         },
         "extraRows": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/WindowsExtraRow"
           },
-          "description": "Rows for VKs no position produces."
+          "description": "Character rows for virtual keys that no position of the file produces (no default: none)."
         },
         "deadKeys": {
           "type": "object",
           "propertyNames": {
-            "type": "string"
+            "type": "string",
+            "description": "The DeadKeyId of a dead key defined in deadKeys."
           },
           "additionalProperties": {
             "type": "object",
             "properties": {
               "character": {
-                "description": "The dead character, one unit (rule deadCharacter).",
+                "description": "The dead character, one UTF-16 unit, written after WCH_DEAD (rule deadCharacter).",
                 "$ref": "#/$defs/TextOrUnits"
               }
             },
             "additionalProperties": false,
-            "description": "Windows data of one dead key."
+            "description": "The Windows data of one dead key: its dead character."
           },
-          "description": "Windows data per dead key."
+          "description": "Windows data per dead key (DeadKeyId → {character}): the dead character of each."
         },
         "strings": {
           "type": "object",
           "properties": {
             "layoutName": {
-              "description": "String 1000 per LANGID.",
+              "description": "String 1000 (the layout name) per LANGID.",
               "$ref": "#/$defs/LangIdText"
             },
             "languageName": {
-              "description": "String 1100 per LANGID.",
+              "description": "String 1100 (the language name) per LANGID.",
               "$ref": "#/$defs/LangIdText"
             },
             "localeName": {
               "type": "string",
-              "description": "String 1200, a locale name."
+              "description": "String 1200, the locale name of the layout."
             }
           },
           "additionalProperties": false,
-          "description": "DLL strings (rule strings)."
+          "description": "The DLL's string resources 1000, 1100 and 1200 (rule strings)."
         },
         "versionInfo": {
           "type": "object",
           "properties": {
             "fileVersion": {
-              "description": "FileVersion.",
+              "description": "FileVersion of the version resource, a.b.c.d.",
               "$ref": "#/$defs/Version4"
             },
             "productVersion": {
-              "description": "ProductVersion.",
+              "description": "ProductVersion of the version resource, a.b.c.d.",
               "$ref": "#/$defs/Version4"
             },
             "companyName": {
-              "description": "CompanyName.",
+              "description": "CompanyName of the version resource: who makes this file.",
               "$ref": "#/$defs/Text"
             },
             "legalCopyright": {
-              "description": "LegalCopyright.",
+              "description": "LegalCopyright of the version resource.",
               "$ref": "#/$defs/Text"
             },
             "fileDescription": {
-              "description": "FileDescription.",
+              "description": "FileDescription of the version resource.",
               "$ref": "#/$defs/Text"
             }
           },
           "additionalProperties": false,
-          "description": "Version resource (rule versionInfo)."
+          "description": "The DLL's version resource: file and product version, company, copyright, description (rule versionInfo)."
         },
         "registration": {
           "$ref": "#/$defs/WindowsRegistration"
@@ -1926,7 +1927,7 @@
           "$ref": "#/$defs/WindowsDispatcher"
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "Loss policy for Windows builds, consulted before the file's onLoss at each step of SPEC §17.2.",
           "$ref": "#/$defs/OnLoss"
         }
       },
@@ -1945,7 +1946,7 @@
               "vk": {
                 "type": "string",
                 "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
-                "description": "The modifier VK."
+                "description": "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1)."
               },
               "bit": {
                 "type": "number",
@@ -1959,12 +1960,12 @@
                   64,
                   128
                 ],
-                "description": "Its modifier bit (1, 2, 4, 8, 16, 32, 64, 128)."
+                "description": "The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifierBits)."
               },
               "component": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-                "description": "The kbl component it stands for."
+                "description": "The modifier component this bit stands for: shift, ctrl, alt or a custom modifier name."
               }
             },
             "required": [
@@ -1973,9 +1974,9 @@
               "component"
             ],
             "additionalProperties": false,
-            "description": "One entry."
+            "description": "One VK_TO_BIT entry: a modifier key's VK, its bit and the component it stands for."
           },
-          "description": "VK_TO_BIT entries in order."
+          "description": "The VK_TO_BIT entries in order: which virtual key sets which modifier bit (rule modifierBits)."
         },
         "modNumber": {
           "minItems": 1,
@@ -1987,25 +1988,25 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 14,
-                "description": "Column."
+                "description": "The column (0–14) of the character tables that this bit combination selects."
               },
               {
                 "type": "null",
-                "description": "SHFT_INVALID."
+                "description": "SHFT_INVALID: this bit combination selects no column."
               }
             ],
-            "description": "Column index or null."
+            "description": "The column of one bit combination, or null when it selects none (SHFT_INVALID)."
           },
-          "description": "ModNumber: column per bit combination (index), null = SHFT_INVALID."
+          "description": "ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber)."
         },
         "kanaLockComponent": {
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-          "description": "The custom lock that is Windows' Kana lock (KANALOK)."
+          "description": "The custom lock component that is Windows' Kana lock (KANALOK rows)."
         }
       },
       "additionalProperties": false,
-      "description": "MODIFIERS (rules modifierBits, modNumber)."
+      "description": "The MODIFIERS table: modifier VKs and bits, and the column of each bit combination (rules modifierBits, modNumber)."
     },
     "WindowsKey": {
       "type": "object",
@@ -2013,7 +2014,7 @@
         "vk": {
           "type": "string",
           "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
-          "description": "Virtual key of the position (rule vk)."
+          "description": "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk)."
         },
         "scanCodeFlags": {
           "type": "array",
@@ -2029,10 +2030,10 @@
               "mappedVk",
               "break"
             ],
-            "description": "KBDEXT, KBDMULTIVK, KBDSPECIAL, KBDNUMPAD, KBDUNICODE, KBDINJECTEDVK, KBDMAPPEDVK, KBDBREAK."
+            "description": "A scan-code flag: ext, multiVk, special, numpad, unicode, injectedVk, mappedVk, break (KBDEXT … KBDBREAK)."
           },
           "uniqueItems": true,
-          "description": "Scan-code flags (rule scanCodeFlags)."
+          "description": "The flags of the position's scan-code entry, each at most once (rule scanCodeFlags)."
         },
         "attributes": {
           "type": "array",
@@ -2045,14 +2046,14 @@
               "KANALOK",
               "GRPSELTAP"
             ],
-            "description": "One attribute."
+            "description": "A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6)."
           },
           "uniqueItems": true,
-          "description": "Row attributes (rule attributes)."
+          "description": "The attributes of the position's character row, each at most once (rule attributes)."
         }
       },
       "additionalProperties": false,
-      "description": "Windows data of one position."
+      "description": "The Windows data of one position: its virtual key, scan-code flags and row attributes."
     },
     "WindowsTable": {
       "type": "object",
@@ -2061,13 +2062,14 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 15,
-          "description": "Number of columns of the table."
+          "description": "The number of columns (1–15) of every row of this table."
         },
         "rows": {
           "type": "array",
           "items": {
             "oneOf": [
               {
+                "description": "A position, for the row of its virtual key.",
                 "$ref": "#/$defs/PositionId"
               },
               {
@@ -2076,19 +2078,19 @@
                   "vk": {
                     "type": "string",
                     "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
-                    "description": "The VK."
+                    "description": "The VK of an entry of extraRows, a VK name without VK_ or 0xNN."
                   }
                 },
                 "required": [
                   "vk"
                 ],
                 "additionalProperties": false,
-                "description": "A VK of extraRows."
+                "description": "The row of an extraRows entry, named by its VK."
               }
             ],
-            "description": "A row."
+            "description": "One row: a PositionId, or {vk} for a row of extraRows."
           },
-          "description": "Rows in order: a position, or a VK of extraRows."
+          "description": "The rows of this table in order: a position, or {vk} for a row of extraRows."
         }
       },
       "required": [
@@ -2096,7 +2098,7 @@
         "rows"
       ],
       "additionalProperties": false,
-      "description": "One table."
+      "description": "One character table: its width and its rows in order (rule tables)."
     },
     "WindowsExtraRow": {
       "type": "object",
@@ -2104,7 +2106,7 @@
         "vk": {
           "type": "string",
           "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
-          "description": "The row's VK."
+          "description": "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN."
         },
         "attributes": {
           "type": "array",
@@ -2117,10 +2119,10 @@
               "KANALOK",
               "GRPSELTAP"
             ],
-            "description": "One attribute."
+            "description": "A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6)."
           },
           "uniqueItems": true,
-          "description": "Row attributes."
+          "description": "The attributes of this row, each at most once; no default (none)."
         },
         "cells": {
           "minItems": 1,
@@ -2129,7 +2131,7 @@
           "items": {
             "$ref": "#/$defs/WinCell"
           },
-          "description": "Cells per column."
+          "description": "The row's cells, one per column from column 0 (1–15 cells)."
         }
       },
       "required": [
@@ -2137,7 +2139,7 @@
         "cells"
       ],
       "additionalProperties": false,
-      "description": "One row."
+      "description": "A character row for a virtual key that no position of the file produces."
     },
     "WinCell": {
       "oneOf": [
@@ -2180,28 +2182,28 @@
         "klid": {
           "type": "string",
           "pattern": "^[0-9A-Fa-f]{8}$",
-          "description": "KLID, 8 hex digits."
+          "description": "A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5)."
         },
         "langId": {
           "type": "string",
           "pattern": "^[0-9A-Fa-f]{4}$",
-          "description": "LANGID, 4 hex digits (no default)."
+          "description": "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing)."
         },
         "layoutId": {
           "type": "string",
           "pattern": "^[0-9A-Fa-f]{4}$",
-          "description": "Layout Id, 4 hex digits."
+          "description": "A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5)."
         },
         "layoutText": {
-          "description": "Layout Text.",
+          "description": "The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name).",
           "$ref": "#/$defs/Text"
         },
         "localeName": {
           "type": "string",
-          "description": "Layout Locale Name (custom locales)."
+          "description": "The Layout Locale Name registry value and the language tag enabled for a 0C00 layout (rule registration: strings.localeName)."
         },
         "customLanguageName": {
-          "description": "Custom Language Name.",
+          "description": "The Custom Language Name registry value of a 0C00 layout, the language's name (rule registration: the languageName string).",
           "$ref": "#/$defs/Text"
         },
         "productCode": {
@@ -2211,7 +2213,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Registry data for the installer (rule registration)."
+      "description": "The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2)."
     },
     "WindowsInstall": {
       "type": "object",
@@ -2225,21 +2227,21 @@
           "description": "Also add the layout to the sign-in screen and to accounts created later (rule enableForSignInAndNewUsers, default false; targets/windows-install.md §7.1)."
         },
         "productName": {
-          "description": "Display name of the uninstall entry (rule uninstallEntry).",
+          "description": "Display name of the uninstall entry (rule uninstallEntry: metadata.name).",
           "$ref": "#/$defs/Text"
         },
         "productVersion": {
           "type": "string",
           "minLength": 1,
-          "description": "Version shown in the uninstall entry, free text (rule uninstallEntry)."
+          "description": "Version shown in the uninstall entry, free text (rule uninstallEntry: the resolved versionInfo.productVersion)."
         },
         "publisher": {
-          "description": "Publisher of the uninstall entry (rule uninstallEntry).",
+          "description": "Publisher of the uninstall entry (rule uninstallEntry: metadata.organization; none when that is absent).",
           "$ref": "#/$defs/Text"
         }
       },
       "additionalProperties": false,
-      "description": "Installer choices (targets/windows-install.md)."
+      "description": "Installer choices: whom the layout is enabled for, and the uninstall entry's name, version and publisher (targets/windows-install.md)."
     },
     "WindowsNls": {
       "type": "object",
@@ -2248,20 +2250,20 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 65535,
-          "description": "OEMIdentifier."
+          "description": "OEMIdentifier of the KbdNlsLayerDescriptor table, 0 to 65535."
         },
         "layoutInformation": {
           "type": "integer",
           "minimum": 0,
           "maximum": 65535,
-          "description": "LayoutInformation."
+          "description": "LayoutInformation of the KbdNlsLayerDescriptor table, 0 to 65535."
         },
         "vkToF": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/WindowsVkF"
           },
-          "description": "VK_F entries."
+          "description": "The VK_F entries of the KbdNlsLayerDescriptor table, in order."
         },
         "mouseVKeys": {
           "type": "array",
@@ -2271,7 +2273,7 @@
               "vk": {
                 "type": "string",
                 "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
-                "description": "Vk."
+                "description": "The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN."
               },
               "flags": {
                 "type": "array",
@@ -2283,23 +2285,23 @@
                     "special",
                     "numpad"
                   ],
-                  "description": "A flag."
+                  "description": "A flag of the entry: ext, multiVk, special or numpad."
                 },
                 "uniqueItems": true,
-                "description": "Flags."
+                "description": "The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at most once."
               }
             },
             "required": [
               "vk"
             ],
             "additionalProperties": false,
-            "description": "One entry."
+            "description": "One pusMouseVKey entry: a VK and its flags."
           },
-          "description": "pusMouseVKey entries."
+          "description": "The pusMouseVKey entries of the KbdNlsLayerDescriptor table, in order."
         }
       },
       "additionalProperties": false,
-      "description": "KbdNlsLayerDescriptor table: carried, not compiled."
+      "description": "The KbdNlsLayerDescriptor table of a layout DLL (export 2): carried, not compiled."
     },
     "WindowsVkF": {
       "type": "object",
@@ -2307,25 +2309,25 @@
         "vk": {
           "type": "string",
           "pattern": "^([A-Za-z0-9_]{1,32}|0[xX][0-9A-Fa-f]{2})$",
-          "description": "Vk."
+          "description": "The virtual key of this VK_F entry, a VK name without VK_ or 0xNN."
         },
         "procType": {
           "type": "integer",
           "minimum": 0,
           "maximum": 2,
-          "description": "NLSFEProcType 0–2."
+          "description": "NLSFEProcType of this VK_F entry, 0 to 2."
         },
         "procCurrent": {
           "type": "integer",
           "minimum": 0,
           "maximum": 255,
-          "description": "NLSFEProcCurrent."
+          "description": "NLSFEProcCurrent of this VK_F entry, one byte (0–255)."
         },
         "procSwitch": {
           "type": "integer",
           "minimum": 0,
           "maximum": 255,
-          "description": "NLSFEProcSwitch."
+          "description": "NLSFEProcSwitch of this VK_F entry, one byte (0–255)."
         },
         "proc": {
           "minItems": 8,
@@ -2338,13 +2340,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 15,
-                "description": "NLSFEProcIndex, 0–15."
+                "description": "NLSFEProcIndex (0–15) of one VK_FPARAM entry of NLSFEProc."
               },
               "param": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 4294967295,
-                "description": "NLSFEProcParam."
+                "description": "NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProc."
               }
             },
             "required": [
@@ -2352,9 +2354,9 @@
               "param"
             ],
             "additionalProperties": false,
-            "description": "A VK_FPARAM entry."
+            "description": "One VK_FPARAM entry of NLSFEProc: NLSFEProcIndex and NLSFEProcParam."
           },
-          "description": "NLSFEProc[8]."
+          "description": "NLSFEProc: exactly eight VK_FPARAM entries, in order."
         },
         "procAlt": {
           "minItems": 8,
@@ -2367,13 +2369,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 15,
-                "description": "NLSFEProcIndex, 0–15."
+                "description": "NLSFEProcIndex (0–15) of one VK_FPARAM entry of NLSFEProcAlt."
               },
               "param": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 4294967295,
-                "description": "NLSFEProcParam."
+                "description": "NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProcAlt."
               }
             },
             "required": [
@@ -2381,9 +2383,9 @@
               "param"
             ],
             "additionalProperties": false,
-            "description": "A VK_FPARAM entry."
+            "description": "One VK_FPARAM entry of NLSFEProcAlt: NLSFEProcIndex and NLSFEProcParam."
           },
-          "description": "NLSFEProcAlt[8]."
+          "description": "NLSFEProcAlt: exactly eight VK_FPARAM entries, in order."
         }
       },
       "required": [
@@ -2395,7 +2397,7 @@
         "procAlt"
       ],
       "additionalProperties": false,
-      "description": "One VK_F entry."
+      "description": "One VK_F entry of the KbdNlsLayerDescriptor table: a VK and its NLSFEProc data."
     },
     "WindowsDispatcher": {
       "type": "object",
@@ -2408,17 +2410,17 @@
             "properties": {
               "dllName": {
                 "type": "string",
-                "description": "Layout DLL file name."
+                "description": "The file name of a layout DLL that this KBDTABLE_DESC entry lists."
               },
               "type": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "dwType."
+                "description": "dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type)."
               },
               "subType": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "dwSubType."
+                "description": "dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType)."
               }
             },
             "required": [
@@ -2427,17 +2429,17 @@
               "subType"
             ],
             "additionalProperties": false,
-            "description": "One entry."
+            "description": "One KBDTABLE_DESC entry: a layout DLL file name with its dwType and dwSubType."
           },
-          "description": "KBDTABLE_DESC entries (at most 8)."
+          "description": "The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in order."
         },
         "realDllFile": {
           "type": "string",
-          "description": "File name returned by KbdLayerRealDllFile."
+          "description": "The file name that the dispatcher's KbdLayerRealDllFile export returns."
         }
       },
       "additionalProperties": false,
-      "description": "Multi-table dispatcher data: carried, not compiled."
+      "description": "Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only."
     },
     "Policy": {
       "type": "string",
@@ -2843,19 +2845,19 @@
       "properties": {
         "msklcEditorCompatible": {
           "type": "boolean",
-          "description": "Write only what the MSKLC editor keeps (default false)."
+          "description": "Write only what the MSKLC editor keeps, reporting the rest as klc.editorDropped (default false)."
         },
         "versionLine": {
           "type": "string",
-          "description": "Text of the VERSION line."
+          "description": "The text of the .klc VERSION line, kept from a read file so that a round trip writes it back."
         },
         "onLoss": {
-          "description": "Loss policy for .klc conversion.",
+          "description": "Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file's own onLoss.",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": ".klc conversion choices (SPEC §16.2)."
+      "description": "Choices for writing an MSKLC .klc source file (SPEC §16.2); every other .klc value comes from targets.windows and its default rules."
     },
     "TargetsCldr": {
       "type": "object",
@@ -2863,23 +2865,23 @@
         "conformsTo": {
           "type": "integer",
           "minimum": 45,
-          "description": "keyboard3/@conformsTo to write."
+          "description": "The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data."
         },
         "locale": {
           "type": "string",
-          "description": "keyboard3/@locale if different from metadata.id."
+          "description": "The keyboard3/@locale to write when it must differ from metadata.id (default: metadata.id)."
         },
         "carryInSpecial": {
           "type": "boolean",
-          "description": "Carry kbl-only data in a <special> element (default true)."
+          "description": "Write kbl-only data into a root <special> element so that a round trip loses nothing (default true)."
         },
         "onLoss": {
-          "description": "Loss policy for CLDR conversion.",
+          "description": "Loss policy for the CLDR conversion: per cldr.* kind or wildcard, before the file's own onLoss.",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": "CLDR conversion choices (SPEC §16.3)."
+      "description": "Choices for writing a CLDR keyboard 3.0 file (SPEC §16.3): conformsTo, locale, the <special> carrier and a loss policy."
     },
     "TargetsMacos": {
       "type": "object",
@@ -2887,46 +2889,47 @@
         "layoutName": {
           "type": "string",
           "pattern": "^[^/:\\x00-\\x1f\\x7f]{1,128}$",
-          "description": "Layout name: keyboard/@name, the .keylayout and .icns file names, the KLInfo_<name> key (rule layoutName)."
+          "description": "The layout name: keyboard/@name, the .keylayout and .icns file names and the KLInfo_<name> key of Info.plist (rule layoutName)."
         },
         "bundleName": {
           "type": "string",
           "pattern": "^[^/:\\x00-\\x1f\\x7f]{1,128}$",
-          "description": "Bundle folder name without .bundle, and CFBundleName (rule bundleName)."
+          "description": "The bundle folder name <bundleName>.bundle (without .bundle) and CFBundleName of Info.plist (rule bundleName)."
         },
         "bundleId": {
           "type": "string",
           "maxLength": 255,
           "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
-          "description": "CFBundleIdentifier (rule bundleId)."
+          "description": "CFBundleIdentifier of Info.plist, a reverse-DNS name of at least two labels (rule bundleId)."
         },
         "inputSourceId": {
           "type": "string",
           "maxLength": 255,
           "pattern": "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$",
-          "description": "TISInputSourceID, the input-source id the system selects by (rule inputSourceId)."
+          "description": "TISInputSourceID in KLInfo_<layoutName>, the reverse-DNS id the system enables and selects the layout by (rule inputSourceId)."
         },
         "language": {
           "type": "string",
           "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
-          "description": "TISIntendedLanguage, a BCP 47 tag (rule language)."
+          "description": "TISIntendedLanguage in KLInfo_<layoutName>: the BCP 47 tag of the language the layout is for (rule language)."
         },
         "localizedNames": {
           "type": "object",
           "propertyNames": {
             "type": "string",
             "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
-            "description": "A BCP 47 tag: the <tag>.lproj folder."
+            "description": "A BCP 47 tag: the folder Resources/<tag>.lproj that holds the name."
           },
           "additionalProperties": {
+            "description": "The layout name shown in that language (one InfoPlist.strings line).",
             "$ref": "#/$defs/Text"
           },
-          "description": "Localised layout names, one InfoPlist.strings per language (rule localizedNames)."
+          "description": "The layout name per language, each written as Resources/<tag>.lproj/InfoPlist.strings (rule localizedNames)."
         },
         "bundleVersion": {
           "type": "string",
           "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9}){0,2}$",
-          "description": "CFBundleShortVersionString and CFBundleVersion (rule bundleVersion)."
+          "description": "CFBundleShortVersionString and CFBundleVersion of Info.plist: a, a.b or a.b.c in digits (rule bundleVersion)."
         },
         "icon": {
           "type": "object",
@@ -2934,36 +2937,36 @@
             "icns": {
               "type": "string",
               "pattern": "^[A-Za-z0-9+/]+={0,2}$",
-              "description": "The .icns file, base64 (RFC 4648 §4, no line breaks)."
+              "description": "The bytes of the .icns file, base64 (RFC 4648 §4, no line breaks), written as Resources/<layoutName>.icns."
             },
             "template": {
               "type": "boolean",
-              "description": "TISIconIsTemplate: the icon is a template image the system tints. Default false."
+              "description": "TISIconIsTemplate in KLInfo_<layoutName>: the icon is a template image that the system tints. Default false."
             }
           },
           "required": [
             "icns"
           ],
           "additionalProperties": false,
-          "description": "The layout's icon, Resources/<layoutName>.icns (no default: the system's generic icon)."
+          "description": "The layout's icon, written as Resources/<layoutName>.icns; without it the system shows its generic icon."
         },
         "group": {
           "type": "integer",
           "minimum": 0,
           "maximum": 32767,
-          "description": "keyboard/@group, the script code; 126 = Unicode (rule group)."
+          "description": "keyboard/@group, the script code of the layout, 0–32767; 126 is Unicode (rule group)."
         },
         "id": {
           "type": "integer",
           "minimum": -2147483648,
           "maximum": 2147483647,
-          "description": "keyboard/@id; Unicode layouts use negative ids (rule keyboardId)."
+          "description": "keyboard/@id, a 32-bit signed integer; Unicode layouts use negative ids (rule keyboardId)."
         },
         "maxout": {
           "type": "integer",
           "minimum": 1,
           "maximum": 65535,
-          "description": "keyboard/@maxout: most UTF-16 units of one output; a terminator and a key output count separately (rule maxout)."
+          "description": "keyboard/@maxout: the most UTF-16 units of any one output; a terminator and the key output after it count separately (rule maxout)."
         },
         "hardwareRanges": {
           "minItems": 1,
@@ -2975,13 +2978,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 255,
-                "description": "layout/@first, first hardware keyboard type."
+                "description": "layout/@first: the first hardware keyboard type, 0–255, of the range this <layout> serves."
               },
               "last": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 255,
-                "description": "layout/@last, last hardware keyboard type."
+                "description": "layout/@last: the last hardware keyboard type, 0–255, of the range this <layout> serves."
               }
             },
             "required": [
@@ -2989,9 +2992,9 @@
               "last"
             ],
             "additionalProperties": false,
-            "description": "One <layout> element."
+            "description": "One <layout first last> element: a range of hardware keyboard types served by the key map set."
           },
-          "description": "The <layout> elements, in order, all selecting the one key map set (rule hardwareRanges)."
+          "description": "The <layout> elements, in order, each a range of hardware keyboard types, all selecting the one key map set (rule hardwareRanges)."
         },
         "keys": {
           "type": "object",
@@ -3005,20 +3008,20 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 255,
-                "description": "Virtual key code, key/@code (rule keyCode)."
+                "description": "The position's macOS virtual key code, key/@code, 0–255 (rules keyCode, isoKeys)."
               }
             },
             "required": [
               "keyCode"
             ],
             "additionalProperties": false,
-            "description": "macOS data of one position."
+            "description": "The macOS data of one position: its virtual key code."
           },
-          "description": "macOS data per position."
+          "description": "The macOS virtual key code per position, overriding the position table (rules keyCode, isoKeys)."
         },
         "standardKeys": {
           "type": "boolean",
-          "description": "true: unbound standard keys (Return, Tab, arrows, …) get the outputs of the position table (rule standardKeys, default true)."
+          "description": "true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true)."
         },
         "commandMap": {
           "type": "string",
@@ -3026,7 +3029,7 @@
             "withoutCommand",
             "base"
           ],
-          "description": "States with Command that no layer serves: the table of the same state without Command, or the base table (rule commandMap)."
+          "description": "What a state with Command that no layer serves types: withoutCommand, the key map of the same state without Command, or base, the base key map (rule commandMap)."
         },
         "controlMap": {
           "type": "string",
@@ -3035,7 +3038,7 @@
             "withoutControl",
             "nothing"
           ],
-          "description": "States with Control that no layer serves: the table without Control with ASCII letters turned into U+0001–U+001A, that table unchanged, or no output (rule controlMap)."
+          "description": "What a state with Control that no layer serves types: the key map without Control with A–Z, a–z turned into U+0001–U+001A, that key map unchanged, or nothing (rule controlMap)."
         },
         "modifiers": {
           "type": "object",
@@ -3043,16 +3046,17 @@
             "command": {
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-              "description": "The custom held component that is the Command key."
+              "description": "The custom held component (SPEC §7.2) that is the Command key; layers that use it serve the Command states."
             }
           },
           "additionalProperties": false,
-          "description": "Which custom components are macOS modifier keys."
+          "description": "Which custom components are macOS modifier keys: command, the custom component that is the Command key."
         },
         "deadKeys": {
           "type": "object",
           "propertyNames": {
-            "type": "string"
+            "type": "string",
+            "description": "The id of a dead key of the file's deadKeys (SPEC §10)."
           },
           "additionalProperties": {
             "type": "object",
@@ -3060,21 +3064,21 @@
               "state": {
                 "type": "string",
                 "pattern": "^[A-Za-z0-9._:-]{1,64}$",
-                "description": "The dead key's state name (rule stateName)."
+                "description": "The dead key's .keylayout state name, an XML NMTOKEN of 1–64 characters other than none (rule stateName)."
               }
             },
             "additionalProperties": false,
-            "description": "macOS data of one dead key."
+            "description": "The macOS data of one dead key: its .keylayout state name."
           },
-          "description": "macOS data per dead key."
+          "description": "The .keylayout state name per dead key, by dead-key id (rule stateName)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "The loss policy of macOS builds, applied before the file-wide onLoss (SPEC §17.2).",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": "macOS build choices (SPEC §16.4, targets/macos.md)."
+      "description": "macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.md)."
     },
     "TargetsXkb": {
       "type": "object",
@@ -3082,7 +3086,7 @@
         "symbolsName": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
-          "description": "The symbols file name and the layout name in rules/evdev.xml (rule symbolsName)."
+          "description": "The symbols file symbols/<symbolsName> and the layout's name in rules/evdev.xml, the name a user selects (rule symbolsName)."
         },
         "variant": {
           "type": "string",
@@ -3090,13 +3094,13 @@
           "description": "The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant)."
         },
         "description": {
-          "description": "The layout's name: name[Group1] and the registry's <description> (rule description).",
+          "description": "The layout's name as the settings apps show it: name[Group1] in the symbols file and the registry's <description> (rule description).",
           "$ref": "#/$defs/Text"
         },
         "shortDescription": {
           "type": "string",
           "pattern": "^[^\\x00-\\x1f\\x7f]{1,16}$",
-          "description": "The registry's <shortDescription>, the short label of the layout (rule shortDescription)."
+          "description": "The registry's <shortDescription>, the short label of the active layout: 1–16 characters, no control character (rule shortDescription)."
         },
         "languages": {
           "minItems": 1,
@@ -3104,10 +3108,10 @@
           "items": {
             "type": "string",
             "pattern": "^[a-z]{3}$",
-            "description": "An ISO 639-2 or 639-3 language code."
+            "description": "An ISO 639-2 or 639-3 language code: three lower-case letters."
           },
           "uniqueItems": true,
-          "description": "The registry's <languageList>, three-letter codes; no default (none written)."
+          "description": "The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each; no default (no list is written)."
         },
         "characters": {
           "type": "string",
@@ -3128,7 +3132,7 @@
               "keyName": {
                 "type": "string",
                 "pattern": "^[0-9A-Za-z_+-]{1,4}$",
-                "description": "The XKB key name, without the angle brackets (rule keyName)."
+                "description": "The position's XKB key name, 1–4 characters without the angle brackets (rule keyName)."
               },
               "type": {
                 "oneOf": [
@@ -3147,7 +3151,7 @@
                       "EIGHT_LEVEL_ALPHABETIC",
                       "EIGHT_LEVEL_SEMIALPHABETIC"
                     ],
-                    "description": "A stock key type of xkeyboard-config (targets/xkb.md §3)."
+                    "description": "A stock key type of xkeyboard-config that the build uses (targets/xkb.md §3)."
                   },
                   {
                     "type": "string",
@@ -3155,17 +3159,17 @@
                     "description": "A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, Lock always consumed (targets/xkb.md §3)."
                   }
                 ],
-                "description": "The key type of this key (rule keyType)."
+                "description": "The key type of the position's key: a stock type of targets/xkb.md §3 or a yakbd type YAKBD_<levels> (rule keyType)."
               }
             },
             "additionalProperties": false,
-            "description": "XKB data of one position."
+            "description": "The XKB data of one position: its key name and its key type."
           },
-          "description": "XKB data per position."
+          "description": "The XKB key name and key type per position, overriding the position table and rule keyType."
         },
         "customTypes": {
           "type": "boolean",
-          "description": "true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13 or a types option on X11); default false (rule keyType)."
+          "description": "true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11); default false (rule keyType)."
         },
         "modifiers": {
           "type": "object",
@@ -3173,21 +3177,22 @@
             "levelThree": {
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-              "description": "The component that is the level-3 shift: altR, alt or a custom held component (rule levelThree)."
+              "description": "The component that is the level-3 shift (ISO_Level3_Shift): altR, alt or a custom held component (rule levelThree)."
             },
             "levelFive": {
               "type": "string",
               "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$",
-              "description": "The component that is the level-5 shift: a custom held component or altR; no default (no level 5)."
+              "description": "The component that is the level-5 shift (ISO_Level5_Shift): altR or a custom held component; no default, so no level 5."
             }
           },
           "additionalProperties": false,
-          "description": "Which components shift XKB levels."
+          "description": "Which components shift XKB levels: levelThree (ISO_Level3_Shift) and levelFive (ISO_Level5_Shift)."
         },
         "deadKeys": {
           "type": "object",
           "propertyNames": {
-            "type": "string"
+            "type": "string",
+            "description": "The id of a dead key of the file's deadKeys (SPEC §10)."
           },
           "additionalProperties": {
             "type": "object",
@@ -3195,36 +3200,36 @@
               "keysym": {
                 "type": "string",
                 "pattern": "^dead_[A-Za-z0-9_]{1,40}$",
-                "description": "The dead_* keysym the dead key's key types (rule deadKeysym)."
+                "description": "The dead_* keysym that the dead key's keys type and its Compose sequences start with (rule deadKeysym)."
               }
             },
             "additionalProperties": false,
-            "description": "XKB data of one dead key."
+            "description": "The XKB data of one dead key: its dead_* keysym."
           },
-          "description": "XKB data per dead key."
+          "description": "The dead_* keysym per dead key, by dead-key id (rule deadKeysym)."
         },
         "compose": {
           "type": "object",
           "properties": {
             "write": {
               "type": "boolean",
-              "description": "Write a Compose file with the dead-key sequences (default: when the file has dead keys)."
+              "description": "Whether the build writes a Compose file with the dead-key sequences; default: when the file has dead keys."
             },
             "includeLocale": {
               "type": "boolean",
-              "description": "Start the Compose file with include \"%L\", keeping the system sequences (default true)."
+              "description": "Whether the Compose file starts with include \"%L\", which keeps the system's sequences for the locale; default true."
             }
           },
           "additionalProperties": false,
-          "description": "The Compose file of the build (rule compose)."
+          "description": "The Compose file of the build: whether it is written and whether it includes the system's sequences (rule compose)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "The loss policy of XKB builds, applied before the file-wide onLoss (SPEC §17.2).",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": "Linux XKB build choices (SPEC §16.5, targets/xkb.md)."
+      "description": "Linux XKB build choices: the symbols file, its registry entry and the Compose file (SPEC §16.5, targets/xkb.md)."
     },
     "TargetsAndroid": {
       "type": "object",
@@ -3233,16 +3238,16 @@
           "type": "string",
           "maxLength": 255,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
-          "description": "The Java package of the layout's receiver class (rule packageName)."
+          "description": "The Java package of the layout's receiver class <packageName>.Layouts, part of the layout's descriptor (rule packageName)."
         },
         "label": {
-          "description": "The layout's name in the physical-keyboard settings (rule label).",
+          "description": "The layout's name in Android's physical-keyboard settings, android:label of its keyboard-layout (rule label).",
           "$ref": "#/$defs/Text"
         },
         "layoutName": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{0,99}$",
-          "description": "The keyboard-layout name and the raw resource res/raw/<layoutName>.kcm (rule layoutName)."
+          "description": "The keyboard layout's android:name, the last part of its descriptor, and the name of the raw resource res/raw/<layoutName>.kcm (rule layoutName)."
         },
         "keyboardLocale": {
           "minItems": 1,
@@ -3250,9 +3255,9 @@
           "items": {
             "type": "string",
             "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
-            "description": "A BCP 47 tag."
+            "description": "A BCP 47 language tag the layout is meant for."
           },
-          "description": "android:keyboardLocale, the languages the layout is for (rule keyboardLocale)."
+          "description": "android:keyboardLocale, the languages the layout is for, by which Android offers it and may choose it (rule keyboardLocale)."
         },
         "keyboardLayoutType": {
           "type": "string",
@@ -3267,7 +3272,7 @@
             "turkish_f",
             "extended"
           ],
-          "description": "android:keyboardLayoutType (no default: not written)."
+          "description": "android:keyboardLayoutType of the keyboard layout; no default rule, not written when absent."
         },
         "keys": {
           "type": "object",
@@ -3280,19 +3285,19 @@
               "keyCode": {
                 "type": "string",
                 "pattern": "^KEYCODE_[A-Z0-9_]{1,40}$",
-                "description": "The Android key code, a KEYCODE_ name (rule keyCode)."
+                "description": "The Android key code of the position, a KEYCODE_ name of KeyEvent (rule keyCode)."
               },
               "scanCode": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 1023,
-                "description": "The Linux input scan code of the key, for a map key line (rule scanCode)."
+                "description": "The Linux input scan code of the position's key, 0–1023, used for its map key line (rule scanCode)."
               }
             },
             "additionalProperties": false,
-            "description": "Android data of one position."
+            "description": "The Android key code and scan code pinned for one position; each absent member comes from the table."
           },
-          "description": "Android data per position."
+          "description": "Android key codes and scan codes per position, pins over targets/android-default-keycode.tsv (rules keyCode, scanCode)."
         },
         "deadKeys": {
           "type": "object",
@@ -3305,21 +3310,21 @@
               "accent": {
                 "type": "string",
                 "pattern": "^[̀-̵̀-̓]$",
-                "description": "The combining character Android composes this dead key with (rule deadKeyAccent)."
+                "description": "The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent)."
               }
             },
             "additionalProperties": false,
-            "description": "Android data of one dead key."
+            "description": "The Android accent pinned for one dead key; when absent, rule deadKeyAccent chooses it."
           },
-          "description": "Android data per dead key."
+          "description": "The Android accent per dead key of `deadKeys` (DeadKeyId → { accent }) (rule deadKeyAccent)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": "Android physical-keyboard build choices (SPEC §16.6, targets/android.md)."
+      "description": "Android physical-keyboard build choices: a .kcm key character map and its resources for the developer's app (SPEC §16.6, targets/android.md)."
     },
     "TargetsAndroidime": {
       "type": "object",
@@ -3328,7 +3333,7 @@
           "type": "string",
           "maxLength": 255,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",
-          "description": "The Kotlin package of the input method's sources (rule packageName)."
+          "description": "The Kotlin package of the input method's sources, which also names its resources and asset (rule packageName)."
         },
         "language": {
           "type": "string",
@@ -3337,7 +3342,7 @@
         },
         "physicalKeys": {
           "type": "boolean",
-          "description": "true: a physical keyboard typing while this input method is active types the hardware layers (rule physicalKeys)."
+          "description": "true: while this input method is active, a physical keyboard types the file's hardware layers (rule physicalKeys)."
         },
         "returnKeyLabels": {
           "type": "object",
@@ -3357,13 +3362,13 @@
           "additionalProperties": {
             "$ref": "#/$defs/Text"
           },
-          "description": "The Return key's label per action of the text field (rule returnKeyLabels)."
+          "description": "The Return key's label per Android editor action of the text field (EditorInfo IME_ACTION_*) (rule returnKeyLabels)."
         },
         "popupColumns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 16,
-          "description": "Long-press popup: choices per row (rule popupColumns)."
+          "description": "Long-press popup: the number of choices per row, 1–16 (rule popupColumns)."
         },
         "systemRow": {
           "minItems": 1,
@@ -3378,13 +3383,13 @@
                   "space",
                   "enter"
                 ],
-                "description": "A key the target makes: layer switch (123/ABC), next keyboard, space or enter."
+                "description": "A key the target makes: layerSwitch (123/ABC, width 1.5), nextKeyboard (width 1), space (width 5, stretch) or enter (width 1.5)."
               },
               {
                 "type": "object",
                 "properties": {
                   "keyId": {
-                    "description": "A key of `keys` (or an implied key).",
+                    "description": "The KeyId of a key of `keys`, or an implied key, placed at this point of the system row.",
                     "$ref": "#/$defs/Id"
                   }
                 },
@@ -3392,20 +3397,20 @@
                   "keyId"
                 ],
                 "additionalProperties": false,
-                "description": "A key of the file."
+                "description": "A key of the file, by its KeyId, placed in the system row."
               }
             ],
-            "description": "One key of the system row."
+            "description": "One key of the system row: a key the target makes, or a key of the file by KeyId."
           },
-          "description": "The keys of the bottom row added to a touch set with systemRow, left to right (rule systemRow)."
+          "description": "The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": "Android on-screen keyboard build choices (SPEC §16.7, targets/androidime.md)."
+      "description": "Android on-screen keyboard build choices: the sources of one input method for this layout (SPEC §16.7, targets/androidime.md)."
     },
     "TargetsIos": {
       "type": "object",
@@ -3413,7 +3418,7 @@
         "language": {
           "type": "string",
           "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
-          "description": "PrimaryLanguage of the keyboard extension, a BCP 47 tag (rule language)."
+          "description": "PrimaryLanguage of the keyboard extension's Info.plist, a BCP 47 tag (rule language)."
         },
         "returnKeyLabels": {
           "type": "object",
@@ -3438,13 +3443,13 @@
           "additionalProperties": {
             "$ref": "#/$defs/Text"
           },
-          "description": "The Return key's label per action of the text field (rule returnKeyLabels)."
+          "description": "The Return key's label per iOS return key type of the text field (UIReturnKeyType) (rule returnKeyLabels)."
         },
         "popupColumns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 16,
-          "description": "Long-press popup: choices per row (rule popupColumns)."
+          "description": "Long-press popup: the number of choices per row, 1–16 (rule popupColumns)."
         },
         "systemRow": {
           "minItems": 1,
@@ -3459,13 +3464,13 @@
                   "space",
                   "enter"
                 ],
-                "description": "A key the target makes: layer switch (123/ABC), next keyboard, space or enter."
+                "description": "A key the target makes: layerSwitch (123/ABC, width 1.5), nextKeyboard (width 1), space (width 5, stretch) or enter (width 1.5)."
               },
               {
                 "type": "object",
                 "properties": {
                   "keyId": {
-                    "description": "A key of `keys` (or an implied key).",
+                    "description": "The KeyId of a key of `keys`, or an implied key, placed at this point of the system row.",
                     "$ref": "#/$defs/Id"
                   }
                 },
@@ -3473,20 +3478,20 @@
                   "keyId"
                 ],
                 "additionalProperties": false,
-                "description": "A key of the file."
+                "description": "A key of the file, by its KeyId, placed in the system row."
               }
             ],
-            "description": "One key of the system row."
+            "description": "One key of the system row: a key the target makes, or a key of the file by KeyId."
           },
-          "description": "The keys of the bottom row added to a touch set with systemRow, left to right (rule systemRow)."
+          "description": "The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.",
           "$ref": "#/$defs/OnLoss"
         }
       },
       "additionalProperties": false,
-      "description": "iOS keyboard build choices (SPEC §16.8, targets/ios.md)."
+      "description": "iOS on-screen keyboard build choices: the sources of one keyboard extension for this layout (SPEC §16.8, targets/ios.md)."
     },
     "TargetsChromeos": {
       "type": "object",
@@ -3532,19 +3537,19 @@
               "code": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$",
-                "description": "The DOM KeyboardEvent code of the position (rule code)."
+                "description": "The DOM KeyboardEvent code that ChromeOS reports for this position's key events; the runtime identifies the position by it (rule code)."
               }
             },
             "required": [
               "code"
             ],
             "additionalProperties": false,
-            "description": "One position's ChromeOS key."
+            "description": "The ChromeOS key of one position: the DOM code that identifies it in key events."
           },
-          "description": "Per position: its DOM code (rule code, targets/chromeos-default-code.tsv)."
+          "description": "Per position: the DOM KeyboardEvent code its key events carry; positions left out take the table's code (rule code, targets/chromeos-default-code.tsv)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "Loss policy for the ChromeOS build: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
           "$ref": "#/$defs/OnLoss"
         }
       },
@@ -3562,12 +3567,12 @@
         "packageId": {
           "type": "string",
           "pattern": "^[a-z_][a-z0-9_]*$",
-          "description": "The base name of the package source (.kps) and of the package (.kmp) (rule packageId)."
+          "description": "The base name of the package source (.kps) and of the compiled package (.kmp); lower case letters, digits and _, not starting with a digit (rule packageId)."
         },
         "name": {
           "type": "string",
           "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "description": "The name of the keyboard and of its package (rule name)."
+          "description": "The name of the keyboard and of its package, as Keyman shows it; no control character (rule name)."
         },
         "version": {
           "type": "string",
@@ -3577,16 +3582,17 @@
         "copyright": {
           "type": "string",
           "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-          "description": "The package copyright line (rule copyright)."
+          "description": "The package's copyright line (Info Copyright of the .kps); no control character (rule copyright)."
         },
         "languages": {
           "minItems": 1,
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+            "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+            "description": "A BCP 47 tag the package lists for the keyboard."
           },
-          "description": "The BCP 47 tags the package lists for the keyboard, in order (rule languages)."
+          "description": "The BCP 47 tags the package lists for the keyboard, in order, at least one (rule languages)."
         },
         "kmcVersion": {
           "type": "string",
@@ -3602,7 +3608,7 @@
           "description": "The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman only) or kmn (a Keyman keyboard source with its touch layout, every Keyman platform) (rule route, targets/keyman.md §9)."
         },
         "onLoss": {
-          "description": "Loss policy for this target.",
+          "description": "Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source; its entries come before the file's onLoss (SPEC §17.2).",
           "$ref": "#/$defs/OnLoss"
         }
       },
