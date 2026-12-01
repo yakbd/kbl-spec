@@ -27227,13 +27227,18 @@ inst §10 `INSTALL`:
   of inst §10); none free: refuse. Written as four hex digits (D57).
 - **Removed since start-up** (D288): the uninstall (§9) records each KLID it deletes, with its Layout Id, until
   Windows restarts (yakbd: one volatile registry key per KLID, created with `REG_OPTION_VOLATILE`, which Windows
-  keeps in memory and drops at the next restart). A fresh install skips those KLIDs, and those Layout Ids for every
+  keeps in memory and drops at the next restart). The record lives under a root of its own, directly below a key
+  Windows keeps (yakbd: `HKLM\SOFTWARE\YAKBD-Removed`), that holds nothing else: a volatile key can only have volatile
+  subkeys, and a missing parent is created volatile too, so a record below a product key would keep anyone from
+  creating a lasting subkey there until the restart (VM-L13; yakbd 0.5.1 kept it in `HKLM\SOFTWARE\YAKBD\Removed`,
+  which blocked the editor's policy key; D289). A fresh install skips those KLIDs, and those Layout Ids for every
   language; a `registration.klid` or `registration.layoutId` among them is refused with "restart Windows first".
   Reason: Windows keeps a removed layout's tables in the session until sign-out (inst §5), even after its HKL has
   left `GetKeyboardLayoutList`, and a new layout with the same KLID and Layout Id then types the removed layout's
   tables (inst §3.3 T7; `targets/windows-vm-tests.md` VM-L11, VM-L13 **[VM]**). A check of `GetKeyboardLayoutList`
   cannot see it: the removed HKL had left the list. The new KLID and Layout Id do not make the new layout usable in
-  that session: it is a second new layout in one sign-in (§4 step 7, VM-L12), offered after a restart. A shut-down
+  that session: it is a second new layout in one sign-in (§4 step 7, VM-L12), offered after a restart (in one
+  reading also after signing out and in, D289). A shut-down
   with fast startup may keep the record; that only costs one KLID and one Layout Id until the next restart.
 - Range decision (D47): inst §3.3 calls ids above `00FF` the safest place for a new tool but recommends counting down
   from `00FF`, and the sequence of inst §10 scans `00FF` down to `00C0`. The installer follows the sequence: tools that

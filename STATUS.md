@@ -1,7 +1,7 @@
 # Status
 
 Format version: **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry.
-The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-11-30.
+The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-12-01.
 
 ## In short
 
@@ -156,3 +156,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   Windows restarts and a fresh install skips them; the installer tells the user to restart Windows when a second new
   layout of one sign-in is not offered (D288, `targets/windows-install.md` §4 step 7, §5, §9; Windows tests VM-L12,
   VM-L13, VM-L11 updated).
+- 2026-12-01 (`main`, for `v0.4.3`; schema file unchanged): the record of KLIDs removed since start-up has a root of
+  its own directly below a key Windows keeps (D289, `targets/windows-install.md` §5); Windows tests VM-L12 (signing
+  out was enough in one reading; the layout installed after a removal types its own tables) and VM-L13 (typing after
+  the restart, the record's place).

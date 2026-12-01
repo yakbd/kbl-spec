@@ -1595,3 +1595,18 @@ two DLL-import conventions follow the tool; the neutral string table is confirme
   layout is not offered (restart Windows), and the uninstall message says to restart before installing again. The
   records of the first bullet do not cure it: they replace "types the removed layout" by "not offered until the
   restart". Open: the exact boundary, sign-out without restart, an in-session remedy.
+
+**D289 (2026-12-01). The removed-since-start-up record gets a root of its own; signing out was enough once.**
+- **Where the record lives** (`targets/windows-install.md` §5). A volatile key can only have volatile subkeys, and
+  Windows creates a missing parent with the same option. yakbd 0.5.1 kept the record of D288 in
+  `HKLM\SOFTWARE\YAKBD\Removed`; on a machine without `HKLM\SOFTWARE\YAKBD` that key became volatile too, and the
+  editor's policy key `HKLM\SOFTWARE\YAKBD\YAKBD Editor` could not be created until a restart (VM-L13). The record
+  now has its own root directly below a key Windows keeps, holding nothing else (yakbd 0.5.2:
+  `HKLM\SOFTWARE\YAKBD-Removed`), so it never owns anything else and nothing of it is left after the restart.
+  Considered: creating a lasting `HKLM\SOFTWARE\YAKBD` first; it would leave an empty key that no uninstall owns.
+  yakbd 0.5.2 also reads the 0.5.1 place, so removing a layout written by 0.5.1 and installing one written later in
+  the same boot still gets new ids.
+- **Sign-out** (VM-L12). One reading: a second new layout of a sign-in was named, offered and typed its own tables
+  after signing out and in, without a restart. The messages keep "restart Windows": a restart is measured several
+  times, signing out once. Open: confirm the sign-out with more readings, then let the messages say "sign out and in
+  again, or restart".
