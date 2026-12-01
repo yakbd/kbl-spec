@@ -688,7 +688,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `deadKeys` | object DeadKeyId → `{ "character": Text or CodeUnits }` | the Windows dead character of each dead key (rule `deadCharacter`) |
 | `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`) |
 | `versionInfo` | `{ "fileVersion"?: "a.b.c.d", "productVersion"?: "a.b.c.d", "companyName"?: Text, "legalCopyright"?: Text, "fileDescription"?: Text }` | the version resource (rule `versionInfo`) |
-| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5). `langId` absent: a DLL build fails (`windows.langIdMissing`); an installer chooses it at install time (`targets/windows-install.md` §6.1, D284). Known LANGIDs with their names: [reference/known-values.md](reference/known-values.md) |
+| `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5). `langId` absent: a DLL build fails (`windows.langIdMissing`); an installer chooses it at install time (`targets/windows-install.md` §6.1, D284), and building one warns that it does (§17.1, D290). Known LANGIDs with their names: [reference/known-values.md](reference/known-values.md) |
 | `install` | `{ "enableForUser"?: bool, "enableForSignInAndNewUsers"?: bool, "productName"?: Text, "productVersion"?: string, "publisher"?: Text }` | installer choices: add the layout to the installing user's list (rule `enableForUser`, default `true`), also to the sign-in screen and to accounts created later (rule `enableForSignInAndNewUsers`, default `false`), the uninstall entry's name, version and publisher (rule `uninstallEntry`); `targets/windows-install.md` |
 | `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
 | `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
@@ -916,6 +916,11 @@ malformed source line, a failing test (§15). Their kinds are the tool's, not lo
 include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
 scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
 `coverage/windows.md` §11 item 2).
+A tool may also report a diagnostic of severity `warning`: yakbd's `installer.supplies` says, for a Windows installer
+build or `validate` of a file without `targets.windows.registration.langId`, that the DLL needs a LANGID and the
+installer will supply it on the machine, and that a bare DLL needs it set (`targets/windows.md` §9, D290). A warning
+never fails an operation; like every diagnostic it is not lowered or raised by `onLoss` (or a tool's command-line
+policy), and the file removes it by setting the member.
 
 ### 17.2 `onLoss` policy
 

@@ -160,3 +160,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   its own directly below a key Windows keeps (D289, `targets/windows-install.md` §5); Windows tests VM-L12 (signing
   out was enough in one reading; the layout installed after a removal types its own tables) and VM-L13 (typing after
   the restart, the record's place).
+- 2026-12-01 (`main`, for `v0.4.4`; schema file unchanged): an installer build or `validate` (target `windows`) of a
+  file without `registration.langId` warns that the DLL needs a LANGID and the installer supplies it (a tool
+  diagnostic, yakbd `installer.supplies`; D290, SPEC §16.1, §17.1, `targets/windows.md` §9,
+  `targets/windows-install.md` §2, §6.1).

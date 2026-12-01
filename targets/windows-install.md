@@ -46,7 +46,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 
 | field | meaning | when absent |
 |---|---|---|
-| `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | chosen when the layout is installed (§6.1); a DLL build fails, `windows.langIdMissing` (`targets/windows.md` §9) |
+| `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | chosen when the layout is installed (§6.1); a DLL build fails, `windows.langIdMissing` (`targets/windows.md` §9). The installer build warns that it supplies it (D290) |
 | `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId`, so a `klid` needs `langId` | allocated on the machine (§5) |
 | `registration.layoutId` | a fixed `Layout Id` (`0001`–`0FFF`, inst §3.3) | allocated on the machine (§5) |
 | `registration.layoutText` | `Layout Text` (inst §3.2) | rule `registration`: `metadata.name` |
@@ -224,6 +224,12 @@ under `0000` (LANG_NEUTRAL, `targets/windows.md` §2), so that they serve whatev
 them (**[VM]** VM-L1, `targets/windows-vm-tests.md`: `Layout Display Name` resolves and the input switcher shows the
 name; D287). The rule is normative;
 the wording of the messages is not.
+
+**The build says so** (D290, `targets/windows.md` §9). `langId` is the only member a DLL needs that the installer
+supplies; a tool building an installer from a file without it, or validating such a file for target `windows`,
+reports a warning (yakbd: the diagnostic `installer.supplies`, SPEC §17.1) that the DLL needs a LANGID, that the
+installer will use the user's keyboard language at install time (step 3 below, unless a LANGID is given on its
+command line), that a bare DLL needs `langId` set, and how to set it. A warning never fails the build.
 
 **Fresh install** (no installed product found, §4 step 1), in this order:
 

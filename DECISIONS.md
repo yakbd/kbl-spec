@@ -1610,3 +1610,28 @@ two DLL-import conventions follow the tool; the neutral string table is confirme
   after signing out and in, without a restart. The messages keep "restart Windows": a restart is measured several
   times, signing out once. Open: confirm the sign-out with more readings, then let the messages say "sign out and in
   again, or restart".
+
+**D290 (owner, 2026-12-01; adds to D284 and D287). A member that a DLL needs and an installer supplies is a warning of
+the installer build.** Owner: "properties that are required by the DLL but can be supplied by the installer should
+probably produce a warning communicating just that."
+- **Members** (`targets/windows.md` §9). One list, decided per member of `targets.windows`: needed by a bare DLL
+  build, and supplied by the installer on the machine. Only `registration.langId` is both (the DLL's strings and
+  version resource are filed under it; the installer takes the user's keyboard language, `targets/windows-install.md`
+  §6.1). Not in it: `registration.klid` and `layoutId` (the installer allocates them, but they are registry data, not
+  part of the DLL); `localeName`, `customLanguageName`, `layoutText` and `productCode` (rules fill them for every
+  build); `keyboardType` `type` and `subType` (compiled into the DLL as `dwType` and `dwSubType`, so no installer can
+  supply them, and a DLL build does not need them either: rule `keyboardType`).
+- **What is reported**: an installer build and `validate` for target `windows` of a file without such a member report
+  a **warning** at the member that says the DLL needs it, what the installer will use at install time, that a bare DLL
+  (`compile`) needs it set, and how to set it (yakbd: the known LANGIDs of `metadata.id`'s language, or `-langid`).
+  `pin` does not report it (a pin records choices and does not judge them). The DLL build keeps
+  `windows.langIdMissing` (error), and the `windowsDefault.registration` entry with `detail.langId` `"atInstall"`
+  stays as D284 says, so a file with `windowsDefault.*` `error` still fails without `langId`.
+- **A diagnostic, not a loss kind** (SPEC §17.1, as D287): yakbd's kind is `installer.supplies`. The 0.4 schema's
+  `onLoss` kind list is closed and frozen, and nothing is lost: the installer does exactly what the file asks.
+  `onLoss`, `-accept` and `-strict-defaults` do not lower or raise it. Reason: a warning never fails a build, so there
+  is nothing to accept; the way to remove it is to set the member (or pass `-langid`), which is also what makes the
+  file build as a bare DLL. A file that wants the warning to fail its build already has `windowsDefault.*` `error`.
+  CI that counts warnings (yakbd's `build-layouts.yml` lists them in its summary) is not failed by it.
+- Compatibility: no schema change; every file valid before is valid with the same meaning and builds the same files;
+  only the report gains one entry, so this is a patch version (`COMPATIBILITY.md`).

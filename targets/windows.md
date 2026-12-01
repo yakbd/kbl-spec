@@ -316,9 +316,9 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 | command | result |
 |---|---|
 | a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). Accepted with `-accept` or `onLoss`, the DLL is written with the strings under `0000` (§2) |
-| an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"` |
-| `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry |
-| `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known |
+| an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"`; and a warning (below) |
+| `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry and the same warning |
+| `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known; no warning (a pin records choices, it does not judge them) |
 
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
 carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
@@ -327,6 +327,13 @@ carried by the installer: they are used only when the LANGID chosen on the machi
 
 A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
 wants every choice in the file.
+
+**The warning** (D290). `langId` is the one member a DLL needs that an installer supplies on the machine: an installer
+build and `validate` without it report a warning that says so (yakbd: the diagnostic `installer.supplies`, SPEC
+§17.1): the DLL needs a LANGID; the installer will use the user's keyboard language at install time; a bare DLL
+needs `langId` set; how to set it. No other member is of that kind: `klid` and `layoutId` are allocated by the
+installer but are not part of the DLL, `localeName`, `customLanguageName`, `layoutText` and `productCode` have rules
+for both builds, and `keyboardType` (`type` and `subType`) is compiled into the DLL, so no installer can supply it.
 
 ## 10. Pinning
 
