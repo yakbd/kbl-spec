@@ -164,3 +164,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   file without `registration.langId` warns that the DLL needs a LANGID and the installer supplies it (a tool
   diagnostic, yakbd `installer.supplies`; D290, SPEC §16.1, §17.1, `targets/windows.md` §9,
   `targets/windows-install.md` §2, §6.1).
+- 2026-12-01 (`main`, for `v0.4.5`; schema file unchanged): key names of the Num Lock and Pause keys: `pKeyNamesExt`
+  / `KEYNAME_EXT` 45 is the name of `NumLock` (`45`), `pKeyNames` / `KEYNAME` 45 the name of `Pause` (`E11D`), so an
+  import has no position `E045`; a file naming both `45` and `E045` fails a Windows build with the tool diagnostic
+  `kbl.keyNameShared` (D291, SPEC §6.1, §17.1, `coverage/windows.md` §2, §6, §7, §10, `targets/windows.md` §8).

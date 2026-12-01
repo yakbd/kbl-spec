@@ -1635,3 +1635,30 @@ probably produce a warning communicating just that."
   CI that counts warnings (yakbd's `build-layouts.yml` lists them in its summary) is not failed by it.
 - Compatibility: no schema change; every file valid before is valid with the same meaning and builds the same files;
   only the report gains one entry, so this is a patch version (`COMPATIBILITY.md`).
+
+**D291 (owner question, 2026-12-01; a bug fix of the Windows mapping). The Num Lock key's name is `pKeyNamesExt` 45,
+the Pause key's `pKeyNames` 45.** Owner: "Can you explain why there is a numLock `45` and also a scE045 `E045`?"
+An import of a Windows layout DLL gave `NumLock` (scan code `45`) the name `PAUSE` and an extra position `scE045`
+the name `NUM LOCK`, because `coverage/windows.md` §2 said that the position's `scanCode` decides the table.
+- **Windows** (reference `windows-behaviour` §15, §3.1): `GetKeyNameText` takes the name from `pKeyNamesExt` when the
+  key is reported with the extended bit, else from `pKeyNames`, by the reported scan code. The Num Lock key has scan
+  code 45 with `KBDEXT` in the scan-code table (`NUMLOCK|EXT|MULTIVK`), so it is reported as extended 45; Microsoft
+  also lists Num Lock among the extended keys (the `WM_SYSCHAR` documentation). The Pause key sends `E1 1D 45`; its 45 belongs
+  to the Pause sequence and is reported as 45 without the extended bit. Hence `pKeyNamesExt` 45 = "Num Lock" and
+  `pKeyNames` 45 = "Pause" in Windows' own tables. No key sends E0 45.
+- **Mapping** (`coverage/windows.md` §2, §6, §7, §10 item 1; `targets/windows.md` §8 Names; SPEC §6.1 `name`): a
+  name goes to the entry of the scan code Windows reports for the key, which is the position's own `scanCode` except
+  `45` → `pKeyNamesExt`/`KEYNAME_EXT` 45 and `E11D` → `pKeyNames`/`KEYNAME` 45. Importers put each entry on the
+  position it names, so an import has no position `E045`; a writer puts the names back at the same entries, so a DLL
+  or `.klc` round trip keeps its key-name tables. The other pairs were already right: `37` (number-pad `*`) and
+  `E037` (Print Screen), `46` (Scroll Lock) and `E046` (Break, Ctrl+Pause), `54` (SysRq, Alt+Print Screen) each
+  have a position of their own scan code.
+- **Files written before** (yakbd 0.6.0 and earlier) have Pause's name on `NumLock` and Num Lock's on `scE045`. Under
+  this mapping both would fill `pKeyNamesExt` 45, so a Windows build of such a file fails with a tool diagnostic
+  (SPEC §17.1; yakbd `kbl.keyNameShared`, error, at the `E045` position) that says how to fix it: Num Lock's name
+  on `NumLock`, Pause's on `Pause` (`E11D`), remove `scE045`. Not a loss kind: the 0.4 schema's kind list is closed,
+  and accepting it would build a DLL with a wrong name. A file with only one of the two named builds as before.
+- Compatibility: a bug fix of 0.4 (`COMPATIBILITY.md`): the schema file is unchanged; the format's `name` was always
+  the key's name as a user interface shows it, which the old mapping contradicted for these two keys. Only files that
+  name both `45` and `E045` stop building, and a name on `Pause` (`E11D`), which no table received before, is now
+  written to `pKeyNames` 45.

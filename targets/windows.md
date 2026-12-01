@@ -299,6 +299,10 @@ no entry yet, the entry (c → c); reported as `windows.deadKeyNoMatchExpanded` 
 tables, such as Ctrl+letter, still give both). `emitSpacing`, `emitNothing`: `windows.deadKeyNoMatchNotExpressible`.
 
 **Names**: `pKeyNamesDead` holds `deadKeys.<id>.name` for every dead key that has one (with its dead character).
+`pKeyNames` and `pKeyNamesExt` hold `positions.<p>.name` at the entry of the scan code Windows reports for the key
+(`coverage/windows.md` §2): the position's own `scanCode`, except that the Num Lock key (`45`) is `pKeyNamesExt` 45
+and the Pause key (`E11D`) is `pKeyNames` 45 (D291). A position `E045` with a name and a named `45` would fill the
+same entry: the build fails (yakbd `kbl.keyNameShared`, a tool diagnostic, SPEC §17.1).
 
 **Markers and transforms are not compiled**: a Windows build compiles `deadKeys` only. Every `transforms` group
 reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `deadKeys` is the CLDR importer's job,

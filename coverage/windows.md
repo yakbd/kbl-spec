@@ -28,7 +28,7 @@ that the tool does not build (reported as a loss when building).
 | `pCharModifiers` → `MODIFIERS` | modifier keys → bits, bits → column | §3 below |
 | `pVkToWcharTable` | character tables | §4 below |
 | `pDeadKey` | dead-key table | `deadKeys` (§5) |
-| `pKeyNames`, `pKeyNamesExt` | key names per scan code (without / with E0) | `positions.<p>.name` (the position's `scanCode` decides which table) |
+| `pKeyNames`, `pKeyNamesExt` | key names per scan code (without / with E0) | `positions.<p>.name`: the entry of the scan code Windows reports for the key, which is the position's `scanCode` (without prefix: `pKeyNames`; `E0xx`: `pKeyNamesExt`) except for scan code 45 (D291): the Num Lock key (`45`) is reported with the extended bit and its name is `pKeyNamesExt` 45; the Pause key (`E11D`) is reported as 45 without it and its name is `pKeyNames` 45. A tool reads and writes both entries that way, so no position `E045` comes from them, and two named positions that would fill one entry (`45` and `E045`) fail a build (a tool diagnostic, yakbd `kbl.keyNameShared`) |
 | `pKeyNamesDead` | dead-key names | `deadKeys.<id>.name`; the dead character from the pin `targets.windows.deadKeys.<id>.character` |
 | `pusVSCtoVK`, `bMaxVSCtoVK` | scan code → VK and flags, table size | `positions.<p>.scanCode` + `targets.windows.keys.<p>.vk` / `.scanCodeFlags`; size: `targets.windows.scanCodeTableSize` |
 | `pVSCtoVK_E0`, `pVSCtoVK_E1` | the same for E0 / E1 scan codes | positions with `scanCode` `E0xx` / `E11D` and their `targets.windows.keys` entries |
@@ -103,7 +103,7 @@ that the tool does not build (reported as a loss when building).
 | flags `KBDUNICODE`, `KBDINJECTEDVK`, `KBDMAPPEDVK`, `KBDBREAK` (no table uses them, dll §4.5) | the same field (`unicode`, `injectedVk`, `mappedVk`, `break`), for reading only; a writer never sets them by default |
 | unused scan codes (VK FF) | positions without `targets.windows.keys.<p>.vk` and without default |
 | `bMaxVSCtoVK` | `targets.windows.scanCodeTableSize` |
-| key names per scan code | `positions.<p>.name` |
+| key names per scan code | `positions.<p>.name` (§2: the Num Lock key `45` and the Pause key `E11D` share scan code 45 in the name tables, D291) |
 | Enter on both `1C` and `E01C` (the one allowed VK duplicate) | two positions with the same VK |
 
 ## 7. `.klc` file (klc §1–§7)
@@ -127,7 +127,7 @@ that the tool does not build (reported as a loss when building).
 | cell `-1`, char, `hhhh`, `hhhh@`, `%%`, 5–6 hex digits | none / Text / Text / `{"deadKey"}` / Text of several units (from `LIGATURE`) / Text (supplementary). A `char` is one UTF-16 unit that is not a surrogate (D800–DFFF): a lone surrogate outside `LIGATURE`, given literally or as `hhhh`, makes the file malformed and the reader refuses it (D96). The exporter writes a cell for every `SHIFTSTATE` entry (MSKLC fills cells a short row leaves out, VM-12) and a supplementary character as `%%` with a `LIGATURE` line holding the column index, never as a 5–6 digit cell (MSKLC then makes a ligature with the shift-state value, which types nothing outside columns that coincide; D82) |
 | `LIGATURE` `vk col c0…c4` | Text binding of 2–5 units at that position and layer; surrogate halves only here (klc §4.4, §4.6), so a one-unit output that is a lone half has no `.klc` form: `klc.notRepresentable` (D79) |
 | `DEADKEY` blocks and `@` results | `deadKeys` (one per dead character); `@` → `{"deadKey"}` result |
-| `KEYNAME`, `KEYNAME_EXT` | `positions.<p>.name` (positions created for every named scan code) |
+| `KEYNAME`, `KEYNAME_EXT` | `positions.<p>.name` (positions created for every named scan code; `KEYNAME_EXT` 45 names `NumLock` (`45`), `KEYNAME` 45 names `Pause` (`E11D`), as in §2, D291) |
 | `KEYNAME_DEAD` | `deadKeys.<id>.name` |
 | `DESCRIPTIONS` | `targets.windows.strings.layoutName` (LANGID → Text); `metadata.localizedNames` when the LANGID's tag is known |
 | `LANGUAGENAMES` | `targets.windows.strings.languageName` |
@@ -166,7 +166,8 @@ So that two importers produce the same file (D28):
 
 1. **Positions**: one per `LAYOUT` row and per `KEYNAME`/`KEYNAME_EXT` code, id from SPEC Appendix A by scan code,
    otherwise `sc` + the scan code in upper-case hex (`sc59`, `scE05E`); `scanCode` as in the file; `name` from the
-   key-name sections. Every row's VK goes to `targets.windows.keys.<p>.vk`, its cap to `.attributes`. A position
+   key-name sections, each on the position of the scan code Windows reports it for (§2: `KEYNAME_EXT` 45 on `45`,
+   `KEYNAME` 45 on `E11D`; D291). Every row's VK goes to `targets.windows.keys.<p>.vk`, its cap to `.attributes`. A position
    that has no row of its own (only a key name) but whose VK, pinned or from Table A, has a row gets that row's
    bindings, because Windows types the row on it (`NumpadEnter` with Enter's row; D77), as the DLL import does.
 2. **Layers**: one per `SHIFTSTATE` value, in file order, with `id` `s<value>` (`s0`, `s6`) and one modifier set:
