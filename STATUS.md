@@ -1,7 +1,7 @@
 # Status
 
 Format version: **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry.
-The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-12-01.
+The previews 0.1–0.3 are withdrawn (D281). Last update: 2026-12-02.
 
 ## In short
 
@@ -173,3 +173,12 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   without a column in a pinned `modNumber` is not built (`windows.unreachableState`, §4, SPEC §17.3) (D295); the
   recipes summarise layer matching and Caps Lock fallback (SPEC §7.3, §9.3) and the pin, metadata and DLL-name steps
   of editing an imported layout; the checker's check 11 compares enumerated values named in the prose with the schema.
+- 2026-12-02 (`main`, for `v0.4.6`; schema file unchanged): importers pin only what the default rules do not give
+  (D296, `coverage/windows.md` §10 item 2, §11 item 0); a number-pad Shift output equal to the output without Shift
+  is not `windows.numpadShiftUnreachable` (D297, `targets/windows.md` §5); `dll.resourceDropped` leaves out the
+  version strings every build writes, `dll.registrationMissing` asks only for `langId` and `metadata.id`, and the
+  tool diagnostic `dll.registration` (info) says where they came from (D298, SPEC §17.1, §17.3,
+  `coverage/windows.md` §11 items 12-14).
+- 2026-12-02 (`main`, for `v0.4.6`; schema file unchanged): a pinned `modNumber` gives states it does not list a new
+  column after the pinned ones, and a listed row wider than its pinned table moves to a table of the rule after the
+  listed ones, instead of being cut or not built (D299, `targets/windows.md` §4, §7, §10, SPEC §17.3, RECIPES).

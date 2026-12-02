@@ -178,7 +178,7 @@ So that two importers produce the same file (D28):
    Alt-only values (4, 5) use `altL` instead of `alt` so that the layers do not overlap; bits from `MODIFIERS` →
    custom `held` components named after the bit name
    in lower camel case (`kana`, `roya`, `loya`, `grpSelTap`). `targets.windows.modifiers.modNumber` and `.bits` are
-   pinned from the file.
+   pinned from the file, and every pin the default rules give anyway is then left out (§11 item 0, D296).
 3. **Caps Lock**: `settings.capsLockFallback` stays `true`. For a `CAPLOK` key the layer `capsS0` (`["caps"]`)
    gets the key's `s1` binding and `capsS1` (`["caps", "shift"]`) its `s0` binding; for `SGCAPS` the same layers get
    the continuation line's cells; for `CAPLOKALTGR` the layers `capsS6` / `capsS7` get the `s7` / `s6` bindings.
@@ -220,6 +220,17 @@ same columns, rows, row order, cells, ligatures, dead-key entries, key names, st
 `CompanyName` (item 12); not the
 same bytes, D53). Conventions, so that two importers write the same file (as §10 does for `.klc`, D28):
 
+0. **Only the pins the rules do not give** (D296): the items below state every Windows value of the DLL as a pin;
+   the importer then leaves out each pin of a default rule of `targets/windows.md` (`localeFlags.*`, `kbdVersion`,
+   `keyboardType`, `modifiers.bits`, `modifiers.modNumber`, `scanCodeTableSize`, `tables`, `keys.<p>.vk`,
+   `.scanCodeFlags`, `.attributes`) whose value that rule gives for the imported file anyway, so that a person can
+   add layers or letters without deleting pins first. Left out are only pins whose removal keeps the DLL the same
+   (tables, strings, version fields) and reports no loss the fully pinned file does not; a group of pins (one
+   member, or one member of every key) that does not pass stays as written. Windows' own files keep `modNumber`
+   and `tables` this way: their column and table order differs from the rules' (dll §4.2, §8), and it is the order
+   `VkKeyScanEx` searches in (wb §14). `pin` (`targets/windows.md` §10) writes the left-out values back. The same
+   holds for the `.klc` importer (§10).
+
 1. **Which files**: x64, x86 and WOW64 builds (dll §1, §2: 8-byte or 4-byte pointer slots, told apart by Machine and
    the descriptor shape), and ARM64 / ARM64X files (Machine AA64), read in their native ARM64 view as the file lies
    on disk; the x64 view of an ARM64X file is not read (`dll.containerIgnored`). Whether the tables of the two views
@@ -230,7 +241,7 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
 2. **Positions**: one per scan code whose VK is not `FF` in `pusVSCtoVK`, `pVSCtoVK_E0`, `pVSCtoVK_E1`, and one per
    scan code in the key-name tables; ids and names as §10 item 1. Every VK is pinned in
    `targets.windows.keys.<p>.vk`, every position's flags in `.scanCodeFlags` (as read), `scanCodeTableSize` is
-   pinned, and **`useTableA: false`** is written (D54), so the build holds exactly the DLL's scan codes: no Table A
+   pinned (item 0), and **`useTableA: false`** is written (D54), so the build holds exactly the DLL's scan codes: no Table A
    row is added for a scan code the DLL does not map, and no position gets a VK the DLL does not give it. A scan code
    whose entry is `FF` **with** flags gets a position with `vk: "_none_"` (VK name of `FF`) and those flags; one
    without flags gets none. Several positions with one VK are kept as they are (no `windows.vkDuplicate` under
@@ -244,7 +255,7 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
    modifier set per bit combination that selects it, made as §10 item 2 (bit 1 `shift`, 2 `ctrl`, 4 `alt`;
    `KLLF_ALTGR` → `altR` and `ctrl alt` sets for 6 / 7, `altL` for Alt-only states, D41); extra bits become custom
    `held` components named after the bit (`kana`, `roya`, `loya`, `grpSelTap`; bit 40, which has no name, `bit40`)
-   on the positions whose VK the `VK_TO_BIT` entry names. `modifiers.bits` and `modifiers.modNumber` are pinned. A
+   on the positions whose VK the `VK_TO_BIT` entry names. `modifiers.bits` and `modifiers.modNumber` are pinned (item 0). A
    column no combination selects, and a state that uses a bit no `VK_TO_BIT` entry owns (no key can make it; MSKLC
    writes such states, VM-12): `dll.unreachableColumn`, the state is imported as invalid (D82). A `VK_TO_BIT` entry with no bit has no effect and is
    dropped (`dll.unreachableData`); one with several bits has no home (a custom component is one bit) and is
@@ -260,7 +271,7 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
    table (no Caps Lock row follows) are imported as if well formed (the latter without Caps Lock row):
    `dll.unusualShape`.
 5. **Caps Lock and Kana**: `CAPLOK`, `SGCAPS` (with its Caps Lock row) and `CAPLOKALTGR` become Caps Lock layers
-   exactly as §10 item 3; `KANALOK` and `GRPSELTAP` are pinned in `.attributes` (every row's attributes are pinned).
+   exactly as §10 item 3; `KANALOK` and `GRPSELTAP` are pinned in `.attributes` (every row's attributes are pinned, item 0).
    For `KANALOK` rows the importer adds a custom `lock` component `kanaLock` on the position with VK `KANA`, pins
    `modifiers.kanaLockComponent`, and gives its layer the Kana column's cells of those rows. An SGCAPS Caps Lock row
    with `WCH_NONE` in a column where the main row has output types nothing (VM-7 **[VM]**): the Caps Lock layer gets
@@ -275,11 +286,11 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
 6. **Number pad** (D33): a row for `NUMPAD0`–`NUMPAD9` or `DECIMAL` gives the bindings of the position whose VK
    Num Lock turns into that VK (wb §3.2); the position gets `numLock: true`.
 7. **Rows for a VK no position produces**: `targets.windows.extraRows`, with attributes and cells, in table order.
-8. **Tables**: widths, grouping and row order pinned in `targets.windows.tables`, one entry per table of the file in
+8. **Tables**: widths, grouping and row order pinned in `targets.windows.tables` (item 0), one entry per table of the file in
    file order, rows named by PositionId or `{"vk"}`; a pinned table is built as listed (`targets/windows.md` §7).
 9. **Dead keys**: one per dead character, id and fields as §10 item 4 (`spacing` = the dead character, `name` from
    `pKeyNamesDead`, `entries` in table order, `DKF_DEAD` → `{"deadKey"}` result, other `uFlags` bits not kept, §5).
-10. **Flags and version word**: `localeFlags` and `kbdVersion` pinned; `KLLF_SHIFTLOCK` also gives
+10. **Flags and version word**: `localeFlags` and `kbdVersion` pinned (item 0); `KLLF_SHIFTLOCK` also gives
     `settings.capsLockOffBy: "shift"`, `KLLF_LRM_RLM` `settings.bidiMarksOnShiftBackspace: true`. Unknown bits of
     locale flags, scan-code flags or row attributes: `dll.unknownFlags`.
 11. **Keyboard type**: `dwType` / `dwSubType` are not kept (`dll.keyboardTypeNotTrusted`, dll §3, triage item 12),
@@ -289,19 +300,24 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     the LANGID the importer was given, else in the lowest LANGID present, else `FileDescription`, else the file name;
     `metadata.id` = string 1200 when it is a well-formed BCP 47 tag, else the tag of the LANGID the importer was
     given or took from the registry (item 14), as the `windowsLangId` list of known values gives it (`0406` →
-    `da-DK`, D287), else `und`, which `dll.registrationMissing` then names (the id names the built files and the
-    language of the strings, so the person sets it); `CompanyName` goes to
+    `da-DK`, D287), else `und`, for which `dll.registrationMissing` asks the person (the id names the built files and the
+    language of the strings); `CompanyName` goes to
     `metadata.attribution` (the originating entity of the design), never to `metadata.organization` or
     `versionInfo.companyName`, so a rebuilt file does not name the original vendor as its maker (dll §1.6: a false
     statement of origin; D58); `LegalCopyright` to `metadata.copyright` and `versionInfo.legalCopyright` (a statement
-    about the data, kept). Other resources and version fields: `dll.resourceDropped`.
+    about the data, kept). `ProductName`, `InternalName` and `OriginalFilename` are not carried and not reported: every build writes its own
+    (the file's name and yakbd's product name, as for `CompanyName`; D298). Other resources and version fields:
+    `dll.resourceDropped`.
 13. **Name**: `dllName` = the input file's name without `.dll`, in lower case, when it matches the `dllName`
-    pattern; otherwise absent (rule `dllName` applies) and listed in `dll.registrationMissing`.
+    pattern; otherwise absent (rule `dllName` applies; the build reports `windowsDefault.dllName`).
 14. **Registration**: a DLL holds none of it (inst §3: KLID, `Layout Id`, `Layout Text`, product code and the
     custom-language values live in the registry, the language in the KLID). `registration.langId` is written only
-    when the importer is given one or finds one in the registry (below); everything missing is listed once in
-    `dll.registrationMissing`. The defaults of `targets/windows.md` §9 and `targets/windows-install.md` then apply;
-    without `langId` an installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1).
+    when the importer is given one or finds one in the registry (below). Without it, `dll.registrationMissing` asks
+    the person for it (and for `metadata.id` when that stays `und`, item 12); the values the installer and the rules
+    give every layout (`klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values) are not listed
+    (D298). With it, the tool says where it came from in an informative diagnostic (SPEC §17.1). The defaults of
+    `targets/windows.md` §9 and `targets/windows-install.md` then apply; without `langId` an installer chooses the
+    LANGID on the machine (`targets/windows-install.md` §6.1).
 
     **Registry lookup** (D286). A tool running on Windows MAY read the keys under
     `HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layouts` (inst §3.2), read only. The candidates are the KLIDs whose
@@ -313,8 +329,8 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     With candidates of different low words it takes nothing and lists them. It never takes `klid` or `layoutId` (a
     fixed KLID is a demand that would collide with the installed layout). `layoutText` is taken only together with
     `langId`. A LANGID given to the importer wins and skips the lookup. Missing keys or denied access skip the lookup.
-    The `dll.registrationMissing` entry says what was taken and from which KLID, lists the candidates, and lists only
-    what is still missing. **[VM]** (`targets/windows-vm-tests.md` VM-I1, Windows 11 Pro 25H2 x64): `kbdda.dll` gave
+    The report says what was taken and from which KLID (an informative diagnostic), or lists the candidates
+    (`dll.registrationMissing`). **[VM]** (`targets/windows-vm-tests.md` VM-I1, Windows 11 Pro 25H2 x64): `kbdda.dll` gave
     `langId` `0406` and `layoutText` "Danish" from `00000406`; a renamed copy matched nothing; a given LANGID won.
     The same-low-word condition matters: 10 `Layout File` values are named by more than one KLID, 7 of them under
     different LANGIDs (`kbdus.dll` alone under six: `0404`, `0409`, `0804`, `0C04`, `1004`, `1404`, plus the KLID `00010402`;

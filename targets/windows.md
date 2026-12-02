@@ -142,9 +142,11 @@ gets that column. More than 15 columns: `windows.tooManyColumns`.
 Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
 `ModNumber[s]`. Several states may share a column, and a pinned `modNumber` may put them in any order (state 6 in
 column 2, say). Everything this document writes as `out(s)`, `capsOut(s)` or "state 6" means a state; "column"
-means a column. A pinned `modNumber` is used as written: a layer whose states are past its end or `null` in it has
-no column, so its bindings are not built (`windows.unreachableState`). A layer added to a pinned file needs its
-state given a column in the pin (and every pinned table it then needs widened, §7), or the pin deleted.
+means a column. A pinned `modNumber` keeps every entry it gives; a state of the layers that it does not list (past
+its end, or `null` in it) gets a new column after the pinned ones, in ascending state order, as rule `modNumber`
+would number the rest (D299; Alt-only states stay invalid, `windows.altOnlyLayer`). The build reports the added
+columns as `windowsDefault.modNumber`, and `pin` writes them. So a layer added to a pinned file is built without
+editing the pin; a pinned entry that puts a state in a column is never moved.
 
 **Representative state of a column**: the lowest `s` with `ModNumber[s]` = column, turned into a modifier state
 (SPEC §7.3): bit 1 → Shift; bits 2+4 with `altGr` → right Alt alone; otherwise bit 2 → left Control, bit 4 → left
@@ -205,8 +207,9 @@ positions by default (their `positions.<p>.numLock` default is `true` when they 
 
 **Number pad** (wb §3.2): the bindings of a `numLock` position are compiled into the row of the VK that Num Lock
 turns its VK into (HOME→NUMPAD7, UP→NUMPAD8, PRIOR→NUMPAD9, LEFT→NUMPAD4, CLEAR→NUMPAD5, RIGHT→NUMPAD6,
-END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. Bindings in
-layers with Shift report `windows.numpadShiftUnreachable`.
+END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
+`windows.numpadShiftUnreachable` (Windows turns Shift+number pad into the navigation key); a Shift cell equal to it,
+as Windows' own layouts hold it, asks for nothing the key does not already type and is not reported (D297).
 
 ## 6. Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)
 
@@ -278,10 +281,10 @@ writer rules are the DLL writer's (dll §4.2, §9).
 A pinned `tables` is built **as listed** (D59): each entry is one table, in the listed order, with its rows in the
 listed order and its stated width, even when two entries have the same width or the widths are not ascending
 (Windows' own files group rows that way, dll §8); a listed row that gives nothing (an extra row of `null` cells) is
-kept. Rows the pin does not list are added by the rule above after the listed tables. The stated width is kept even
-when a listed row needs more: the row is cut, its cells in columns `width` and above are not built (Windows does
-not type them), and the build reports `windows.pinOverridesModel` naming the row and the width it needs (D292).
-Widen that table, move the row to a table wide enough, or delete the pin.
+kept. Rows the pin does not list are added by the rule above after the listed tables. A listed row that needs more
+columns than its table's width leaves that table and is built like an unlisted row, in a table of the rule after
+the listed tables (D299), so no cell is cut and the listed order is still searched first (wb §14); the build
+reports such rows as `windowsDefault.tables`, and `pin` writes the tables as built.
 
 ## 8. Dead keys (dll §4.3, wb §6, §8)
 
@@ -362,9 +365,9 @@ position the DLL contains that the file lacks (with its `scanCode`). It does not
 file pinned by a tool that could not make `arm64x` lists no `arm64x` and does not get it later until the author adds
 it (§2.1).
 It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry, except
-`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values. Pins do not follow later edits of the layers: a new
-layer needs a column in a pinned `modNumber` (§4), a wider row a pinned table wide enough (§7), and changed Caps Lock
-layers matching `attributes` (§6); deleting those pins lets the rules work them out again.
+`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values. A pinned `modNumber` and `tables` take later edits of the layers
+(a new state gets a column, §4; a wider row leaves its table, §7, D299); pinned `attributes` do not: changed Caps
+Lock layers need matching `attributes` (§6), or the pin deleted so that the rule works them out again.
 
 ## 11. Carried, not compiled
 

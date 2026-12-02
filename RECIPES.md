@@ -44,20 +44,18 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 5. **Pinned Windows values.** A file written by `yakbd pin` states the Windows build in full, and a file imported
    from a Windows DLL (`metadata.provenance.format` `"windowsDll"`) pins what the DLL holds:
    `targets.windows.modifiers.modNumber` (the column of each modifier state), `targets.windows.keys.<position>.attributes`
-   (Caps Lock behaviour), `targets.windows.tables`, `targets.windows.versionInfo`. A pin does not follow your change,
-   and the build uses it as written ([Windows builds](targets/windows.md) §4, §6, §7, §10):
-   - a layer whose state has no column in a pinned `modNumber` (Shift+AltGr is state 7) is not built at all;
-   - a row of a pinned table is cut at the table's width: cells in higher columns are not built
-     (`windows.pinOverridesModel`, a warning naming the row and the width it needs);
-   - pinned `attributes` win over your Caps Lock layers (`windows.pinOverridesModel`).
+   (Caps Lock behaviour), `targets.windows.tables`, `targets.windows.versionInfo`. What the build does with them
+   when you add layers ([Windows builds](targets/windows.md) §4, §6, §7, §10):
+   - a layer whose state a pinned `modNumber` does not list (Shift+AltGr is state 7) gets a new column after the
+     pinned ones; leave `modNumber` as it is;
+   - a row that needs more columns than its pinned table moves to a table after the pinned ones; leave `tables` as
+     it is;
+   - pinned `attributes` win over your Caps Lock layers (`windows.pinOverridesModel`): delete the `attributes` of
+     the keys whose Caps Lock layers you change.
 
-   So when you add or change layers, delete the pins `modNumber`, `tables` and the `attributes` of the keys you
-   changed, and the default rules work them out from the layers; or extend each pin by hand. Imports by yakbd 0.7.0
-   and later leave out every pin the default rules reproduce; what remains is a real difference, typically the
-   column and table order of Windows' own DLLs (`modNumber`, `tables`), which the rules would renumber. Delete those
-   two before you add a layer, or extend them: `windows.capsNotExpressible` and `windows.pinOverridesModel` name a
-   pin in the way, but do not count on a message for a layer with no column. Imports by older versions pin all of the above:
-   delete `modNumber`, `tables` and every `attributes` unless you know why one must stay. Then run `yakbd pin -target windows` on a copy and compare it with the file: it writes what
+   Imports by yakbd 0.7.0 and later leave out every pin the default rules reproduce (no `attributes` unless the DLL
+   differs from the rule); what remains is a real difference, typically the column and table order of Windows' own
+   DLLs (`modNumber`, `tables`), which stays. Imports by older versions pin every `attributes`: delete them. Then run `yakbd pin -target windows` on a copy and compare it with the file: it writes what
    the build does, so its `modNumber`, `attributes` and `tables` show any key that changed besides yours.
 6. **`metadata.id`** is a real BCP 47 tag: the layout's language, `-t-k0-` and a name of at most 8 letters or digits
    (`fo-t-k0-extended`). Importers write `und` (undetermined) when the source names no language; replace it, because

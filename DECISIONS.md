@@ -1678,3 +1678,63 @@ does with a row that needs more columns than its width.
   not built; that is `windows.unreachableState`, whose description now names the case.
 - Reason: a reader extending a pinned file needs these three facts to see what the build drops. Compatibility: no
   schema or rule change; a patch version.
+**D296 (2026-12-02; changes D53 and D28 in one point). An import pins only what the default rules do not give.**
+Found by importing a Windows layout DLL and adding a Shift+AltGr layer: the import had pinned `modifiers.modNumber`,
+`tables` and every key's `attributes`, many of them exactly what the rules compute, and each new column or Caps Lock
+form was then cut by those pins (`windows.pinOverridesModel`) until the person deleted them by hand.
+- **Rule** (`coverage/windows.md` §11 item 0, §10 item 2): the DLL and `.klc` importers state every Windows value as
+  before, then leave out each pin of a default rule of `targets/windows.md` §1 (`localeFlags.*`, `kbdVersion`,
+  `keyboardType`, `modifiers.bits`, `modifiers.modNumber`, `scanCodeTableSize`, `tables`, `keys.<p>.vk`,
+  `.scanCodeFlags`, `.attributes`) whose value the rule gives for the imported file anyway. A pin is left out only when
+  the file without it builds the same DLL (tables, strings, version fields) and reports no loss the fully pinned file
+  does not; a group of pins (one member, or that member of every key) that does not pass stays. D53's goal, the same
+  tables after a rebuild, is unchanged; only the file is shorter.
+- **What stays for Windows' own files**: their `modNumber` (the AltGr column before the Ctrl columns) and `tables`
+  (order 3, 4, 5, 2, 1, dll §8), because the rules number columns by state and order tables by width, and the order
+  is observable: `VkKeyScanEx` searches tables, rows and columns in order (wb §14). Every `vk` stays as long as
+  `useTableA` is `false` (D54: no rule gives a VK then). Adding a layer whose state such a pinned `modNumber` has no
+  column for still reports `windows.capsNotExpressible` or `windows.pinOverridesModel`, which name the pins to change
+  or delete. Files of yakbd's own writer and most `.klc` files import with none of these pins.
+- Compatibility: no schema change; files are read and built as before; only what an importer writes changes, and
+  `pin` writes the left-out values back. A patch version.
+
+**D297 (2026-12-02). A number-pad Shift output equal to the output without Shift is not
+`windows.numpadShiftUnreachable`.** A fresh import of a stock Windows layout warned that `NumpadDecimal` has
+outputs with Shift: the DLL's own table repeats the base character in the Shift column. Windows turns Shift+number
+pad into the navigation key (wb §3.2) whatever that cell holds, so a Shift output equal to the output of the same
+state without Shift asks for nothing the key does not already type; only a different one is reported, once per key
+(`targets/windows.md` §5). The importer keeps writing the Shift binding (the tables rebuild the same, and other
+targets type it). Reason: a warning about what the source itself does is noise that teaches people to ignore
+warnings. Compatibility: one fewer report entry; no other change. A patch version.
+
+**D298 (2026-12-02; changes D55 and D286 in what is reported). Import diagnostics ask only for what the person has
+to supply.**
+- **`dll.resourceDropped`** no longer lists `ProductName`, `InternalName` and `OriginalFilename`: every build writes
+  its own (the DLL's file name and yakbd's product name), as it does for `CompanyName` (D58), so nothing of the
+  layout is lost. The kind stays `warning` for what is really dropped (comments, trademarks, other resources).
+- **`dll.registrationMissing`** (still `warning`) is reported only when the import has no `registration.langId` (not
+  given, not found in the registry) or `metadata.id` stays `und`; its message says what to set and that an installer
+  otherwise takes the user's keyboard language. `klid`, `layoutId`, `layoutText`, `productCode` and the
+  custom-language values are no longer listed: the installer and the rules give them to every layout, so there is
+  nothing to act on. Nor is `dllName` (rule `dllName` names the file and the build reports it).
+- **`dll.registration`** (a tool diagnostic of severity info, SPEC §17.1) says, when nothing is missing, where
+  `langId` came from (`-langid` or the registry key, with `detail.registry`) and which `metadata.id` it gave.
+- Reason: on a Windows import (LANGID and Layout Text from the registry) the old warning listed only values nobody
+  sets by hand; a warning must ask for something. Compatibility: report entries only. A patch version.
+
+**D299 (coordinator for the owner, 2026-12-02; changes D59 and D295 for pinned `modNumber` and `tables`). Pinned
+`modNumber` and `tables` take new layers instead of cutting them.**
+- **`modNumber`** (`targets/windows.md` §4): a pinned entry is kept as written. A state of the layers that the pin
+  does not list (past its end, or `null`) gets a new column after the highest pinned column, in ascending state
+  order; Alt-only states stay invalid (`windows.altOnlyLayer`). The build reports the added columns as
+  `windowsDefault.modNumber`.
+- **`tables`** (§7): a listed table keeps its rows, order and width. A listed row that now needs more columns than
+  its table leaves it and is placed like an unlisted row, in a table of the rule after the listed tables, so
+  Windows still searches the listed order first (wb §14); reported as `windowsDefault.tables`.
+- `attributes` follow the cells as the rule computes them; a pinned `attributes` still wins
+  (`windows.pinOverridesModel`). `windows.capsNotExpressible` and `windows.pinOverridesModel` therefore fire only
+  for pins that contradict the layers, not for a layer or column the pin did not foresee.
+- Reason: an import keeps Windows' own column and table order (D296), and adding a Shift+AltGr layer, Caps Lock
+  AltGr layers or wider rows to it had to delete or hand-extend both pins. Compatibility: a file that built
+  without `windows.capsNotExpressible` or `windows.pinOverridesModel` for these pins builds the same DLL, byte for
+  byte; a file that reported them now builds the cells it cut. No schema change; a patch version.

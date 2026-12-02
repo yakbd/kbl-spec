@@ -107,20 +107,18 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
 5. **Pinned Windows values.** A file written by `yakbd pin` states the Windows build in full, and a file imported
    from a Windows DLL (`metadata.provenance.format` `"windowsDll"`) pins what the DLL holds:
    `targets.windows.modifiers.modNumber` (the column of each modifier state), `targets.windows.keys.<position>.attributes`
-   (Caps Lock behaviour), `targets.windows.tables`, `targets.windows.versionInfo`. A pin does not follow your change,
-   and the build uses it as written (Windows builds §4, §6, §7, §10):
-   - a layer whose state has no column in a pinned `modNumber` (Shift+AltGr is state 7) is not built at all;
-   - a row of a pinned table is cut at the table's width: cells in higher columns are not built
-     (`windows.pinOverridesModel`, a warning naming the row and the width it needs);
-   - pinned `attributes` win over your Caps Lock layers (`windows.pinOverridesModel`).
+   (Caps Lock behaviour), `targets.windows.tables`, `targets.windows.versionInfo`. What the build does with them
+   when you add layers (Windows builds §4, §6, §7, §10):
+   - a layer whose state a pinned `modNumber` does not list (Shift+AltGr is state 7) gets a new column after the
+     pinned ones; leave `modNumber` as it is;
+   - a row that needs more columns than its pinned table moves to a table after the pinned ones; leave `tables` as
+     it is;
+   - pinned `attributes` win over your Caps Lock layers (`windows.pinOverridesModel`): delete the `attributes` of
+     the keys whose Caps Lock layers you change.
 
-   So when you add or change layers, delete the pins `modNumber`, `tables` and the `attributes` of the keys you
-   changed, and the default rules work them out from the layers; or extend each pin by hand. Imports by yakbd 0.7.0
-   and later leave out every pin the default rules reproduce; what remains is a real difference, typically the
-   column and table order of Windows' own DLLs (`modNumber`, `tables`), which the rules would renumber. Delete those
-   two before you add a layer, or extend them: `windows.capsNotExpressible` and `windows.pinOverridesModel` name a
-   pin in the way, but do not count on a message for a layer with no column. Imports by older versions pin all of the above:
-   delete `modNumber`, `tables` and every `attributes` unless you know why one must stay. Then run `yakbd pin -target windows` on a copy and compare it with the file: it writes what
+   Imports by yakbd 0.7.0 and later leave out every pin the default rules reproduce (no `attributes` unless the DLL
+   differs from the rule); what remains is a real difference, typically the column and table order of Windows' own
+   DLLs (`modNumber`, `tables`), which stays. Imports by older versions pin every `attributes`: delete them. Then run `yakbd pin -target windows` on a copy and compare it with the file: it writes what
    the build does, so its `modNumber`, `attributes` and `tables` show any key that changed besides yours.
 6. **`metadata.id`** is a real BCP 47 tag: the layout's language, `-t-k0-` and a name of at most 8 letters or digits
    (`fo-t-k0-extended`). Importers write `und` (undetermined) when the source names no language; replace it, because
@@ -1124,7 +1122,8 @@ malformed source line, a failing test (§15). Their kinds are the tool's, not lo
 0.4 schema) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
 include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
 scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
-`coverage/windows.md` §11 item 2).
+`coverage/windows.md` §11 item 2) and `dll.registration` (info: where `registration.langId` came from, `-langid` or
+the registry, and the `metadata.id` it gave, when nothing is left for `dll.registrationMissing`; D298).
 A tool may also report a diagnostic of severity `warning`: yakbd's `installer.supplies` says, for a Windows installer
 build or `validate` of a file without `targets.windows.registration.langId`, that the DLL needs a LANGID and the
 installer will supply it on the machine, and that a bare DLL needs it set (`targets/windows.md` §9, D290). A warning
@@ -10728,7 +10727,7 @@ ModNumber: the column for each bit combination (array index), null = SHFT_INVALI
 - **Items:** integer or null — The column of one bit combination, or null when it selects none (SHFT_INVALID).
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §4 Modifiers and columns (dll §4.1, wb §4), [coverage/windows §3 Modifiers and shift states (dll §4.1, wb §4, klc §5)](https://yakbd.github.io/spec/coverage/windows#3-modifiers-and-shift-states-dll-41-wb-4-klc-5)
 
-Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `["other"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pin is used as written: a layer whose state is past the end of the pin or `null` in it has no column, so its bindings are not built (`windows.unreachableState`); a new layer needs its state given a column here (and the pinned `tables` widened to it), or this pin deleted (`targets/windows.md` §4).
+Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `["other"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pinned entry is kept as written; a state of the layers that the pin does not list (past its end, or `null`) gets a new column after the pinned ones, in ascending state order, so a new layer needs no edit here (D299, `targets/windows.md` §4).
 
 **Examples**
 
@@ -11057,7 +11056,7 @@ The character tables in order, each with its width and rows (rule tables).
 - **Each item:** [`[]`](#targetswindowstables-each-item)
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §7 Tables (dll §4.2), [coverage/windows §4 Character tables (dll §4.2, wb §5)](https://yakbd.github.io/spec/coverage/windows#4-character-tables-dll-42-wb-5)
 
-Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row keeps its table's width: cells past it are cut, with `windows.pinOverridesModel`. Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).
+Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row that needs more columns than its table moves to a table of the rule after the listed ones (D299). Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).
 
 **Example**
 
@@ -11087,7 +11086,7 @@ One character table: its width and its rows in order (rule tables).
 - **Members:** `width`, `rows`
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §7 Tables (dll §4.2)
 
-One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row is cut at its table's `width` (`windows.pinOverridesModel`).
+One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row that needs more than its table's `width` moves to a table of the rule after the listed ones (D299).
 
 **Examples**
 
@@ -11116,7 +11115,7 @@ The number of columns (1–15) of every row of this table.
 - **Required:** yes
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §7 Tables (dll §4.2)
 
-Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width: a listed row whose cells reach past it is cut, so its cells in column `width` and above are not built, and the build reports `windows.pinOverridesModel` (a warning) naming the row and the width it needs (`targets/windows.md` §7).
+Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width: a listed row that needs more columns leaves it and goes to a table of the rule after the listed tables, so nothing is cut (D299, `targets/windows.md` §7).
 
 **Examples**
 
@@ -20219,7 +20218,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.capsUnmatched` | warning | in some column the file gives nothing with Caps Lock on (no fallback) where it gives something without; Windows types the output without Caps Lock (one entry per build, D40) |
 | `windows.kanaLockNotExpressible` | error | Kana-lock outputs of a key are neither those of the Kana layer nor of the base (KANALOK) |
 | `windows.ctrlLetterFallback` | accept | Windows types control characters U+0001–U+001A for Ctrl+letter keys that the file leaves without output |
-| `windows.unreachableState` | warning | a layer serves only states that Windows maps to no column (for example states above `wMaxModBits`, or a state a pinned `modNumber` leaves `null` or does not reach; its bindings are not built) |
+| `windows.unreachableState` | warning | a layer serves only states that Windows maps to no column (for example states above `wMaxModBits`; a state a pinned `modNumber` does not list gets a column of its own, `targets/windows.md` §4, D299) |
 | `windows.sgcapsDeadKey` | error | a key is SGCAPS and dead in a shape Windows cannot express (reference `dll-format` §4.2) |
 | `windows.sgcapsLigature` | error | an SGCAPS Caps Lock output needs more than one unit |
 | `windows.outputUnencodable` | error | an output Windows cannot emit from a key (U+F000 alone; an empty CodeUnits) |
@@ -20236,7 +20235,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.deadKeyNoMatchExpanded` | accept | `noMatch: emitText` was compiled by adding an entry per reachable character |
 | `windows.deadKeyNoMatchNotExpressible` | error | `noMatch` `emitSpacing` or `emitNothing`, or `emitText` for inputs that cannot be enumerated |
 | `windows.bidiMarksConflict` | warning | `bidiMarksOnShiftBackspace` hides other Shift+Backspace outputs |
-| `windows.numpadShiftUnreachable` | warning | a `numLock` position has outputs in Shift layers; Windows turns Shift+number-pad into navigation |
+| `windows.numpadShiftUnreachable` | warning | a `numLock` position has an output in a Shift layer that differs from its output without Shift; Windows turns Shift+number-pad into navigation (an equal output is not reported, D297) |
 | `windows.frameKeyWithoutText` | warning | Enter, Backspace, Tab or Escape has no base-layer text; many applications need the character |
 | `windows.nlsNotCompiled` | warning | `targets.windows.nls` is carried but not built |
 | `windows.dispatcherNotCompiled` | warning | `targets.windows.dispatcher` is carried but not built |
@@ -20244,7 +20243,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.registrationInvalid` | error | `registration` values that cannot work: a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, a `langId` of `1000`, `1400` or a transient LANGID; `install.enableForSignInAndNewUsers` `true` with `langId` `0C00` (`targets/windows-install.md` §2) |
 | `windows.installerMachinesMissing` | warning | an installer lacks the builds for some machine kind (x86, x64, ARM64) and will refuse to install there (`targets/windows-install.md` §3); one entry per installer listing the machine kinds |
 | `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
-| `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers, or a pinned table narrower than a row it lists, whose cells past the width are cut); the pin wins |
+| `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins. A pinned `modNumber` that does not list a state and a pinned table narrower than a row it lists are not this: the build adds the column or moves the row (D299) |
 | `windows.langIdMissing` | error | a DLL build (not an installer, `targets/windows.md` §9) without `registration.langId`: no LANGID for its strings, and none can be derived (Q2, D284) |
 | `windows.stringLanguageUnmapped` | warning | a localised name whose language has no LANGID |
 | `windows.versionUnrepresentable` | warning | `metadata.version` does not fit four 16-bit numbers |
@@ -20270,7 +20269,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `dll.malformed` | **fatal** | the input is not a readable layout DLL: not a PE file, no `KbdLayerDescriptor`, a descriptor function of no shape of reference `dll-format` §1.4, a pointer, count or size outside the file or beyond the limits of `dll-format` §1.2 and §4, a loop, a dead-key cell without its following row (`coverage/windows.md` §11) |
 | `dll.architectureUnsupported` | error | a Machine the importer does not read (IA64, ARM32; `coverage/windows.md` §11 item 1) |
 | `dll.containerIgnored` | accept | PE details that are the writer's choices and not layout data (header values, sections, alignment, padding, time stamp, linker version, debug data, relocations, signature, the shape of the descriptor function) are not kept |
-| `dll.resourceDropped` | warning | a resource that cannot be read (skipped, the layout is still imported), resources other than the strings 1000, 1100, 1200 and the version resource, and version-resource fields without a home in `versionInfo` (product name, internal and original file name, comments, trademarks, further translations) |
+| `dll.resourceDropped` | warning | a resource that cannot be read (skipped, the layout is still imported), resources other than the strings 1000, 1100, 1200 and the version resource, and version-resource fields without a home in `versionInfo` (comments, trademarks, further translations; not the product name and the internal and original file names, which every build writes itself, D298) |
 | `dll.keyboardTypeNotTrusted` | accept | `dwType` / `dwSubType` were read and not kept (reference `dll-format` §3: not to be trusted in a file one did not write); kept in `keyboardType` only when the importer is told to |
 | `dll.unreachableColumn` | warning | a column of the character tables that no bit combination selects (`ModNumber`); its cells are dropped |
 | `dll.duplicateRow` | warning | a second character row for a VK that already has one; only the first is kept (a file holds one row per VK, D27) |
@@ -20282,7 +20281,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `dll.capsCellUnexpressed` | warning | a Caps Lock cell the layers cannot say: a `CAPLOK` / `CAPLOKALTGR` key with one partner column empty, Caps Lock cells beyond column 1, the Caps Lock row of an extra row (`coverage/windows.md` §11 item 5; an SGCAPS `WCH_NONE` cell is the explicit nothing, D64) |
 | `dll.nlsUnreadable` | warning | export 2 (`KbdNlsLayerDescriptor`) points at a table that cannot be read; it is dropped, the layout is imported |
 | `dll.dispatcherNotRead` | warning | the DLL has dispatcher exports (3, 5, 6), which are code; nothing is carried into `targets.windows.dispatcher` |
-| `dll.registrationMissing` | warning | registration data that no DLL contains and the importer was not given or did not find in the registry (`coverage/windows.md` §11 item 14, D286): `langId`, and always `klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values; one entry listing them |
+| `dll.registrationMissing` | warning | what the person has to supply because no DLL contains it and the importer was not given it or did not find it in the registry (`coverage/windows.md` §11 items 12 and 14, D286, D298): `registration.langId`, and `metadata.id` when it stays `und`; one entry. `klid`, `layoutId`, `layoutText`, `productCode` and the custom-language values, which the installer and the rules give every layout, are not reported |
 
 ### Family `cldr`
 
@@ -26894,9 +26893,11 @@ gets that column. More than 15 columns: `windows.tooManyColumns`.
 Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
 `ModNumber[s]`. Several states may share a column, and a pinned `modNumber` may put them in any order (state 6 in
 column 2, say). Everything this document writes as `out(s)`, `capsOut(s)` or "state 6" means a state; "column"
-means a column. A pinned `modNumber` is used as written: a layer whose states are past its end or `null` in it has
-no column, so its bindings are not built (`windows.unreachableState`). A layer added to a pinned file needs its
-state given a column in the pin (and every pinned table it then needs widened, §7), or the pin deleted.
+means a column. A pinned `modNumber` keeps every entry it gives; a state of the layers that it does not list (past
+its end, or `null` in it) gets a new column after the pinned ones, in ascending state order, as rule `modNumber`
+would number the rest (D299; Alt-only states stay invalid, `windows.altOnlyLayer`). The build reports the added
+columns as `windowsDefault.modNumber`, and `pin` writes them. So a layer added to a pinned file is built without
+editing the pin; a pinned entry that puts a state in a column is never moved.
 
 **Representative state of a column**: the lowest `s` with `ModNumber[s]` = column, turned into a modifier state
 (SPEC §7.3): bit 1 → Shift; bits 2+4 with `altGr` → right Alt alone; otherwise bit 2 → left Control, bit 4 → left
@@ -26957,8 +26958,9 @@ positions by default (their `positions.<p>.numLock` default is `true` when they 
 
 **Number pad** (wb §3.2): the bindings of a `numLock` position are compiled into the row of the VK that Num Lock
 turns its VK into (HOME→NUMPAD7, UP→NUMPAD8, PRIOR→NUMPAD9, LEFT→NUMPAD4, CLEAR→NUMPAD5, RIGHT→NUMPAD6,
-END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. Bindings in
-layers with Shift report `windows.numpadShiftUnreachable`.
+END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
+`windows.numpadShiftUnreachable` (Windows turns Shift+number pad into the navigation key); a Shift cell equal to it,
+as Windows' own layouts hold it, asks for nothing the key does not already type and is not reported (D297).
 
 ## 6. Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)
 
@@ -27030,10 +27032,10 @@ writer rules are the DLL writer's (dll §4.2, §9).
 A pinned `tables` is built **as listed** (D59): each entry is one table, in the listed order, with its rows in the
 listed order and its stated width, even when two entries have the same width or the widths are not ascending
 (Windows' own files group rows that way, dll §8); a listed row that gives nothing (an extra row of `null` cells) is
-kept. Rows the pin does not list are added by the rule above after the listed tables. The stated width is kept even
-when a listed row needs more: the row is cut, its cells in columns `width` and above are not built (Windows does
-not type them), and the build reports `windows.pinOverridesModel` naming the row and the width it needs (D292).
-Widen that table, move the row to a table wide enough, or delete the pin.
+kept. Rows the pin does not list are added by the rule above after the listed tables. A listed row that needs more
+columns than its table's width leaves that table and is built like an unlisted row, in a table of the rule after
+the listed tables (D299), so no cell is cut and the listed order is still searched first (wb §14); the build
+reports such rows as `windowsDefault.tables`, and `pin` writes the tables as built.
 
 ## 8. Dead keys (dll §4.3, wb §6, §8)
 
@@ -27114,9 +27116,9 @@ position the DLL contains that the file lacks (with its `scanCode`). It does not
 file pinned by a tool that could not make `arm64x` lists no `arm64x` and does not get it later until the author adds
 it (§2.1).
 It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry, except
-`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values. Pins do not follow later edits of the layers: a new
-layer needs a column in a pinned `modNumber` (§4), a wider row a pinned table wide enough (§7), and changed Caps Lock
-layers matching `attributes` (§6); deleting those pins lets the rules work them out again.
+`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values. A pinned `modNumber` and `tables` take later edits of the layers
+(a new state gets a column, §4; a wider row leaves its table, §7, D299); pinned `attributes` do not: changed Caps
+Lock layers need matching `attributes` (§6), or the pin deleted so that the rule works them out again.
 
 ## 11. Carried, not compiled
 

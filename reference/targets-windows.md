@@ -1307,7 +1307,7 @@ ModNumber: the column for each bit combination (array index), null = SHFT_INVALI
 - **Items:** integer or null — The column of one bit combination, or null when it selects none (SHFT_INVALID).
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4), [coverage/windows §3 Modifiers and shift states (dll §4.1, wb §4, klc §5)](../coverage/windows.md#3-modifiers-and-shift-states-dll-41-wb-4-klc-5)
 
-Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `["other"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pin is used as written: a layer whose state is past the end of the pin or `null` in it has no column, so its bindings are not built (`windows.unreachableState`); a new layer needs its state given a column here (and the pinned `tables` widened to it), or this pin deleted (`targets/windows.md` §4).
+Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `["other"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pinned entry is kept as written; a state of the layers that the pin does not list (past its end, or `null`) gets a new column after the pinned ones, in ascending state order, so a new layer needs no edit here (D299, `targets/windows.md` §4).
 
 **Examples**
 
@@ -1636,7 +1636,7 @@ The character tables in order, each with its width and rows (rule tables).
 - **Each item:** [`[]`](#targetswindowstables-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5)
 
-Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row keeps its table's width: cells past it are cut, with `windows.pinOverridesModel`. Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).
+Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row that needs more columns than its table moves to a table of the rule after the listed ones (D299). Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).
 
 **Example**
 
@@ -1666,7 +1666,7 @@ One character table: its width and its rows in order (rule tables).
 - **Members:** [`width`](#targetswindowstableswidth), [`rows`](#targetswindowstablesrows)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42)
 
-One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row is cut at its table's `width` (`windows.pinOverridesModel`).
+One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row that needs more than its table's `width` moves to a table of the rule after the listed ones (D299).
 
 **Examples**
 
@@ -1695,7 +1695,7 @@ The number of columns (1–15) of every row of this table.
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42)
 
-Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width: a listed row whose cells reach past it is cut, so its cells in column `width` and above are not built, and the build reports `windows.pinOverridesModel` (a warning) naming the row and the width it needs (`targets/windows.md` §7).
+Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width: a listed row that needs more columns leaves it and goes to a table of the rule after the listed tables, so nothing is cut (D299, `targets/windows.md` §7).
 
 **Examples**
 
