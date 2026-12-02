@@ -25,7 +25,13 @@
 // 10. the lists of known values (tools/known-values.ts, D285): each committed data/known-values/*.json has the shape
 //     KnownValuesFile and is what tools/gen-known-values.ts makes from its committed sources; every `knownValues` id
 //     of the schema names a list and every list is named; every value of a list is accepted by the zod schema and by
-//     the published JSON Schema at each node that names it.
+//     the published JSON Schema at each node that names it;
+// 11. the prose agrees with the schema's enumerations: in RECIPES.md, SPEC.md, COMPATIBILITY.md, targets/*.md,
+//     coverage/*.md and the generated reference/*.md (code blocks left out), a code span naming a member whose
+//     values are an enumeration (`metadata.provenance.format`, or the bare name `format`), followed in the same
+//     clause by a code span with a quoted value (`"windowsDll"`), and every `"name": "value"` or `name: "value"`
+//     pair inside a code span, must use a value the schema accepts for a member of that name. Names whose only
+//     value is a constant (`kbl`) are left out: the prose discusses other versions.
 //
 // Check 6 also covers the touch rules of §19 item 5 (returnLayerId in its set, one rowHeights entry per row).
 // The SPEC §19 rules are checked here, not in the schema: they relate parts of a file to each other.
@@ -707,8 +713,66 @@ let nKnown = 0;
   for (const id of Object.keys(listFiles)) if (!named.has(id)) errf(`${listFiles[id]}: no schema node names the list ${id}`);
 }
 
+// 11. enumerated values named in the prose
+let nProse = 0;
+{
+  // Member name -> every string an enum (or const) of a property of that name accepts.
+  const values = new Map<string, Set<string>>();
+  const constOnly = new Set<string>();
+  const walk = (node: Json, name: string) => {
+    if (Array.isArray(node)) return node.forEach((n) => walk(n, name));
+    if (!isObj(node)) return;
+    const list = Array.isArray(node.enum) ? node.enum : typeof node.const === "string" ? [node.const] : [];
+    if (name !== "" && list.length > 0 && list.every((x) => typeof x === "string")) {
+      const set = values.get(name) ?? new Set<string>();
+      for (const x of list) set.add(x as string);
+      values.set(name, set);
+      if (!Array.isArray(node.enum)) constOnly.add(name);
+      else constOnly.delete(name);
+    }
+    for (const k of sorted(node)) {
+      if (k === "properties") for (const [pk, pv] of Object.entries(obj(node[k]))) walk(pv, pk);
+      else if (k === "$defs" || k === "patternProperties") for (const pv of Object.values(obj(node[k]))) walk(pv, "");
+      else walk(node[k], name);
+    }
+  };
+  walk(jsonSchemas[latest], "");
+  for (const n of constOnly) values.delete(n);
+  const files = [
+    "RECIPES.md",
+    "SPEC.md",
+    "COMPATIBILITY.md",
+    ...glob("targets", ".md"),
+    ...glob("coverage", ".md"),
+    ...glob("reference", ".md"),
+  ];
+  for (const path of files) {
+    // Fenced code blocks hold whole examples, which check 6 and check 9 validate; blank them, keeping line numbers.
+    const text = read(path).replace(/^(```|~~~)[\s\S]*?^\1/gm, (m) => m.replace(/[^\n]/g, " "));
+    const spans = [...text.matchAll(/`([^`\n]+)`/g)].map((m) => ({ code: m[1], at: m.index, end: m.index + m[0].length }));
+    const check = (at: number, name: string, value: string) => {
+      nProse++;
+      const ok = values.get(name);
+      if (ok && !ok.has(value)) {
+        const line = text.slice(0, at).split("\n").length;
+        errf(`${path}:${line}: ${name} "${value}" is not a value of the schema (${[...ok].join(", ")})`);
+      }
+    };
+    spans.forEach((s, i) => {
+      for (const m of s.code.matchAll(/"([A-Za-z]+)"\s*:\s*"([^"]*)"/g)) if (values.has(m[1])) check(s.at, m[1], m[2]);
+      for (const m of s.code.matchAll(/(?:^|[\s{,])([A-Za-z]+):\s*"([^"]*)"/g)) if (values.has(m[1])) check(s.at, m[1], m[2]);
+      const member = /^(?:[A-Za-z0-9_.*<>[\]-]+\.)?([A-Za-z]+)$/.exec(s.code)?.[1];
+      const next = spans[i + 1];
+      if (member === undefined || !values.has(member) || next === undefined) return;
+      const value = /^"([^"]*)"$/.exec(next.code)?.[1];
+      const between = text.slice(s.end, next.at);
+      if (value !== undefined && between.length <= 40 && !/[.;:!?](\s|$)|\n\s*\n/.test(between)) check(next.at, member, value);
+    });
+  }
+}
+
 for (const e of errs) console.log("ERROR", e);
 console.log(
-  `${versions.length} schema versions, ${examples.length} example(s), ${nExamples} field example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRefs} reference case(s), ${nKnown} known-value check(s), ${errs.length} error(s)`,
+  `${versions.length} schema versions, ${examples.length} example(s), ${nExamples} field example(s), ${nValid} valid and ${nInvalid} invalid schema case(s), ${nRefs} reference case(s), ${nKnown} known-value check(s), ${nProse} prose value(s), ${errs.length} error(s)`,
 );
 if (errs.length > 0) process.exit(1);

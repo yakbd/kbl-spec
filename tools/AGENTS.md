@@ -13,7 +13,7 @@
   `targets/windows-vk-names.tsv`). `gen-known-values.ts` writes them and prints what changed; with `--iana <file>`
   it first rewrites the IANA extract from a downloaded registry. Nothing reads the network in `npm test`. A new list
   is a line in `listFiles`, a builder, and `knownValues: "<id>"` in the `.meta()` of the fields it labels.
-- `check/main.ts` is the repository checker (`npm run check`). Its header lists its ten checks; keep that list
+- `check/main.ts` is the repository checker (`npm run check`). Its header lists its eleven checks (the last: enumerated values named in the prose agree with the schema); keep that list
   true when you add one. It runs from the repository root and reads files by relative path.
 - `gen-docs.ts` writes the generated documentation (`npm run docs`; `--check` is part of `npm test`): `reference/<page>.md`,
   `llm/llms-full.txt`, `llm/llms-small.txt`, `llm/kbl-docs.json`, `llm/kbl-docs.schema.json`, `reference/known-values.md`
