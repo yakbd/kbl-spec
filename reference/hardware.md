@@ -538,7 +538,7 @@ The hardware layers; at least one.
 - **Each item:** [`[]`](#hardwarelayers-each-item)
 - **Specification:** [SPEC §9.1 hardware](../SPEC.md#91-hardware)
 
-The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`.
+The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`. A key's output in a state (SPEC §9.3): the binding of the layer that matches the state; if that layer does not list the key, or no layer matches, and Caps Lock is on, the same state without Caps Lock is tried (`settings.capsLockFallback`, default `true`), then without each custom lock that has `fallback`; otherwise the key types nothing (an `["other"]` layer serves states no layer matches). So a Caps Lock layer lists only the keys Caps Lock changes, and `{"output": ""}` stops the fallback for one key.
 
 **Example**
 
@@ -619,7 +619,7 @@ The modifier sets this layer serves; the layer applies when one of them matches.
 - **Required:** yes
 - **Specification:** [SPEC §9.1 hardware](../SPEC.md#91-hardware), [SPEC §7.3 Matching](../SPEC.md#73-matching)
 
-The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). No two layers may match the same state (`general.layerOverlap`, fatal).
+The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). A set matches **exactly**: every component it names is active and every other one is not, Caps Lock included. So `["altR"]` serves AltGr alone, not Shift+AltGr (`["shift", "altR"]`) and not AltGr with Caps Lock on (`["caps", "altR"]`); each of those needs a set of its own, in this layer or another. `ctrl` and `alt` accept either side, `ctrlL`/`ctrlR`/`altL`/`altR` one side only. No two layers may match the same state (`general.layerOverlap`, fatal).
 
 **Examples**
 

@@ -168,3 +168,8 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   / `KEYNAME_EXT` 45 is the name of `NumLock` (`45`), `pKeyNames` / `KEYNAME` 45 the name of `Pause` (`E11D`), so an
   import has no position `E045`; a file naming both `45` and `E045` fails a Windows build with the tool diagnostic
   `kbl.keyNameShared` (D291, SPEC §6.1, §17.1, `coverage/windows.md` §2, §6, §7, §10, `targets/windows.md` §8).
+- 2026-12-02 (`main`, for `v0.4.6`; schema file unchanged): states and columns named apart in `targets/windows.md` §4
+  and §6 rules 2 and 3; a pinned table cuts a listed row at its width (`windows.pinOverridesModel`, §7) and a layer
+  without a column in a pinned `modNumber` is not built (`windows.unreachableState`, §4, SPEC §17.3) (D295); the
+  recipes summarise layer matching and Caps Lock fallback (SPEC §7.3, §9.3) and the pin, metadata and DLL-name steps
+  of editing an imported layout; the checker's check 11 compares enumerated values named in the prose with the schema.

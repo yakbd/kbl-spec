@@ -1550,7 +1550,7 @@ const HardwareLayers = z
     }).optional(),
     modifiers: Modifiers.meta({
       description: "The modifier sets this layer serves; the layer applies when one of them matches.",
-      doc: "The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). No two layers may match the same state (`general.layerOverlap`, fatal).",
+      doc: "The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). A set matches **exactly**: every component it names is active and every other one is not, Caps Lock included. So `[\"altR\"]` serves AltGr alone, not Shift+AltGr (`[\"shift\", \"altR\"]`) and not AltGr with Caps Lock on (`[\"caps\", \"altR\"]`); each of those needs a set of its own, in this layer or another. `ctrl` and `alt` accept either side, `ctrlL`/`ctrlR`/`altL`/`altR` one side only. No two layers may match the same state (`general.layerOverlap`, fatal).",
       examples: [[[]], [["shift"]], [["ctrl", "alt"], ["altR"]]],
       invalidExamples: [{ json: ["shift"], error: "modifiers is an array of sets: [[\"shift\"]]" }],
       spec: ["SPEC.md §9.1", "SPEC.md §7.3"],
@@ -1603,7 +1603,7 @@ const Hardware = z
       .optional(),
     layers: z.array(HardwareLayers).min(1).meta({
       description: "The hardware layers; at least one.",
-      doc: "The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`.",
+      doc: "The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`. A key's output in a state (SPEC §9.3): the binding of the layer that matches the state; if that layer does not list the key, or no layer matches, and Caps Lock is on, the same state without Caps Lock is tried (`settings.capsLockFallback`, default `true`), then without each custom lock that has `fallback`; otherwise the key types nothing (an `[\"other\"]` layer serves states no layer matches). So a Caps Lock layer lists only the keys Caps Lock changes, and `{\"output\": \"\"}` stops the fallback for one key.",
       examples: [[{ modifiers: [[]], bindings: { KeyA: "a" } }, { modifiers: [["shift"]], bindings: { KeyA: "A" } }]],
       invalidExamples: [{ json: [], error: "hardware has at least one layer; leave hardware out instead" }],
       spec: ["SPEC.md §9.1"],
@@ -2669,7 +2669,7 @@ const TargetsWindowsModifiers = z
       .max(256)
       .meta({
         description: "ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber).",
-        doc: "Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `[\"other\"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`.",
+        doc: "Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `[\"other\"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pin is used as written: a layer whose state is past the end of the pin or `null` in it has no column, so its bindings are not built (`windows.unreachableState`); a new layer needs its state given a column here (and the pinned `tables` widened to it), or this pin deleted (`targets/windows.md` §4).",
         examples: [
           [0, 1, null, null, null, null, 2, 3],
           [0, 1, 2, null, null, null, 3, 4],
@@ -2821,7 +2821,7 @@ const TargetsWindowsTables = z
       .max(15)
       .meta({
         description: "The number of columns (1–15) of every row of this table.",
-        doc: "Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width.",
+        doc: "Every row of the table holds this many cells. Default (rule `tables`): a row's width is one more than its highest non-empty column, and rows of equal width form one table. A pinned table keeps its stated width: a listed row whose cells reach past it is cut, so its cells in column `width` and above are not built, and the build reports `windows.pinOverridesModel` (a warning) naming the row and the width it needs (`targets/windows.md` §7).",
         examples: [2, 4],
         invalidExamples: [
           { json: 0, error: "a table has at least one column" },
@@ -2868,7 +2868,7 @@ const TargetsWindowsTables = z
   })
   .meta({
     id: "WindowsTable",
-    doc: "One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column).",
+    doc: "One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row is cut at its table's `width` (`windows.pinOverridesModel`).",
     description: "One character table: its width and its rows in order (rule tables).",
     examples: [
       { width: 2, rows: ["KeyA", "Space"] },
@@ -3536,7 +3536,7 @@ const TargetsWindows =
         .array(TargetsWindowsTables)
         .meta({
           description: "The character tables in order, each with its width and rows (rule tables).",
-          doc: "Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).",
+          doc: "Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row keeps its table's width: cells past it are cut, with `windows.pinOverridesModel`. Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).",
           examples: [
             [
               { width: 2, rows: ["Escape", "KeyA", "Space"] },

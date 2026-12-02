@@ -1662,3 +1662,19 @@ the name `NUM LOCK`, because `coverage/windows.md` §2 said that the position's 
   the key's name as a user interface shows it, which the old mapping contradicted for these two keys. Only files that
   name both `45` and `E045` stop building, and a name on `Pause` (`E11D`), which no table received before, is now
   written to `pKeyNames` 45.
+
+**D295 (2026-12-02; text, no change of meaning). States and columns are named apart; a pinned table cuts a wider
+row; a layer without a column is not built.** Language models that edited an imported Windows layout read
+`targets/windows.md` §6 rule 2 ("if column 6 exists") as a column index, while `out(s)` takes a state, and with
+the pinned `modNumber` of a Windows DLL the AltGr state 6 is column 2. They also could not find what a pinned table
+does with a row that needs more columns than its width.
+- **States and columns** (`targets/windows.md` §4): a state is an index of `ModNumber`, a column the value there;
+  §6 rules 2 and 3 now say "state". The meaning is unchanged: the rules always took states.
+- **A pinned table** (§7, `tables[].width`): built at its stated width; a listed row's cells at and past that width
+  are cut and not built, and the build reports `windows.pinOverridesModel` naming the row and the width it needs.
+  This is what "built as listed" (D59) and `windows.pinOverridesModel` ("the pin wins", SPEC §17.3) already gave; it
+  is now said.
+- **A pinned `modNumber`** (§4, SPEC §17.3): a layer whose state is past its end or `null` in it has no column and is
+  not built; that is `windows.unreachableState`, whose description now names the case.
+- Reason: a reader extending a pinned file needs these three facts to see what the build drops. Compatibility: no
+  schema or rule change; a patch version.

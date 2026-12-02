@@ -138,6 +138,14 @@ highest such state. `ModNumber[s]` = the column of `s`, or `SHFT_INVALID` (null 
 layer exists, it gets one more column, and every `s` ≤ `wMaxModBits` that is still invalid and has not 4 without 2
 gets that column. More than 15 columns: `windows.tooManyColumns`.
 
+**States and columns** are different numbers. A *state* `s` is an index of `ModNumber` (the OR of the bits above:
+Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
+`ModNumber[s]`. Several states may share a column, and a pinned `modNumber` may put them in any order (state 6 in
+column 2, say). Everything this document writes as `out(s)`, `capsOut(s)` or "state 6" means a state; "column"
+means a column. A pinned `modNumber` is used as written: a layer whose states are past its end or `null` in it has
+no column, so its bindings are not built (`windows.unreachableState`). A layer added to a pinned file needs its
+state given a column in the pin (and every pinned table it then needs widened, §7), or the pin deleted.
+
 **Representative state of a column**: the lowest `s` with `ModNumber[s]` = column, turned into a modifier state
 (SPEC §7.3): bit 1 → Shift; bits 2+4 with `altGr` → right Alt alone; otherwise bit 2 → left Control, bit 4 → left
 Alt; a custom bit → that component active. The column's cell for position P is `resolve(P, representative)`
@@ -236,9 +244,9 @@ by rule 1 with `WCH_NONE` in the Caps Lock row, and Windows then types nothing (
 1. `(capsOut(0), capsOut(1))` equals `(out(0), out(1))`: no Caps attribute; equals `(out(1), out(0))` and differs
    from it: `CAPLOK`; otherwise `SGCAPS` with the Caps Lock row `[capsOut(0), capsOut(1)]` (one unit each, else
    `windows.sgcapsLigature`).
-2. If column 6 exists: `(capsOut(6), capsOut(7))` equals `(out(6), out(7))`: nothing; equals `(out(7), out(6))`:
+2. If state 6 has a column: `(capsOut(6), capsOut(7))` equals `(out(6), out(7))`: nothing; equals `(out(7), out(6))`:
    `CAPLOKALTGR`; otherwise `windows.capsNotExpressible`.
-3. For every other column state `s`: `capsOut(s)` must equal `out(s)`, else `windows.capsNotExpressible`.
+3. For the state `s` of every other column (its representative, §4): `capsOut(s)` must equal `out(s)`, else `windows.capsNotExpressible`.
    A layer whose modifier sets all contain `caps` and whose state without `caps` has no column (for example
    `caps altR` without an `altR` layer) reports `windows.capsNotExpressible` for each of its bindings.
 4. A key that is `SGCAPS` and has a dead key in column 0 or 1 is written in the one shape Windows accepts (the Caps
@@ -270,7 +278,10 @@ writer rules are the DLL writer's (dll §4.2, §9).
 A pinned `tables` is built **as listed** (D59): each entry is one table, in the listed order, with its rows in the
 listed order and its stated width, even when two entries have the same width or the widths are not ascending
 (Windows' own files group rows that way, dll §8); a listed row that gives nothing (an extra row of `null` cells) is
-kept. Rows the pin does not list are added by the rule above after the listed tables.
+kept. Rows the pin does not list are added by the rule above after the listed tables. The stated width is kept even
+when a listed row needs more: the row is cut, its cells in columns `width` and above are not built (Windows does
+not type them), and the build reports `windows.pinOverridesModel` naming the row and the width it needs (D292).
+Widen that table, move the row to a table wide enough, or delete the pin.
 
 ## 8. Dead keys (dll §4.3, wb §6, §8)
 
@@ -351,7 +362,9 @@ position the DLL contains that the file lacks (with its `scanCode`). It does not
 file pinned by a tool that could not make `arm64x` lists no `arm64x` and does not get it later until the author adds
 it (§2.1).
 It never changes other general data. After pinning, a build of the file reports no `windowsDefault.*` entry, except
-`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values.
+`windowsDefault.registration` for a file without `registration.langId` (§9), and gives the same DLL. Pinning is a starting point: the author then edits the pinned values. Pins do not follow later edits of the layers: a new
+layer needs a column in a pinned `modNumber` (§4), a wider row a pinned table wide enough (§7), and changed Caps Lock
+layers matching `attributes` (§6); deleting those pins lets the rules work them out again.
 
 ## 11. Carried, not compiled
 
