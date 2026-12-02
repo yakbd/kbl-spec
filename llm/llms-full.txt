@@ -118,8 +118,9 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
 
    Imports by yakbd 0.7.0 and later leave out every pin the default rules reproduce (no `attributes` unless the DLL
    differs from the rule); what remains is a real difference, typically the column and table order of Windows' own
-   DLLs (`modNumber`, `tables`), which stays. Imports by older versions pin every `attributes`: delete them. Then run `yakbd pin -target windows` on a copy and compare it with the file: it writes what
-   the build does, so its `modNumber`, `attributes` and `tables` show any key that changed besides yours.
+   DLLs (`modNumber`, `tables`), which stays. Imports by older versions pin every `attributes`: delete them, and
+   any other pin the build flags (`windows.pinOverridesModel`, `windows.capsNotExpressible`). Then run
+   `yakbd pin -target windows` on a copy and compare it with the file: it writes what the build does, so its `modNumber`, `attributes` and `tables` show any key that changed besides yours.
 6. **`metadata.id`** is a real BCP 47 tag: the layout's language, `-t-k0-` and a name of at most 8 letters or digits
    (`fo-t-k0-extended`). Importers write `und` (undetermined) when the source names no language; replace it, because
    the id becomes the language and the names of the built files on every target
@@ -141,7 +142,7 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
    `targets.windows.dllName` (`kbdda` for Danish). Give a changed layout a new name (a letter, then up to 7 letters,
    digits or underscores) that no Windows layout uses: an installer never overwrites a file of that name that is not
    its own, so it refuses (and installs nothing) when the name is that of a DLL Windows ships in its system folder,
-   such as the layouts `kbdda` or `kbdus`. Make the name your own (`kbdusdev`, not `kbdus`). A new `metadata.id`
+   such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`). A new `metadata.id`
    or `dllName` makes a new installer product, installed beside the old one.
 10. **Check the result** (below) for every target the person builds for, and tell the person what each target types
     differently. A dead key that composes several characters from one key is the common case: Windows cannot
