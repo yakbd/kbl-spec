@@ -924,6 +924,9 @@ never fails an operation; like every diagnostic it is not lowered or raised by `
 policy), and the file removes it by setting the member.
 yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one
 key-name entry: `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291).
+yakbd's `installer.dllNameTaken` is a `dllName` the Windows installer cannot install: the name of a layout DLL that
+ships with Windows (error for an installer build and `validate`, warning for a DLL build), or of the DLL or `.klc` file
+the layout was imported from (warning) (`targets/windows.md` §2, D300).
 
 ### 17.2 `onLoss` policy
 

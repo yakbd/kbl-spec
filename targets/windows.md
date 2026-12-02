@@ -48,7 +48,10 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
 
 - **`dllName`**: `metadata.id` in lower case with every character outside `a`–`z`, `0`–`9` removed, prefixed with
   `k` if empty or starting with a digit, cut to 8 characters. (`pt-t-k0-abnt2` → `pttk0abn`.) The installer never
-  overwrites a foreign file of that name (inst §2.3).
+  overwrites a foreign file of that name (inst §2.3). So a name of a layout DLL that ships with Windows (`kbdda`, which an
+  import of Windows' Danish DLL keeps) cannot be installed: an installer build and `validate` (§9) report it as an
+  error before anything is built, a DLL build as a warning, and a name equal to the DLL or `.klc` file the layout was
+  imported from (`metadata.provenance.source`) as a warning; the message suggests a free name (D300, SPEC §17.1).
 - **`builds`**: every build the tool can make, out of `["x86", "x64", "wow64", "arm64x"]` (D39). One installer per
   platform carries all builds and installs the ones the machine needs (D18, `targets/windows-install.md`). Builds the
   tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`); only a build

@@ -182,3 +182,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-12-02 (`main`, for `v0.4.6`; schema file unchanged): a pinned `modNumber` gives states it does not list a new
   column after the pinned ones, and a listed row wider than its pinned table moves to a table of the rule after the
   listed ones, instead of being cut or not built (D299, `targets/windows.md` §4, §7, §10, SPEC §17.3, RECIPES).
+- 2026-12-02 (`main`, for `v0.4.7`; schema file unchanged): a `dllName` that is the name of a layout DLL Windows ships
+  is reported before an installer is built (error for an installer build and `validate`, warning for a DLL build),
+  and one equal to the DLL or `.klc` file the layout was imported from is a warning; yakbd's tool diagnostic
+  `installer.dllNameTaken` (D300, SPEC §17.1, `targets/windows.md` §2, RECIPES step 9).

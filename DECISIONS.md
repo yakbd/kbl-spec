@@ -1738,3 +1738,27 @@ to supply.**
   AltGr layers or wider rows to it had to delete or hand-extend both pins. Compatibility: a file that built
   without `windows.capsNotExpressible` or `windows.pinOverridesModel` for these pins builds the same DLL, byte for
   byte; a file that reported them now builds the cells it cut. No schema change; a patch version.
+
+**D300 (2026-12-02). A DLL name the installer cannot use is reported before the installer is built.** Found by
+importing one of Windows' own layout DLLs: the file keeps its `dllName` (`kbdda`, `coverage/windows.md` §11 item
+13), `validate` for Windows said nothing, and the installer built from it refused on the machine, because a file of
+that name exists in the system folder and is not its own (`targets/windows-install.md` §4 step 2).
+- **What a tool reports** (`targets/windows.md` §2, SPEC §17.1): when the resolved `dllName` (the file's, or rule
+  `dllName`'s) is the name of a layout DLL that ships with Windows, an installer build and `validate` for target
+  `windows` (which judges a file as an installer build does, D284) fail with an error; a bare DLL build warns, since
+  such a DLL can still be wanted, for example to compare it with Windows' own file. A `dllName` in the file equal to
+  the name of the Windows DLL or `.klc` file the layout was imported from (`metadata.provenance.source` without its
+  extension) is a warning: where that layout is installed, its file has the name. Sources of other formats are named
+  after a language, not a DLL, and are not compared. The message says to pick a new name of 1 to 8 characters and
+  suggests one that is free (rule `dllName` on `metadata.id`, else on `metadata.name`).
+- **Which names**: the reference specification says that Windows keeps its layout files in the system folder and that
+  an installer never overwrites a file it does not own, but lists no names. yakbd uses the names of the files
+  `kbd*.dll` in the system folder of a Windows 11 test machine (measured, recorded in the tool's `CLEAN-ROOM.md`). A
+  name not in a tool's list may still be taken on another edition of Windows or by another program; the installer
+  still refuses then.
+- **A diagnostic, not a loss kind** (as D287, D290): yakbd's kind is `installer.dllNameTaken`. Nothing of the layout is
+  lost, the 0.4 schema's kind list is closed, and accepting the error would only build an installer that cannot
+  install. The way to remove it is to change `dllName`.
+- Compatibility: no schema change; every valid file stays valid with the same meaning. A file whose `dllName` is a
+  Windows name now fails `validate -target windows` and the installer build, which built an installer that could not
+  install before. A patch version.

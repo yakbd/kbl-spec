@@ -142,7 +142,8 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
    `targets.windows.dllName` (`kbdda` for Danish). Give a changed layout a new name (a letter, then up to 7 letters,
    digits or underscores) that no Windows layout uses: an installer never overwrites a file of that name that is not
    its own, so it refuses (and installs nothing) when the name is that of a DLL Windows ships in its system folder,
-   such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`). A new `metadata.id`
+   such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
+   yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use). A new `metadata.id`
    or `dllName` makes a new installer product, installed beside the old one.
 10. **Check the result** (below) for every target the person builds for, and tell the person what each target types
     differently. A dead key that composes several characters from one key is the common case: Windows cannot
@@ -1132,6 +1133,9 @@ never fails an operation; like every diagnostic it is not lowered or raised by `
 policy), and the file removes it by setting the member.
 yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one
 key-name entry: `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291).
+yakbd's `installer.dllNameTaken` is a `dllName` the Windows installer cannot install: the name of a layout DLL that
+ships with Windows (error for an installer build and `validate`, warning for a DLL build), or of the DLL or `.klc` file
+the layout was imported from (warning) (`targets/windows.md` §2, D300).
 
 ### 17.2 `onLoss` policy
 
@@ -26800,7 +26804,10 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
 
 - **`dllName`**: `metadata.id` in lower case with every character outside `a`–`z`, `0`–`9` removed, prefixed with
   `k` if empty or starting with a digit, cut to 8 characters. (`pt-t-k0-abnt2` → `pttk0abn`.) The installer never
-  overwrites a foreign file of that name (inst §2.3).
+  overwrites a foreign file of that name (inst §2.3). So a name of a layout DLL that ships with Windows (`kbdda`, which an
+  import of Windows' Danish DLL keeps) cannot be installed: an installer build and `validate` (§9) report it as an
+  error before anything is built, a DLL build as a warning, and a name equal to the DLL or `.klc` file the layout was
+  imported from (`metadata.provenance.source`) as a warning; the message suggests a free name (D300, SPEC §17.1).
 - **`builds`**: every build the tool can make, out of `["x86", "x64", "wow64", "arm64x"]` (D39). One installer per
   platform carries all builds and installs the ones the machine needs (D18, `targets/windows-install.md`). Builds the
   tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`); only a build
