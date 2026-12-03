@@ -37,9 +37,20 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 3. **Do not move what the layout already types without asking.** If the request needs a key that already types
    something (on many layouts AltGr+2 types `@`), tell the person what would be lost and offer another place
    (another modifier, Shift+AltGr) before you change it. Keep every other key as it was.
-4. **Make the change** with the reference pages above and [layers in brief](#layers-in-brief) below. Letters on a
-   new layer need their capitals on Shift and, for Caps Lock, layers of their own ([`hardware`](reference/hardware.md)
-   has an example with AltGr letters, Shift and Caps Lock). Dead keys are in [`deadKeys`](reference/dead-keys.md),
+4. **Make the change** with the reference pages above and [layers in brief](#layers-in-brief) below. Find a key by
+   what the file's base layer types, not by its position name: the names are the US engravings (W3C `code`
+   values), so on other layouts they often say something else. A German layout's base layer, for example, has
+
+       "Quote": "ä",        the key US keyboards engrave ' and "
+       "Backslash": "#",    the key left of Enter on ISO keyboards
+
+   A request for a physical keyboard ("for ISO keyboards") needs no field: a layout that binds `IntlBackslash` (the
+   extra key left of Z) already serves ISO keyboards. `hardware.formId` and `forms` are optional and change no
+   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs
+   ([`forms`](reference/positions-forms.md)); a file that names a form carries its rows in full.
+
+   Letters on a new layer need their capitals on Shift and, for Caps Lock, layers of their own
+   ([`hardware`](reference/hardware.md) has an example with AltGr letters, Shift and Caps Lock). Dead keys are in [`deadKeys`](reference/dead-keys.md),
    several characters on one key in [`keys`](reference/keys.md).
 5. **Pinned Windows values.** A file written by `yakbd pin` states the Windows build in full, and a file imported
    from a Windows DLL (`metadata.provenance.format` `"windowsDll"`) pins what the DLL holds:
@@ -67,8 +78,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    [list of Windows LANGIDs](reference/known-values.md#windowslangid-windows-langids) for the language the person
    names (`0438` Faroese, `0406` Danish). If you do not know the language, ask, or leave `langId` out and say so: an
    installer (`yakbd installer`) then installs the layout for the keyboard language the user has switched to when
-   installing; only a bare DLL (`yakbd compile -target windows`) needs it. In yakbd 0.4.x every Windows build, and
-   `validate -target windows`, still needs it; from 0.5.0 only the bare DLL does.
+   installing; only a bare DLL (`yakbd compile -target windows`) needs it.
 8. **A derived layout names its new author.** Put the person in `metadata.authors`, keep the maker of the original
    in `metadata.attribution`, and do not keep another vendor's copyright line as if the new layout were theirs:
    `metadata.copyright` (and a pinned `targets.windows.versionInfo.legalCopyright`) names the new author, for
@@ -97,7 +107,10 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   alone: Shift+AltGr needs `["shift", "altR"]`, AltGr with Caps Lock on `["caps", "altR"]`, both
   `["caps", "shift", "altR"]`, each in some layer. `ctrl` and `alt` accept either side; `altR`, `ctrlL` and the
   like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]`, give
-  your new AltGr layers the matching sets (`["shift", "ctrl", "alt"]`, …) too. No two layers may match one state
+  your new AltGr layers the matching sets in the same layer (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …).
+  Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern;
+  `windows.altGrConflict` fires only when a Ctrl+Alt set sits in a different layer than its AltGr set and the two
+  type different things ([Windows builds](targets/windows.md) §4). No two layers may match one state
   (`general.layerOverlap`).
 - **Caps Lock falls back.** A key's output is the binding of the layer that matches the state. If that layer does
   not list the key (or no layer matches) and Caps Lock is on, the state without Caps Lock is tried, as long as
@@ -123,17 +136,16 @@ YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 ## Check your work
 
 - `yakbd validate <file>` checks the **format only**: the schema, and the rules a schema cannot express
-  ([SPEC §19](SPEC.md#19-validation-rules-beyond-the-schema)); from 0.5.0 it also runs the file's `tests` (below).
+  ([SPEC §19](SPEC.md#19-validation-rules-beyond-the-schema)) and runs the file's `tests` (below).
   A file can pass it and still fail every build.
 - `yakbd validate -target <target> <file>` checks that the file **builds** for that target, without writing
   anything: its errors are those `yakbd compile` or `yakbd installer` would stop on, and it lists every loss and
   every default it used. Run it once per target the person cares about.
 - Add **`tests`** to the file for what you changed ([`tests`](reference/tests.md)): keystrokes and the text they
-  must type. From 0.5.0, `yakbd validate` runs them (with or without `-target`): a failing check is the error
+  must type. `yakbd validate` runs them (with or without `-target`): a failing check is the error
   `kbl.testFailed` naming the test and what the layout types instead, a test it cannot model is `kbl.testNotRun`
   (info, not a pass), and `kbl.tests` gives the counts. They run on the format's model, not on a target build, so a
-  passing test says what the file means; the target's losses say what that target types differently. yakbd 0.4 and
-  earlier only carry tests, so with those tell the person that the tests have not run.
+  passing test says what the file means; the target's losses say what that target types differently.
 - Report what you checked, every error and warning you left, and what you could not check. Do not call a file
   tested or "working on Windows" because it validates.
 

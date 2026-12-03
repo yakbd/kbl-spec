@@ -76,6 +76,14 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
   the schema, not part of it. The format's version changes
   only when the format changes; the tool and the editor have version numbers of their own.
 
+## Older yakbd versions
+
+The tool and the editor have versions of their own, and these pages describe yakbd 0.7 and later. With an older
+yakbd: up to 0.4.x every Windows build and `validate -target windows` need `targets.windows.registration.langId`
+(from 0.5.0 only a bare DLL does); before 0.5.0 `yakbd validate` carries a file's `tests` without running them; before
+0.7.0 a DLL import pins every key's `attributes` and other values the default rules give (the recipes say which to
+delete). `yakbd version -check` says whether a newer release exists.
+
 ## How changes are announced
 
 - Every change to the shape of the format (schema, `targets.*`, loss kinds, default rules) gets a line in the

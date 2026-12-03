@@ -200,6 +200,10 @@ The form ids `us`, `iso`, `abnt2`, `jis` and `ks` mean CLDR's implied forms. A f
 in `forms` (self-containment), with the rows of CLDR's `scanCodes-implied.xml` translated to positions; Appendix A
 gives the translation. The id `touch` is reserved and MUST NOT be a form id.
 
+A form is optional (informative): it says where keys sit, not what they type, so the layout DLL, `.keylayout` and
+XKB builds do not read it, and a layout that binds `IntlBackslash` serves ISO keyboards without one. Editors draw it,
+and the CLDR XML and Keyman LDML outputs name it.
+
 ## 7. Modifiers
 
 ### 7.1 Components
@@ -596,9 +600,8 @@ Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "n
 
 A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on such a target: `coverage/cldr-keyboard3.md` §3.7.
 
-Informative: this section says what a test means, not which tool runs it. yakbd 0.4 and earlier carry tests without
-running them (a Windows, macOS or XKB build reports `general.testsDropped`). From yakbd 0.5.0, `yakbd validate` (with
-or without a target) runs a file's tests on the format's model (§14: resolution, the dead-key machine,
+Informative: this section says what a test means, not which tool runs it. `yakbd validate` (with or without a
+target) runs a file's tests on the format's model (§14: resolution, the dead-key machine,
 `transforms.simple`), not on a target build; the build's own losses say what a target types differently. A check that
 does not hold is the error `kbl.testFailed` at that step; a test that needs something the tool does not model is
 `kbl.testNotRun` (info, never counted as passed), and `kbl.tests` (info) gives the counts. These are diagnostics of
@@ -918,8 +921,8 @@ scan code without a position name that gives the virtual key of a named position
 `coverage/windows.md` §11 item 2) and `dll.registration` (info: where `registration.langId` came from, `-langid` or
 the registry, and the `metadata.id` it gave, when nothing is left for `dll.registrationMissing`; D298).
 A tool may also report a diagnostic of severity `warning`: yakbd's `installer.supplies` says, for a Windows installer
-build or `validate` of a file without `targets.windows.registration.langId`, that the DLL needs a LANGID and the
-installer will supply it on the machine, and that a bare DLL needs it set (`targets/windows.md` §9, D290). A warning
+build or `validate` of a file without `targets.windows.registration.langId`, that leaving it out is supported (the
+installer supplies the LANGID on the machine), and that a layout fixed to one language, or a bare DLL, needs it set (`targets/windows.md` §9, D290). A warning
 never fails an operation; like every diagnostic it is not lowered or raised by `onLoss` (or a tool's command-line
 policy), and the file removes it by setting the member.
 yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one

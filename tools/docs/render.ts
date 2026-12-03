@@ -220,6 +220,7 @@ export function renderPage(p: PageDef, model: Model, a: Anchors | undefined, los
   w.heading(1, p.id === "index" ? "The `.kbl.json` reference" : p.id === "types" || p.id === "examples" ? p.title : `${p.title} reference`);
   w.block(note(p));
   w.block(p.intro);
+  if (p.note) w.block(p.note);
 
   if (p.id === "index") {
     const root = model.nodes.get("")!.json;

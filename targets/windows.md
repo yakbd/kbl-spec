@@ -154,9 +154,13 @@ editing the pin; a pinned entry that puts a state in a column is never moved.
 **Representative state of a column**: the lowest `s` with `ModNumber[s]` = column, turned into a modifier state
 (SPEC §7.3): bit 1 → Shift; bits 2+4 with `altGr` → right Alt alone; otherwise bit 2 → left Control, bit 4 → left
 Alt; a custom bit → that component active. The column's cell for position P is `resolve(P, representative)`
-(SPEC §9.3). If another modifier set mapped to the same state resolves differently for some P (for example a
-`ctrl alt` layer next to an `altR` layer), the representative wins and the build reports `windows.altGrConflict`
-(state 6) or `windows.sideModifierWidened` (others).
+(SPEC §9.3). If another modifier set mapped to the same state resolves differently for some P, the representative
+wins and the build reports `windows.altGrConflict` (state 6) or `windows.sideModifierWidened` (others). Sets with
+`caps` or a lock are not compared. With `altGr`, `["ctrl", "alt"]` is state 6 like `["altR"]`, so the conflict fires
+only when the two sets are in **different** layers whose bindings differ for some key (a `ctrl alt` layer of its own
+next to the `altR` layer). Listing `["ctrl", "alt"]` in the same layer as `["altR"]`, and likewise
+`["shift", "ctrl", "alt"]` beside `["shift", "altR"]` and so on, gives both sets the same bindings: that is the
+intended pattern, it never reports a conflict, and it makes the file say what Windows types for Ctrl+Alt anyway.
 
 ## 5. Scan codes and virtual keys (dll §4.5, §4.6)
 
@@ -351,8 +355,9 @@ wants every choice in the file.
 
 **The warning** (D290). `langId` is the one member a DLL needs that an installer supplies on the machine: an installer
 build and `validate` without it report a warning that says so (yakbd: the diagnostic `installer.supplies`, SPEC
-§17.1): the DLL needs a LANGID; the installer will use the user's keyboard language at install time; a bare DLL
-needs `langId` set; how to set it. No other member is of that kind: `klid` and `layoutId` are allocated by the
+§17.1): leaving `langId` out is a supported choice, and the installer then uses the user's keyboard language at
+install time; to fix the layout to one language, or for a bare DLL, which needs it, set `langId`, and how. No other
+member is of that kind: `klid` and `layoutId` are allocated by the
 installer but are not part of the DLL, `localeName`, `customLanguageName`, `layoutText` and `productCode` have rules
 for both builds, and `keyboardType` (`type` and `subType`) is compiled into the DLL, so no installer can supply it.
 

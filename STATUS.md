@@ -186,3 +186,9 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   is reported before an installer is built (error for an installer build and `validate`, warning for a DLL build),
   and one equal to the DLL or `.klc` file the layout was imported from is a warning; yakbd's tool diagnostic
   `installer.dllNameTaken` (D300, SPEC §17.1, `targets/windows.md` §2, RECIPES step 9).
+- 2026-12-03 (`main`, for `v0.4.8`; text only, schema file unchanged): `installer.supplies` is described as a
+  supported choice with a value only to fix the language (SPEC §17.1, `targets/windows.md` §9,
+  `targets/windows-install.md`); `windows.altGrConflict` fires only for Ctrl+Alt and AltGr sets in different layers,
+  twins in one layer are the intended pattern (`targets/windows.md` §4, RECIPES); a form is optional and read by no
+  Windows, macOS or XKB build (SPEC §6.2, `forms` reference, RECIPES); RECIPES find keys by what the base layer
+  types; notes about yakbd before 0.7 moved to one section of COMPATIBILITY.

@@ -18,6 +18,8 @@ export interface PageDef {
   /** The SPEC sections that define its members; each must link to this page. */
   spec: string[];
   intro: string;
+  /** Optional text after the intro, on the page only (not in the index's list of pages). */
+  note?: string;
   /** Whether the page shows a whole-file example (`examples/reference/<id>.kbl.json`). */
   example: boolean;
 }
@@ -43,7 +45,7 @@ export const pages: PageDef[] = [
   },
   { id: "metadata", title: "`metadata`", members: ["metadata"], spec: ["SPEC.md §4"], intro: "Who made the layout, what it is called, where it came from.", example: true },
   { id: "settings", title: "`settings`", members: ["settings"], spec: ["SPEC.md §5"], intro: "Switches that change how the whole layout behaves.", example: true },
-  { id: "positions-forms", title: "`positions` and `forms`", members: ["positions", "forms"], spec: ["SPEC.md §6.1", "SPEC.md §6.2"], intro: "The physical keys (positions) and the hardware arrangements they form.", example: true },
+  { id: "positions-forms", title: "`positions` and `forms`", members: ["positions", "forms"], spec: ["SPEC.md §6.1", "SPEC.md §6.2"], intro: "The physical keys (positions) and the hardware arrangements they form.", note: "A form is optional, and a layout needs none to serve a keyboard: one that binds `IntlBackslash` (the extra key left of Z) already works on ISO keyboards, whatever its form. A form changes no Windows, macOS, Linux (XKB), Android, ChromeOS or iOS build; it is read by the YAKBD Editor (which keyboard it draws; without one it draws ISO when `IntlBackslash` is bound, else US), by the CLDR Keyboard 3.0 XML export (the XML's form; without `formId` the file's only form, else `us`) and by the Keyman LDML build (without one it picks the form from the ISO, JIS and ABNT2 keys bound). A file that names one of the implied forms in `hardware.formId` still carries its rows in full in `forms` (SPEC §6.2).", example: true },
   { id: "modifiers", title: "`customModifiers`", members: ["customModifiers"], spec: ["SPEC.md §7.2"], intro: "Modifier and lock components beyond the built-in ones.", example: true },
   { id: "keys", title: "`keys`", members: ["keys"], spec: ["SPEC.md §8"], intro: "The bag of keys: what a key types and its touch gestures, referred to by layers.", example: true },
   { id: "hardware", title: "`hardware`", members: ["hardware"], spec: ["SPEC.md §9.1"], intro: "The layers of the physical keyboard and what each position does in them.", example: true },

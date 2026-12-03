@@ -4,6 +4,8 @@
 
 The physical keys (positions) and the hardware arrangements they form.
 
+A form is optional, and a layout needs none to serve a keyboard: one that binds `IntlBackslash` (the extra key left of Z) already works on ISO keyboards, whatever its form. A form changes no Windows, macOS, Linux (XKB), Android, ChromeOS or iOS build; it is read by the YAKBD Editor (which keyboard it draws; without one it draws ISO when `IntlBackslash` is bound, else US), by the CLDR Keyboard 3.0 XML export (the XML's form; without `formId` the file's only form, else `us`) and by the Keyman LDML build (without one it picks the form from the ISO, JIS and ABNT2 keys bound). A file that names one of the implied forms in `hardware.formId` still carries its rows in full in `forms` (SPEC §6.2).
+
 ## Example
 
 [`examples/reference/positions-forms.kbl.json`](../examples/reference/positions-forms.kbl.json) is a complete, valid file; the lines of `positions` and `forms` are marked. Reference example for positions and forms: positions with scan codes, names, a Num Lock key and a description; a custom form; a position (Escape) with no binding that still carries its scan code and name.
