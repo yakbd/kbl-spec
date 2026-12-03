@@ -46,8 +46,9 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 
    A request for a physical keyboard ("for ISO keyboards") needs no field: a layout that binds `IntlBackslash` (the
    extra key left of Z) already serves ISO keyboards. `hardware.formId` and `forms` are optional and change no
-   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs
-   ([`forms`](reference/positions-forms.md)); a file that names a form carries its rows in full.
+   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs (a CLDR export of
+   such a layout needs an `iso` form; [`forms`](reference/positions-forms.md)); a file that names a form carries its
+   rows in full.
 
    Letters on a new layer need their capitals on Shift and, for Caps Lock, layers of their own
    ([`hardware`](reference/hardware.md) has an example with AltGr letters, Shift and Caps Lock). Dead keys are in [`deadKeys`](reference/dead-keys.md),
@@ -108,9 +109,9 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   `["caps", "shift", "altR"]`, each in some layer. `ctrl` and `alt` accept either side; `altR`, `ctrlL` and the
   like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]`, give
   your new AltGr layers the matching sets in the same layer (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …).
-  Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern;
-  `windows.altGrConflict` fires only when a Ctrl+Alt set sits in a different layer than its AltGr set and the two
-  type different things ([Windows builds](targets/windows.md) §4). No two layers may match one state
+  Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern and never conflict;
+  `windows.altGrConflict` fires exactly when some key types differently for `["ctrl", "alt"]` than for `["altR"]`,
+  that is, when they sit in different layers that differ ([Windows builds](targets/windows.md) §4). No two layers may match one state
   (`general.layerOverlap`).
 - **Caps Lock falls back.** A key's output is the binding of the layer that matches the state. If that layer does
   not list the key (or no layer matches) and Caps Lock is on, the state without Caps Lock is tried, as long as

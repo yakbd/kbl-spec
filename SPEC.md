@@ -202,7 +202,8 @@ gives the translation. The id `touch` is reserved and MUST NOT be a form id.
 
 A form is optional (informative): it says where keys sit, not what they type, so the layout DLL, `.keylayout` and
 XKB builds do not read it, and a layout that binds `IntlBackslash` serves ISO keyboards without one. Editors draw it,
-and the CLDR XML and Keyman LDML outputs name it.
+and the CLDR XML and Keyman LDML outputs name it (a CLDR export of a layout that binds `IntlBackslash` needs an
+`iso` form, because without one it writes `us`).
 
 ## 7. Modifiers
 

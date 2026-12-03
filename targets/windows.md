@@ -156,11 +156,14 @@ editing the pin; a pinned entry that puts a state in a column is never moved.
 Alt; a custom bit → that component active. The column's cell for position P is `resolve(P, representative)`
 (SPEC §9.3). If another modifier set mapped to the same state resolves differently for some P, the representative
 wins and the build reports `windows.altGrConflict` (state 6) or `windows.sideModifierWidened` (others). Sets with
-`caps` or a lock are not compared. With `altGr`, `["ctrl", "alt"]` is state 6 like `["altR"]`, so the conflict fires
-only when the two sets are in **different** layers whose bindings differ for some key (a `ctrl alt` layer of its own
-next to the `altR` layer). Listing `["ctrl", "alt"]` in the same layer as `["altR"]`, and likewise
-`["shift", "ctrl", "alt"]` beside `["shift", "altR"]` and so on, gives both sets the same bindings: that is the
-intended pattern, it never reports a conflict, and it makes the file say what Windows types for Ctrl+Alt anyway.
+`caps` or a lock are not compared. With `altGr` (by default when a layer uses `altR`), `["ctrl", "alt"]` is state 6
+like `["altR"]`, so `windows.altGrConflict` fires exactly when some key types differently for `["ctrl", "alt"]` than
+for `["altR"]`, which needs the two sets in different layers (a `ctrl alt` layer of its own next to the `altR`
+layer); likewise `["shift", "ctrl", "alt"]` against `["shift", "altR"]` reports `windows.sideModifierWidened`.
+Without `altGr` a `ctrl alt` layer has state 6 to itself. Listing `["ctrl", "alt"]` in the same layer as
+`["altR"]`, and `["shift", "ctrl", "alt"]` beside `["shift", "altR"]` and so on, gives both sets the same bindings:
+that is the intended pattern, it never reports either kind, and it makes the file say what Windows types for
+Ctrl+Alt anyway.
 
 ## 5. Scan codes and virtual keys (dll §4.5, §4.6)
 

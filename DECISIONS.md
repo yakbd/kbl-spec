@@ -1762,3 +1762,12 @@ that name exists in the system folder and is not its own (`targets/windows-insta
 - Compatibility: no schema change; every valid file stays valid with the same meaning. A file whose `dllName` is a
   Windows name now fails `validate -target windows` and the installer build, which built an installer that could not
   install before. A patch version.
+
+**D301 (2026-12-03; adds to D290). The warning for a missing `langId` says that leaving it out is a supported
+choice.** Language models that followed the recipes to build an installer without `registration.langId`, as the
+person asked, read the warning's suggested LANGID as something to fix and were tempted to set the value the person had
+declined. The warning stays a warning at the same member (D290: the owner wants to be told what the installer
+supplies), but its text now says first that the file is fine when the layout should install for whatever keyboard
+language is active, and what the installer then does, and offers a value only as the way to fix the layout to one
+language or to build a bare DLL (`targets/windows.md` §9, `targets/windows-install.md`, SPEC §17.1).
+- Compatibility: wording only; no schema change, no file changes meaning. A patch version.

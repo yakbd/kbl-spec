@@ -188,7 +188,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `installer.dllNameTaken` (D300, SPEC §17.1, `targets/windows.md` §2, RECIPES step 9).
 - 2026-12-03 (`main`, for `v0.4.8`; text only, schema file unchanged): `installer.supplies` is described as a
   supported choice with a value only to fix the language (SPEC §17.1, `targets/windows.md` §9,
-  `targets/windows-install.md`); `windows.altGrConflict` fires only for Ctrl+Alt and AltGr sets in different layers,
-  twins in one layer are the intended pattern (`targets/windows.md` §4, RECIPES); a form is optional and read by no
+  `targets/windows-install.md`) (D301); `windows.altGrConflict` fires exactly when a key types differently for Ctrl+Alt than
+  for AltGr, twins in one layer are the intended pattern (`targets/windows.md` §4, RECIPES); a form is optional and read by no
   Windows, macOS or XKB build (SPEC §6.2, `forms` reference, RECIPES); RECIPES find keys by what the base layer
   types; notes about yakbd before 0.7 moved to one section of COMPATIBILITY.
