@@ -199,15 +199,9 @@ A Text, or an array whose items are Texts, markers `{"marker": id}` (SPEC §13.3
 ["a", { "marker": "acute" }]
 ```
 
-*as array of (Text or object with `marker` or object with `variable`):*
-
-```json
-[{ "variable": "virama" }]
-```
-
 **Invalid examples**
 
-Rejected: the array form has at least one item.
+Rejected: the array form has at least one item; the array form has at least one item; write "" for no text.
 
 ```json
 []
@@ -223,12 +217,6 @@ Rejected: an item is a Text, a marker or a variable, one at a time.
 
 ```json
 [{ "marker": "m", "variable": "v" }]
-```
-
-Rejected: the array form has at least one item; write "" for no text.
-
-```json
-[]
 ```
 
 ### `MarkedText[]` (each item)
@@ -251,18 +239,6 @@ One item: literal Text, a marker or a string variable.
 ```json
 { "marker": "acute" }
 ```
-
-```json
-{ "variable": "virama" }
-```
-
-*as object with `marker`:*
-
-```json
-{ "marker": "acute" }
-```
-
-*as object with `variable`:*
 
 ```json
 { "variable": "virama" }

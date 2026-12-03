@@ -21,7 +21,9 @@ agents that can search a file instead of reading it whole. A small edit can skip
    (what a dead key can compose), when the layout is built for Windows.
 8. The [Windows guide](https://yakbd.github.io/guide/windows.md) and the list of
    [Windows LANGIDs](reference/known-values.md#windowslangid-windows-langids), when you have to choose
-   `targets.windows.registration.langId`. Skip when the file keeps its `langId` or the person wants none.
+   `targets.windows.registration.langId`. Skip when the file keeps its `langId` or the person wants none. The
+   [layout DLL names Windows ships](reference/known-values.md#layout-dll-names-windows-ships), when you choose a new
+   `targets.windows.dllName`.
 
 Read further pages when the task needs them: [`keys`](reference/keys.md) for keys that type several characters or
 have touch gestures, [`tests`](reference/tests.md), the build rules of the other targets (`/spec/macos`, `/spec/xkb`,
@@ -91,7 +93,8 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    digits or underscores) that no Windows layout uses: an installer never overwrites a file of that name that is not
    its own, so it refuses (and installs nothing) when the name is that of a DLL Windows ships in its system folder,
    such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
-   yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use). A new `metadata.id`
+   yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use).
+   The names Windows ships are listed on [Known values](reference/known-values.md#layout-dll-names-windows-ships). A new `metadata.id`
    or `dllName` makes a new installer product, installed beside the old one.
 10. **Check the result** (below) for every target the person builds for, and tell the person what each target types
     differently. A dead key that composes several characters from one key is the common case: Windows cannot
@@ -107,8 +110,10 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   component it names is active and every other component is not, Caps Lock included. `["altR"]` serves AltGr
   alone: Shift+AltGr needs `["shift", "altR"]`, AltGr with Caps Lock on `["caps", "altR"]`, both
   `["caps", "shift", "altR"]`, each in some layer. `ctrl` and `alt` accept either side; `altR`, `ctrlL` and the
-  like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]`, give
-  your new AltGr layers the matching sets in the same layer (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …).
+  like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]` (an
+  import of a Windows layout with AltGr does), give your new AltGr layers the matching sets in the same layer
+  (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …); a file whose AltGr layer lists `["altR"]` alone, like the
+  [`hardware` example](reference/hardware.md#examples), needs no twins.
   Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern and never conflict;
   `windows.altGrConflict` fires exactly when some key types differently for `["ctrl", "alt"]` than for `["altR"]`,
   that is, when they sit in different layers that differ ([Windows builds](targets/windows.md) §4). No two layers may match one state

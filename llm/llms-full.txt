@@ -84,7 +84,9 @@ agents that can search a file instead of reading it whole. A small edit can skip
    (what a dead key can compose), when the layout is built for Windows.
 8. The [Windows guide](https://yakbd.github.io/guide/windows.md) and the list of
    Windows LANGIDs, when you have to choose
-   `targets.windows.registration.langId`. Skip when the file keeps its `langId` or the person wants none.
+   `targets.windows.registration.langId`. Skip when the file keeps its `langId` or the person wants none. The
+   layout DLL names Windows ships, when you choose a new
+   `targets.windows.dllName`.
 
 Read further pages when the task needs them: `keys` for keys that type several characters or
 have touch gestures, `tests`, the build rules of the other targets (`/spec/macos`, `/spec/xkb`,
@@ -154,7 +156,8 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
    digits or underscores) that no Windows layout uses: an installer never overwrites a file of that name that is not
    its own, so it refuses (and installs nothing) when the name is that of a DLL Windows ships in its system folder,
    such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
-   yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use). A new `metadata.id`
+   yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use).
+   The names Windows ships are listed on Known values. A new `metadata.id`
    or `dllName` makes a new installer product, installed beside the old one.
 10. **Check the result** (below) for every target the person builds for, and tell the person what each target types
     differently. A dead key that composes several characters from one key is the common case: Windows cannot
@@ -170,8 +173,10 @@ A summary of SPEC §7.3 and §9.3; they are the rule.
   component it names is active and every other component is not, Caps Lock included. `["altR"]` serves AltGr
   alone: Shift+AltGr needs `["shift", "altR"]`, AltGr with Caps Lock on `["caps", "altR"]`, both
   `["caps", "shift", "altR"]`, each in some layer. `ctrl` and `alt` accept either side; `altR`, `ctrlL` and the
-  like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]`, give
-  your new AltGr layers the matching sets in the same layer (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …).
+  like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]` (an
+  import of a Windows layout with AltGr does), give your new AltGr layers the matching sets in the same layer
+  (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …); a file whose AltGr layer lists `["altR"]` alone, like the
+  `hardware` example, needs no twins.
   Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern and never conflict;
   `windows.altGrConflict` fires exactly when some key types differently for `["ctrl", "alt"]` than for `["altR"]`,
   that is, when they sit in different layers that differ (Windows builds §4). No two layers may match one state
@@ -4507,7 +4512,7 @@ The layers of the physical keyboard and what each position does in them.
 }
 ```
 
-[`examples/reference/hardware-altgr-letters.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/hardware-altgr-letters.kbl.json) is a complete, valid file; the lines of `hardware` are marked. Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438.
+[`examples/reference/hardware-altgr-letters.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/hardware-altgr-letters.kbl.json) is a complete, valid file; the lines of `hardware` are marked. Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). Its AltGr layer lists only ["altR"]; in a file whose AltGr layer also lists the twin ["ctrl", "alt"] (an import of a Windows layout with AltGr does), each new AltGr layer lists its own twin too, as in ["shift", "altR"] with ["shift", "ctrl", "alt"] (RECIPES, layers in brief). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438.
 
 ```json
 {
@@ -4517,7 +4522,7 @@ The layers of the physical keyboard and what each position does in them.
     "id": "fo-t-k0-kblaltgr",
     "name": "AltGr letters (example)",
     "license": "MIT-0",
-    "description": "Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438."
+    "description": "Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). Its AltGr layer lists only [\"altR\"]; in a file whose AltGr layer also lists the twin [\"ctrl\", \"alt\"] (an import of a Windows layout with AltGr does), each new AltGr layer lists its own twin too, as in [\"shift\", \"altR\"] with [\"shift\", \"ctrl\", \"alt\"] (RECIPES, layers in brief). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438."
   },
   "positions": {
     "KeyA": {
@@ -5012,24 +5017,6 @@ What a position does in one hardware layer. A non-empty Text is shorthand for `{
 "\b"
 ```
 
-*as string:*
-
-```json
-"a"
-```
-
-*as string:*
-
-```json
-"\b"
-```
-
-*as object with `output`:*
-
-```json
-{ "output": "" }
-```
-
 *as object with `output`:*
 
 ```json
@@ -5039,24 +5026,12 @@ What a position does in one hardware layer. A non-empty Text is shorthand for `{
 *as object with `key`:*
 
 ```json
-{ "key": "a-acute" }
-```
-
-*as object with `key`:*
-
-```json
 { "key": "space" }
-```
-
-*as object with `deadKey`:*
-
-```json
-{ "deadKey": "acute" }
 ```
 
 **Invalid examples**
 
-Rejected: the shorthand is non-empty; the explicit nothing is {"output": ""}.
+Rejected: the shorthand is non-empty; the explicit nothing is {"output": ""}; the shorthand is non-empty; the explicit nothing is {"output": ""}.
 
 ```json
 ""
@@ -5072,12 +5047,6 @@ Rejected: an absent position does nothing; there is no null binding.
 
 ```json
 null
-```
-
-Rejected: the shorthand is non-empty; the explicit nothing is {"output": ""}.
-
-```json
-""
 ```
 
 ### `hardware.layers[].bindings.*.output`
@@ -8990,12 +8959,6 @@ One step of a test: `{"keystroke": …}` presses a key, `{"emit": text}` inputs 
 *as object with `keystroke`:*
 
 ```json
-{ "keystroke": { "key": "a" } }
-```
-
-*as object with `keystroke`:*
-
-```json
 { "keystroke": { "position": "KeyQ" } }
 ```
 
@@ -9003,12 +8966,6 @@ One step of a test: `{"keystroke": …}` presses a key, `{"emit": text}` inputs 
 
 ```json
 { "emit": "é" }
-```
-
-*as object with `backspace`:*
-
-```json
-{ "backspace": true }
 ```
 
 *as object with `check`:*
@@ -9064,16 +9021,8 @@ Either a CLDR key press `{"key": KeyId, …}` with at most one gesture, or a har
 *as object:*
 
 ```json
-{ "key": "a" }
-```
-
-*as object:*
-
-```json
 { "key": "e", "longPress": 0 }
 ```
-
-*as object:*
 
 ```json
 { "key": "shift", "tapCount": 2 }
@@ -9085,13 +9034,9 @@ Either a CLDR key press `{"key": KeyId, …}` with at most one gesture, or a har
 { "position": "KeyA" }
 ```
 
-*as object with `position`, `modifiers`, `locks`:*
-
 ```json
 { "position": "KeyE", "modifiers": ["ctrlR", "altR"] }
 ```
-
-*as object with `position`, `modifiers`, `locks`:*
 
 ```json
 { "position": "KeyA", "locks": ["caps"] }
@@ -11434,12 +11379,6 @@ One cell of a Windows character row that no position produces (`targets.windows.
 ```json
 { "deadKey": "acute" }
 ```
-
-```json
-null
-```
-
-*as null:*
 
 ```json
 null
@@ -21048,15 +20987,9 @@ A Text, or an array whose items are Texts, markers `{"marker": id}` (SPEC §13.3
 ["a", { "marker": "acute" }]
 ```
 
-*as array of (Text or object with `marker` or object with `variable`):*
-
-```json
-[{ "variable": "virama" }]
-```
-
 **Invalid examples**
 
-Rejected: the array form has at least one item.
+Rejected: the array form has at least one item; the array form has at least one item; write "" for no text.
 
 ```json
 []
@@ -21072,12 +21005,6 @@ Rejected: an item is a Text, a marker or a variable, one at a time.
 
 ```json
 [{ "marker": "m", "variable": "v" }]
-```
-
-Rejected: the array form has at least one item; write "" for no text.
-
-```json
-[]
 ```
 
 ### `MarkedText[]` (each item)
@@ -21100,18 +21027,6 @@ One item: literal Text, a marker or a string variable.
 ```json
 { "marker": "acute" }
 ```
-
-```json
-{ "variable": "virama" }
-```
-
-*as object with `marker`:*
-
-```json
-{ "marker": "acute" }
-```
-
-*as object with `variable`:*
 
 ```json
 { "variable": "virama" }
@@ -26771,6 +26686,12 @@ Sources:
 | `7` | Japanese keyboard |
 | `8` | Korean keyboard |
 
+## Layout DLL names Windows ships
+
+216 names, from `data/windows-dll-names.txt`. Names a new `targets.windows.dllName` must not use: an installer never replaces a file it does not own, so it refuses to install a layout whose DLL has the name of one of these (yakbd's `installer.dllNameTaken`, SPEC §17.1, D300). They are the base names, in lower case, of the files `kbd*.dll` in `C:\Windows\System32` of a Windows 11 x64 test machine; compare without case. A name not listed may still be taken on another edition or language of Windows, or by another program. Make the name your own (`kbdusdev`, not `kbdus`).
+
+`kbd101` `kbd101a` `kbd101b` `kbd101c` `kbd103` `kbd106` `kbd106n` `kbda1` `kbda2` `kbda3` `kbdadlm` `kbdal` `kbdarme` `kbdarmph` `kbdarmty` `kbdarmw` `kbdax2` `kbdaze` `kbdazel` `kbdazst` `kbdbash` `kbdbe` `kbdbene` `kbdbgph` `kbdbgph1` `kbdbhc` `kbdblr` `kbdbr` `kbdbu` `kbdbug` `kbdbulg` `kbdca` `kbdcan` `kbdcher` `kbdcherp` `kbdcmk` `kbdcr` `kbdcz` `kbdcz1` `kbdcz2` `kbdda` `kbddiv1` `kbddiv2` `kbddv` `kbddzo` `kbdes` `kbdest` `kbdfa` `kbdfar` `kbdfc` `kbdfi` `kbdfi1` `kbdfo` `kbdfr` `kbdfrna` `kbdfrnb` `kbdfthrk` `kbdgae` `kbdgeo` `kbdgeoer` `kbdgeome` `kbdgeooa` `kbdgeoqw` `kbdgkl` `kbdgn` `kbdgr` `kbdgr1` `kbdgre1` `kbdgre2` `kbdgrlnd` `kbdgthc` `kbdhau` `kbdhaw` `kbdhe` `kbdhe220` `kbdhe319` `kbdheb` `kbdhebl3` `kbdhebsi` `kbdhela2` `kbdhela3` `kbdhept` `kbdhu` `kbdhu1` `kbdibm02` `kbdibo` `kbdic` `kbdinasa` `kbdinbe1` `kbdinbe2` `kbdinben` `kbdindev` `kbdinen` `kbdinguj` `kbdinhin` `kbdinkan` `kbdinmal` `kbdinmar` `kbdinori` `kbdinpun` `kbdintam` `kbdintel` `kbdinuk2` `kbdinuk3` `kbdir` `kbdit` `kbdit142` `kbdiulat` `kbdjav` `kbdjpn` `kbdkaz` `kbdkhmr` `kbdkni` `kbdkor` `kbdkurd` `kbdkyr` `kbdla` `kbdlao` `kbdlisub` `kbdlisus` `kbdlk41a` `kbdlt` `kbdlt1` `kbdlt2` `kbdlv` `kbdlv1` `kbdlvst` `kbdmac` `kbdmacst` `kbdmaori` `kbdmlt47` `kbdmlt48` `kbdmon` `kbdmonmo` `kbdmons2` `kbdmonst` `kbdmyan` `kbdne` `kbdnec` `kbdnec95` `kbdnecat` `kbdnecnt` `kbdnepr` `kbdnko` `kbdno` `kbdno1` `kbdnso` `kbdntl` `kbdogham` `kbdolch` `kbdoldit` `kbdosa` `kbdosm` `kbdpash` `kbdphags` `kbdpl` `kbdpl1` `kbdpo` `kbdro` `kbdropr` `kbdrost` `kbdru` `kbdru1` `kbdrum` `kbdsf` `kbdsg` `kbdsl` `kbdsl1` `kbdsmsfi` `kbdsmsno` `kbdsn1` `kbdsora` `kbdsorex` `kbdsors1` `kbdsorst` `kbdsp` `kbdsw` `kbdsw09` `kbdsyr1` `kbdsyr2` `kbdtaile` `kbdtajik` `kbdtam99` `kbdtat` `kbdth0` `kbdth1` `kbdth2` `kbdth3` `kbdtifi` `kbdtifi2` `kbdtiprc` `kbdtiprd` `kbdtt102` `kbdtuf` `kbdtuq` `kbdturme` `kbdtzm` `kbdughr` `kbdughr1` `kbduk` `kbdukx` `kbdur` `kbdur1` `kbdurdu` `kbdus` `kbdusa` `kbdusl` `kbdusr` `kbdusx` `kbduzb` `kbdvntc` `kbdwol` `kbdyak` `kbdyba` `kbdycc` `kbdycl`
+
 # Target `windows`: default rules and pinning (normative)
 
 Source: https://yakbd.github.io/spec/windows
@@ -26827,6 +26748,7 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
   import of Windows' Danish DLL keeps) cannot be installed: an installer build and `validate` (§9) report it as an
   error before anything is built, a DLL build as a warning, and a name equal to the DLL or `.klc` file the layout was
   imported from (`metadata.provenance.source`) as a warning; the message suggests a free name (D300, SPEC §17.1).
+  The names are listed on Known values.
 - **`builds`**: every build the tool can make, out of `["x86", "x64", "wow64", "arm64x"]` (D39). One installer per
   platform carries all builds and installs the ones the machine needs (D18, `targets/windows-install.md`). Builds the
   tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`); only a build
@@ -26987,6 +26909,11 @@ positions by default (their `positions.<p>.numLock` default is `true` when they 
 **`scanCodeFlags`** (the `flags` column of Table A, and for positions outside it the same rule): `ext` for every `E0` scan code and for 36 and 45; `multiVk` for 37, 45 and 46; `numpad` and
 `special` for 47, 48, 49, 4B, 4C, 4D, 4F, 50, 51, 52, 53; nothing else (wb §3.1; dll §4.5). The flags `unicode`,
 `injectedVk`, `mappedVk`, `break` are never set by default.
+`multiVk` (`KBDMULTIVK`) marks a key whose VK Windows changes with modifiers: with Ctrl, Num Lock (45) sends Pause
+and Scroll Lock (46) sends Break (`CANCEL`); for 37 (`NumpadMultiply`) a public Microsoft sample names Print Screen
+with Shift or Alt (wb §3.1, not verified there). Measured: with AltGr, 37 stays `MULTIPLY` and types the key's AltGr
+cell (VM-28, `targets/windows-vm-tests.md`); Shift+`NumpadMultiply` was not measured (`OPEN-QUESTIONS.md` Q21).
+Windows' own layouts carry these flags (wb §3.1); an imported pin of them is the default and can stay.
 
 **`scanCodeTableSize`**: `7F`, or one more than the highest unprefixed scan code if that is higher (dll §4.5).
 
@@ -26995,6 +26922,18 @@ turns its VK into (HOME→NUMPAD7, UP→NUMPAD8, PRIOR→NUMPAD9, LEFT→NUMPAD4
 END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
 `windows.numpadShiftUnreachable` (Windows turns Shift+number pad into the navigation key); a Shift cell equal to it,
 as Windows' own layouts hold it, asks for nothing the key does not already type and is not reported (D297).
+
+**AltGr on the number pad.** The operator keys `NumpadDivide`, `NumpadMultiply`, `NumpadSubtract`, `NumpadAdd`
+(and `NumpadEnter`) are not `numLock` positions: Num Lock does not change their VK, so their AltGr and Shift+AltGr
+cells type like those of any key, whether Num Lock is on or off (wb §3.2, §5; AltGr measured on the four operators,
+VM-28). A `numLock` position (`Numpad0`–`Numpad9`, `NumpadDecimal`) types from the row of its `NUMPAD` VK, which
+Windows uses only while Num Lock is on and Shift is up (wb §3.2). So with Num Lock on, AltGr (Ctrl+Alt to Windows,
+wb §3.3) types the key's AltGr cell: Alt+number-pad entry does not start while Ctrl is down (wb §10). With Num Lock
+off the key is a navigation key, whose VK has no row, and AltGr types nothing (wb §5); Shift+AltGr never reaches its
+cell (Shift turns it back into the navigation key), and a Shift+AltGr cell that differs from the AltGr cell
+reports `windows.numpadShiftUnreachable` like any other Shift cell. On a machine with hexadecimal Alt+number-pad entry
+turned on (`EnableHexNumpad`), Windows returns no character for `NumpadAdd` and `NumpadDecimal` while Alt is held
+(wb §10), so AltGr on those two keys is not dependable there.
 
 ## 6. Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)
 

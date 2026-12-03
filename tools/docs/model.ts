@@ -303,6 +303,19 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
     return c;
   }
 
+  /** Each example once: a valid one at its first place (an alternative repeating the node's own example adds
+   * nothing); an invalid one with the distinct rules it breaks joined. */
+  function distinctExamples(xs: Example[]): Example[] {
+    const out = new Map<string, Example>();
+    for (const x of xs) {
+      const k = `${x.valid}${JSON.stringify(x.json)}`;
+      const had = out.get(k);
+      if (!had) out.set(k, { ...x });
+      else if (!x.valid && x.note && !had.note?.split("; ").includes(x.note)) had.note = had.note ? `${had.note}; ${x.note}` : x.note;
+    }
+    return [...out.values()];
+  }
+
   function examplesOf(n: Obj, note?: string): Example[] {
     return [
       ...arr(n.examples).map((json) => ({ json, valid: true, ...(note ? { note } : {}) })),
@@ -376,7 +389,7 @@ export function buildModel(version: Version = versions[versions.length - 1]): Mo
       description: typeof eff.description === "string" ? eff.description : "",
       ...(typeof eff.doc === "string" ? { doc: eff.doc } : {}),
       ownDoc: docOwn || (bareRef && typeof eff.doc === "string"),
-      examples: [...own1, ...fromDef, ...altExamples],
+      examples: distinctExamples([...own1, ...fromDef, ...altExamples]),
       keyExamples: names,
       ...(typeof eff.knownValues === "string" ? { knownValues: eff.knownValues } : {}),
       ...(isObj(eff.propertyNames) && typeof eff.propertyNames.knownValues === "string" ? { keyKnownValues: eff.propertyNames.knownValues } : {}),

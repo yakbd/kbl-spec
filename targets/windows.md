@@ -52,6 +52,7 @@ given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInA
   import of Windows' Danish DLL keeps) cannot be installed: an installer build and `validate` (§9) report it as an
   error before anything is built, a DLL build as a warning, and a name equal to the DLL or `.klc` file the layout was
   imported from (`metadata.provenance.source`) as a warning; the message suggests a free name (D300, SPEC §17.1).
+  The names are listed on [Known values](../reference/known-values.md#layout-dll-names-windows-ships).
 - **`builds`**: every build the tool can make, out of `["x86", "x64", "wow64", "arm64x"]` (D39). One installer per
   platform carries all builds and installs the ones the machine needs (D18, `targets/windows-install.md`). Builds the
   tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`); only a build
@@ -212,6 +213,11 @@ positions by default (their `positions.<p>.numLock` default is `true` when they 
 **`scanCodeFlags`** (the `flags` column of Table A, and for positions outside it the same rule): `ext` for every `E0` scan code and for 36 and 45; `multiVk` for 37, 45 and 46; `numpad` and
 `special` for 47, 48, 49, 4B, 4C, 4D, 4F, 50, 51, 52, 53; nothing else (wb §3.1; dll §4.5). The flags `unicode`,
 `injectedVk`, `mappedVk`, `break` are never set by default.
+`multiVk` (`KBDMULTIVK`) marks a key whose VK Windows changes with modifiers: with Ctrl, Num Lock (45) sends Pause
+and Scroll Lock (46) sends Break (`CANCEL`); for 37 (`NumpadMultiply`) a public Microsoft sample names Print Screen
+with Shift or Alt (wb §3.1, not verified there). Measured: with AltGr, 37 stays `MULTIPLY` and types the key's AltGr
+cell (VM-28, `targets/windows-vm-tests.md`); Shift+`NumpadMultiply` was not measured (`OPEN-QUESTIONS.md` Q21).
+Windows' own layouts carry these flags (wb §3.1); an imported pin of them is the default and can stay.
 
 **`scanCodeTableSize`**: `7F`, or one more than the highest unprefixed scan code if that is higher (dll §4.5).
 
@@ -220,6 +226,18 @@ turns its VK into (HOME→NUMPAD7, UP→NUMPAD8, PRIOR→NUMPAD9, LEFT→NUMPAD4
 END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
 `windows.numpadShiftUnreachable` (Windows turns Shift+number pad into the navigation key); a Shift cell equal to it,
 as Windows' own layouts hold it, asks for nothing the key does not already type and is not reported (D297).
+
+**AltGr on the number pad.** The operator keys `NumpadDivide`, `NumpadMultiply`, `NumpadSubtract`, `NumpadAdd`
+(and `NumpadEnter`) are not `numLock` positions: Num Lock does not change their VK, so their AltGr and Shift+AltGr
+cells type like those of any key, whether Num Lock is on or off (wb §3.2, §5; AltGr measured on the four operators,
+VM-28). A `numLock` position (`Numpad0`–`Numpad9`, `NumpadDecimal`) types from the row of its `NUMPAD` VK, which
+Windows uses only while Num Lock is on and Shift is up (wb §3.2). So with Num Lock on, AltGr (Ctrl+Alt to Windows,
+wb §3.3) types the key's AltGr cell: Alt+number-pad entry does not start while Ctrl is down (wb §10). With Num Lock
+off the key is a navigation key, whose VK has no row, and AltGr types nothing (wb §5); Shift+AltGr never reaches its
+cell (Shift turns it back into the navigation key), and a Shift+AltGr cell that differs from the AltGr cell
+reports `windows.numpadShiftUnreachable` like any other Shift cell. On a machine with hexadecimal Alt+number-pad entry
+turned on (`EnableHexNumpad`), Windows returns no character for `NumpadAdd` and `NumpadDecimal` while Alt is held
+(wb §10), so AltGr on those two keys is not dependable there.
 
 ## 6. Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)
 

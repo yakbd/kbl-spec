@@ -186,7 +186,7 @@ The layers of the physical keyboard and what each position does in them.
 }
 ```
 
-[`examples/reference/hardware-altgr-letters.kbl.json`](../examples/reference/hardware-altgr-letters.kbl.json) is a complete, valid file; the lines of `hardware` are marked. Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438.
+[`examples/reference/hardware-altgr-letters.kbl.json`](../examples/reference/hardware-altgr-letters.kbl.json) is a complete, valid file; the lines of `hardware` are marked. Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). Its AltGr layer lists only ["altR"]; in a file whose AltGr layer also lists the twin ["ctrl", "alt"] (an import of a Windows layout with AltGr does), each new AltGr layer lists its own twin too, as in ["shift", "altR"] with ["shift", "ctrl", "alt"] (RECIPES, layers in brief). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438.
 
 ```json {24-136}
 {
@@ -196,7 +196,7 @@ The layers of the physical keyboard and what each position does in them.
     "id": "fo-t-k0-kblaltgr",
     "name": "AltGr letters (example)",
     "license": "MIT-0",
-    "description": "Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438."
+    "description": "Reference example for hardware: an AltGr layer that adds the letters á, ð and ó, with their capitals on Shift+AltGr. Caps Lock gives the capitals on the base keys and on AltGr, and Shift with Caps Lock gives lower case again, so the file has Caps Lock layers for both. On Windows the AltGr keys become CAPLOKALTGR (Windows build rules §6, rule 2). Its AltGr layer lists only [\"altR\"]; in a file whose AltGr layer also lists the twin [\"ctrl\", \"alt\"] (an import of a Windows layout with AltGr does), each new AltGr layer lists its own twin too, as in [\"shift\", \"altR\"] with [\"shift\", \"ctrl\", \"alt\"] (RECIPES, layers in brief). metadata.id names the language (Faroese) and registration.langId the matching LANGID 0438."
   },
   "positions": {
     "KeyA": {
@@ -710,24 +710,6 @@ What a position does in one hardware layer. A non-empty Text is shorthand for `{
 "\b"
 ```
 
-*as string:*
-
-```json
-"a"
-```
-
-*as string:*
-
-```json
-"\b"
-```
-
-*as object with `output`:*
-
-```json
-{ "output": "" }
-```
-
 *as object with `output`:*
 
 ```json
@@ -737,24 +719,12 @@ What a position does in one hardware layer. A non-empty Text is shorthand for `{
 *as object with `key`:*
 
 ```json
-{ "key": "a-acute" }
-```
-
-*as object with `key`:*
-
-```json
 { "key": "space" }
-```
-
-*as object with `deadKey`:*
-
-```json
-{ "deadKey": "acute" }
 ```
 
 **Invalid examples**
 
-Rejected: the shorthand is non-empty; the explicit nothing is {"output": ""}.
+Rejected: the shorthand is non-empty; the explicit nothing is {"output": ""}; the shorthand is non-empty; the explicit nothing is {"output": ""}.
 
 ```json
 ""
@@ -770,12 +740,6 @@ Rejected: an absent position does nothing; there is no null binding.
 
 ```json
 null
-```
-
-Rejected: the shorthand is non-empty; the explicit nothing is {"output": ""}.
-
-```json
-""
 ```
 
 ### `hardware.layers[].bindings.*.output`

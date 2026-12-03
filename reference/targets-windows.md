@@ -1995,12 +1995,6 @@ One cell of a Windows character row that no position produces (`targets.windows.
 null
 ```
 
-*as null:*
-
-```json
-null
-```
-
 **Invalid example**
 
 Rejected: a cell is Text, CodeUnits, a dead key or null.

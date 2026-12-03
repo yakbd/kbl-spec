@@ -17,7 +17,7 @@
   true when you add one. It runs from the repository root and reads files by relative path.
 - `gen-docs.ts` writes the generated documentation (`npm run docs`; `--check` is part of `npm test`): `reference/<page>.md`,
   `llm/llms-full.txt`, `llm/llms-small.txt`, `llm/kbl-docs.json`, `llm/kbl-docs.schema.json`, `reference/known-values.md`
-  (one table per list) and `schema/<version>/kbl.known-values.json` (the lists keyed by schema pointer, for editors). Its header lists its
+  (one table per list, then the layout DLL names of `data/windows-dll-names.txt`, a copy of yakbd-cli's list) and `schema/<version>/kbl.known-values.json` (the lists keyed by schema pointer, for editors). Its header lists its
   checks (documented nodes shown, unique anchors, links, SPEC sections linking their page, every example everywhere,
   the bundle against its schema, coverage). `docs/model.ts` places every position of a file on one page under one
   path (`.name`, `[]`, `.*`); a `$defs` entry used more than once is a named type. `docs/render.ts` renders pages,

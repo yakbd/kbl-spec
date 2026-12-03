@@ -23,9 +23,9 @@ format comes from one clean reference specification: the **YAKBD reference speci
 |---|---|
 | revision | 10, commit `6637b8db2737f0c84f646dc603797708eb6aaceb` |
 | tree hash of its `spec/` folder | `24fb0165bc1ef4c96c0b45c2859a933a9bd39e95` |
-| sections read | `dll-format` (again later: §1.7, §10, §11), `klc-format` (with its table `vk-names.tsv`), `windows-behaviour`, `installation` (§0 to §8, §10, §11 including T12; later §2.4, §4.1 to §4.7, §5, §6, §7, §10 and, from its VM test folder, the README parts T3 and T8, `series-welcome.ps1` and the T8 results) |
-| its MSKLC observations (what MSKLC's own tools were seen to do) | **read in part**, once (2026-11-22): the README and entries D16 to D24 of its DLL notes (to see whether a default scan-code table is kept there; it is not), plus one text search. Nothing from it is used as a rule here, and observation entries named in `installation` are not cited as facts |
-| its notes on public sources | **not read** |
+| sections read | `dll-format` (again later: §1.7, §10, §11), `klc-format` (with its table `vk-names.tsv`), `windows-behaviour` (again 2026-12-03: §3, §4, §5, §10, §22, for AltGr on the number pad and `multiVk`), `installation` (§0 to §8, §10, §11 including T12; later §2.4, §4.1 to §4.7, §5, §6, §7, §10 and, from its VM test folder, the README parts T3 and T8, `series-welcome.ps1` and the T8 results) |
+| its MSKLC observations (what MSKLC's own tools were seen to do) | **read in part** (2026-11-22): the README and entries D16 to D24 of its DLL notes (to see whether a default scan-code table is kept there; it is not), plus one text search. Nothing from it is used as a rule here, and observation entries named in `installation` are not cited as facts. On 2026-12-03 one more text search (number-pad terms) showed three lines of its DLL notes; nothing from them is used |
+| its notes on public sources | **not read**, except the lines one text search showed on 2026-12-03 (AltGr with the number pad: lines of `mechanics.md` and `official-definitions.md`); nothing from them is used |
 
 The written instructions each author worked from are kept in the private prototype repository. Commit hashes in
 this record name commits of that private history, which the public history does not contain.
@@ -77,6 +77,11 @@ this record name commits of that private history, which the public history does 
   §3.1, §3.2, §3.3, §6; dll §1.6, §6.2; `targets/windows-vm-tests.md` VM-13, VM-19, VM-25 to VM-27. What Windows does
   with a string table that holds only LANG_NEUTRAL, and `GetKeyboardLayout` of another process's thread, are not in
   these sources: they are the Windows tests VM-L1 and VM-L3.
+- Layout DLL names Windows ships (2026-12-03, `data/windows-dll-names.txt`): a copy of yakbd-cli's list
+  `target/windows/build/windows-dll-names.txt`, the names of the files `kbd*.dll` in `C:\Windows\System32` of a
+  Windows 11 25H2 x64 test virtual machine, listed by a directory listing on 2026-12-02 (yakbd-cli's `CLEAN-ROOM.md`,
+  "Layout DLL names Windows ships"). Names only, a measurement; nothing else of those files was read.
+- AltGr on the number pad (2026-12-03): a typing test of this project, VM-28 (`targets/windows-vm-tests.md`).
 
 ## What was never read
 

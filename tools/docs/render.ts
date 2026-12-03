@@ -13,6 +13,8 @@ import { readLists, type KnownValuesFile } from "../known-values.ts";
 export const pagePath = (id: string) => `reference/${id}.md`;
 /** The generated page of the lists of known values (not a page of `pages`: it documents data, not members). */
 export const knownValuesPath = "reference/known-values.md";
+/** The layout DLL names Windows ships (a copy of yakbd-cli's list), shown on the known-values page. */
+const dllNamesPath = "data/windows-dll-names.txt";
 const listHeading = (l: KnownValuesFile) => `\`${l.id}\`: ${l.title}`;
 const listAnchor = (l: KnownValuesFile) => new GithubSlugger().slug(plain(listHeading(l)));
 let listsCache: Map<string, KnownValuesFile> | undefined;
@@ -183,7 +185,8 @@ function entryBody(e: Entry, a: Anchors | undefined, model: Model): string {
   const invalid = e.examples.filter((x) => !x.valid);
   if (valid.length) {
     out.push(valid.length === 1 ? "**Example**" : "**Examples**");
-    for (const x of valid) out.push((x.note ? `*${x.note}:*\n\n` : "") + fence(x.json));
+    // one label for a run of examples of the same alternative
+    valid.forEach((x, i) => out.push((x.note && x.note !== valid[i - 1]?.note ? `*${x.note}:*\n\n` : "") + fence(x.json)));
   }
   if (invalid.length) {
     out.push(invalid.length === 1 ? "**Invalid example**" : "**Invalid examples**");
@@ -352,6 +355,13 @@ function renderKnownValues(model: Model, a: Anchors): string {
       [tags ? "| value | label | tag |" : "| value | label |", tags ? "|---|---|---|" : "|---|---|", ...l.values.map((v) => `| \`${visibleJson(JSON.stringify(v.value))}\` | ${cell(v.label)} |${tags ? ` ${v.tag ? "`" + v.tag + "`" : ""} |` : ""}`)].join("\n"),
     );
   }
+  // names to avoid, not labels: no list of known values, so not in kbl.known-values.json
+  const dllNames = readFileSync(dllNamesPath, "utf8").split("\n").map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
+  w.heading(2, "Layout DLL names Windows ships");
+  w.block(
+    `${dllNames.length} names, from \`${dllNamesPath}\`. Names a new [\`targets.windows.dllName\`](targets-windows.md#targetswindowsdllname) must not use: an installer never replaces a file it does not own, so it refuses to install a layout whose DLL has the name of one of these (yakbd's \`installer.dllNameTaken\`, [SPEC §17.1](../SPEC.md#171-loss-reports), D300). They are the base names, in lower case, of the files \`kbd*.dll\` in \`C:\\Windows\\System32\` of a Windows 11 x64 test machine; compare without case. A name not listed may still be taken on another edition or language of Windows, or by another program. Make the name your own (\`kbdusdev\`, not \`kbdus\`).`,
+  );
+  w.block(dllNames.map((n) => "`" + n + "`").join(" "));
   return w.text();
 }
 

@@ -639,12 +639,6 @@ One step of a test: `{"keystroke": …}` presses a key, `{"emit": text}` inputs 
 *as object with `keystroke`:*
 
 ```json
-{ "keystroke": { "key": "a" } }
-```
-
-*as object with `keystroke`:*
-
-```json
 { "keystroke": { "position": "KeyQ" } }
 ```
 
@@ -652,12 +646,6 @@ One step of a test: `{"keystroke": …}` presses a key, `{"emit": text}` inputs 
 
 ```json
 { "emit": "é" }
-```
-
-*as object with `backspace`:*
-
-```json
-{ "backspace": true }
 ```
 
 *as object with `check`:*
@@ -713,16 +701,8 @@ Either a CLDR key press `{"key": KeyId, …}` with at most one gesture, or a har
 *as object:*
 
 ```json
-{ "key": "a" }
-```
-
-*as object:*
-
-```json
 { "key": "e", "longPress": 0 }
 ```
-
-*as object:*
 
 ```json
 { "key": "shift", "tapCount": 2 }
@@ -734,13 +714,9 @@ Either a CLDR key press `{"key": KeyId, …}` with at most one gesture, or a har
 { "position": "KeyA" }
 ```
 
-*as object with `position`, `modifiers`, `locks`:*
-
 ```json
 { "position": "KeyE", "modifiers": ["ctrlR", "altR"] }
 ```
-
-*as object with `position`, `modifiers`, `locks`:*
 
 ```json
 { "position": "KeyA", "locks": ["caps"] }

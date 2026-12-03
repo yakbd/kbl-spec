@@ -107,6 +107,16 @@ is kept with the run (the results folder of each run).
   copy in `%TEMP%`; no layout file was in use, so a deletion deferred through `Sysnative` never occurred and stays
   unobserved.
 
+## Typing test (2026-12-03)
+
+A layout built with yakbd 0.7.2 and installed with its installer in a Windows 11 Pro x64 test virtual machine, typed
+into Notepad through the virtual machine's keyboard (key presses as the hardware sends them, scan codes as recorded by
+the guest), the text read back.
+
+| id | question | result **[VM]** (2026-12-03) | rule |
+|---|---|---|---|
+| VM-28 | Do AltGr and Shift+AltGr cells on the number-pad operators type, including on scan code 37, which carries `multiVk` (wb §3.1 names Print Screen for 37 with Shift or Alt)? | **Yes.** AltGr on `NumpadDivide` (E035), `NumpadMultiply` (37), `NumpadAdd` (4E) and `NumpadSubtract` (4A), and Shift+AltGr on `NumpadSubtract`, typed the cells of those columns; the guest saw 37 as VK `MULTIPLY` with AltGr held. Without modifiers the four typed `/`, `*`, `+`, `-`. Shift on 37 was not tried | `targets/windows.md` §5 (`multiVk`, AltGr on the number pad) |
+
 ## Runner environment (lesson of run 1)
 
 `LoadKeyboardLayoutW` returns NULL in a session without an interactive desktop (for example PowerShell Direct into the
