@@ -194,7 +194,10 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   types; notes about yakbd before 0.7 moved to one section of COMPATIBILITY; a CLDR XML export without
   `hardware.formId` names the form the bound keys need, as the Keyman LDML build does (D302, SPEC §6.2, `forms` reference, RECIPES).
 - 2026-12-03 (`main`, for `v0.4.9`; text only, schema file unchanged): the layout DLL names Windows ships are listed on
-  the Known values page (`data/windows-dll-names.txt`, a copy of yakbd-cli's list; RECIPES steps 8 and 9,
+  the Known values page (`data/windows-dll-names.txt`, a copy of yakbd-cli's list; the RECIPES reading list and step 9,
   `targets/windows.md` §2); `targets/windows.md` §5 says what `multiVk` does and what AltGr and Shift+AltGr type on
   the number pad (VM-28, Q21); RECIPES and the `hardware` AltGr example say when an AltGr layer has `["ctrl", "alt"]`
   twins; the reference pages show each example of a field once.
+- 2026-12-03 (`main`, for `v0.4.10`; text only, schema file unchanged): `targets/windows.md` §5 no longer says Shift+AltGr
+  on `NumpadMultiply` types like any key (not measured, Q21 widened), names what VM-28 measured (Num Lock off) and
+  marks the Num Lock keys' AltGr behaviour as derived, not measured.

@@ -164,9 +164,10 @@ reported as warnings, and validators keep accepting files they accepted before. 
 D281*: 0.1 and 0.2 are withdrawn; in 0.4 the D266 condition is an error and the D267 entries follow `onLoss`, as
 they did for 0.3 files.
 
-**Q21. What does Shift+`NumpadMultiply` type on Windows?** Scan code 37 carries `multiVk` by default (Table A, as
+**Q21. What do Shift+`NumpadMultiply` and Shift+AltGr+`NumpadMultiply` type on Windows?** Scan code 37 carries `multiVk` by default (Table A, as
 in Windows' own layouts); a public Microsoft sample says it gives Print Screen with Shift or Alt (wb §3.1), and the
-reference specification did not verify it. A typing test showed AltGr on 37 staying `MULTIPLY` (VM-28); Shift was
-not tried. A file that puts a Shift output on `NumpadMultiply` therefore has no measured behaviour. *Recommendation*:
-type Shift+`NumpadMultiply` (and Alt alone) in the next Windows test; if Windows sends Print Screen, report a Shift
+reference specification did not verify it. A typing test showed AltGr on 37 staying `MULTIPLY` (VM-28); Shift and
+Shift+AltGr were not tried. A file that puts a Shift or Shift+AltGr output on `NumpadMultiply` therefore has no
+measured behaviour. *Recommendation*: type Shift+`NumpadMultiply`, Shift+AltGr+`NumpadMultiply` (and Alt alone) in
+the next Windows test; if Windows sends Print Screen, report a Shift
 cell there as a loss like `windows.numpadShiftUnreachable`. Interim: the default flags stay, nothing is reported.

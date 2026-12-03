@@ -115,7 +115,7 @@ the guest), the text read back.
 
 | id | question | result **[VM]** (2026-12-03) | rule |
 |---|---|---|---|
-| VM-28 | Do AltGr and Shift+AltGr cells on the number-pad operators type, including on scan code 37, which carries `multiVk` (wb §3.1 names Print Screen for 37 with Shift or Alt)? | **Yes.** AltGr on `NumpadDivide` (E035), `NumpadMultiply` (37), `NumpadAdd` (4E) and `NumpadSubtract` (4A), and Shift+AltGr on `NumpadSubtract`, typed the cells of those columns; the guest saw 37 as VK `MULTIPLY` with AltGr held. Without modifiers the four typed `/`, `*`, `+`, `-`. Shift on 37 was not tried | `targets/windows.md` §5 (`multiVk`, AltGr on the number pad) |
+| VM-28 | Do AltGr and Shift+AltGr cells on the number-pad operators type, including on scan code 37, which carries `multiVk` (wb §3.1 names Print Screen for 37 with Shift or Alt)? | **Yes.** AltGr on `NumpadDivide` (E035), `NumpadMultiply` (37), `NumpadAdd` (4E) and `NumpadSubtract` (4A), and Shift+AltGr on `NumpadSubtract`, typed the cells of those columns; the guest saw 37 as VK `MULTIPLY` with AltGr held. Without modifiers the four typed `/`, `*`, `+`, `-`. Num Lock was off; Shift and Shift+AltGr on 37 were not tried | `targets/windows.md` §5 (`multiVk`, AltGr on the number pad) |
 
 ## Runner environment (lesson of run 1)
 
