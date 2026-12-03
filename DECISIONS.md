@@ -1771,3 +1771,13 @@ supplies), but its text now says first that the file is fine when the layout sho
 language is active, and what the installer then does, and offers a value only as the way to fix the layout to one
 language or to build a bare DLL (`targets/windows.md` §9, `targets/windows-install.md`, SPEC §17.1).
 - Compatibility: wording only; no schema change, no file changes meaning. A patch version.
+
+**D302 (2026-12-03). An output that names a form and has none to name picks the one the bound keys need.** A CLDR
+XML export of a file with no `hardware.formId` and not exactly one form named `us`, so an ISO layout's
+`IntlBackslash` had no place in it (`cldr.positionNotInForm`) although the same file built a Keyman LDML package on
+`iso`. A form changes no Windows, macOS or Linux build (SPEC §6.2), and asking authors to add one only for this
+export is boilerplate. Both outputs now use one rule: the smallest implied form holding the ISO, JIS and ABNT2 keys the
+layout binds (`iso` when `IntlBackslash` is bound, `targets/keyman.md` §1 `form`). A file that names a form, or carries
+exactly one, keeps it (SPEC §6.2, `forms` reference, RECIPES step 4).
+- Compatibility: no schema change; files that exported before export the same, an ISO layout without a form now
+  exports instead of failing. A patch version; yakbd before 0.7.2 keeps the old rule (COMPATIBILITY).

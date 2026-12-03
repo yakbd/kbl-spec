@@ -46,9 +46,9 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 
    A request for a physical keyboard ("for ISO keyboards") needs no field: a layout that binds `IntlBackslash` (the
    extra key left of Z) already serves ISO keyboards. `hardware.formId` and `forms` are optional and change no
-   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs (a CLDR export of
-   such a layout needs an `iso` form; [`forms`](reference/positions-forms.md)); a file that names a form carries its
-   rows in full.
+   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs, which
+   without a form pick it from the keys bound (`iso` when `IntlBackslash` is bound;
+   [`forms`](reference/positions-forms.md)); a file that names a form carries its rows in full.
 
    Letters on a new layer need their capitals on Shift and, for Caps Lock, layers of their own
    ([`hardware`](reference/hardware.md) has an example with AltGr letters, Shift and Caps Lock). Dead keys are in [`deadKeys`](reference/dead-keys.md),

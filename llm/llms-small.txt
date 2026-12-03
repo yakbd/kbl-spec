@@ -52,9 +52,9 @@ have touch gestures, [`tests`](https://yakbd.github.io/spec/reference/tests), th
 
    A request for a physical keyboard ("for ISO keyboards") needs no field: a layout that binds `IntlBackslash` (the
    extra key left of Z) already serves ISO keyboards. `hardware.formId` and `forms` are optional and change no
-   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs (a CLDR export of
-   such a layout needs an `iso` form; [`forms`](https://yakbd.github.io/spec/reference/positions-forms)); a file that names a form carries its
-   rows in full.
+   Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs, which
+   without a form pick it from the keys bound (`iso` when `IntlBackslash` is bound;
+   [`forms`](https://yakbd.github.io/spec/reference/positions-forms)); a file that names a form carries its rows in full.
 
    Letters on a new layer need their capitals on Shift and, for Caps Lock, layers of their own
    ([`hardware`](https://yakbd.github.io/spec/reference/hardware) has an example with AltGr letters, Shift and Caps Lock). Dead keys are in [`deadKeys`](https://yakbd.github.io/spec/reference/dead-keys),
@@ -367,8 +367,8 @@ gives the translation. The id `touch` is reserved and MUST NOT be a form id.
 
 A form is optional (informative): it says where keys sit, not what they type, so the layout DLL, `.keylayout` and
 XKB builds do not read it, and a layout that binds `IntlBackslash` serves ISO keyboards without one. Editors draw it,
-and the CLDR XML and Keyman LDML outputs name it (a CLDR export of a layout that binds `IntlBackslash` needs an
-`iso` form, because without one it writes `us`).
+and the CLDR XML and Keyman LDML outputs name it (without `hardware.formId` and with no single form, both pick the
+implied form holding the ISO, JIS and ABNT2 keys the layout binds: `iso` when `IntlBackslash` is bound).
 
 ## 7. Modifiers
 

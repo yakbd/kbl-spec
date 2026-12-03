@@ -191,4 +191,5 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `targets/windows-install.md`) (D301); `windows.altGrConflict` fires exactly when a key types differently for Ctrl+Alt than
   for AltGr, twins in one layer are the intended pattern (`targets/windows.md` §4, RECIPES); a form is optional and read by no
   Windows, macOS or XKB build (SPEC §6.2, `forms` reference, RECIPES); RECIPES find keys by what the base layer
-  types; notes about yakbd before 0.7 moved to one section of COMPATIBILITY.
+  types; notes about yakbd before 0.7 moved to one section of COMPATIBILITY; a CLDR XML export without
+  `hardware.formId` names the form the bound keys need, as the Keyman LDML build does (D302, SPEC §6.2, `forms` reference, RECIPES).

@@ -82,7 +82,8 @@ The tool and the editor have versions of their own, and these pages describe yak
 yakbd: up to 0.4.x every Windows build and `validate -target windows` need `targets.windows.registration.langId`
 (from 0.5.0 only a bare DLL does); before 0.5.0 `yakbd validate` carries a file's `tests` without running them; before
 0.7.0 a DLL import pins every key's `attributes` and other values the default rules give (the recipes say which to
-delete). `yakbd version -check` says whether a newer release exists.
+delete); before 0.7.2 a CLDR XML export without `hardware.formId` names form `us` even when `IntlBackslash` is
+bound (give such a file an `iso` form). `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced
 
