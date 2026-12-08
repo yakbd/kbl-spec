@@ -441,8 +441,8 @@ letters work (VM-N3 **[VM]**).
 the user signs out and in (or after explorer restarts); a layout switch, `WM_SETTINGCHANGE` or restarting
 `ctfmon.exe` does not show it. The installer does not restart explorer; its end message says that the icon shows after
 signing out and in (§4 step 7). Explorer opens `IconFile` again at every switch to the layout, so a new `.ico` written
-over the same path (placement `file`) shows at the next switch, without signing out; a new DLL in use waits for the
-restart that replaces it (§8).
+over the same path (placement `file`) shows at the next switch, without signing out; for an icon in a new DLL that
+replaces one in use, see §8 (not measured).
 
 **Upgrade and repair** (§8): the key is written again in every place the version installs into, with the new version's
 values (a change of `placement` changes `IconFile`, and the `.ico` file of placement `file` is written or deleted to
@@ -472,10 +472,14 @@ screen; several monitors.
   not to this format.
 - **Upgrade in place** (inst §7, §10 `UPGRADE_IN_PLACE`): same product code, the same or a newer version (an older
   version over a newer one is refused with nothing changed, D80): same KLID and Layout Id,
-  files replaced (a file in use is replaced at the next restart, inst §5, §10), values rewritten, recorded files the
-  new version no longer has removed, the uninstall entry rewritten, per-user state unchanged. No uninstall first.
-  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2. A changed name (string 1000) shows once the
-  new DLL is loaded: a DLL replaced at the next restart keeps the old name until then (VM-S2).
+  files replaced (a file in use cannot be overwritten but can be renamed: it is renamed aside and the new file takes
+  its place, VM-S4; only when the rename fails is the file replaced at the next restart, inst §5, §10), values
+  rewritten, recorded files the new version no longer has removed, the uninstall entry rewritten, per-user state
+  unchanged. No uninstall first. §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2. A changed name
+  (string 1000) shows once the new DLL is in place and `ctfmon.exe` has started again (an installer that replaced a
+  file in use restarts it in its own session); a DLL replaced at the next restart keeps the old name until then
+  (VM-S2). Changed key tables type only after the user signs out and in, whichever way the file was replaced: the
+  session keeps the tables it loaded (inst §5, VM-S4).
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
   to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.

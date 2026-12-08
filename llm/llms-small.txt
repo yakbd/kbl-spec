@@ -154,9 +154,11 @@ is string 1000 of the layout DLL: `targets.windows.strings.layoutName`, by defau
 1. **Change `metadata.name`.** If the file pins `targets.windows.strings.layoutName` (a file imported from a DLL or
    written by `yakbd pin` does), change it there too, or remove it so that it follows `metadata.name`.
 2. **Do not use `targets.windows.registration.layoutText` for this.** It is the registry's `Layout Text`, which
-   Windows shows only when the name in the DLL cannot be found. Leave it out, or keep it equal to the name.
-3. **Tell the person** that the new name shows once Windows loads the new DLL: if the installer says a restart is
-   needed (the old DLL was in use), choose Restart, not Shut down, and until then the old name stays.
+   Windows shows only when the name in the DLL cannot be found. Leave it out, or keep it equal to the name. When it
+   differs, `yakbd validate -target windows` and `yakbd installer` (0.8.1 and later) warn `installer.layoutTextNotShown`.
+3. **Tell the person** that installing the new version over the old one shows the new name at once, also while the
+   layout is in use; changed keys type only after signing out and in again. Only if the installer says a restart is
+   needed (it could not replace the file) does the old name stay until then: choose Restart, not Shut down.
 
 ## Give a Windows layout a taskbar icon
 

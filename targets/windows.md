@@ -159,16 +159,19 @@ smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked 
 
 ### 2.3 The name and the indicator text (informative)
 
-What Windows 11 shows for a layout, measured (VM-S1 to VM-S3 **[VM]**, `targets/windows-vm-tests.md`):
+What Windows 11 shows for a layout, measured (VM-S1 to VM-S4 **[VM]**, `targets/windows-vm-tests.md`):
 
 - **The name** in the input switcher (Windows key + Space), the indicator's flyout, Settings and the desktop language
   bar is string 1000 of the DLL: `strings.layoutName`, by default `metadata.name`. Windows reaches it through
   `Layout Display Name` (`targets/windows-install.md` §2). `registration.layoutText` (the `Layout Text` value) is only
   a fallback, shown when `Layout Display Name` is missing; changing it does not rename the layout. To rename a layout,
   change `metadata.name` (or pin `strings.layoutName`).
-- **A new name after an upgrade** shows once Windows loads the new DLL. When the old DLL is in use and the installer
-  replaces it at the next restart (it then says a restart is needed, exit code 3010), the old name shows until
-  Windows is restarted (VM-S2).
+- **A new name after an upgrade** shows once the new DLL is in place and `ctfmon.exe` has started again. An installer
+  that renames the loaded DLL aside, writes the new one in its place and restarts `ctfmon.exe` shows the new name at
+  once, without signing out (VM-S2, VM-S4). The new **key tables** type only after the user signs out and in: the
+  session keeps the tables it loaded until sign-out (VM-S4). Only when the DLL cannot be renamed does the installer
+  replace it at the next restart (it then says a restart is needed, exit code 3010); the old name shows until then,
+  and it must be a Restart, not a Shut down (VM-S2).
 - **The input indicator** shows text: the abbreviation of the language the layout is enabled under (`ENG` for
   `0409` or `0809`, `FAO` for `0438`). A second line (`US`, `INTL`, `DA` under `ENG`) comes from a fixed Windows table
   of the layouts Windows ships, keyed on their KLIDs: a layout with its own KLID never gets one, and no name, DLL,

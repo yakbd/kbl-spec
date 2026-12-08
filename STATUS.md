@@ -210,3 +210,8 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   a 0.4 file becomes a 0.5 file by changing `kbl` and `$schema`. No new loss kind and no new default rule; the
   tool diagnostics `icon.invalid`, `icon.sizesMissing`, `icon.notSquare` and `icon.small`. The reference pages and
   `llm/` describe 0.5; `schema/<version>/kbl.known-values.json` is written for both versions.
+- 2026-12-08 (`main`, for `v0.5.1`; text only, schema files unchanged): the name Windows shows is string 1000
+  (`strings.layoutName`), `Layout Text` only a fallback; what the input indicator shows (`targets/windows.md` §2.3,
+  VM-S1 to VM-S3). An upgrade over a DLL in use renames it aside and puts the new one in its place: the new name shows
+  at once after `ctfmon.exe` restarts, new key tables type after sign-out, a restart only when the rename fails
+  (`targets/windows.md` §2.3, `targets/windows-install.md` §7.2, §8, VM-S4, RECIPES "Rename a Windows layout").
