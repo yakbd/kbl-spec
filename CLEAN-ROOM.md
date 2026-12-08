@@ -97,6 +97,12 @@ this record name commits of that private history, which the public history does 
   whose entries carry the `RT_ICON` id (`nID`) in place of the offset. That article knows only bitmap frames; PNG
   frames are Microsoft's icon guidance ("only the 256x256 pixel image should be compressed") and VM-N3. The converter's method (Lanczos a = 3 on premultiplied alpha) follows
   the owner's own public PNG-to-ICO script, used as the quality reference; no code was copied.
+- Layout name and indicator text (2026-12-08, `targets/windows.md` §2.3): the reference specification gives the
+  registry values (inst §3.2) but not which of them Windows shows. Facts come from this project's guest measurements
+  VM-S1 to VM-S3 (`targets/windows-vm-tests.md`: registry and DLL string listings, Process Monitor traces, screen
+  captures, UI Automation; the indicator's abbreviations found by listing the string table of the shell's resource
+  file, strings only; nothing disassembled) and from Microsoft Learn "Input Method Editor (IME) requirements" (the
+  input indicator shows the language abbreviation for an input method without its own icon).
 
 ## What was never read
 

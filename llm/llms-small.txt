@@ -145,10 +145,25 @@ example a VK name written with a `VK_` prefix, or a part of a Windows version ab
 [Compatibility](https://yakbd.github.io/spec/compatibility) (D282). Fix those values and nothing else. There is no conversion tool. Files from the
 YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 
+## Rename a Windows layout
+
+Windows shows a layout's name in the input switcher (Windows key + Space), the taskbar flyout and Settings. That name
+is string 1000 of the layout DLL: `targets.windows.strings.layoutName`, by default `metadata.name`
+([Windows builds](https://yakbd.github.io/spec/windows) §2.3).
+
+1. **Change `metadata.name`.** If the file pins `targets.windows.strings.layoutName` (a file imported from a DLL or
+   written by `yakbd pin` does), change it there too, or remove it so that it follows `metadata.name`.
+2. **Do not use `targets.windows.registration.layoutText` for this.** It is the registry's `Layout Text`, which
+   Windows shows only when the name in the DLL cannot be found. Leave it out, or keep it equal to the name.
+3. **Tell the person** that the new name shows once Windows loads the new DLL: if the installer says a restart is
+   needed (the old DLL was in use), choose Restart, not Shut down, and until then the old name stays.
+
 ## Give a Windows layout a taskbar icon
 
-The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout; an icon can
-replace it (`targets.windows.indicatorIcon`, new in 0.5; [Windows builds](https://yakbd.github.io/spec/windows) §2.2).
+The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout. The second line
+that stock layouts get there (`ENG` over `US`) comes from a fixed Windows table and cannot be set for a layout of
+your own, and `metadata.indicator` is not used. An icon can replace the abbreviation (`targets.windows.indicatorIcon`,
+new in 0.5; [Windows builds](https://yakbd.github.io/spec/windows) §2.2, §2.3).
 
 1. **Ask the person for the image**: a square `.png` of at least 80 pixels, or a `.ico`. Do not draw one yourself
    unless asked. Windows shows it as a small square (16 pixels at 100 % scaling, up to 40) on light and dark
@@ -888,7 +903,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `tables` | array of `{ "width": integer 1–15, "rows": [PositionId or {"vk": VK}] }` | the character tables and their row order (rule `tables`) |
 | `extraRows` | array of `{ "vk": VK, "attributes"?: [...], "cells": [Cell] }` | character rows for a virtual key that no position produces (no default: none). Cell = Text, CodeUnits, `{"deadKey": id}` or null |
 | `deadKeys` | object DeadKeyId → `{ "character": Text or CodeUnits }` | the Windows dead character of each dead key (rule `deadCharacter`) |
-| `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`) |
+| `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`). String 1000 (`layoutName`) is the name Windows shows for the layout; `registration.layoutText` is only a fallback (`targets/windows.md` §2.3) |
 | `versionInfo` | `{ "fileVersion"?: "a.b.c.d", "productVersion"?: "a.b.c.d", "companyName"?: Text, "legalCopyright"?: Text, "fileDescription"?: Text }` | the version resource (rule `versionInfo`) |
 | `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5). `langId` absent: a DLL build fails (`windows.langIdMissing`); an installer chooses it at install time (`targets/windows-install.md` §6.1, D284), and building one warns that it does (§17.1, D290). Known LANGIDs with their names: [reference/known-values.md](https://yakbd.github.io/spec/reference/known-values) |
 | `install` | `{ "enableForUser"?: bool, "enableForSignInAndNewUsers"?: bool, "productName"?: Text, "productVersion"?: string, "publisher"?: Text }` | installer choices: add the layout to the installing user's list (rule `enableForUser`, default `true`), also to the sign-in screen and to accounts created later (rule `enableForSignInAndNewUsers`, default `false`), the uninstall entry's name, version and publisher (rule `uninstallEntry`); `targets/windows-install.md` |

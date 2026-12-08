@@ -137,6 +137,20 @@ names no `LayoutIcon` key; its route to an input icon is a text service's profil
 | VM-N5 | Can the layout DLL carry the icon? | **Yes.** An icon group added to a copy of the layout DLL (`UpdateResource`) and installed in its place: `IconIndex` 0 showed it, -1 was refused. The layout still loaded and typed (`LoadKeyboardLayout` and `ToUnicodeEx`: AltGr+O, E, A, D gave ø æ å ð), in the running process and in a new one | `targets/windows.md` §2.2, D305 |
 | VM-N6 | Does the theme change the icon? | **No.** Light, dark, accent-coloured taskbar, high contrast black and white: the same bitmap, never recoloured, inverted or given a plate (1-bit XOR pixels are drawn transparent). Black glyphs without a plate vanish on the dark taskbar; dark glyphs on a light plate stay readable in both | `targets/windows.md` §2.2 |
 
+## Layout name and indicator text (2026-12-08)
+
+Guest measurements of what Windows shows for a layout installed by yakbd's installer (KLID `a0000409`, `Layout Id`
+`00ff`, enabled under en-US) without an indicator icon: Windows 11 build 26200 x64, every run from the same
+snapshot. Methods: registry and DLL string listings, Process Monitor traces of explorer and `ctfmon.exe`, screen
+captures and UI Automation names of the input indicator, its flyout and Settings; the abbreviations of the indicator
+were found as a string table in the shell's resource file (strings listed only). Nothing was disassembled.
+
+| id | question | result **[VM]** (2026-12-08) | rule |
+|---|---|---|---|
+| VM-S1 | Which name do the input switcher (Windows key + Space), the indicator's flyout and Settings show? | String 1000 of the layout DLL, through `Layout Display Name` (`strings.layoutName`). A fresh install of a DLL whose string 1000 differs from `Layout Text` showed string 1000 at once. Changing `Layout Text` changed nothing. With `Layout Display Name` deleted, nothing changed until `ctfmon.exe` restarted; then `Layout Text` was shown. The desktop language bar (Settings option "Use the desktop language bar") shows the same name as text | `targets/windows.md` §2.3 |
+| VM-S2 | An upgrade that changes string 1000 while the layout is in use: when does the new name show? | The installer replaced the DLL in `System32` at the next restart (file in use, exit code 3010); until then every list showed the old name, after **Restart** the new one. The shell keeps the old string in its own cache (`HKCU\...\Local Settings\MuiCache`) through the upgrade and the restart; the switcher and flyout do not use it. A file replaced while signed in (written beside the loaded one, which was renamed aside) showed the new name after `ctfmon.exe` restarted, without a restart; typing afterwards was not checked | `targets/windows.md` §2.3 |
+| VM-S3 | What does the input indicator show for a layout without an icon? | Line 1 is the abbreviation of the language the layout is enabled under (`ENG` under en-US or en-GB; `FAO` under `0438`, one line). Line 2 (`ENG` / `US`, `INTL`, `UK`, `DA`) appeared only for stock layouts, and only when more than one listed input method shares line 1. Its text comes from a fixed Windows table of stock KLIDs: our layout under en-US, en-GB or alone showed `ENG` only; with Danish's DLL, Danish's names in `Layout Display Name` and `Layout Text`, or US-Intl's `Layout Id`, still `ENG` only; stock Danish (`00000406`) with ours as its DLL or with both names removed still showed `ENG` / `DA`. Language tags only change line 1 to their base language (`en-FO` → `ENG`, `fo-x-…` → `FAO`); tags Windows does not know are refused. When line 2 appears is inferred from these cases. The one way to change what is shown is the indicator icon (VM-N1 to VM-N6) | `targets/windows.md` §2.3 |
+
 ## Runner environment (lesson of run 1)
 
 `LoadKeyboardLayoutW` returns NULL in a session without an interactive desktop (for example PowerShell Direct into the

@@ -139,10 +139,25 @@ example a VK name written with a `VK_` prefix, or a part of a Windows version ab
 [Compatibility](COMPATIBILITY.md) (D282). Fix those values and nothing else. There is no conversion tool. Files from the
 YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 
+## Rename a Windows layout
+
+Windows shows a layout's name in the input switcher (Windows key + Space), the taskbar flyout and Settings. That name
+is string 1000 of the layout DLL: `targets.windows.strings.layoutName`, by default `metadata.name`
+([Windows builds](targets/windows.md) §2.3).
+
+1. **Change `metadata.name`.** If the file pins `targets.windows.strings.layoutName` (a file imported from a DLL or
+   written by `yakbd pin` does), change it there too, or remove it so that it follows `metadata.name`.
+2. **Do not use `targets.windows.registration.layoutText` for this.** It is the registry's `Layout Text`, which
+   Windows shows only when the name in the DLL cannot be found. Leave it out, or keep it equal to the name.
+3. **Tell the person** that the new name shows once Windows loads the new DLL: if the installer says a restart is
+   needed (the old DLL was in use), choose Restart, not Shut down, and until then the old name stays.
+
 ## Give a Windows layout a taskbar icon
 
-The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout; an icon can
-replace it (`targets.windows.indicatorIcon`, new in 0.5; [Windows builds](targets/windows.md) §2.2).
+The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout. The second line
+that stock layouts get there (`ENG` over `US`) comes from a fixed Windows table and cannot be set for a layout of
+your own, and `metadata.indicator` is not used. An icon can replace the abbreviation (`targets.windows.indicatorIcon`,
+new in 0.5; [Windows builds](targets/windows.md) §2.2, §2.3).
 
 1. **Ask the person for the image**: a square `.png` of at least 80 pixels, or a `.ico`. Do not draw one yourself
    unless asked. Windows shows it as a small square (16 pixels at 100 % scaling, up to 40) on light and dark

@@ -1089,7 +1089,7 @@ const Metadata =
         .string()
         .meta({
           description: "Short identifier for a layout switcher, such as FR (CLDR info/@indicator).",
-          doc: "A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`).",
+          doc: "A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`). The Windows target does not use it: the taskbar's input indicator shows the language's abbreviation or the layout's icon (`targets/windows.md` §2.3).",
           examples: ["FR", "FO"],
           spec: ["SPEC.md §4"],
         })
@@ -2987,7 +2987,7 @@ const TargetsWindowsRegistration = z
     layoutText: Text.meta({
       description:
         "The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name).",
-      doc: "The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. The name Windows shows comes from `Layout Display Name`, which points at string 1000 of the DLL (`strings.layoutName`) and has no field.",
+      doc: "The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. It is not the name Windows shows: the input switcher, Settings and the indicator's flyout show string 1000 of the DLL (`strings.layoutName`, by default `metadata.name`), which `Layout Display Name` points at; `Layout Text` is only a fallback, shown when `Layout Display Name` is missing. To rename a layout, change `metadata.name` or `strings.layoutName` (`targets/windows.md` §2.3).",
       examples: ["Faroese (example)", "Reference sample (example)"],
       spec: ["SPEC.md §16.1", "targets/windows.md §9", "targets/windows-install.md §2"],
     }).optional(),
@@ -3597,7 +3597,7 @@ const TargetsWindows =
         .strictObject({
           layoutName: LangIdText.meta({
             description: "String 1000 (the layout name) per LANGID.",
-            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.",
+            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build. This is the name Windows shows for the layout in the input switcher (Windows key + Space), the indicator's flyout and Settings; `registration.layoutText` is only a fallback. A new name shows once Windows loads the new DLL: after an upgrade whose installer says a restart is needed, after the restart (`targets/windows.md` §2.3).",
             examples: [{ "0409": "Windows reference example" }, { "0409": "Faroese (example)", "0438": "Føroyskt (dømi)" }],
             invalidExamples: [
               { json: { "409": "Windows reference example" }, error: "a LANGID has four hex digits" },

@@ -141,8 +141,8 @@ that the tool does not build (reported as a loss when building).
 |---|---|
 | KLID | `targets.windows.registration.klid` (absent: the installer allocates `aNNN` + LANGID on the machine, `targets/windows-install.md` §5) |
 | `Layout Id` | `registration.layoutId` (absent: allocated on the machine, `00FF` down to `00C0`, `targets/windows-install.md` §5) |
-| `Layout Text` | `registration.layoutText` |
-| `Layout Display Name` (`@%SystemRoot%\system32\<dll>,-1000`) | derived from `dllName`; no field |
+| `Layout Text` | `registration.layoutText` (a fallback name; Windows shows string 1000, `targets/windows.md` §2.3) |
+| `Layout Display Name` (`@%SystemRoot%\system32\<dll>,-1000`) | derived from `dllName`; no field. It points at string 1000 (`strings.layoutName`), the name Windows shows |
 | `Layout File` | `dllName` + `.dll` |
 | language (KLID low word, `InstallLayoutOrTip` LANGID) | `registration.langId` |
 | `Layout Locale Name` (custom locale `0C00`) | `registration.localeName` |

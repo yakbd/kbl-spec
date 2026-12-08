@@ -472,7 +472,7 @@ Short identifier for a layout switcher, such as FR (CLDR info/@indicator).
 - **Required:** no
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`).
+A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`). The Windows target does not use it: the taskbar's input indicator shows the language's abbreviation or the layout's icon (`targets/windows.md` §2.3).
 
 **Examples**
 

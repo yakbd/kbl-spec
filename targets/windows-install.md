@@ -49,7 +49,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | chosen when the layout is installed (§6.1); a DLL build fails, `windows.langIdMissing` (`targets/windows.md` §9). The installer build warns that it supplies it (D290) |
 | `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId`, so a `klid` needs `langId` | allocated on the machine (§5) |
 | `registration.layoutId` | a fixed `Layout Id` (`0001`–`0FFF`, inst §3.3) | allocated on the machine (§5) |
-| `registration.layoutText` | `Layout Text` (inst §3.2) | rule `registration`: `metadata.name` |
+| `registration.layoutText` | `Layout Text` (inst §3.2): a fallback name, shown only when `Layout Display Name` is missing (`targets/windows.md` §2.3) | rule `registration`: `metadata.name` |
 | `registration.localeName` | `Layout Locale Name` and the language tag enabled for a `0C00` layout (§6) | for a `0C00` layout, rule `registration`: `strings.localeName` (`targets/windows.md` §9); for any other `langId`, nothing is written |
 | `registration.customLanguageName` | `Custom Language Name` (§6) | for a `0C00` layout, rule `registration`: the `languageName` string; for any other `langId`, nothing is written |
 | `registration.productCode` | product GUID, `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}` | rule `productCode` (below) |
@@ -62,6 +62,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
 (REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
+`Layout Display Name` points at string 1000, `strings.layoutName`: the name Windows shows (`targets/windows.md` §2.3).
 
 **Rule `productCode`**: the name-based UUID (version 5, SHA-1, RFC 9562 §5.5) of the namespace
 `52711d5d-5dcb-4d0b-b8bb-9852abd899ea` (fixed by this document) and the UTF-8 bytes of `metadata.id` in lower case,
@@ -473,7 +474,8 @@ screen; several monitors.
   version over a newer one is refused with nothing changed, D80): same KLID and Layout Id,
   files replaced (a file in use is replaced at the next restart, inst §5, §10), values rewritten, recorded files the
   new version no longer has removed, the uninstall entry rewritten, per-user state unchanged. No uninstall first.
-  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2.
+  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2. A changed name (string 1000) shows once the
+  new DLL is loaded: a DLL replaced at the next restart keeps the old name until then (VM-S2).
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
   to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.

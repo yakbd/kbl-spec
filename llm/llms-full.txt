@@ -202,10 +202,25 @@ example a VK name written with a `VK_` prefix, or a part of a Windows version ab
 Compatibility (D282). Fix those values and nothing else. There is no conversion tool. Files from the
 YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 
+## Rename a Windows layout
+
+Windows shows a layout's name in the input switcher (Windows key + Space), the taskbar flyout and Settings. That name
+is string 1000 of the layout DLL: `targets.windows.strings.layoutName`, by default `metadata.name`
+(Windows builds §2.3).
+
+1. **Change `metadata.name`.** If the file pins `targets.windows.strings.layoutName` (a file imported from a DLL or
+   written by `yakbd pin` does), change it there too, or remove it so that it follows `metadata.name`.
+2. **Do not use `targets.windows.registration.layoutText` for this.** It is the registry's `Layout Text`, which
+   Windows shows only when the name in the DLL cannot be found. Leave it out, or keep it equal to the name.
+3. **Tell the person** that the new name shows once Windows loads the new DLL: if the installer says a restart is
+   needed (the old DLL was in use), choose Restart, not Shut down, and until then the old name stays.
+
 ## Give a Windows layout a taskbar icon
 
-The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout; an icon can
-replace it (`targets.windows.indicatorIcon`, new in 0.5; Windows builds §2.2).
+The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout. The second line
+that stock layouts get there (`ENG` over `US`) comes from a fixed Windows table and cannot be set for a layout of
+your own, and `metadata.indicator` is not used. An icon can replace the abbreviation (`targets.windows.indicatorIcon`,
+new in 0.5; Windows builds §2.2, §2.3).
 
 1. **Ask the person for the image**: a square `.png` of at least 80 pixels, or a `.ico`. Do not draw one yourself
    unless asked. Windows shows it as a small square (16 pixels at 100 % scaling, up to 40) on light and dark
@@ -945,7 +960,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `tables` | array of `{ "width": integer 1–15, "rows": [PositionId or {"vk": VK}] }` | the character tables and their row order (rule `tables`) |
 | `extraRows` | array of `{ "vk": VK, "attributes"?: [...], "cells": [Cell] }` | character rows for a virtual key that no position produces (no default: none). Cell = Text, CodeUnits, `{"deadKey": id}` or null |
 | `deadKeys` | object DeadKeyId → `{ "character": Text or CodeUnits }` | the Windows dead character of each dead key (rule `deadCharacter`) |
-| `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`) |
+| `strings` | `{ "layoutName"?: LangIdText, "languageName"?: LangIdText, "localeName"?: string }` | DLL strings 1000, 1100, 1200; LangIdText = object LANGID (4 hex digits) → Text (rule `strings`). String 1000 (`layoutName`) is the name Windows shows for the layout; `registration.layoutText` is only a fallback (`targets/windows.md` §2.3) |
 | `versionInfo` | `{ "fileVersion"?: "a.b.c.d", "productVersion"?: "a.b.c.d", "companyName"?: Text, "legalCopyright"?: Text, "fileDescription"?: Text }` | the version resource (rule `versionInfo`) |
 | `registration` | `{ "klid"?: 8 hex, "langId"?: 4 hex, "layoutId"?: 4 hex, "layoutText"?: Text, "localeName"?: string, "customLanguageName"?: Text, "productCode"?: GUID }` | the registry data an installer writes (rule `registration`; `productCode`: rule `productCode`; `klid` and `layoutId`, when given, are fixed demands, otherwise the installer allocates them on the machine: `targets/windows-install.md` §2, §5). `langId` absent: a DLL build fails (`windows.langIdMissing`); an installer chooses it at install time (`targets/windows-install.md` §6.1, D284), and building one warns that it does (§17.1, D290). Known LANGIDs with their names: reference/known-values.md |
 | `install` | `{ "enableForUser"?: bool, "enableForSignInAndNewUsers"?: bool, "productName"?: Text, "productVersion"?: string, "publisher"?: Text }` | installer choices: add the layout to the installing user's list (rule `enableForUser`, default `true`), also to the sign-in screen and to accounts created later (rule `enableForSignInAndNewUsers`, default `false`), the uninstall entry's name, version and publisher (rule `uninstallEntry`); `targets/windows-install.md` |
@@ -2339,7 +2354,7 @@ Short identifier for a layout switcher, such as FR (CLDR info/@indicator).
 - **Required:** no
 - **Specification:** SPEC §4 metadata
 
-A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`).
+A short label for a layout switcher, such as `FR` (CLDR `info/@indicator`). The Windows target does not use it: the taskbar's input indicator shows the language's abbreviation or the layout's icon (`targets/windows.md` §2.3).
 
 **Examples**
 
@@ -11552,7 +11567,7 @@ String 1000 (the layout name) per LANGID.
 - **Required:** no
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §2 Files and strings, [coverage/windows §1 PE container (dll §1)](https://yakbd.github.io/spec/coverage/windows#1-pe-container-dll-1)
 
-Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build.
+Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build. This is the name Windows shows for the layout in the input switcher (Windows key + Space), the indicator's flyout and Settings; `registration.layoutText` is only a fallback. A new name shows once Windows loads the new DLL: after an upgrade whose installer says a restart is needed, after the restart (`targets/windows.md` §2.3).
 
 **Examples**
 
@@ -11980,7 +11995,7 @@ The Layout Text registry value, the layout's plain name in the registry (rule re
 - **Required:** no
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §9 Registration (inst §3, §6), targets/windows-install §2 What a file says
 
-The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. The name Windows shows comes from `Layout Display Name`, which points at string 1000 of the DLL (`strings.layoutName`) and has no field.
+The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. It is not the name Windows shows: the input switcher, Settings and the indicator's flyout show string 1000 of the DLL (`strings.layoutName`, by default `metadata.name`), which `Layout Display Name` points at; `Layout Text` is only a fallback, shown when `Layout Display Name` is missing. To rename a layout, change `metadata.name` or `strings.layoutName` (`targets/windows.md` §2.3).
 
 **Examples**
 
@@ -26921,7 +26936,8 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
     (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `validate` and `pin`, §9)
     the key is `0000` (LANG_NEUTRAL), so that the strings are found whatever LANGID the installer chooses. A DLL built
     with `windows.langIdMissing` accepted also gets the key `0000`. `metadata.localizedNames` are not used (no
-    LANGID table, Q2): `windows.stringLanguageUnmapped` if present.
+    LANGID table, Q2): `windows.stringLanguageUnmapped` if present. String 1000 is the name Windows shows for the
+    layout (§2.3).
   - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
     Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
@@ -26968,9 +26984,9 @@ and the pointer width differ (dll §1, §2).
 ### 2.2 Indicator icon (0.5)
 
 `targets.windows.indicatorIcon` (a 0.5 member, SPEC §1.1, D304) gives the layout an icon in the taskbar's input
-indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation. Windows
-reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md` §7.2);
-Microsoft does not document that registration, so the icon is best effort. What the build does:
+indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation (§2.3).
+Windows reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md`
+§7.2); Microsoft does not document that registration, so the icon is best effort. What the build does:
 
 - **`placement` `"dll"`** (default, D305): every build of §2.1 (`x86`, `x64`, `wow64`, `arm64x`) carries the
   `.ico` as icon resources: one icon resource (`RT_ICON`) per frame, with the frame's bytes as they are in the file,
@@ -27012,6 +27028,24 @@ raises the file to 0.5 when it says 0.4. It reads only `.png` and `.ico`. A PNG 
 with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
 frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
 smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
+
+### 2.3 The name and the indicator text (informative)
+
+What Windows 11 shows for a layout, measured (VM-S1 to VM-S3 **[VM]**, `targets/windows-vm-tests.md`):
+
+- **The name** in the input switcher (Windows key + Space), the indicator's flyout, Settings and the desktop language
+  bar is string 1000 of the DLL: `strings.layoutName`, by default `metadata.name`. Windows reaches it through
+  `Layout Display Name` (`targets/windows-install.md` §2). `registration.layoutText` (the `Layout Text` value) is only
+  a fallback, shown when `Layout Display Name` is missing; changing it does not rename the layout. To rename a layout,
+  change `metadata.name` (or pin `strings.layoutName`).
+- **A new name after an upgrade** shows once Windows loads the new DLL. When the old DLL is in use and the installer
+  replaces it at the next restart (it then says a restart is needed, exit code 3010), the old name shows until
+  Windows is restarted (VM-S2).
+- **The input indicator** shows text: the abbreviation of the language the layout is enabled under (`ENG` for
+  `0409` or `0809`, `FAO` for `0438`). A second line (`US`, `INTL`, `DA` under `ENG`) comes from a fixed Windows table
+  of the layouts Windows ships, keyed on their KLIDs: a layout with its own KLID never gets one, and no name, DLL,
+  `Layout Id` or language tag sets it (VM-S3). `metadata.indicator` is not used by this target. The one way to change
+  what the indicator shows is the indicator icon (§2.2).
 
 ## 3. Flags
 
@@ -27261,7 +27295,8 @@ reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `
 **`registration`**: `layoutText` = `metadata.name`. When `langId` is `0C00` (a language without LCID, inst §6):
 `localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `klid` and `layoutId` are
 allocated on the machine when absent, `productCode` comes from its own rule; none of them is part of the DLL
-(`targets/windows-install.md`).
+(`targets/windows-install.md`). `layoutText` is not the name Windows shows: that is string 1000
+(`strings.layoutName`); `Layout Text` is only shown when `Layout Display Name` is missing (§2.3).
 
 `langId` has no default rule (Q2). A file without it (D284):
 
@@ -27374,7 +27409,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `registration.langId` | LANGID the layout is filed under: low word of the KLID, the LANGID of the enabling call (inst §3.1, §4.3). `0C00` = a language Windows has no LCID for (§6) | chosen when the layout is installed (§6.1); a DLL build fails, `windows.langIdMissing` (`targets/windows.md` §9). The installer build warns that it supplies it (D290) |
 | `registration.klid` | a fixed KLID (8 hex digits; high word `A000`–`AFFF` recommended, inst §3.1). Its low word MUST equal `langId`, so a `klid` needs `langId` | allocated on the machine (§5) |
 | `registration.layoutId` | a fixed `Layout Id` (`0001`–`0FFF`, inst §3.3) | allocated on the machine (§5) |
-| `registration.layoutText` | `Layout Text` (inst §3.2) | rule `registration`: `metadata.name` |
+| `registration.layoutText` | `Layout Text` (inst §3.2): a fallback name, shown only when `Layout Display Name` is missing (`targets/windows.md` §2.3) | rule `registration`: `metadata.name` |
 | `registration.localeName` | `Layout Locale Name` and the language tag enabled for a `0C00` layout (§6) | for a `0C00` layout, rule `registration`: `strings.localeName` (`targets/windows.md` §9); for any other `langId`, nothing is written |
 | `registration.customLanguageName` | `Custom Language Name` (§6) | for a `0C00` layout, rule `registration`: the `languageName` string; for any other `langId`, nothing is written |
 | `registration.productCode` | product GUID, `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}` | rule `productCode` (below) |
@@ -27387,6 +27422,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
 (REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
+`Layout Display Name` points at string 1000, `strings.layoutName`: the name Windows shows (`targets/windows.md` §2.3).
 
 **Rule `productCode`**: the name-based UUID (version 5, SHA-1, RFC 9562 §5.5) of the namespace
 `52711d5d-5dcb-4d0b-b8bb-9852abd899ea` (fixed by this document) and the UTF-8 bytes of `metadata.id` in lower case,
@@ -27798,7 +27834,8 @@ screen; several monitors.
   version over a newer one is refused with nothing changed, D80): same KLID and Layout Id,
   files replaced (a file in use is replaced at the next restart, inst §5, §10), values rewritten, recorded files the
   new version no longer has removed, the uninstall entry rewritten, per-user state unchanged. No uninstall first.
-  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2.
+  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2. A changed name (string 1000) shows once the
+  new DLL is loaded: a DLL replaced at the next restart keeps the old name until then (VM-S2).
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
   to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.

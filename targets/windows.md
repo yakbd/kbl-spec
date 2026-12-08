@@ -64,7 +64,8 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
     (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `validate` and `pin`, §9)
     the key is `0000` (LANG_NEUTRAL), so that the strings are found whatever LANGID the installer chooses. A DLL built
     with `windows.langIdMissing` accepted also gets the key `0000`. `metadata.localizedNames` are not used (no
-    LANGID table, Q2): `windows.stringLanguageUnmapped` if present.
+    LANGID table, Q2): `windows.stringLanguageUnmapped` if present. String 1000 is the name Windows shows for the
+    layout (§2.3).
   - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
     Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
@@ -111,9 +112,9 @@ and the pointer width differ (dll §1, §2).
 ### 2.2 Indicator icon (0.5)
 
 `targets.windows.indicatorIcon` (a 0.5 member, SPEC §1.1, D304) gives the layout an icon in the taskbar's input
-indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation. Windows
-reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md` §7.2);
-Microsoft does not document that registration, so the icon is best effort. What the build does:
+indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation (§2.3).
+Windows reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md`
+§7.2); Microsoft does not document that registration, so the icon is best effort. What the build does:
 
 - **`placement` `"dll"`** (default, D305): every build of §2.1 (`x86`, `x64`, `wow64`, `arm64x`) carries the
   `.ico` as icon resources: one icon resource (`RT_ICON`) per frame, with the frame's bytes as they are in the file,
@@ -155,6 +156,24 @@ raises the file to 0.5 when it says 0.4. It reads only `.png` and `.ico`. A PNG 
 with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
 frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
 smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
+
+### 2.3 The name and the indicator text (informative)
+
+What Windows 11 shows for a layout, measured (VM-S1 to VM-S3 **[VM]**, `targets/windows-vm-tests.md`):
+
+- **The name** in the input switcher (Windows key + Space), the indicator's flyout, Settings and the desktop language
+  bar is string 1000 of the DLL: `strings.layoutName`, by default `metadata.name`. Windows reaches it through
+  `Layout Display Name` (`targets/windows-install.md` §2). `registration.layoutText` (the `Layout Text` value) is only
+  a fallback, shown when `Layout Display Name` is missing; changing it does not rename the layout. To rename a layout,
+  change `metadata.name` (or pin `strings.layoutName`).
+- **A new name after an upgrade** shows once Windows loads the new DLL. When the old DLL is in use and the installer
+  replaces it at the next restart (it then says a restart is needed, exit code 3010), the old name shows until
+  Windows is restarted (VM-S2).
+- **The input indicator** shows text: the abbreviation of the language the layout is enabled under (`ENG` for
+  `0409` or `0809`, `FAO` for `0438`). A second line (`US`, `INTL`, `DA` under `ENG`) comes from a fixed Windows table
+  of the layouts Windows ships, keyed on their KLIDs: a layout with its own KLID never gets one, and no name, DLL,
+  `Layout Id` or language tag sets it (VM-S3). `metadata.indicator` is not used by this target. The one way to change
+  what the indicator shows is the indicator icon (§2.2).
 
 ## 3. Flags
 
@@ -404,7 +423,8 @@ reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `
 **`registration`**: `layoutText` = `metadata.name`. When `langId` is `0C00` (a language without LCID, inst §6):
 `localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `klid` and `layoutId` are
 allocated on the machine when absent, `productCode` comes from its own rule; none of them is part of the DLL
-(`targets/windows-install.md`).
+(`targets/windows-install.md`). `layoutText` is not the name Windows shows: that is string 1000
+(`strings.layoutName`); `Layout Text` is only shown when `Layout Display Name` is missing (§2.3).
 
 `langId` has no default rule (Q2). A file without it (D284):
 
