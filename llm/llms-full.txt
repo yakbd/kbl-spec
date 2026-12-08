@@ -27783,7 +27783,8 @@ logged; it names a file that is gone, and Windows then shows text (VM-N3).
 **Measured** (`targets/windows-vm-tests.md` VM-N1 to VM-N6, Windows 11 x64; the key written by the test, the layout
 installed by yakbd's installer): which values explorer reads and when, what it draws, the frame per scaling, the file
 kinds and paths it accepts, the copy from the Default profile, an icon inside the layout DLL. **Not measured**: the
-installer's own writes, upgrade and uninstall of the key (recorded by the tool's tests); Windows 10; a cold sign-in
+installer's own writes, upgrade and uninstall of the key (recorded by the tool's tests); 32-bit (x86) and ARM64
+Windows (the one `IconFile` string for every machine kind is measured on x64 only); Windows 10; a cold sign-in
 screen; several monitors.
 
 ## 8. Uninstall entry, upgrade, repair

@@ -119,7 +119,7 @@ the guest), the text read back.
 
 ## Indicator icon (2026-12-08)
 
-Guest measurements for `targets.windows.indicatorIcon` (D304 to D306): Windows 11 Pro 25H2 build 26200 x64, 1600×900,
+Guest measurements for `targets.windows.indicatorIcon` (D304 to D306): Windows 11 build 26200 x64, 1600×900,
 every run from the same snapshot; a layout (KLID `a0000409`) installed by yakbd's installer, the key
 `HKCU\Software\Microsoft\CTF\LayoutIcon\<LANGID>\<KLID>` written by the test. Methods: Process Monitor traces of
 explorer, `ctfmon.exe`, `TextInputHost.exe` and the lock screen's process; screen captures read pixel by pixel (each
