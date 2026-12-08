@@ -91,8 +91,11 @@ this record name commits of that private history, which the public history does 
   to 48, ICO, 32-bit alpha), "App icon construction" and "About Icons" (sizes per scaling), `ExtractIconEx` (a negative
   index is a resource id), `UpdateResource` (used by the test), "Using Registry String Redirection" (no icon value
   under `Keyboard Layouts`). Searches of learn.microsoft.com and of the MicrosoftDocs and microsoft organisations on
-  GitHub for the key found nothing. The `.ico` container (directory entries, PNG and bitmap frames) is the public file
-  format as Microsoft's "Icons" pages describe it. The converter's method (Lanczos a = 3 on premultiplied alpha) follows
+  GitHub for the key found nothing. The `.ico` container and the icon group resource are as Microsoft's archived article
+  "Icons" (https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10), read 2026-12-08) describes them:
+  `ICONDIR` (reserved 0, type 1, count), `ICONDIRENTRY` with each image's offset, and `RT_GROUP_ICON` as `GRPICONDIR`
+  whose entries carry the `RT_ICON` id (`nID`) in place of the offset. That article knows only bitmap frames; PNG
+  frames are Microsoft's icon guidance ("only the 256x256 pixel image should be compressed") and VM-N3. The converter's method (Lanczos a = 3 on premultiplied alpha) follows
   the owner's own public PNG-to-ICO script, used as the quality reference; no code was copied.
 
 ## What was never read
