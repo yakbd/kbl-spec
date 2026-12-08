@@ -11,7 +11,7 @@ agents that can search a file instead of reading it whole. A small edit can skip
 
 1. This page.
 2. [Compatibility](COMPATIBILITY.md): which version a file is, and how a file from before 0.4 becomes a 0.4 file.
-   Skip when the file says `"kbl": "0.4"`.
+   Skip when the file says `"kbl": "0.4"` or `"kbl": "0.5"` (0.5 is 0.4 with a taskbar icon for Windows).
 3. [`metadata`](reference/metadata.md): `id`, `name`, authors, `attribution`, `copyright`.
 4. [`hardware`](reference/hardware.md): layers, modifier sets, Caps Lock layers and bindings.
 5. [`deadKeys`](reference/dead-keys.md): dead keys, `spacing`, `noMatch`. Skip when you add or change no dead key.
@@ -32,7 +32,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 ## Edit an existing layout
 
 1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
-   0.4 do not read it.
+   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below).
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
    file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
@@ -138,6 +138,23 @@ Then run `yakbd validate`. It reports the few values that 0.4 checks more strict
 example a VK name written with a `VK_` prefix, or a part of a Windows version above 65535); the list is in
 [Compatibility](COMPATIBILITY.md) (D282). Fix those values and nothing else. There is no conversion tool. Files from the
 YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
+
+## Give a Windows layout a taskbar icon
+
+The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout; an icon can
+replace it (`targets.windows.indicatorIcon`, new in 0.5; [Windows builds](targets/windows.md) §2.2).
+
+1. **Ask the person for the image**: a square `.png` of at least 80 pixels, or a `.ico`. Do not draw one yourself
+   unless asked. Windows shows it as a small square (16 pixels at 100 % scaling, up to 40) on light and dark
+   taskbars without recolouring it, so dark letters on a light plate read well on both.
+2. **Run `yakbd icon <image> -into <layout.kbl.json>`.** It converts a PNG into the frames Windows uses (a `.ico` is
+   kept as it is), writes `targets.windows.indicatorIcon`, and changes `kbl` to `"0.5"` and `$schema` to the 0.5
+   address if the file said 0.4. Never write the base64 text by hand. Report its warnings (`icon.notSquare`,
+   `icon.small`, `icon.sizesMissing`) to the person.
+3. Leave `placement` out (`"dll"`: the icon goes into the layout DLL) unless the person wants to replace the icon
+   later without restarting Windows: then `-placement file`.
+4. **Tell the person** that the icon appears after they install the layout and sign out and in again, and that
+   Windows does not document this feature, so a later Windows version may show the abbreviation again.
 
 ## Check your work
 

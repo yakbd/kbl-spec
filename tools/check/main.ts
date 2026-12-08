@@ -1,6 +1,6 @@
 // The repository checks of the .kbl.json specification. Run from the repository root: `npm run check`
 // (`npm test` also type-checks and checks that the generated schemas are fresh). For every version V of
-// src/schema.ts (today 0.4 alone, D281) it checks that
+// src/schema.ts (0.4 and 0.5, D281, D303) it checks that
 //
 //  1. schema/V/kbl.schema.json compiles as a JSON Schema draft 2020-12 schema (meta-schema validation included),
 //     has the $id of V, and, once V is released, still has the pinned SHA-256 (`frozen`; COMPATIBILITY.md);

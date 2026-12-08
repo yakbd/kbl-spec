@@ -82,6 +82,18 @@ this record name commits of that private history, which the public history does 
   Windows 11 25H2 x64 test virtual machine, listed by a directory listing on 2026-12-02 (yakbd-cli's `CLEAN-ROOM.md`,
   "Layout DLL names Windows ships"). Names only, a measurement; nothing else of those files was read.
 - AltGr on the number pad (2026-12-03): a typing test of this project, VM-28 (`targets/windows-vm-tests.md`).
+- Indicator icon, format 0.5 (2026-12-08, D303 to D307): the reference specification says nothing about it. Facts come
+  from this project's guest measurements VM-N1 to VM-N6 (`targets/windows-vm-tests.md`: registry and file access
+  traced with Sysinternals Process Monitor, screen captures, UI Automation; nothing disassembled) and from Microsoft
+  Learn pages, which do not name the registry key: `ITfInputProcessorProfileMgr::RegisterProfile` and
+  `ITfInputProcessorProfiles::AddLanguageProfile` (an icon file and a zero-based index for a text service's profile),
+  `ITfLangBarItemButton::GetIcon` (the small-icon size), "Input Method Editor (IME) requirements" (input icon sizes 16
+  to 48, ICO, 32-bit alpha), "App icon construction" and "About Icons" (sizes per scaling), `ExtractIconEx` (a negative
+  index is a resource id), `UpdateResource` (used by the test), "Using Registry String Redirection" (no icon value
+  under `Keyboard Layouts`). Searches of learn.microsoft.com and of the MicrosoftDocs and microsoft organisations on
+  GitHub for the key found nothing. The `.ico` container (directory entries, PNG and bitmap frames) is the public file
+  format as Microsoft's "Icons" pages describe it. The converter's method (Lanczos a = 3 on premultiplied alpha) follows
+  the owner's own public PNG-to-ICO script, used as the quality reference; no code was copied.
 
 ## What was never read
 

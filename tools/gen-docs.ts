@@ -5,7 +5,10 @@
 //  - llm/llms-full.txt: SPEC.md, the reference, the target and coverage documents and COMPATIBILITY.md as one Markdown file;
 //  - llm/llms-small.txt: SPEC.md without its two long tables, and one line per member with one example;
 //  - llm/kbl-docs.json: all of it as JSON (tools/docs/bundle.ts), and llm/kbl-docs.schema.json, its JSON Schema;
-//  - reference/known-values.md and schema/<version>/kbl.known-values.json: the lists of known values (tools/known-values.ts).
+//  - reference/known-values.md and schema/<version>/kbl.known-values.json for every version: the lists of known values
+//    (tools/known-values.ts).
+//
+// The pages and LLM files describe the newest version of src/schema.ts.
 //
 // With --check it writes nothing and fails when a file differs from what it would write (part of `npm test`), or
 // when a check fails:
@@ -29,6 +32,7 @@ import { bundleJsonSchema, KblDocs } from "./docs/bundle.ts";
 import { compactJson, visibleJson } from "./docs/json-text.ts";
 import { headings, readDoc, resolve, rewriteLinks, section } from "./docs/text.ts";
 import { fieldLists, publishedListsText, readLists } from "./known-values.ts";
+import { versions } from "../src/schema.ts";
 
 /** Coverage gaps fail `npm test` once this is true. */
 const strictCoverage = true;
@@ -165,7 +169,10 @@ outputs.set("llm/llms-full.txt", full);
 outputs.set("llm/llms-small.txt", small);
 outputs.set("llm/kbl-docs.json", visibleJson(JSON.stringify(docs, null, 1)) + "\n");
 outputs.set("llm/kbl-docs.schema.json", JSON.stringify(docsSchema, null, 2) + "\n");
-outputs.set(`schema/${model.version}/kbl.known-values.json`, publishedListsText(model.version, fieldLists([...model.nodes.values()]), readLists()));
+for (const v of versions) {
+  const m = v === model.version ? model : buildModel(v);
+  outputs.set(`schema/${v}/kbl.known-values.json`, publishedListsText(v, fieldLists([...m.nodes.values()]), readLists()));
+}
 
 let stale = 0;
 for (const [path, text] of outputs) {

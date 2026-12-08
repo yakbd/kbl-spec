@@ -1781,3 +1781,57 @@ layout binds (`iso` when `IntlBackslash` is bound, `targets/keyman.md` §1 `form
 exactly one, keeps it (SPEC §6.2, `forms` reference, RECIPES step 4).
 - Compatibility: no schema change; files that exported before export the same, an ISO layout without a form now
   exports instead of failing. A patch version; yakbd before 0.7.2 keeps the old rule (COMPATIBILITY).
+
+**D303 (owner, 2026-12-08; adds to D281). Format 0.5 is 0.4 with `targets.windows.indicatorIcon`.** The owner asked
+for a taskbar icon for Windows layouts and chose a new minor version for it over `extensions` (which no build reads)
+and over a change to 0.4 (frozen, `COMPATIBILITY.md`). 0.5 has its own `kbl` value (`"0.5"`), schema path
+(`schema/0.5/kbl.schema.json`) and `$id`; `src/schema.ts` makes it by extending the three 0.4 objects on the path to the
+new member (`Targets`, `TargetsWindows`, the file) and keeps their `$defs` names, so `schema/0.4/` stays byte for byte
+as released and the two schemas differ only on that path and in `kbl`, `$id` and `title`. The rule between them
+(SPEC §1.1): a file that uses a 0.5 member says `"0.5"`, a file that uses none may stay `"0.4"`, a 0.4 file becomes a
+0.5 file by changing `kbl` and `$schema`, readers of 0.5 should read 0.4 too, and a writer keeps the version it was
+given unless it adds a 0.5 member (a weaker form of the "lowest version" rule D281 dropped: no tool has to compute
+versions, and files nobody gives an icon keep working with tools that read only 0.4). The documentation pages and LLM
+files describe 0.5, marking the new member `Since: 0.5`; `schema/<version>/kbl.known-values.json` is written for each
+version. The owner put 0.5 on `main` directly (not a branch), so `schema/latest/` moves to 0.5 when it is pushed.
+- Compatibility: every 0.4 file stays valid with the same meaning; 0.5 adds one optional member.
+
+**D304 (owner, 2026-12-08). `targets.windows.indicatorIcon` holds the icon as the bytes of a `.ico` file.** The
+input indicator shows a layout's language abbreviation, which does not tell two layouts of one language apart; the
+measurements of `targets/windows-vm-tests.md` VM-N1 to VM-N6 found that Windows 11 draws an icon instead when the
+user's registry names one (`targets/windows-install.md` §7.2). The member is an object with `ico` (base64, RFC 4648
+§4, as `targets.macos.icon.icns`, so that the file stays self-contained, SPEC §1) and `placement` (D305). The bytes
+are a `.ico`, not a PNG: Windows refuses a PNG as the registered file (VM-N3), an `.ico` can carry a frame per
+scaling, and an author who has drawn the frames by hand keeps them exactly. Problems of the icon are tool
+diagnostics (`icon.invalid` error; `icon.sizesMissing`, `icon.notSquare`, `icon.small` warnings; SPEC §17.1), not loss
+kinds: nothing of the layout is lost, and the kind list of the `onLoss` schema stays as in 0.4. The registration is
+not documented by Microsoft, so the documents call the icon best effort: a Windows that stops reading the key shows
+text, as without the member, and a failed write does not fail the install.
+- Compatibility: new in 0.5; a 0.4 file with the member is invalid (unknown member).
+
+**D305 (owner, 2026-12-08). `placement`: in the layout DLL by default, or a file of its own.** The owner asked for
+the icon in the layout DLL by default and other sensible configurations where they help. `"dll"` puts the icon
+groups into every build of the DLL and registers the DLL with index 0 (VM-N5: it shows and the layout still loads and
+types; -1 is refused); nothing else is installed and the icon travels with the DLL. `"file"` installs a `.ico` of its
+own: Windows opens the registered file at every switch, so a new icon written over it shows at once (VM-N4), while a
+DLL in use is replaced only at a restart. Other places were left out: an `.exe` or a separate resource DLL adds a file
+for no gain over `"file"`, and a path outside the installer's control would not survive uninstall. The default is a
+plain value of the field, not a default rule (`targets/windows.md` §1): it chooses nothing a pin would have to write,
+and a new rule would have needed a 0.5 copy of the `onLoss` kind list.
+- Compatibility: new in 0.5.
+
+**D306 (2026-12-08). The frame set is 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 pixels, without 256.** Windows draws
+the icon at the small-icon size (16 to 40 px from 100 to 250 % scaling) from a frame of about twice that size, and
+with this set it took exactly 32, 48, 48, 56, 64 and 80, predictable at every scaling; with the standard sizes up to
+256 it took the 256 frame from 175 % on and shrank it six to nine times (VM-N2). Microsoft's guidance for input
+method icons lists 16, 20, 24, 32, 40 and 48 with 32-bit alpha; the set keeps those and adds the sizes Windows takes
+above 150 %. A file may hold any frames; a missing size is a warning (`icon.sizesMissing`), never an error.
+- Compatibility: new in 0.5.
+
+**D307 (owner, 2026-12-08). yakbd's converter reads only `.png` and `.ico`.** The owner asked that the editor and
+the tool accept only those two and turn a PNG into a `.ico`, with an existing PNG-to-ICO converter as the reference
+for quality. `yakbd icon` resamples a PNG with a Lanczos filter (a = 3) on premultiplied alpha, the method of that
+reference, into the frame set of D306, each frame a 32-bit PNG image; a non-square image is centred on a transparent
+square and a small one enlarged, each with a warning; a `.ico` is checked and kept byte for byte (`targets/windows.md`
+§2.2). The converter is the tool's, informative here; the format holds only the `.ico` bytes.
+- Compatibility: none (tool behaviour).

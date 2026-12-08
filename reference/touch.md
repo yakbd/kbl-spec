@@ -1,6 +1,6 @@
 # `touch` reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.4 touch](../SPEC.md#94-touch)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.4 touch](../SPEC.md#94-touch)) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 

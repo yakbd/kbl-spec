@@ -1,6 +1,6 @@
 # `onLoss` and loss kinds reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)) is the normative text: where the two differ, the specification wins.
 
 What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 

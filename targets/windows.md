@@ -42,7 +42,8 @@ No rule exists for `registration.langId` (Q2, D284: an installer built without i
 `targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
-`targets/windows-install.md` §1.
+`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (0.5, §2.2): without it the layout has no icon;
+its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
 
 ## 2. Files and strings
 
@@ -106,6 +107,54 @@ and the pointer width differ (dll §1, §2).
   (`["x86", "x64", "wow64", "arm64x"]`): a tool that cannot make it fails instead of producing an installer without
   ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`); its installer then
   refuses to install on ARM64 Windows (`targets/windows-install.md` §3). There is no separate switch (D45).
+
+### 2.2 Indicator icon (0.5)
+
+`targets.windows.indicatorIcon` (a 0.5 member, SPEC §1.1, D304) gives the layout an icon in the taskbar's input
+indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation. Windows
+reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md` §7.2);
+Microsoft does not document that registration, so the icon is best effort. What the build does:
+
+- **`placement` `"dll"`** (default, D305): every build of §2.1 (`x86`, `x64`, `wow64`, `arm64x`) carries the
+  `.ico` as icon resources: one icon resource (`RT_ICON`) per frame, with the frame's bytes as they are in the file,
+  and one icon group (`RT_GROUP_ICON`) that lists them, the group directory of the `.ico` with each entry's file offset
+  replaced by its icon resource id. It is the DLL's only icon group, so the zero-based index 0 names it (the
+  registration's `IconIndex` 0; a negative index names a resource id, and -1 is refused, VM-N5 **[VM]**). Resource ids
+  and the resource language are the tool's. Measured (VM-N5 **[VM]**): a layout DLL with such a group showed the icon
+  at index 0, and it still loaded and typed, in a running process and in a new one.
+- **`placement` `"file"`**: the DLLs are built without icon resources; the installer carries the `.ico` and writes it
+  as a file of its own (`targets/windows-install.md` §7.2).
+- **A file without `indicatorIcon`** builds the same DLL as before, whether it says 0.4 or 0.5. A bare DLL build
+  (`yakbd compile`) registers nothing: the icon shows only once an installer, or a person, registers it.
+
+**What Windows draws** (VM-N2, VM-N3, VM-N6 **[VM]**). A square of the small-icon size: 16, 20, 24, 28, 32 and 40 pixels at
+100, 125, 150, 175, 200 and 250 % display scaling, never wider and never larger (no registry value and no taskbar
+setting changed it). It resamples a frame of about twice that size, smoothing it. With the frames 16, 20, 24, 28, 32,
+40, 48, 56, 64 and 80 it took 32, 48, 48, 56, 64 and 80 at those scalings; with a 256 frame in the file it took the
+256 frame from 175 % on. A frame that is not square is squeezed into the square, never cropped. The bitmap is drawn as
+it is in every theme (light, dark, high contrast): nothing is recoloured, so an icon needs its own contrast on both
+a light and a dark taskbar (a plate behind dark glyphs works on both). Every frame encoding of a `.ico` works (32-bit
+with alpha, 24-bit with a mask, 8-, 4- and 1-bit, PNG frames).
+
+**The frame set** (D306): 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 pixels, square. It holds the frame Windows takes
+at each scaling from 100 to 250 % and a frame of the drawn size for any other use, and leaves out 256, which Windows
+would take instead of 56, 64 and 80 and shrink by a factor of 6 or more.
+
+**Diagnostics** (tool diagnostics, SPEC §17.1; `onLoss` does not apply to them). `validate` and every Windows build
+(DLL and installer, whatever the `placement`) read `ico`:
+
+| yakbd diagnostic | severity | when |
+|---|---|---|
+| `icon.invalid` | error | `ico` is not a `.ico` file: its base64 does not decode, the header is not that of an icon file (reserved 0, type 1, at least one frame), a frame lies outside the file, or a frame is neither a PNG image nor a bitmap that decodes |
+| `icon.sizesMissing` | warning | a size of the frame set is missing (the entry lists them); Windows then scales another frame, which blurs |
+| `icon.notSquare` | warning | a frame is not square; Windows squeezes it into the square |
+
+**yakbd's converter** (informative, D307). `yakbd icon <image> [-o <file.ico>]` writes a `.ico`, and
+`yakbd icon <image> -into <layout.kbl.json> [-placement dll|file]` puts it into `targets.windows.indicatorIcon` and
+raises the file to 0.5 when it says 0.4. It reads only `.png` and `.ico`. A PNG (any colour type and bit depth,
+with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
+frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
+smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
 
 ## 3. Flags
 

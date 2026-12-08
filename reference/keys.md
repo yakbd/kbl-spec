@@ -1,6 +1,6 @@
 # `keys` reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §8 keys](../SPEC.md#8-keys)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §8 keys](../SPEC.md#8-keys)) is the normative text: where the two differ, the specification wins.
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 

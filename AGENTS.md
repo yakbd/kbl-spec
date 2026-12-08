@@ -11,7 +11,7 @@ other majors).
 
     npm ci                           # exact pins from package-lock.json
     npm test                         # tsc + schema freshness + tools/check + docs freshness; this is what CI runs
-    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4)
+    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4, 0.5)
     npm run check                    # checker only (examples, schema cases, cross-document checks)
     npm run docs                     # rewrite the generated reference/ and llm/ (after any doc, schema or SPEC edit)
     npx tsx tools/gen-schema.ts --check   # schema freshness only
@@ -31,10 +31,10 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D281): the source writes **0.4** alone (tag `v0.4.0`); the previews 0.1–0.3 were withdrawn.
-  A released version is frozen: the checker pins the hash of its schema file (`frozen`, set at release).
-  Pages publishes `main`, and `schema/latest/` is the newest `schema/<version>/` there: work on a next minor version
-  stays on its own branch until the owner merges it.
+- Versions (SPEC §1.1, D281, D303): the source writes **0.4** (tag `v0.4.0`) and **0.5** (0.4 plus
+  `targets.windows.indicatorIcon`); the previews 0.1–0.3 were withdrawn. A released version is frozen: the checker
+  pins the hash of its schema file (`frozen`, set at release). Pages publishes `main`, and `schema/latest/` is the
+  newest `schema/<version>/` there, so a next minor version goes to `main` only when the owner says so (0.5 did, D303).
 - Record every format design decision as the next numbered entry of `DECISIONS.md`, with its reason; a later
   entry that changes an earlier one says so. Entries are never renumbered. Questions for the owner go to
   `OPEN-QUESTIONS.md`, each with a recommendation.
@@ -68,9 +68,9 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema `$id`s (`https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json`) serve the copies that
   `.github/workflows/pages.yml` last published; it publishes only `schema/` plus a generated `schema/latest/` (D106),
   so never commit `schema/latest/`. Validate against the local files. Keep the `$id`s as they are (D100).
-- Examples are 0.4 files; the tool repository copies them. The schema's shapes are also tested by
-  `testdata/schema/0.4/`.
-- Once 0.4 is released, a change that would make a valid 0.4 file invalid or change its meaning is not a 0.4 change:
+- Examples are 0.4 files (a 0.5 example only to show a 0.5 member); the tool repository copies them. The schema's
+  shapes are also tested by `testdata/schema/<version>/`.
+- A change that would make a valid file of a released version (0.4, then 0.5) invalid or change its meaning is not a change of that version:
   it waits for a new minor version with its own schema path (`COMPATIBILITY.md`). This includes the default rules
   and the position tables. Bug fixes (a schema that follows SPEC, a rule that follows its text) are the exception.
 

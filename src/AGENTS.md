@@ -8,14 +8,16 @@
   `$defs` entry: renaming an id renames a published `$defs` name.
 - A JSON Schema keyword zod does not generate (`uniqueItems`, `not` on property names, `required` under
   `anyOf`/`oneOf`/`not`) goes into `.meta()` **and** is enforced by a `.refine()` that checks the same thing. Then
-  add an invalid case to `testdata/schema/0.4/invalid/` that only that rule rejects: the checker proves zod and the
+  add an invalid case to `testdata/schema/<version>/invalid/` that only that rule rejects: the checker proves zod and the
   JSON Schema agree on it.
 - `z.int()` bounds of ±(2⁵³−1) are dropped from the JSON Schema by `tools/schema-json.ts`; zod alone keeps them.
   Any other difference between the two is a bug.
-- One version comes from this file: 0.4 (D281). `versions`, `schemas` and `schemaPath`/`schemaId` stay keyed by
-  version, so that a later minor version can be added beside it; until then every schema is a module-level constant
-  and the file itself is `KblFile04`. A released version is frozen: an edit that changes its schema file fails
-  `npm test` (pinned hash).
+- Two versions come from this file (D281, D303): 0.4 (`KblFile04`) and 0.5 (`KblFile05`). `versions`, `schemas` and
+  `schemaPath`/`schemaId` are keyed by version. 0.5 `.extend()`s the 0.4 objects on the path to its new member
+  (`TargetsWindows05`, `Targets05`) and copies their `.meta()`, so their `$defs` names stay; everything else is
+  shared. A shared schema edited changes both files: only documentation keys may change in a shared part, and a new
+  member of a later version goes into an extended copy, never into the 0.4 object. A released version is frozen: an edit that changes its schema file fails
+  `npm test` (pinned hash). Give a new member `since: "<version>"`.
 - Each platform target edits only its own object (`TargetsWindows`, `TargetsMacos`, `TargetsXkb`,
   `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`) and its own kind
   list (`lossKinds<Name>`), so two targets never edit the same lines. The touch core (keys, touch layers,

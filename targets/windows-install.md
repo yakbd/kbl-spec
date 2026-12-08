@@ -58,6 +58,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `install.productName` | display name of the uninstall entry | rule `uninstallEntry`: `metadata.name` |
 | `install.productVersion` | version of the uninstall entry (free text) | rule `uninstallEntry`: the resolved `versionInfo.productVersion` (`targets/windows.md` §2) |
 | `install.publisher` | publisher of the uninstall entry | rule `uninstallEntry`: `metadata.organization`; absent when that is absent (never another vendor's name) |
+| `indicatorIcon` (0.5) | the layout's icon in the input indicator, registered for every account the installer adds the layout to (§7.2) | no icon, and no registration: Windows shows the language's abbreviation. No default rule; `placement` defaults to `"dll"` |
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
 (REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
@@ -140,7 +141,7 @@ inst §10 `INSTALL`:
 7. Tell the user to sign out if the layout does not appear (inst §5), and to restart Windows if Windows key + Space
    does not offer it or the input indicator shows it with the language's name only: a second newly installed layout in
    one sign-in is in that state until the restart, and the installer cannot detect it (D288, `targets/windows-vm-tests.md`
-   VM-L12 **[VM]**).
+   VM-L12 **[VM]**). With an indicator icon (§7.2) it also says that the icon shows after signing out and in.
 
 ## 5. KLID and Layout Id
 
@@ -407,6 +408,59 @@ a second run adds nothing; repair, override and uninstall (also after Windows' o
 measured**: the missing-language shape written by the installer (only Windows' copy of it, VM-19); what Windows keeps in
 `S-1-5-19` and `S-1-5-20` after a restart; Windows 10; a new account's first sign-in after an uninstall (VM-20 incomplete).
 
+### 7.2 Indicator icon (`indicatorIcon`, 0.5)
+
+A file with `targets.windows.indicatorIcon` (`targets/windows.md` §2.2, D304) makes the installer register the icon
+wherever it adds the layout to an account's list. **Microsoft does not document this registration** (no page of its
+documentation names the key; VM-N1): it is what Windows 11 was measured to read, so the icon is **best effort**. A
+Windows version that stops reading it shows the language's abbreviation, as without an icon; nothing else depends on it.
+
+**The key.** `Software\Microsoft\CTF\LayoutIcon\<LANGID>\<KLID>` in a user's registry, where `<LANGID>` is the
+LANGID the layout is enabled under (four hex digits, §7) and `<KLID>` its KLID (eight), with two values:
+
+| value | type | data |
+|---|---|---|
+| `IconFile` | REG_EXPAND_SZ | placement `dll`: `%SystemRoot%\system32\<dllName>.dll`; placement `file`: the full path of the installed `.ico` |
+| `IconIndex` | REG_DWORD | `0` |
+
+Explorer reads these two values and no others (VM-N1 **[VM]**). `IconFile` is the one string for every machine kind:
+explorer is a native process and finds the `System32` build. `IconIndex` is never -1, which Windows refuses (VM-N5).
+
+**The places**: every user registry the installer adds the layout to: the installing user's (§7), and, when §7.1 is
+applied, the Default profile (`C:\Users\Default\NTUSER.DAT`: an account created later starts with a copy of the key,
+VM-N4 **[VM]**) and `.DEFAULT` (the lock screen's process reads the key there, and the lock screen still showed text, VM-N1).
+Not `S-1-5-19` and `S-1-5-20`, where nobody signs in. A place where the layout is not added gets no key.
+
+**Placement `file`**: the installer writes the `.ico` as a file of its own, per machine, at a path that an upgrade
+and a repair keep and an uninstall deletes; the path is the tool's (yakbd's is in its installer documentation). The
+path is absolute and unquoted: a quoted path and a relative path with a folder were refused, spaces and non-ASCII
+letters work (VM-N3 **[VM]**).
+
+**When it shows** (VM-N4 **[VM]**). Explorer reads the key when it starts, not later: a new or changed key shows after
+the user signs out and in (or after explorer restarts); a layout switch, `WM_SETTINGCHANGE` or restarting
+`ctfmon.exe` does not show it. The installer does not restart explorer; its end message says that the icon shows after
+signing out and in (§4 step 7). Explorer opens `IconFile` again at every switch to the layout, so a new `.ico` written
+over the same path (placement `file`) shows at the next switch, without signing out; a new DLL in use waits for the
+restart that replaces it (§8).
+
+**Upgrade and repair** (§8): the key is written again in every place the version installs into, with the new version's
+values (a change of `placement` changes `IconFile`, and the `.ico` file of placement `file` is written or deleted to
+match); a version without `indicatorIcon` deletes the key. A repair restores a key or file that is missing.
+
+**Uninstall** (§9): the `<KLID>` key is deleted in every place the uninstall removes the layout from, and the
+`<LANGID>` key when that leaves it empty; the `.ico` file of placement `file` is deleted with the other files. After
+the next sign-in the indicator shows text again (VM-N4).
+
+**Failure**: a key or file of this section that cannot be written is logged and named in the end message; it does not
+fail the install, which is complete without the icon (best effort). A key that cannot be deleted at uninstall is
+logged; it names a file that is gone, and Windows then shows text (VM-N3).
+
+**Measured** (`targets/windows-vm-tests.md` VM-N1 to VM-N6, Windows 11 x64; the key written by the test, the layout
+installed by yakbd's installer): which values explorer reads and when, what it draws, the frame per scaling, the file
+kinds and paths it accepts, the copy from the Default profile, an icon inside the layout DLL. **Not measured**: the
+installer's own writes, upgrade and uninstall of the key (recorded by the tool's tests); Windows 10; a cold sign-in
+screen; several monitors.
+
 ## 8. Uninstall entry, upgrade, repair
 
 - **Uninstall entry** (rule `uninstallEntry`): one per product, per machine, keyed by the product code (inst §10),
@@ -418,7 +472,7 @@ measured**: the missing-language shape written by the installer (only Windows' c
   version over a newer one is refused with nothing changed, D80): same KLID and Layout Id,
   files replaced (a file in use is replaced at the next restart, inst §5, §10), values rewritten, recorded files the
   new version no longer has removed, the uninstall entry rewritten, per-user state unchanged. No uninstall first.
-  §7.1 state: see §7.1 "Upgrade and repair".
+  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2.
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
   to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.
@@ -456,7 +510,7 @@ this product's `Layout Product Code`, and the recorded one.
 3. Then the KLID keys are deleted (and recorded as removed since start-up, §5), the files are deleted (in use: at the next restart, registered with the `System32`
    path, never `Sysnative`, which Windows 11 stores as `SysWOW64`, VM-13; and the user is told to sign out or
    restart, inst §5), a language tag the installer added for the user (§6) is removed, and the uninstall entry is
-   deleted last.
+   deleted last. The indicator icon's keys and file go with the layout (§7.2).
 
 Every refusal is checked before anything is removed, so a refused uninstall changes nothing.
 

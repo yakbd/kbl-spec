@@ -1,6 +1,6 @@
 # The `.kbl.json` reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -136,6 +136,9 @@ Every member of a file, in the order of the specification. `[]` is an item of an
           - [`targets.windows.dispatcher.tables[].subType`](targets-windows.md#targetswindowsdispatchertablessubtype)
       - [`targets.windows.dispatcher.realDllFile`](targets-windows.md#targetswindowsdispatcherrealdllfile)
     - [`targets.windows.onLoss`](targets-windows.md#targetswindowsonloss)
+    - [`targets.windows.indicatorIcon`](targets-windows.md#targetswindowsindicatoricon)
+      - [`targets.windows.indicatorIcon.ico`](targets-windows.md#targetswindowsindicatoriconico)
+      - [`targets.windows.indicatorIcon.placement`](targets-windows.md#targetswindowsindicatoriconplacement)
   - [`targets.klc`](targets-klc.md#targetsklc)
     - [`targets.klc.msklcEditorCompatible`](targets-klc.md#targetsklcmsklceditorcompatible)
     - [`targets.klc.versionLine`](targets-klc.md#targetsklcversionline)
@@ -496,42 +499,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions), [SPEC §3 Top level](../SPEC.md#3-top-level)
 
-The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.4".
+The format version, "0.5".
 
-- **Type:** `"0.4"`
+- **Type:** `"0.5"`
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.4"`. Required. A reader rejects a file whose version it does not implement; it never guesses. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.
+The format version of the file, `"0.5"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.5 is 0.4 with `targets.windows.indicatorIcon`: a 0.4 file becomes a 0.5 file by changing `kbl` to `"0.5"` and `$schema` to the 0.5 `$id`, and means what it meant. A file that uses no 0.5 member may stay a 0.4 file (SPEC §1.1).
 
 **Example**
+
+```json
+"0.5"
+```
+
+**Invalid examples**
+
+Rejected: the 0.5 schema reads only 0.5 files; a 0.4 file is checked against the 0.4 schema.
 
 ```json
 "0.4"
 ```
 
-**Invalid examples**
-
-Rejected: 0.4 reads only 0.4 files.
-
-```json
-"0.3"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.4
+0.5
 ```
 
 ### `targets`

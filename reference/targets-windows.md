@@ -1,6 +1,6 @@
 # `targets.windows` reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows)) is the normative text: where the two differ, the specification wins.
 
 The Windows (layout DLL and installer) build options of a layout. The target's build rules: [targets/windows.md](../targets/windows.md) and [targets/windows-install.md](../targets/windows-install.md).
 
@@ -649,6 +649,9 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
         - [`targets.windows.dispatcher.tables[].subType`](#targetswindowsdispatchertablessubtype)
     - [`targets.windows.dispatcher.realDllFile`](#targetswindowsdispatcherrealdllfile)
   - [`targets.windows.onLoss`](#targetswindowsonloss)
+  - [`targets.windows.indicatorIcon`](#targetswindowsindicatoricon)
+    - [`targets.windows.indicatorIcon.ico`](#targetswindowsindicatoriconico)
+    - [`targets.windows.indicatorIcon.placement`](#targetswindowsindicatoriconplacement)
 
 ## Fields
 
@@ -658,7 +661,7 @@ Windows build choices (SPEC §16.1, targets/windows.md).
 
 - **Type:** object
 - **Required:** no
-- **Members:** [`dllName`](#targetswindowsdllname), [`builds`](#targetswindowsbuilds), [`useTableA`](#targetswindowsusetablea), [`localeFlags`](#targetswindowslocaleflags), [`kbdVersion`](#targetswindowskbdversion), [`keyboardType`](#targetswindowskeyboardtype), [`modifiers`](#targetswindowsmodifiers), [`keys`](#targetswindowskeys), [`scanCodeTableSize`](#targetswindowsscancodetablesize), [`tables`](#targetswindowstables), [`extraRows`](#targetswindowsextrarows), [`deadKeys`](#targetswindowsdeadkeys), [`strings`](#targetswindowsstrings), [`versionInfo`](#targetswindowsversioninfo), [`registration`](#targetswindowsregistration), [`install`](#targetswindowsinstall), [`nls`](#targetswindowsnls), [`dispatcher`](#targetswindowsdispatcher), [`onLoss`](#targetswindowsonloss)
+- **Members:** [`dllName`](#targetswindowsdllname), [`builds`](#targetswindowsbuilds), [`useTableA`](#targetswindowsusetablea), [`localeFlags`](#targetswindowslocaleflags), [`kbdVersion`](#targetswindowskbdversion), [`keyboardType`](#targetswindowskeyboardtype), [`modifiers`](#targetswindowsmodifiers), [`keys`](#targetswindowskeys), [`scanCodeTableSize`](#targetswindowsscancodetablesize), [`tables`](#targetswindowstables), [`extraRows`](#targetswindowsextrarows), [`deadKeys`](#targetswindowsdeadkeys), [`strings`](#targetswindowsstrings), [`versionInfo`](#targetswindowsversioninfo), [`registration`](#targetswindowsregistration), [`install`](#targetswindowsinstall), [`nls`](#targetswindowsnls), [`dispatcher`](#targetswindowsdispatcher), [`onLoss`](#targetswindowsonloss), [`indicatorIcon`](#targetswindowsindicatoricon)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §1 Rule index](../targets/windows.md#1-rule-index), [targets/windows-install §1 Rule index](../targets/windows-install.md#1-rule-index)
 
 Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).
@@ -3685,6 +3688,130 @@ Rejected: policies per kind go under kinds.
 
 ```json
 { "windowsDefault.*": "error" }
+```
+
+### `targets.windows.indicatorIcon`
+
+The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation.
+
+- **Type:** object with `ico`, `placement`
+- **Required:** no
+- **Members:** [`ico`](#targetswindowsindicatoriconico), [`placement`](#targetswindowsindicatoriconplacement)
+- **Since:** 0.5
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon (0.5)](../targets/windows.md#22-indicator-icon-05), [targets/windows-install §7.2 Indicator icon (indicatorIcon, 0.5)](../targets/windows-install.md#72-indicator-icon-indicatoricon-05)
+
+The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.
+
+- `ico` is required; `placement` defaults to `"dll"`.
+- New in 0.5: a file with an indicator icon says `"kbl": "0.5"`. In a 0.4 file it is an unknown member.
+
+**Examples**
+
+```json
+{
+  "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="
+}
+```
+
+```json
+{
+  "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==",
+  "placement": "file"
+}
+```
+
+**Invalid examples**
+
+Rejected: an indicator icon needs its ico data.
+
+```json
+{ "placement": "dll" }
+```
+
+Rejected: an indicator icon has only ico and placement.
+
+```json
+{
+  "png": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="
+}
+```
+
+### `targets.windows.indicatorIcon.ico`
+
+The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator.
+
+- **Type:** string
+- **Rules:** matches `^[A-Za-z0-9+/]+={0,2}$`
+- **Required:** yes
+- **Since:** 0.5
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon (0.5)](../targets/windows.md#22-indicator-icon-05)
+
+The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).
+
+**Example**
+
+```json
+"AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="
+```
+
+**Invalid examples**
+
+Rejected: base64 without spaces or line breaks.
+
+```json
+"AAABAAEAEBAA AAEAIABXAAAAFgAAAA=="
+```
+
+Rejected: the bare base64 text, not a data URL.
+
+```json
+"data:image/x-icon;base64,AAABAA=="
+```
+
+Rejected: the icon is not empty.
+
+```json
+""
+```
+
+### `targets.windows.indicatorIcon.placement`
+
+Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.
+
+- **Type:** string, one of `"dll"`, `"file"`
+- **Required:** no
+- **Since:** 0.5
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon (0.5)](../targets/windows.md#22-indicator-icon-05), [targets/windows-install §7.2 Indicator icon (indicatorIcon, 0.5)](../targets/windows-install.md#72-indicator-icon-indicatoricon-05)
+
+Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).
+
+- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.
+- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.
+
+The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.
+
+**Examples**
+
+```json
+"dll"
+```
+
+```json
+"file"
+```
+
+**Invalid examples**
+
+Rejected: the placements are dll and file.
+
+```json
+"exe"
+```
+
+Rejected: placements are lower case.
+
+```json
+"DLL"
 ```
 
 ## Types on this page

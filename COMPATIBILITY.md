@@ -1,7 +1,7 @@
 # Compatibility of `.kbl.json` 0.x
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -35,6 +35,24 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
     whatever its `onLoss`; in 0.4 its `onLoss` applies, so a policy that makes `cldr.*` an error fails such an
     export.
 
+## 0.5 adds one member
+
+0.5 (D303) is 0.4 plus `targets.windows.indicatorIcon`: the layout's icon in the Windows taskbar's input indicator
+(D304, `targets/windows.md` §2.2, `targets/windows-install.md` §7.2). Nothing else changed: the members, targets, loss
+kinds, default rules and position tables of 0.4 are those of 0.5, with the same meaning, and `schema/0.4/` is byte for
+byte as it was.
+
+- **A 0.4 file becomes a 0.5 file by changing `"kbl"` to `"0.5"` and `"$schema"` to
+  `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`.** These two strings are the whole change, and the file
+  means what it meant. yakbd's `yakbd icon <image> -into <file>` makes this change itself when it adds the icon.
+- **A file that uses no 0.5 member may stay a 0.4 file**: it is not out of date, and tools that read only 0.4 keep
+  reading it. A file with `indicatorIcon` must say `"0.5"`; in a `"0.4"` file the member is unknown and the file
+  is invalid (yakbd's schema error then suggests `kbl` `"0.5"`).
+- **Tools read both.** yakbd reads, validates and builds 0.4 and 0.5 files (from yakbd 0.8.0) and writes the version
+  of the file it was given. A tool that reads only 0.4 rejects a 0.5 file, as every reader rejects a version it does
+  not implement (SPEC §1.1).
+- 0.5 makes the promises of 0.4 below for its own schema path, `schema/0.5/`, frozen at its release.
+
 ## What 0.4 promises
 
 - **A valid 0.4 file stays valid and keeps its meaning** for as long as the format is 0.4. The texts may be
@@ -55,7 +73,7 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
 
 ## What may change in 0.x
 
-- **A new minor version (0.5, …)** may add fields, targets and loss kinds, and may, where there is no other way,
+- **A new minor version (0.5, 0.6, …)** may add fields, targets and loss kinds, and may, where there is no other way,
   change or remove something. Each minor version has its own `kbl` value (`"0.5"`) and its own schema path
   (`schema/0.5/kbl.schema.json`). From 0.4 on, earlier schema paths stay published and unchanged, so a file keeps
   validating against the version it names.
@@ -83,7 +101,7 @@ yakbd: up to 0.4.x every Windows build and `validate -target windows` need `targ
 (from 0.5.0 only a bare DLL does); before 0.5.0 `yakbd validate` carries a file's `tests` without running them; before
 0.7.0 a DLL import pins every key's `attributes` and other values the default rules give (the recipes say which to
 delete); before 0.7.2 a CLDR XML export without `hardware.formId` names form `us` even when `IntlBackslash` is
-bound (give such a file an `iso` form). `yakbd version -check` says whether a newer release exists.
+bound (give such a file an `iso` form); before 0.8.0 yakbd reads only 0.4 files, so a 0.5 file needs 0.8.0. `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced
 

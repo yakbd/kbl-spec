@@ -1,9 +1,9 @@
-# The `.kbl.json` keyboard-layout format, version 0.4
+# The `.kbl.json` keyboard-layout format, version 0.5
 
-Status: **0.4** (tag `v0.4.0`; §1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.5** (tag `v0.5.0`), which is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
-`OPEN-QUESTIONS.md` ("Q3"). The JSON Schema `schema/0.4/kbl.schema.json` checks the structure of a file (§1.1);
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
 this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
 (D101).
 
@@ -34,13 +34,19 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.4"` for this document.
+- The property `kbl` gives the format version, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-**0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+two versions (D303):
+
+- **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
+- **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+
+**0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). Everything else, the default
+rules and position tables included, is the same in both, and means the same.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -49,7 +55,12 @@ Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<
   not read them. 0.4 has the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
   to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (exceptions: seven checks
   that follow this text more strictly, D282, and two rules for 0.1 and 0.2 files, in `COMPATIBILITY.md`).
-- What a 0.4 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.4 and 0.5.** A file that uses a member new in 0.5 MUST say `"kbl": "0.5"`; in a 0.4 file such a member is an
+  unknown member, and the file is invalid (§1; yakbd reports it as its schema error and suggests `kbl` `"0.5"`). A file
+  that uses none MAY stay a 0.4 file. A 0.4 file becomes a 0.5 file by changing `"kbl"` to `"0.5"` and `"$schema"` to
+  the 0.5 `$id`, and it then means what it meant before. A reader of 0.5 SHOULD read 0.4 files too (yakbd reads and
+  writes both). A writer keeps the version of the file it changes, and raises it to 0.5 only when it adds a 0.5 member.
+- What a 0.4 or 0.5 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -108,7 +119,7 @@ Reference: [the whole file](reference/index.md#the-whole-file).
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.4"` | **yes** | format version (§1.1) |
+| `kbl` | `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -697,6 +708,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
 | `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
+| `indicatorIcon` (0.5) | `{ "ico": base64, "placement"?: "dll" or "file" }` | the layout's icon in the taskbar's input indicator and the Windows key + Space list, instead of the language's abbreviation; `ico` is the bytes of a `.ico` file (held in the file, §1); `placement` `"dll"` (default) builds it into every DLL, `"file"` makes the installer write it as a file of its own. No default rule: without it there is no icon. Build: `targets/windows.md` §2.2; registration (undocumented by Microsoft, best effort): `targets/windows-install.md` §7.2 (D304, D305) |
 
 VK is a virtual-key name of `targets/windows-vk-names.tsv` (a copy of the reference specification's table,
 generated from windows-sys; without `VK_`, any case, at most 32 characters, D96; `0`–`9`, `A`–`Z`) or `0xNN`.
@@ -916,7 +928,7 @@ file (or a format-specific locator such as a `.klc` line number for imports); `m
 Besides losses and defaulted choices, a tool may report **diagnostics** of its own about its input: a schema error, a
 malformed source line, a failing test (§15). Their kinds are the tool's, not loss kinds: they are not in §17.3, the
 `onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the schema's `onLoss` (frozen with the
-0.4 schema) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
+0.4 schema, and the same in 0.5) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
 include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
 scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
 `coverage/windows.md` §11 item 2) and `dll.registration` (info: where `registration.langId` came from, `-langid` or
@@ -928,6 +940,11 @@ never fails an operation; like every diagnostic it is not lowered or raised by `
 policy), and the file removes it by setting the member.
 yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one
 key-name entry: `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291).
+yakbd's `icon.invalid` (error) is a `targets.windows.indicatorIcon.ico` that is not a `.ico` file the build can read,
+reported by `validate` and every Windows build; `icon.sizesMissing` (warning) is such a file without some of the
+frame sizes 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80, `icon.notSquare` (warning) one with a frame that is not
+square, and `icon.small` (warning) an image smaller than 80 pixels that yakbd's converter enlarges
+(`targets/windows.md` §2.2, D306, D307).
 yakbd's `installer.dllNameTaken` is a `dllName` the Windows installer cannot install: the name of a layout DLL that
 ships with Windows (error for an installer build and `validate`, warning for a DLL build), or of the DLL or `.klc` file
 the layout was imported from (warning) (`targets/windows.md` §2, D300).

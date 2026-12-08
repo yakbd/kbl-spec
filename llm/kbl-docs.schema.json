@@ -15,7 +15,7 @@
     },
     "specVersion": {
       "type": "string",
-      "description": "The .kbl.json format version documented (`0.4`)."
+      "description": "The .kbl.json format version documented (the newest, `0.5`)."
     },
     "schemaId": {
       "type": "string",

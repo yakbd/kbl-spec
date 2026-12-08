@@ -4,9 +4,9 @@
 builds need; the [YAKBD](https://yakbd.github.io/) tools turn it into installable layouts and convert it to and from
 other keyboard formats. The format is a superset of Unicode CLDR Keyboard 3.0.
 
-Version **0.4** builds for:
+Version **0.5** (0.4 with a taskbar icon for Windows layouts) builds for:
 
-- Windows (layout DLL, `.klc`)
+- Windows (layout DLL with its installer and taskbar icon, `.klc`)
 - macOS (`.keylayout` bundle)
 - Linux (XKB and Compose, Wayland and X11)
 - Android (physical keyboards; on-screen keyboard)
@@ -15,8 +15,8 @@ Version **0.4** builds for:
 - Keyman (`.kmp` package; `.kmn` and touch layouts)
 
 It also holds touch layers (rows, key sizes, long-press, multi-tap, flicks) and reads `.kcm`, `.kmn`, Keyman touch
-layouts and kbdgen bundles. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `"kbl"` and
-`"$schema"` ([compatibility](COMPATIBILITY.md)).
+layouts and kbdgen bundles. A 0.4 file stays valid as it is and becomes a 0.5 file by changing `"kbl"` and `"$schema"`; so does a file of
+the withdrawn previews 0.1–0.3 become a 0.4 file ([compatibility](COMPATIBILITY.md)).
 
 ## Documentation
 
@@ -36,7 +36,7 @@ The documentation is on the website:
   (its schema: [kbl-docs.schema.json](https://yakbd.github.io/spec/kbl-docs.schema.json)); in this repository under [`llm/`](llm/)
 
 The JSON Schema is in [`schema/`](schema/), published at
-`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json` (the newest version also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
+`https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json` and `.../schema/0.4/kbl.schema.json` (the newest version also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
 
 ## Contributing
 

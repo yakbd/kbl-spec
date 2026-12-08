@@ -1,7 +1,7 @@
-// The .kbl.json schema, version 0.4, in zod 4. This file is the source of schema/<version>/kbl.schema.json
+// The .kbl.json schema, versions 0.4 and 0.5, in zod 4. This file is the source of schema/<version>/kbl.schema.json
 // (`npm run gen` writes it; CI checks that it is fresh). Normative text: SPEC.md. `versions` lists the versions this
-// file generates; today that is 0.4 alone (D281). A released version is frozen: tools/check pins the hash of its
-// generated file, so an edit that changes it fails `npm test`.
+// file generates: 0.4, and 0.5, which extends it (D281, D303; see "0.5: what it adds" near the end). A released
+// version is frozen: tools/check pins the hash of its generated file, so an edit that changes it fails `npm test`.
 //
 // Every object is a strictObject (JSON Schema `additionalProperties: false`), every exclusive choice a z.xor
 // (`oneOf`), and every schema carries a description. A schema with a metadata `id` becomes an entry of `$defs`.
@@ -5618,9 +5618,9 @@ const TargetsKeyman =
 
 // ---- the file ----
 
-/** The format versions this source generates, oldest first; 0.4 alone (D281). The list stays a list so that a later
- * minor version can be added beside it. Each schema accepts only its own `kbl` value. */
-export const versions = ["0.4"] as const;
+/** The format versions this source generates, oldest first (D281, D303). Each schema accepts only its own `kbl`
+ * value. */
+export const versions = ["0.4", "0.5"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
@@ -5810,6 +5810,78 @@ const Targets = z
     spec: ["SPEC.md §16", "SPEC.md §17.2"],
   });
 
+// ---- 0.5: what it adds ----
+// 0.5 is 0.4 with one more member, targets.windows.indicatorIcon (D303, D304). The 0.4 objects above stay as they are
+// (their schema file is frozen); the 0.5 file extends the three objects on the path to the new member and keeps their
+// $defs names, so the 0.5 schema differs from the 0.4 one only on that path and in `kbl`, `$schema`, `$id` and `title`.
+
+/** A tiny real .ico (one 16x16 32-bit PNG frame, 109 bytes) for the examples. */
+const exampleIco =
+  "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==";
+
+const TargetsWindowsIndicatorIcon = z
+  .strictObject({
+    ico: z
+      .string()
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/u)
+      .meta({
+        description:
+          "The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator.",
+        doc:
+          "The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).",
+        examples: [exampleIco],
+        invalidExamples: [
+          { json: "AAABAAEAEBAA AAEAIABXAAAAFgAAAA==", error: "base64 without spaces or line breaks" },
+          { json: "data:image/x-icon;base64,AAABAA==", error: "the bare base64 text, not a data URL" },
+          { json: "", error: "the icon is not empty" },
+        ],
+        since: "0.5",
+        spec: ["SPEC.md §16.1", "targets/windows.md §2.2"],
+      }),
+    placement: z
+      .enum(["dll", "file"])
+      .meta({
+        description:
+          "Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.",
+        doc:
+          "Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).\n\n" +
+          '- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.\n' +
+          '- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.\n\n' +
+          "The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.",
+        examples: ["dll", "file"],
+        invalidExamples: [
+          { json: "exe", error: "the placements are dll and file" },
+          { json: "DLL", error: "placements are lower case" },
+        ],
+        since: "0.5",
+        spec: ["SPEC.md §16.1", "targets/windows.md §2.2", "targets/windows-install.md §7.2"],
+      })
+      .optional(),
+  })
+  .meta({
+    description:
+      "The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation.",
+    doc:
+      "The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.\n\n" +
+      '- `ico` is required; `placement` defaults to `"dll"`.\n' +
+      '- New in 0.5: a file with an indicator icon says `"kbl": "0.5"`. In a 0.4 file it is an unknown member.',
+    examples: [{ ico: exampleIco }, { ico: exampleIco, placement: "file" }],
+    invalidExamples: [
+      { json: { placement: "dll" }, error: "an indicator icon needs its ico data" },
+      { json: { png: exampleIco }, error: "an indicator icon has only ico and placement" },
+    ],
+    since: "0.5",
+    spec: ["SPEC.md §16.1", "targets/windows.md §2.2", "targets/windows-install.md §7.2"],
+  });
+
+const TargetsWindows05 = TargetsWindows.extend({
+  indicatorIcon: TargetsWindowsIndicatorIcon.optional(),
+}).meta({ ...TargetsWindows.meta() });
+
+const Targets05 = Targets.extend({
+  windows: TargetsWindows05.optional().meta({ ...Targets.shape.windows.meta() }),
+}).meta({ ...Targets.meta() });
+
 /** The 0.4 schema. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
 export const KblFile04 = z
   .strictObject({
@@ -5948,11 +6020,33 @@ export const KblFile04 = z
       "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
   });
 
+
+/** The 0.5 schema: 0.4 with targets.windows.indicatorIcon (D303). Frozen once released, like 0.4. */
+export const KblFile05 = KblFile04.extend({
+  $schema: KblFile04.shape.$schema.meta({
+    doc: "The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+    examples: [schemaId("0.5")],
+  }),
+  kbl: z.literal("0.5").meta({
+    description: "The format version, \"0.5\".",
+    doc: 'The format version of the file, `"0.5"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.5 is 0.4 with `targets.windows.indicatorIcon`: a 0.4 file becomes a 0.5 file by changing `kbl` to `"0.5"` and `$schema` to the 0.5 `$id`, and means what it meant. A file that uses no 0.5 member may stay a 0.4 file (SPEC §1.1).',
+    examples: ["0.5"],
+    invalidExamples: [
+      { json: "0.4", error: "the 0.5 schema reads only 0.5 files; a 0.4 file is checked against the 0.4 schema" },
+      { json: 0.5, error: "kbl is a string" },
+    ],
+    spec: ["SPEC.md §1.1"],
+  }),
+  targets: Targets05.optional(),
+}).meta({
+  $id: schemaId("0.5"),
+  title: ".kbl.json keyboard layout, version 0.5",
+  description:
+    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
+});
+
 /** The schema of each version. */
-export const schemas = { "0.4": KblFile04 } as const;
+export const schemas = { "0.4": KblFile04, "0.5": KblFile05 } as const;
 
 /** The newest version's schema. */
-export const KblFile = KblFile04;
-
-/** A parsed .kbl.json file of the newest version. */
-export type KblFile = z.infer<typeof KblFile>;
+export const KblFile = KblFile05;

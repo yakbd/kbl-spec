@@ -1,6 +1,6 @@
 # `flicks` reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §11.1 flicks](../SPEC.md#111-flicks)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §11.1 flicks](../SPEC.md#111-flicks)) is the normative text: where the two differ, the specification wins.
 
 Flick gestures of touch keys (long press and multi-tap are members of `keys`).
 

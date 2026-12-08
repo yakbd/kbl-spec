@@ -1,11 +1,11 @@
-# The .kbl.json keyboard-layout format, version 0.4: complete documentation
+# The .kbl.json keyboard-layout format, version 0.5: complete documentation
 
-> Everything about the .kbl.json format in one Markdown file, for language models and other tools: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
+> Everything about the .kbl.json format in one Markdown file, for language models and other tools: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
 
 ## Parts
 
 - [Recipes for language models](https://yakbd.github.io/spec/recipes)
-- [The .kbl.json keyboard-layout format, version 0.4](https://yakbd.github.io/spec/format)
+- [The .kbl.json keyboard-layout format, version 0.5](https://yakbd.github.io/spec/format)
 - [The .kbl.json reference](https://yakbd.github.io/spec/reference/)
 - [metadata reference](https://yakbd.github.io/spec/reference/metadata)
 - [settings reference](https://yakbd.github.io/spec/reference/settings)
@@ -74,7 +74,7 @@ agents that can search a file instead of reading it whole. A small edit can skip
 
 1. This page.
 2. Compatibility: which version a file is, and how a file from before 0.4 becomes a 0.4 file.
-   Skip when the file says `"kbl": "0.4"`.
+   Skip when the file says `"kbl": "0.4"` or `"kbl": "0.5"` (0.5 is 0.4 with a taskbar icon for Windows).
 3. `metadata`: `id`, `name`, authors, `attribution`, `copyright`.
 4. `hardware`: layers, modifier sets, Caps Lock layers and bindings.
 5. `deadKeys`: dead keys, `spacing`, `noMatch`. Skip when you add or change no dead key.
@@ -95,7 +95,7 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
 ## Edit an existing layout
 
 1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
-   0.4 do not read it.
+   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below).
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
    file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
@@ -202,6 +202,23 @@ example a VK name written with a `VK_` prefix, or a part of a Windows version ab
 Compatibility (D282). Fix those values and nothing else. There is no conversion tool. Files from the
 YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 
+## Give a Windows layout a taskbar icon
+
+The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout; an icon can
+replace it (`targets.windows.indicatorIcon`, new in 0.5; Windows builds §2.2).
+
+1. **Ask the person for the image**: a square `.png` of at least 80 pixels, or a `.ico`. Do not draw one yourself
+   unless asked. Windows shows it as a small square (16 pixels at 100 % scaling, up to 40) on light and dark
+   taskbars without recolouring it, so dark letters on a light plate read well on both.
+2. **Run `yakbd icon <image> -into <layout.kbl.json>`.** It converts a PNG into the frames Windows uses (a `.ico` is
+   kept as it is), writes `targets.windows.indicatorIcon`, and changes `kbl` to `"0.5"` and `$schema` to the 0.5
+   address if the file said 0.4. Never write the base64 text by hand. Report its warnings (`icon.notSquare`,
+   `icon.small`, `icon.sizesMissing`) to the person.
+3. Leave `placement` out (`"dll"`: the icon goes into the layout DLL) unless the person wants to replace the icon
+   later without restarting Windows: then `-placement file`.
+4. **Tell the person** that the icon appears after they install the layout and sign out and in again, and that
+   Windows does not document this feature, so a later Windows version may show the abbreviation again.
+
 ## Check your work
 
 - `yakbd validate <file>` checks the **format only**: the schema, and the rules a schema cannot express
@@ -223,14 +240,14 @@ YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
 Start from the example files closest to what the person wants (`minimal-qwerty` is the
 smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
-# The `.kbl.json` keyboard-layout format, version 0.4
+# The `.kbl.json` keyboard-layout format, version 0.5
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.4** (tag `v0.4.0`; §1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.5** (tag `v0.5.0`), which is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
-`OPEN-QUESTIONS.md` ("Q3"). The JSON Schema `schema/0.4/kbl.schema.json` checks the structure of a file (§1.1);
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
 this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
 (D101).
 
@@ -261,13 +278,19 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.4"` for this document.
+- The property `kbl` gives the format version, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-**0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+two versions (D303):
+
+- **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
+- **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+
+**0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). Everything else, the default
+rules and position tables included, is the same in both, and means the same.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -276,7 +299,12 @@ Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<
   not read them. 0.4 has the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
   to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (exceptions: seven checks
   that follow this text more strictly, D282, and two rules for 0.1 and 0.2 files, in `COMPATIBILITY.md`).
-- What a 0.4 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.4 and 0.5.** A file that uses a member new in 0.5 MUST say `"kbl": "0.5"`; in a 0.4 file such a member is an
+  unknown member, and the file is invalid (§1; yakbd reports it as its schema error and suggests `kbl` `"0.5"`). A file
+  that uses none MAY stay a 0.4 file. A 0.4 file becomes a 0.5 file by changing `"kbl"` to `"0.5"` and `"$schema"` to
+  the 0.5 `$id`, and it then means what it meant before. A reader of 0.5 SHOULD read 0.4 files too (yakbd reads and
+  writes both). A writer keeps the version of the file it changes, and raises it to 0.5 only when it adds a 0.5 member.
+- What a 0.4 or 0.5 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -335,7 +363,7 @@ Reference: the whole file.
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.4"` | **yes** | format version (§1.1) |
+| `kbl` | `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -924,6 +952,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
 | `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
+| `indicatorIcon` (0.5) | `{ "ico": base64, "placement"?: "dll" or "file" }` | the layout's icon in the taskbar's input indicator and the Windows key + Space list, instead of the language's abbreviation; `ico` is the bytes of a `.ico` file (held in the file, §1); `placement` `"dll"` (default) builds it into every DLL, `"file"` makes the installer write it as a file of its own. No default rule: without it there is no icon. Build: `targets/windows.md` §2.2; registration (undocumented by Microsoft, best effort): `targets/windows-install.md` §7.2 (D304, D305) |
 
 VK is a virtual-key name of `targets/windows-vk-names.tsv` (a copy of the reference specification's table,
 generated from windows-sys; without `VK_`, any case, at most 32 characters, D96; `0`–`9`, `A`–`Z`) or `0xNN`.
@@ -1143,7 +1172,7 @@ file (or a format-specific locator such as a `.klc` line number for imports); `m
 Besides losses and defaulted choices, a tool may report **diagnostics** of its own about its input: a schema error, a
 malformed source line, a failing test (§15). Their kinds are the tool's, not loss kinds: they are not in §17.3, the
 `onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the schema's `onLoss` (frozen with the
-0.4 schema) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
+0.4 schema, and the same in 0.5) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
 include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
 scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
 `coverage/windows.md` §11 item 2) and `dll.registration` (info: where `registration.langId` came from, `-langid` or
@@ -1155,6 +1184,11 @@ never fails an operation; like every diagnostic it is not lowered or raised by `
 policy), and the file removes it by setting the member.
 yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one
 key-name entry: `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291).
+yakbd's `icon.invalid` (error) is a `targets.windows.indicatorIcon.ico` that is not a `.ico` file the build can read,
+reported by `validate` and every Windows build; `icon.sizesMissing` (warning) is such a file without some of the
+frame sizes 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80, `icon.notSquare` (warning) one with a frame that is not
+square, and `icon.small` (warning) an image smaller than 80 pixels that yakbd's converter enlarges
+(`targets/windows.md` §2.2, D306, D307).
 yakbd's `installer.dllNameTaken` is a `dllName` the Windows installer cannot install: the name of a layout DLL that
 ships with Windows (error for an installer build and `validate`, warning for a DLL build), or of the DLL or `.klc` file
 the layout was imported from (warning) (`targets/windows.md` §2, D300).
@@ -1284,7 +1318,7 @@ KeyA…KeyL and KeyZ…KeyM.)
 
 Source: https://yakbd.github.io/spec/reference/
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -1420,6 +1454,9 @@ Every member of a file, in the order of the specification. `[]` is an item of an
           - [`targets.windows.dispatcher.tables[].subType`](targets-windows.md#targetswindowsdispatchertablessubtype)
       - `targets.windows.dispatcher.realDllFile`
     - `targets.windows.onLoss`
+    - `targets.windows.indicatorIcon`
+      - `targets.windows.indicatorIcon.ico`
+      - `targets.windows.indicatorIcon.placement`
   - `targets.klc`
     - `targets.klc.msklcEditorCompatible`
     - `targets.klc.versionLine`
@@ -1780,42 +1817,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** SPEC §1.1 Versions, SPEC §3 Top level
 
-The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.4".
+The format version, "0.5".
 
-- **Type:** `"0.4"`
+- **Type:** `"0.5"`
 - **Required:** yes
 - **Specification:** SPEC §1.1 Versions
 
-The format version of the file, `"0.4"`. Required. A reader rejects a file whose version it does not implement; it never guesses. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.
+The format version of the file, `"0.5"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.5 is 0.4 with `targets.windows.indicatorIcon`: a 0.4 file becomes a 0.5 file by changing `kbl` to `"0.5"` and `$schema` to the 0.5 `$id`, and means what it meant. A file that uses no 0.5 member may stay a 0.4 file (SPEC §1.1).
 
 **Example**
+
+```json
+"0.5"
+```
+
+**Invalid examples**
+
+Rejected: the 0.5 schema reads only 0.5 files; a 0.4 file is checked against the 0.4 schema.
 
 ```json
 "0.4"
 ```
 
-**Invalid examples**
-
-Rejected: 0.4 reads only 0.4 files.
-
-```json
-"0.3"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.4
+0.5
 ```
 
 ### `targets`
@@ -1861,7 +1898,7 @@ Rejected: Target names are lower case..
 
 Source: https://yakbd.github.io/spec/reference/metadata
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
 
 Who made the layout, what it is called, where it came from.
 
@@ -2587,7 +2624,7 @@ Free text about the origin of the data, such as how it was converted or checked.
 
 Source: https://yakbd.github.io/spec/reference/settings
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
 
 Switches that change how the whole layout behaves.
 
@@ -2872,7 +2909,7 @@ Rejected: the value is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/positions-forms
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
@@ -3298,7 +3335,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/modifiers
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 
@@ -3620,7 +3657,7 @@ Free text about the custom modifier, for people reading the file.
 
 Source: https://yakbd.github.io/spec/reference/keys
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 
@@ -4326,7 +4363,7 @@ true
 
 Source: https://yakbd.github.io/spec/reference/hardware
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
 
 The layers of the physical keyboard and what each position does in them.
 
@@ -5184,7 +5221,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/touch
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 
@@ -5929,7 +5966,7 @@ Rejected: systemRow is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/dead-keys
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
 
 Dead keys and their tables.
 
@@ -6685,7 +6722,7 @@ The text shown on the dead key's key cap when it should differ from `spacing`.
 
 Source: https://yakbd.github.io/spec/reference/gestures
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
 
 Flick gestures of touch keys (long press and multi-tap are members of `keys`).
 
@@ -7092,7 +7129,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/displays
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
 
 What key caps show where the output is not a good label.
 
@@ -7373,7 +7410,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/variables-transforms
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
 
 Variables, and the transforms and reorders applied to the text after each input.
 
@@ -8363,7 +8400,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/tests
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
 
 Test files: keystrokes and the text they must produce.
 
@@ -9486,7 +9523,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/targets-windows
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
 
 The Windows (layout DLL and installer) build options of a layout. The target's build rules: targets/windows.md and targets/windows-install.md.
 
@@ -10047,7 +10084,7 @@ Windows build choices (SPEC §16.1, targets/windows.md).
 
 - **Type:** object
 - **Required:** no
-- **Members:** `dllName`, `builds`, `useTableA`, `localeFlags`, `kbdVersion`, `keyboardType`, `modifiers`, `keys`, `scanCodeTableSize`, `tables`, `extraRows`, `deadKeys`, `strings`, `versionInfo`, `registration`, `install`, `nls`, `dispatcher`, `onLoss`
+- **Members:** `dllName`, `builds`, `useTableA`, `localeFlags`, `kbdVersion`, `keyboardType`, `modifiers`, `keys`, `scanCodeTableSize`, `tables`, `extraRows`, `deadKeys`, `strings`, `versionInfo`, `registration`, `install`, `nls`, `dispatcher`, `onLoss`, `indicatorIcon`
 - **Specification:** SPEC §16.1 targets.windows, targets/windows §1 Rule index, targets/windows-install §1 Rule index
 
 Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).
@@ -13076,6 +13113,130 @@ Rejected: policies per kind go under kinds.
 { "windowsDefault.*": "error" }
 ```
 
+### `targets.windows.indicatorIcon`
+
+The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation.
+
+- **Type:** object with `ico`, `placement`
+- **Required:** no
+- **Members:** `ico`, `placement`
+- **Since:** 0.5
+- **Specification:** SPEC §16.1 targets.windows, targets/windows §2.2 Indicator icon (0.5), targets/windows-install §7.2 Indicator icon (indicatorIcon, 0.5)
+
+The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.
+
+- `ico` is required; `placement` defaults to `"dll"`.
+- New in 0.5: a file with an indicator icon says `"kbl": "0.5"`. In a 0.4 file it is an unknown member.
+
+**Examples**
+
+```json
+{
+  "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="
+}
+```
+
+```json
+{
+  "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==",
+  "placement": "file"
+}
+```
+
+**Invalid examples**
+
+Rejected: an indicator icon needs its ico data.
+
+```json
+{ "placement": "dll" }
+```
+
+Rejected: an indicator icon has only ico and placement.
+
+```json
+{
+  "png": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="
+}
+```
+
+### `targets.windows.indicatorIcon.ico`
+
+The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator.
+
+- **Type:** string
+- **Rules:** matches `^[A-Za-z0-9+/]+={0,2}$`
+- **Required:** yes
+- **Since:** 0.5
+- **Specification:** SPEC §16.1 targets.windows, targets/windows §2.2 Indicator icon (0.5)
+
+The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).
+
+**Example**
+
+```json
+"AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="
+```
+
+**Invalid examples**
+
+Rejected: base64 without spaces or line breaks.
+
+```json
+"AAABAAEAEBAA AAEAIABXAAAAFgAAAA=="
+```
+
+Rejected: the bare base64 text, not a data URL.
+
+```json
+"data:image/x-icon;base64,AAABAA=="
+```
+
+Rejected: the icon is not empty.
+
+```json
+""
+```
+
+### `targets.windows.indicatorIcon.placement`
+
+Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.
+
+- **Type:** string, one of `"dll"`, `"file"`
+- **Required:** no
+- **Since:** 0.5
+- **Specification:** SPEC §16.1 targets.windows, targets/windows §2.2 Indicator icon (0.5), targets/windows-install §7.2 Indicator icon (indicatorIcon, 0.5)
+
+Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).
+
+- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.
+- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.
+
+The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.
+
+**Examples**
+
+```json
+"dll"
+```
+
+```json
+"file"
+```
+
+**Invalid examples**
+
+Rejected: the placements are dll and file.
+
+```json
+"exe"
+```
+
+Rejected: placements are lower case.
+
+```json
+"DLL"
+```
+
 ## Types on this page
 
 ### `LangIdText` type
@@ -13160,7 +13321,7 @@ Rejected: each part of a Windows version is at most 65535.
 
 Source: https://yakbd.github.io/spec/reference/targets-klc
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
 
 The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value comes from `targets.windows` and the Windows default rules.
 
@@ -13440,7 +13601,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-cldr
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
 
 The CLDR Keyboard 3.0 XML build options of a layout. What the XML holds and how it maps: [coverage/cldr-keyboard3.md](https://yakbd.github.io/spec/coverage/cldr-keyboard3).
 
@@ -13716,7 +13877,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-macos
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
 
 The macOS (`.keylayout` bundle) build options of a layout. The target's build rules: targets/macos.md.
 
@@ -15094,7 +15255,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-xkb
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
 
 The Linux (XKB and Compose) build options of a layout. The target's build rules: targets/xkb.md.
 
@@ -16159,7 +16320,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-android
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
 
 The Android physical keyboard build options of a layout. The target's build rules: targets/android.md.
 
@@ -16950,7 +17111,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-androidime
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
 
 The Android on-screen keyboard build options of a layout. The target's build rules: targets/androidime.md.
 
@@ -17776,7 +17937,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-ios
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
 
 The iOS on-screen keyboard build options of a layout. The target's build rules: targets/ios.md.
 
@@ -18649,7 +18810,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-chromeos
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
 
 The ChromeOS input method build options of a layout. The target's build rules: targets/chromeos.md.
 
@@ -19299,7 +19460,7 @@ Rejected: onLoss holds only default and kinds.
 
 Source: https://yakbd.github.io/spec/reference/targets-keyman
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
 
 The Keyman package build options of a layout. The target's build rules: targets/keyman.md.
 
@@ -19889,7 +20050,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/on-loss
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
 
 What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 
@@ -20639,7 +20800,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 Source: https://yakbd.github.io/spec/reference/extensions
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
 
 Data of other tools, and CLDR `special` elements kept verbatim.
 
@@ -20788,7 +20949,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/types
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
 
 The value types used on several pages: text, identifiers, modifier sets, and the like.
 
@@ -21361,7 +21522,7 @@ The id of the dead key referred to, a key of `deadKeys`. It must be defined (`ge
 
 Source: https://yakbd.github.io/spec/reference/examples
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 
@@ -26147,7 +26308,7 @@ The complete sample layouts of the specification, each one valid.
 
 Source: https://yakbd.github.io/spec/reference/known-values
 
-> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.4/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.4/kbl.known-values.json).
+> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.5/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.5/kbl.known-values.json).
 
 Labels for the values of some fields, for editors and messages (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.
 
@@ -26738,7 +26899,8 @@ No rule exists for `registration.langId` (Q2, D284: an installer built without i
 `targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
-`targets/windows-install.md` §1.
+`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (0.5, §2.2): without it the layout has no icon;
+its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
 
 ## 2. Files and strings
 
@@ -26802,6 +26964,54 @@ and the pointer width differ (dll §1, §2).
   (`["x86", "x64", "wow64", "arm64x"]`): a tool that cannot make it fails instead of producing an installer without
   ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`); its installer then
   refuses to install on ARM64 Windows (`targets/windows-install.md` §3). There is no separate switch (D45).
+
+### 2.2 Indicator icon (0.5)
+
+`targets.windows.indicatorIcon` (a 0.5 member, SPEC §1.1, D304) gives the layout an icon in the taskbar's input
+indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation. Windows
+reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md` §7.2);
+Microsoft does not document that registration, so the icon is best effort. What the build does:
+
+- **`placement` `"dll"`** (default, D305): every build of §2.1 (`x86`, `x64`, `wow64`, `arm64x`) carries the
+  `.ico` as icon resources: one icon resource (`RT_ICON`) per frame, with the frame's bytes as they are in the file,
+  and one icon group (`RT_GROUP_ICON`) that lists them, the group directory of the `.ico` with each entry's file offset
+  replaced by its icon resource id. It is the DLL's only icon group, so the zero-based index 0 names it (the
+  registration's `IconIndex` 0; a negative index names a resource id, and -1 is refused, VM-N5 **[VM]**). Resource ids
+  and the resource language are the tool's. Measured (VM-N5 **[VM]**): a layout DLL with such a group showed the icon
+  at index 0, and it still loaded and typed, in a running process and in a new one.
+- **`placement` `"file"`**: the DLLs are built without icon resources; the installer carries the `.ico` and writes it
+  as a file of its own (`targets/windows-install.md` §7.2).
+- **A file without `indicatorIcon`** builds the same DLL as before, whether it says 0.4 or 0.5. A bare DLL build
+  (`yakbd compile`) registers nothing: the icon shows only once an installer, or a person, registers it.
+
+**What Windows draws** (VM-N2, VM-N3, VM-N6 **[VM]**). A square of the small-icon size: 16, 20, 24, 28, 32 and 40 pixels at
+100, 125, 150, 175, 200 and 250 % display scaling, never wider and never larger (no registry value and no taskbar
+setting changed it). It resamples a frame of about twice that size, smoothing it. With the frames 16, 20, 24, 28, 32,
+40, 48, 56, 64 and 80 it took 32, 48, 48, 56, 64 and 80 at those scalings; with a 256 frame in the file it took the
+256 frame from 175 % on. A frame that is not square is squeezed into the square, never cropped. The bitmap is drawn as
+it is in every theme (light, dark, high contrast): nothing is recoloured, so an icon needs its own contrast on both
+a light and a dark taskbar (a plate behind dark glyphs works on both). Every frame encoding of a `.ico` works (32-bit
+with alpha, 24-bit with a mask, 8-, 4- and 1-bit, PNG frames).
+
+**The frame set** (D306): 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 pixels, square. It holds the frame Windows takes
+at each scaling from 100 to 250 % and a frame of the drawn size for any other use, and leaves out 256, which Windows
+would take instead of 56, 64 and 80 and shrink by a factor of 6 or more.
+
+**Diagnostics** (tool diagnostics, SPEC §17.1; `onLoss` does not apply to them). `validate` and every Windows build
+(DLL and installer, whatever the `placement`) read `ico`:
+
+| yakbd diagnostic | severity | when |
+|---|---|---|
+| `icon.invalid` | error | `ico` is not a `.ico` file: its base64 does not decode, the header is not that of an icon file (reserved 0, type 1, at least one frame), a frame lies outside the file, or a frame is neither a PNG image nor a bitmap that decodes |
+| `icon.sizesMissing` | warning | a size of the frame set is missing (the entry lists them); Windows then scales another frame, which blurs |
+| `icon.notSquare` | warning | a frame is not square; Windows squeezes it into the square |
+
+**yakbd's converter** (informative, D307). `yakbd icon <image> [-o <file.ico>]` writes a `.ico`, and
+`yakbd icon <image> -into <layout.kbl.json> [-placement dll|file]` puts it into `targets.windows.indicatorIcon` and
+raises the file to 0.5 when it says 0.4. It reads only `.png` and `.ico`. A PNG (any colour type and bit depth,
+with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
+frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
+smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
 
 ## 3. Flags
 
@@ -27173,6 +27383,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `install.productName` | display name of the uninstall entry | rule `uninstallEntry`: `metadata.name` |
 | `install.productVersion` | version of the uninstall entry (free text) | rule `uninstallEntry`: the resolved `versionInfo.productVersion` (`targets/windows.md` §2) |
 | `install.publisher` | publisher of the uninstall entry | rule `uninstallEntry`: `metadata.organization`; absent when that is absent (never another vendor's name) |
+| `indicatorIcon` (0.5) | the layout's icon in the input indicator, registered for every account the installer adds the layout to (§7.2) | no icon, and no registration: Windows shows the language's abbreviation. No default rule; `placement` defaults to `"dll"` |
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
 (REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
@@ -27255,7 +27466,7 @@ inst §10 `INSTALL`:
 7. Tell the user to sign out if the layout does not appear (inst §5), and to restart Windows if Windows key + Space
    does not offer it or the input indicator shows it with the language's name only: a second newly installed layout in
    one sign-in is in that state until the restart, and the installer cannot detect it (D288, `targets/windows-vm-tests.md`
-   VM-L12 **[VM]**).
+   VM-L12 **[VM]**). With an indicator icon (§7.2) it also says that the icon shows after signing out and in.
 
 ## 5. KLID and Layout Id
 
@@ -27522,6 +27733,59 @@ a second run adds nothing; repair, override and uninstall (also after Windows' o
 measured**: the missing-language shape written by the installer (only Windows' copy of it, VM-19); what Windows keeps in
 `S-1-5-19` and `S-1-5-20` after a restart; Windows 10; a new account's first sign-in after an uninstall (VM-20 incomplete).
 
+### 7.2 Indicator icon (`indicatorIcon`, 0.5)
+
+A file with `targets.windows.indicatorIcon` (`targets/windows.md` §2.2, D304) makes the installer register the icon
+wherever it adds the layout to an account's list. **Microsoft does not document this registration** (no page of its
+documentation names the key; VM-N1): it is what Windows 11 was measured to read, so the icon is **best effort**. A
+Windows version that stops reading it shows the language's abbreviation, as without an icon; nothing else depends on it.
+
+**The key.** `Software\Microsoft\CTF\LayoutIcon\<LANGID>\<KLID>` in a user's registry, where `<LANGID>` is the
+LANGID the layout is enabled under (four hex digits, §7) and `<KLID>` its KLID (eight), with two values:
+
+| value | type | data |
+|---|---|---|
+| `IconFile` | REG_EXPAND_SZ | placement `dll`: `%SystemRoot%\system32\<dllName>.dll`; placement `file`: the full path of the installed `.ico` |
+| `IconIndex` | REG_DWORD | `0` |
+
+Explorer reads these two values and no others (VM-N1 **[VM]**). `IconFile` is the one string for every machine kind:
+explorer is a native process and finds the `System32` build. `IconIndex` is never -1, which Windows refuses (VM-N5).
+
+**The places**: every user registry the installer adds the layout to: the installing user's (§7), and, when §7.1 is
+applied, the Default profile (`C:\Users\Default\NTUSER.DAT`: an account created later starts with a copy of the key,
+VM-N4 **[VM]**) and `.DEFAULT` (the lock screen's process reads the key there, and the lock screen still showed text, VM-N1).
+Not `S-1-5-19` and `S-1-5-20`, where nobody signs in. A place where the layout is not added gets no key.
+
+**Placement `file`**: the installer writes the `.ico` as a file of its own, per machine, at a path that an upgrade
+and a repair keep and an uninstall deletes; the path is the tool's (yakbd's is in its installer documentation). The
+path is absolute and unquoted: a quoted path and a relative path with a folder were refused, spaces and non-ASCII
+letters work (VM-N3 **[VM]**).
+
+**When it shows** (VM-N4 **[VM]**). Explorer reads the key when it starts, not later: a new or changed key shows after
+the user signs out and in (or after explorer restarts); a layout switch, `WM_SETTINGCHANGE` or restarting
+`ctfmon.exe` does not show it. The installer does not restart explorer; its end message says that the icon shows after
+signing out and in (§4 step 7). Explorer opens `IconFile` again at every switch to the layout, so a new `.ico` written
+over the same path (placement `file`) shows at the next switch, without signing out; a new DLL in use waits for the
+restart that replaces it (§8).
+
+**Upgrade and repair** (§8): the key is written again in every place the version installs into, with the new version's
+values (a change of `placement` changes `IconFile`, and the `.ico` file of placement `file` is written or deleted to
+match); a version without `indicatorIcon` deletes the key. A repair restores a key or file that is missing.
+
+**Uninstall** (§9): the `<KLID>` key is deleted in every place the uninstall removes the layout from, and the
+`<LANGID>` key when that leaves it empty; the `.ico` file of placement `file` is deleted with the other files. After
+the next sign-in the indicator shows text again (VM-N4).
+
+**Failure**: a key or file of this section that cannot be written is logged and named in the end message; it does not
+fail the install, which is complete without the icon (best effort). A key that cannot be deleted at uninstall is
+logged; it names a file that is gone, and Windows then shows text (VM-N3).
+
+**Measured** (`targets/windows-vm-tests.md` VM-N1 to VM-N6, Windows 11 x64; the key written by the test, the layout
+installed by yakbd's installer): which values explorer reads and when, what it draws, the frame per scaling, the file
+kinds and paths it accepts, the copy from the Default profile, an icon inside the layout DLL. **Not measured**: the
+installer's own writes, upgrade and uninstall of the key (recorded by the tool's tests); Windows 10; a cold sign-in
+screen; several monitors.
+
 ## 8. Uninstall entry, upgrade, repair
 
 - **Uninstall entry** (rule `uninstallEntry`): one per product, per machine, keyed by the product code (inst §10),
@@ -27533,7 +27797,7 @@ measured**: the missing-language shape written by the installer (only Windows' c
   version over a newer one is refused with nothing changed, D80): same KLID and Layout Id,
   files replaced (a file in use is replaced at the next restart, inst §5, §10), values rewritten, recorded files the
   new version no longer has removed, the uninstall entry rewritten, per-user state unchanged. No uninstall first.
-  §7.1 state: see §7.1 "Upgrade and repair".
+  §7.1 state: see §7.1 "Upgrade and repair"; the indicator icon: §7.2.
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
   to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.
@@ -27571,7 +27835,7 @@ this product's `Layout Product Code`, and the recorded one.
 3. Then the KLID keys are deleted (and recorded as removed since start-up, §5), the files are deleted (in use: at the next restart, registered with the `System32`
    path, never `Sysnative`, which Windows 11 stores as `SysWOW64`, VM-13; and the user is told to sign out or
    restart, inst §5), a language tag the installer added for the user (§6) is removed, and the uninstall entry is
-   deleted last.
+   deleted last. The indicator icon's keys and file go with the layout (§7.2).
 
 Every refusal is checked before anything is removed, so a refused uninstall changes nothing.
 
@@ -29346,7 +29610,7 @@ rules of this route on desktop Keyman.
 Source: https://yakbd.github.io/spec/compatibility
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -29380,6 +29644,24 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
     whatever its `onLoss`; in 0.4 its `onLoss` applies, so a policy that makes `cldr.*` an error fails such an
     export.
 
+## 0.5 adds one member
+
+0.5 (D303) is 0.4 plus `targets.windows.indicatorIcon`: the layout's icon in the Windows taskbar's input indicator
+(D304, `targets/windows.md` §2.2, `targets/windows-install.md` §7.2). Nothing else changed: the members, targets, loss
+kinds, default rules and position tables of 0.4 are those of 0.5, with the same meaning, and `schema/0.4/` is byte for
+byte as it was.
+
+- **A 0.4 file becomes a 0.5 file by changing `"kbl"` to `"0.5"` and `"$schema"` to
+  `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`.** These two strings are the whole change, and the file
+  means what it meant. yakbd's `yakbd icon <image> -into <file>` makes this change itself when it adds the icon.
+- **A file that uses no 0.5 member may stay a 0.4 file**: it is not out of date, and tools that read only 0.4 keep
+  reading it. A file with `indicatorIcon` must say `"0.5"`; in a `"0.4"` file the member is unknown and the file
+  is invalid (yakbd's schema error then suggests `kbl` `"0.5"`).
+- **Tools read both.** yakbd reads, validates and builds 0.4 and 0.5 files (from yakbd 0.8.0) and writes the version
+  of the file it was given. A tool that reads only 0.4 rejects a 0.5 file, as every reader rejects a version it does
+  not implement (SPEC §1.1).
+- 0.5 makes the promises of 0.4 below for its own schema path, `schema/0.5/`, frozen at its release.
+
 ## What 0.4 promises
 
 - **A valid 0.4 file stays valid and keeps its meaning** for as long as the format is 0.4. The texts may be
@@ -29400,7 +29682,7 @@ targets, loss kinds, default rules, position tables), apart from seven checks th
 
 ## What may change in 0.x
 
-- **A new minor version (0.5, …)** may add fields, targets and loss kinds, and may, where there is no other way,
+- **A new minor version (0.5, 0.6, …)** may add fields, targets and loss kinds, and may, where there is no other way,
   change or remove something. Each minor version has its own `kbl` value (`"0.5"`) and its own schema path
   (`schema/0.5/kbl.schema.json`). From 0.4 on, earlier schema paths stay published and unchanged, so a file keeps
   validating against the version it names.
@@ -29428,7 +29710,7 @@ yakbd: up to 0.4.x every Windows build and `validate -target windows` need `targ
 (from 0.5.0 only a bare DLL does); before 0.5.0 `yakbd validate` carries a file's `tests` without running them; before
 0.7.0 a DLL import pins every key's `attributes` and other values the default rules give (the recipes say which to
 delete); before 0.7.2 a CLDR XML export without `hardware.formId` names form `us` even when `IntlBackslash` is
-bound (give such a file an `iso` form). `yakbd version -check` says whether a newer release exists.
+bound (give such a file an `iso` form); before 0.8.0 yakbd reads only 0.4 files, so a 0.5 file needs 0.8.0. `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced
 

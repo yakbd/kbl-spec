@@ -1,6 +1,6 @@
 # `targets.androidime` reference
 
-> Reference of the `.kbl.json` format, version 0.4, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime)) is the normative text: where the two differ, the specification wins.
 
 The Android on-screen keyboard build options of a layout. The target's build rules: [targets/androidime.md](../targets/androidime.md).
 

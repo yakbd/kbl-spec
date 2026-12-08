@@ -3,7 +3,10 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import GithubSlugger from "github-slugger";
 import { published, type Json, type Obj } from "../schema-json.ts";
-import { schemaId } from "../../src/schema.ts";
+import { schemaId, versions } from "../../src/schema.ts";
+
+/** The version the documentation describes: the newest. */
+const latest = versions[versions.length - 1];
 import { compactJson, memberLines, oneLine, visibleJson } from "./json-text.ts";
 import { entryAtPath, page, pages, usesOf, type Entry, type Example, type Model, type PageDef } from "./model.ts";
 import { absoluteLinks, eachTextLine, headings, mdUrlOf, plain, plainFences, readDoc, resolve, specRef, urlOf } from "./text.ts";
@@ -211,7 +214,7 @@ function tree(es: Entry[], from: string, a: Anchors | undefined, depth = 0): str
 }
 
 const note = (p: PageDef) =>
-  `> Reference of the \`.kbl.json\` format, version 0.4, generated from the schema source (\`src/schema.ts\`) by \`tools/gen-docs.ts\`; every example on this page is checked against the schema. The specification${p.spec.length ? ` (${p.spec.map((s) => specLink(s)).join(", ")})` : ", [SPEC.md](../SPEC.md),"} is the normative text: where the two differ, the specification wins.`;
+  `> Reference of the \`.kbl.json\` format, version ${latest}, generated from the schema source (\`src/schema.ts\`) by \`tools/gen-docs.ts\`; every example on this page is checked against the schema. The specification${p.spec.length ? ` (${p.spec.map((s) => specLink(s)).join(", ")})` : ", [SPEC.md](../SPEC.md),"} is the normative text: where the two differ, the specification wins.`;
 
 /** The text of one reference page, and the anchors of its entries. */
 export function renderPage(p: PageDef, model: Model, a: Anchors | undefined, losses: LossKind[]): { text: string; errors: string[]; anchors: Map<Entry, string>; families: Map<string, string> } {
@@ -392,9 +395,9 @@ export function llmsFull(texts: Map<string, string>): string {
   const included = new Set(docs.map((d) => d.path));
   const out = [
     header(
-      "The .kbl.json keyboard-layout format, version 0.4: complete documentation",
+      `The .kbl.json keyboard-layout format, version ${latest}: complete documentation`,
       "Everything about the .kbl.json format in one Markdown file, for language models and other tools: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: " +
-        schemaId("0.4") +
+        schemaId(latest) +
         " · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json",
     ),
     "## Parts\n\n" + docs.map((d) => `- [${plain(titleOf(texts.get(d.path)!, d.path))}](${urlOf(d.path)})`).join("\n") + "\n",
@@ -484,8 +487,8 @@ export function llmsSmall(texts: Map<string, string>, model: Model): string {
   }
   return [
     header(
-      "The .kbl.json keyboard-layout format, version 0.4: short documentation",
-      "Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: " + schemaId("0.4"),
+      `The .kbl.json keyboard-layout format, version ${latest}: short documentation`,
+      "Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: " + schemaId(latest),
     ),
     part("RECIPES.md", texts.get("RECIPES.md")!, new Set(["RECIPES.md", "SPEC.md"])),
     part("SPEC.md", spec, new Set(["RECIPES.md", "SPEC.md"])),
