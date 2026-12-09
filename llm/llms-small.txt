@@ -1,19 +1,18 @@
-# The .kbl.json keyboard-layout format, version 0.6: short documentation
+# The .kbl.json keyboard-layout format, version 0.7: short documentation
 
-> Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json
+> Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json
 
-# Recipes for language models
+# Editing recipes
 
 Source: https://yakbd.github.io/spec/recipes
 
-Short, checked procedures for a language model or a coding agent that writes or changes a `.kbl.json` file for a
-person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
+Short, checked procedures for writing or changing a `.kbl.json` file for a person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
 specification and the [reference](https://yakbd.github.io/spec/reference/); where a recipe and those differ, they win.
 
 ## Start here: the pages to read before you edit a layout
 
-These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
-agents that can search a file instead of reading it whole. A small edit can skip the pages whose "skip" applies.
+These pages hold what most edits need. Read them before you touch a file; the large one-file documentation holds
+all of them in one file. A small edit can skip the pages whose "skip" applies.
 The build rules of a target ([Windows builds](https://yakbd.github.io/spec/windows) and the others) are not on this list: this page
 summarises what an edit needs from them (layers in brief, Windows in brief);
 open them at the section a build's diagnostic names.
@@ -229,14 +228,14 @@ new in 0.5; [Windows builds](https://yakbd.github.io/spec/windows) §2.2, §2.3)
 Start from the [example files](https://yakbd.github.io/spec/reference/examples) closest to what the person wants (`minimal-qwerty` is the
 smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
-# The `.kbl.json` keyboard-layout format, version 0.6
+# The `.kbl.json` keyboard-layout format, version 0.7
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.6** (tag `v0.6.0`), which is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with three more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
-`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.7/kbl.schema.json`, `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
 this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
 (D101).
 
@@ -267,23 +266,27 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-three versions (D303, D308):
+four versions (D303, D308, D311):
 
+- **0.7**: `kbl` `"0.7"`, schema `schema/0.7/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`;
 - **0.6**: `kbl` `"0.6"`, schema `schema/0.6/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`;
 - **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. Everything else, the default
-rules and position tables included, is the same in all three, and means the same. What a tool reports does not
-depend on the version: a `.klc` export of a 0.4 or 0.5 file reports `klc.importPinsDropped` too, and such a file
-sets its policy through `klc.*` or `default`.
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with three more loss kinds and one more default rule**
+(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` (§17.3, D315), and
+`keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
+else, the default rules and position tables included, is the same in all four, and means the same. What a tool
+reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
+this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
+`default`.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -301,7 +304,11 @@ sets its policy through `klc.*` or `default`.
   `"kbl": "0.6"`; in a 0.5 or 0.4 file that key fails the schema. A file that does not name it MAY stay a 0.5 or 0.4
   file, and becomes a 0.6 file by changing `"kbl"` and `"$schema"`. A reader of 0.6 SHOULD read 0.4 and 0.5 files
   too (yakbd reads and writes all three). A writer keeps the version of the file it changes.
-- What a 0.4, 0.5 or 0.6 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.6 and 0.7.** A file whose `onLoss` names one of the four kinds new in 0.7 MUST say `"kbl": "0.7"`; in an
+  earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes a 0.7
+  file by changing `"kbl"` and `"$schema"`. A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
+  the version of the file it changes.
+- What a 0.4, 0.5, 0.6 or 0.7 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -360,7 +367,7 @@ Reference: [the whole file](https://yakbd.github.io/spec/reference/#the-whole-fi
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.6"`, `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
+| `kbl` | `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -1166,10 +1173,27 @@ file (or a format-specific locator such as a `.klc` line number for imports); `m
 `detail` is free-form. A tool also prints a human summary (count per kind and severity). A build or conversion
 **fails** when any entry has severity `error`, and writes nothing.
 
+- **A failure says why.** An operation that fails reports at least one entry of severity `error`; it never fails
+  with a report whose entries are all `warning`, `accept` or `info` (D312).
+- **The way through is in the file.** An entry of severity `error` whose kind is not fatal names the way through
+  in the file: its message says which member to set or change, and that `onLoss` (§17.2) can lower the kind. yakbd's
+  report file holds the same text in `detail.inFile` (D316). The last column of §17.3 gives that way for every kind
+  whose default is `error` ("In the file:"), and what a build writes when the kind is accepted ("Accepted:").
+- **Accepting never writes broken output.** A kind lowered to `warning` or `accept` gives correct output, with the
+  part the loss concerns left out or written as its row of §17.3 says (D316). A kind whose loss leaves nothing that
+  could be written is fatal.
+- **A check agrees with the build.** A check of a file for one target (yakbd's `validate -target`) reports the
+  entries of that target's build with the same severities, and fails exactly when that build would (D312).
+- **An import writes the file** (D314). An import (a conversion that writes `.kbl.json`) writes its result whenever
+  the input holds a layout, with every loss in the report: the default of every import kind of §17.3 is `warning`
+  or lower, except the fatal kinds that say the input holds no layout. The input has no `onLoss`, so an import uses
+  the defaults and a tool's per-run acceptance. The file it writes passes §19: where the input would break a rule of
+  §19, the importer leaves that part out or renames it, and reports a loss of its format's family.
+
 Besides losses and defaulted choices, a tool may report **diagnostics** of its own about its input: a schema error, a
 malformed source line, a failing test (§15). Their kinds are the tool's, not loss kinds: they are not in §17.3, the
-`onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the schema's `onLoss` (frozen with the
-0.4 schema, and the same in 0.5) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
+`onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the
+`onLoss` of each version's schema does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
 include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
 scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
 `coverage/windows.md` §11 item 2) and `dll.registration` (info: where `registration.langId` came from, `-langid` or
@@ -1179,8 +1203,7 @@ build or `validate` of a file without `targets.windows.registration.langId`, tha
 installer supplies the LANGID on the machine), and that a layout fixed to one language, or a bare DLL, needs it set (`targets/windows.md` §9, D290). A warning
 never fails an operation; like every diagnostic it is not lowered or raised by `onLoss` (or a tool's command-line
 policy), and the file removes it by setting the member.
-yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one
-key-name entry: `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291).
+Before D315 yakbd reported the loss kind `windows.keyNameShared` (§17.3) as its diagnostic `kbl.keyNameShared`.
 yakbd's `icon.invalid` (error) is a `targets.windows.indicatorIcon.ico` that is not a `.ico` file the build can read,
 reported by `validate` and every Windows build; `icon.sizesMissing` (warning) is such a file without some of the
 frame sizes 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80, `icon.notSquare` (warning) one with a frame that is not
@@ -1206,6 +1229,11 @@ The policy of a loss of kind K in target T is the first that applies:
 5. the default policy of K in §17.3.
 
 Kinds marked **fatal** are always `error`, whatever the file says.
+
+The policy applies to every loss and defaulted choice of an operation, those found while the file is read (the
+`general.*` kinds of §19) included; an operation for no target (yakbd's `validate` without `-target`) skips the
+`targets.T` steps. A tool's per-run acceptance (yakbd's `-accept`) comes before step 1 and only lowers a kind to
+`accept`; it is never the only way through, since every kind it can lower can be lowered in `onLoss` too.
 
 ### 17.3 Loss kinds
 
@@ -1286,8 +1314,8 @@ What a dead-key entry becomes (§8). An entry that cannot be written is dropped,
 
 Source: https://yakbd.github.io/spec/reference/
 
-- `$schema` (string; optional): The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names. Example: `"https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"`
-- `kbl` (`"0.6"`; required): The format version, "0.6". Example: `"0.6"`
+- `$schema` (string; optional): The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names. Example: `"https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"`
+- `kbl` (`"0.7"`; required): The format version, "0.7". Example: `"0.7"`
 - `targets` (object; optional): Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules. Example: `{ "windows": { "registration": { "langId": "0438" } } }`
 
 ## Reference: `metadata`
@@ -1826,13 +1854,13 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 367 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 367 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 371 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 371 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 
 Source: https://yakbd.github.io/spec/reference/extensions
 
-- `extensions` (map from string to any JSON value; optional; names match `^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$`): Data of other tools, by URI or reverse-DNS name (SPEC §18). Example: `{ "org.example.mytool": { "colour": "blue", "rev": 3 } }`
+- `extensions` (map from string to any JSON value; optional; names match `^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$`): Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18). Example: `{ "org.example.mytool": { "colour": "blue", "rev": 3 } }`
 - `cldrSpecial` (array of string; optional): Complete XML text of each CLDR <special> element whose parent corresponds to keyboard3 (and keys, flicks, variables with a kbl:parent comment), in document order (SPEC §18). Example: `["<!--kbl:parent=keys--><special xmlns:ex=\"https://example.org/ns\"><ex:note>kept verbatim</ex:note></special>"]`
 - `cldrSpecial[]` (string): The complete XML text of one CLDR <special> element, kept verbatim. Example: `"<special xmlns:ex=\"https://example.org/ns\"><ex:note>kept verbatim</ex:note></special>"`
 

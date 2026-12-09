@@ -1,6 +1,6 @@
 # `customModifiers` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers)) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 
@@ -265,7 +265,7 @@ The positions that operate the component; at least one, each once.
 - **Items:** [`PositionId`](types.md#positionid-type)
 - **Specification:** [SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers), [SPEC §19 Validation rules beyond the schema](../SPEC.md#19-validation-rules-beyond-the-schema)
 
-The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is an error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).
+The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is a fatal error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).
 
 **Examples**
 

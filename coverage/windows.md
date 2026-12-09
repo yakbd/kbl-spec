@@ -236,7 +236,7 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
    on disk; the x64 view of an ARM64X file is not read (`dll.containerIgnored`). Whether the tables of the two views
    are the same in every ARM64X file is not established (dll §1.7 and §6.5: the ARM64 view's tables were not walked,
    **[INF]**); in files the tool writes they are the same by construction (the tool's `docs/arm64x.md`).
-   Other Machines (IA64, ARM32) are `dll.architectureUnsupported`. `builds` is not pinned (the imported file gets the
+   Other Machines (IA64, ARM32) are `dll.architectureUnsupported` (fatal: no tables to read, D314). `builds` is not pinned (the imported file gets the
    default builds). `metadata.provenance` = `{ "format": "windowsDll", "source": <file name> }`.
 2. **Positions**: one per scan code whose VK is not `FF` in `pusVSCtoVK`, `pVSCtoVK_E0`, `pVSCtoVK_E1`, and one per
    scan code in the key-name tables; ids and names as §10 item 1. Every VK is pinned in
@@ -259,7 +259,7 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
    column no combination selects, and a state that uses a bit no `VK_TO_BIT` entry owns (no key can make it; MSKLC
    writes such states, VM-12): `dll.unreachableColumn`, the state is imported as invalid (D82). A `VK_TO_BIT` entry with no bit has no effect and is
    dropped (`dll.unreachableData`); one with several bits has no home (a custom component is one bit) and is
-   dropped as `dll.modifierDropped` (error: typing changes).
+   dropped as `dll.modifierDropped` (warning: typing changes with that key held; the rest is written, D314).
 4. **Cells**: as the table of §4 read backwards: one unit → Text (CodeUnits when it is not valid text, D5);
    `WCH_NONE` → no binding; `WCH_DEAD` → `{"deadKey": "u<hex>"}` with the dead character from the following row;
    `WCH_LGTR` → the ligature entry for that VK and **column index** (wb §9.1) as Text or CodeUnits. A `WCH_LGTR`

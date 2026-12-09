@@ -4,7 +4,7 @@
 builds need; the [YAKBD](https://yakbd.github.io/) tools turn it into installable layouts and convert it to and from
 other keyboard formats. The format is a superset of Unicode CLDR Keyboard 3.0.
 
-Version **0.6** (0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
+Version **0.7** (0.6 with three more loss kinds and one more default rule; 0.6 is 0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
 
 - Windows (layout DLL with its installer and taskbar icon, `.klc`)
 - macOS (`.keylayout` bundle)
@@ -15,7 +15,7 @@ Version **0.6** (0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for
 - Keyman (`.kmp` package; `.kmn` and touch layouts)
 
 It also holds touch layers (rows, key sizes, long-press, multi-tap, flicks) and reads `.kcm`, `.kmn`, Keyman touch
-layouts and kbdgen bundles. A 0.4 or 0.5 file stays valid as it is and becomes a 0.6 file by changing `"kbl"` and `"$schema"`; so does a file of
+layouts and kbdgen bundles. A 0.4, 0.5 or 0.6 file stays valid as it is and becomes a 0.7 file by changing `"kbl"` and `"$schema"`; so does a file of
 the withdrawn previews 0.1–0.3 become a 0.4 file ([compatibility](COMPATIBILITY.md)).
 
 ## Documentation
@@ -31,12 +31,12 @@ The documentation is on the website:
 - [Compatibility and versions](https://yakbd.github.io/spec/compatibility) ·
   [status and changelog](https://yakbd.github.io/spec/status)
 - [Design decisions](https://yakbd.github.io/spec/decisions)
-- For language models and tools: [llms-full.txt](https://yakbd.github.io/spec/llms-full.txt),
+- The whole documentation as plain files: [llms-full.txt](https://yakbd.github.io/spec/llms-full.txt),
   [llms-small.txt](https://yakbd.github.io/spec/llms-small.txt), [kbl-docs.json](https://yakbd.github.io/spec/kbl-docs.json)
   (its schema: [kbl-docs.schema.json](https://yakbd.github.io/spec/kbl-docs.schema.json)); in this repository under [`llm/`](llm/)
 
 The JSON Schema is in [`schema/`](schema/), published at
-`https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, `.../schema/0.5/kbl.schema.json` and `.../schema/0.4/kbl.schema.json` (the newest version also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
+`https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, `.../schema/0.6/kbl.schema.json`, `.../schema/0.5/kbl.schema.json` and `.../schema/0.4/kbl.schema.json` (the newest version also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
 
 ## Contributing
 

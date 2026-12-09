@@ -1,8 +1,8 @@
 # `extensions` and `cldrSpecial` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)) is the normative text: where the two differ, the specification wins.
 
-Data of other tools, and CLDR `special` elements kept verbatim.
+Members the specification does not define, and CLDR `special` elements kept verbatim.
 
 ## Example
 
@@ -66,7 +66,7 @@ Data of other tools, and CLDR `special` elements kept verbatim.
 
 ### `extensions`
 
-Data of other tools, by URI or reverse-DNS name (SPEC §18).
+Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18).
 
 - **Type:** map from string to any JSON value
 - **Rules:** names match `^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$`
@@ -74,7 +74,7 @@ Data of other tools, by URI or reverse-DNS name (SPEC §18).
 - **Values:** any JSON value
 - **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
 
-Data of other tools, the one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.
+The one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.
 
 **Example**
 

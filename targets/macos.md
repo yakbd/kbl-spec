@@ -257,7 +257,8 @@ as decided) and `deadKeys.<id>.state`. It never changes other general data. Afte
 Nothing: every member of `targets.macos` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not
 part of a `.keylayout` (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the names and the version reports `general.metadataDropped`. A file
-without hardware layers fails with `macos.noHardwareLayers`.
+without hardware layers reports `macos.noHardwareLayers` (error); accepted, the layout holds only the standard keys
+(rule `standardKeys`, D312).
 
 ## 8. Measured and unmeasured (informative)
 

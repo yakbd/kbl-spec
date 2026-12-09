@@ -344,7 +344,7 @@ function renderKnownValues(model: Model, a: Anchors): string {
       "`](" + schemaId(model.version).replace(/kbl\.schema\.json$/, "kbl.known-values.json") + ").",
   );
   w.block(
-    "Labels for the values of some fields, for editors and messages (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.",
+    "Labels for the values of some fields (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.",
   );
   for (const l of lists().values()) {
     const anchor = w.heading(2, listHeading(l));
@@ -396,7 +396,7 @@ export function llmsFull(texts: Map<string, string>): string {
   const out = [
     header(
       `The .kbl.json keyboard-layout format, version ${latest}: complete documentation`,
-      "Everything about the .kbl.json format in one Markdown file, for language models and other tools: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: " +
+      "Everything about the .kbl.json format in one Markdown file: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: " +
         schemaId(latest) +
         " · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json",
     ),

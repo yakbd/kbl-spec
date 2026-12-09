@@ -1,6 +1,6 @@
 # `targets.ios` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.8 targets.ios](../SPEC.md#168-targetsios)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.8 targets.ios](../SPEC.md#168-targetsios)) is the normative text: where the two differ, the specification wins.
 
 The iOS on-screen keyboard build options of a layout. The target's build rules: [targets/ios.md](../targets/ios.md).
 
@@ -851,7 +851,7 @@ Loss policy for builds of this target; at each step of SPEC §17.2 it is asked b
 The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `ios.*` and `iosDefault.<rule>`.
 
 - `"iosDefault.*": "error"` makes the build fail on every choice a default rule made.
-- `ios.noTouchLayout` defaults to `error`; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.
+- `ios.noTouchLayout` (no touch sets and no hardware layers) is fatal; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.
 
 **Examples**
 

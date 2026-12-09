@@ -1877,3 +1877,63 @@ the format is unchanged.
 DLL or `.klc` file, from that file's name with a digit (`kbdus1`), and only then from `metadata.id` and
 `metadata.name`. An import keeps the id of the layout it came from, so a name from that id (`enus` for a changed US
 layout) named the old layout, not the new one. Tool behaviour.
+
+**D311 (owner, 2026-12-09). Format 0.7: a valid file is never a dead end.** The owner's principle: with enough
+configuration in the `.kbl.json` file, every build, export and conversion goes through, and every refusal says how
+in the file and in the report. A survey of every refusal path found accepted kinds that still gave no output, kinds
+that `onLoss` never reached, and messages without a way through. D312-D316 fix the format's side. 0.7 is 0.6 with the
+three kinds of D315 and the default rule of D312, which an `onLoss` names only in a 0.7 file; `src/schema.ts` extends
+the objects on the path to `onLoss` as 0.6 did, and the 0.7 schema also words the description of `extensions` by what
+it holds (the 0.4-0.6 schemas are frozen). The rest applies to files of every version, like D308: the kinds and
+default policies of §17.3 are one table, and each changed default turns a refusal into a refusal or into a build,
+never a build into a refusal (`COMPATIBILITY.md`).
+
+**D312 (2026-12-09, D311). No layers: build what the platform has, or say why not.** An accepted
+`*.noHardwareLayers` builds the meaningful empty output: macOS the standard keys only (rule `standardKeys`), XKB a
+symbols section with only its name and its registry entry, Android an overlay key character map with no keys (the
+system's map types every key, as the Windows DLL of D89 holds only Table A's rows), ChromeOS an input method with no
+key handlers (its `systemLayout` types), and Keyman route `ldml` takes route `kmn` instead, which types US English on
+a hardware keyboard (`kmn.passThroughKeys`). The on-screen targets derive a touch layout from the hardware layers
+(rule `touchFromHardware`); when no row is left, the layers hold the system row and the Backspace key.
+`androidime.noTouchLayout` and `ios.noTouchLayout` mean a file with neither touch nor hardware layers and are fatal.
+Writing a `.keyman-touch-layout` for a file without touch sets uses the same rule (`keymanDefault.touchFromHardware`,
+`targets/keyman.md`), as the on-screen targets do. Two rules for tools (SPEC §17.1): an operation that fails reports
+at least one entry of severity `error` (before, an accepted kind could end a build with no output and a report of
+accepted entries only), and a check for a target (`validate -target`) reports what that target's build reports and
+fails exactly when it fails.
+
+**D313 (2026-12-09, D311). Five self-contradictions are fatal.** `general.longPressDefaultInvalid`,
+`general.multiTapSelf`, `general.bindingOnModifier`, `general.touchBaseMissing` and `general.rowHeightsMismatch` had
+the default `error`, so `onLoss` could seemingly lower them, but a tool refuses such a file while it reads it, before
+any policy applies, and no target defines what a build of the contradiction would be. Each has a one-line fix in the
+file, which §17.3 now states. Alternative not taken: resolve them under `onLoss` first, which would need a defined
+output for every target.
+
+**D314 (2026-12-09, D311). An import always writes the file.** An import's result is a file the person edits, and
+every build of it checks it again, so an import writes the `.kbl.json` whenever the input holds a layout, with every
+loss in the report: import kinds default to `warning` or lower (`dll.modifierDropped` was `error`), and a tool's
+per-run acceptance applies to them too. `dll.architectureUnsupported` and `kmn.sourceMissing` are fatal: there is no
+layout to write. The written file passes §19; where the input would break a rule there, the importer leaves the part
+out or renames it, with a loss of its format's family. The policy of §17.2 also applies to the kinds found while a
+file is read (§19), which tools had left at their defaults.
+
+**D315 (2026-12-09, D311). Loss kinds for what a valid file can hit.** Three refusals of valid files were tool
+diagnostics, which `onLoss` cannot move: two named positions filling one Windows key-name entry (yakbd's
+`kbl.keyNameShared`, D291), two keys of a `targets.windows.strings` member naming one LANGID in different case, and a
+pinned `targets.androidime.packageName` with a Java or Kotlin keyword segment. They become the loss kinds
+`windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` (error), each with a defined
+accepted output (the name of position `45`; the first key in file order; the default rule's package name).
+More than 15 Windows columns needs no new kind: `windows.tooManyColumns` accepted now gives `SHFT_INVALID` to the states
+past the 15th column, so no later check of the tables refuses the build. `macos.malformed` and `xkb.malformed` stay:
+tools report them for unreadable input, as for `dll.malformed` (the text of `xkb.malformed` no longer names a
+registry file, which no importer reads).
+
+**D316 (2026-12-09, D311). The way through, in the text and in the report.** Every kind of §17.3 whose default is
+`error` says, in its row, how the file gets through ("In the file:") and what a build writes when it is accepted
+("Accepted:"). An accepted kind never writes broken output: either correct output, or the part concerned is left out
+(`macos.keyCodeDuplicate` and the Android key-code and scan-code duplicates leave the second position out,
+`macos.stateNameDuplicate` renames the later state by rule `stateName`, `xkb.tooManyLevels` takes the best stock
+type, `android.nameInvalid` the default name, an accepted `windows.deadCharacterInvalid` makes the dead key type its
+spacing text, and an accepted `windows.registrationInvalid` leaves the value to the installer). A tool's message for
+such an entry names the member and `onLoss`, and yakbd's report file holds the same text in `detail.inFile`, an
+addition that keeps the report's format number.

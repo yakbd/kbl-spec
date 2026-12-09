@@ -39,8 +39,8 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
 replaced by one `_`, leading and trailing `_` removed, `layout` if nothing is left, and `l` put in front when it
 starts with a digit, and `_` put after it when it is a Java or Kotlin keyword (`is` → `is_`): `fo-t-k0-windows` →
 `org.yakbd.keyboard.fo_t_k0_windows.ime`. The package name is the Kotlin package of the sources: segments of
-`a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a `packageName` with
-such a segment is refused, `androidime.settingNotCompiled`); a hyphen is not allowed, so the slug of
+`a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a pinned `packageName` with
+such a segment is `androidime.nameInvalid`; accepted, the rule's value is used, D315); a hyphen is not allowed, so the slug of
 `targets/macos.md` does not fit. The package also names the input method's resources and asset (§5), so one app can
 hold several keyboards; the suffix `.ime` keeps it apart from the receiver package of the same layout's
 physical-keyboard build (`targets/android.md`), so one app can hold both.
@@ -82,8 +82,9 @@ with a Shift key (width 1.5; on `base` the key `hw.shift` to `shift`, on `shift`
 the start of row 4 and a Backspace key `hw.backspace` (width 1.5) at its end; a position's key is `hw.<layer>.<position>`
 (ids as pinned, §6; compiled with `@` in front, D265). Without a `shift` layer there is no Shift key. A row without
 any bound position is left out. Every hardware layer that serves another state (AltGr, Caps Lock, …) is not on the
-touch keyboard: `androidime.layerNotDerived`. A file with neither touch sets nor
-hardware layers cannot be built (`androidime.noTouchLayout`). The rule is knowingly crude: no caps lock, no symbols
+touch keyboard: `androidime.layerNotDerived`. When no row is left, the layers hold the system row
+only, with the Backspace key in a row above it. A file with neither touch sets nor hardware layers cannot be built
+(`androidime.noTouchLayout`, fatal, D312). The rule is knowingly crude: no caps lock, no symbols
 layer, the digits always in the first row.
 
 ### 2.3 Return key, popups, special keys

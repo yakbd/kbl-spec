@@ -39,6 +39,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 | `form` | `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` | `hardware.formId`, naming a form of `forms` (SPEC §6.2) | 2 |
 | `kmcVersion` | `18.0.255` | `kmcVersion` | 6 |
 | `route` | `kmn` when the file has touch layer sets, else `ldml` | `route` (or the command line's `-route`) | 9 |
+| `touchFromHardware` | a touch layout written for a file without touch layer sets (`convert -to keymantouch`) is derived from its hardware layers, as `targets/androidime.md` §2.2 (D312) | `touch` in the file | 9 |
 
 **Slug.** `fo-FO` gives `yakbd_fo_fo`, `und-Latn-t-k0-kbldemo` gives `yakbd_und_latn_t_k0_kbldemo`. The prefix keeps
 the keyboard clear of the ids of Keyman's own keyboard repository, under which an installed keyboard is known.
@@ -92,7 +93,8 @@ layout, which differs from the layout as follows (D191). The layout itself is no
 
 The other CLDR losses (custom modifiers, the Windows-only settings, generated key ids, …) are reported by the CLDR
 writer with their `cldr.*` kinds and their default policies (SPEC §17.3), under this target's policy (§0, item 5).
-A file without hardware layers has nothing to build: `keyman.noHardwareLayers` (error).
+A file without hardware layers reports `keyman.noHardwareLayers` (error); `route` `kmn` in the file builds it, and so
+does accepting the kind, which makes the build take route `kmn` (D312).
 
 Messages `kmc` gives for a correct source and that are not errors: KM00001 (normalisation disabled is not
 recommended), KM00008 (a locale that is not minimal), KM0002B (a string neither NFC nor NFD) **[CHECK]**. They are

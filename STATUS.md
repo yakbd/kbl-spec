@@ -1,18 +1,19 @@
 # Status
 
-Format version: **0.6** (tag `v0.6.0`), which is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
+Format version: **0.7** (tag `v0.7.0`), which is **0.6** with three more loss kinds and one more default rule (D311), 0.6 (tag `v0.6.0`) is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
 **0.4** (tag `v0.4.0`) with a taskbar icon for Windows layouts (D303): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry. The previews 0.1–0.3 are withdrawn
 (D281). Last update: 2026-12-09.
 
 ## In short
 
-- **What it is**: version 0.6 of the `.kbl.json` format, which is 0.5 plus the loss kind `klc.importPinsDropped`
-  (D308); 0.5 is 0.4 plus `targets.windows.indicatorIcon` (D303, D304); a 0.4 or 0.5 file stays valid and becomes a
-  0.6 file by changing `kbl` and `$schema`. 0.4 replaced the previews 0.1, 0.2 and 0.3 and has
+- **What it is**: version 0.7 of the `.kbl.json` format, which is 0.6 plus the loss kinds `windows.keyNameShared`,
+  `windows.stringKeyDuplicate`, `androidime.nameInvalid` and the default rule `keymanDefault.touchFromHardware` (D311);
+  0.6 is 0.5 plus the loss kind `klc.importPinsDropped` (D308); 0.5 is 0.4 plus `targets.windows.indicatorIcon` (D303, D304); a 0.4, 0.5 or 0.6 file stays valid and becomes a
+  0.7 file by changing `kbl` and `$schema`. 0.4 replaced the previews 0.1, 0.2 and 0.3 and has
   the shapes of 0.3 apart from seven tightened checks (D282); an older file becomes a 0.4 file by changing `kbl` and `$schema` (`COMPATIBILITY.md`). The
-  specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.6/`, `schema/0.5/` and `schema/0.4/` and the examples are complete and
+  specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.7/`, `schema/0.6/`, `schema/0.5/` and `schema/0.4/` and the examples are complete and
   agree with each other; `npm test` checks that.
-- **What you can rely on**: within 0.4, 0.5 and 0.6 a valid file stays valid and keeps its meaning. New minor versions get their
+- **What you can rely on**: within 0.4, 0.5, 0.6 and 0.7 a valid file stays valid and keeps its meaning. New minor versions get their
   own schema path. The rules, and when 1.0 comes, are in [`COMPATIBILITY.md`](COMPATIBILITY.md).
 - **Targets**: Windows (layout DLLs for x86, x64, WOW64 and ARM64X, and their installation), macOS
   (`targets/macos.md`: a `.keylayout` file in a layout bundle) and Linux XKB (`targets/xkb.md`: a symbols file,
@@ -225,3 +226,13 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   means (`targets/windows.md` §4, RECIPES); `langId` from the language the person names, the same in RECIPES and the
   `langId` reference; the reading list is shorter: RECIPES "Windows in brief" in place of `targets/windows.md`
   §4-§8, Known values searched not read, and a reading note on `targets/windows.md` for its D/VM/reference notes.
+- 2026-12-09 (`main`, for `v0.7.0`; new schema `schema/0.7/`, `schema/0.4/` to `schema/0.6/` byte for byte
+  unchanged): format 0.7 = 0.6 + the loss kinds `windows.keyNameShared` (was yakbd's diagnostic `kbl.keyNameShared`),
+  `windows.stringKeyDuplicate`, `androidime.nameInvalid` (error, D315) and the default rule
+  `keymanDefault.touchFromHardware` (D312). For files of every version (D311): `general.longPressDefaultInvalid`,
+  `general.multiTapSelf`, `general.bindingOnModifier`, `general.touchBaseMissing`, `general.rowHeightsMismatch`
+  (D313), `androidime.noTouchLayout`, `ios.noTouchLayout`, `dll.architectureUnsupported` and `kmn.sourceMissing` are
+  fatal; `dll.modifierDropped` is a warning (D314); accepted `*.noHardwareLayers` build an empty or standard-keys
+  output (D312); every error-default kind of SPEC §17.3 says its way through the file and what accepting it writes
+  (D316); SPEC §17.1/§17.2: a failure has an error entry, a check agrees with the build, an import writes the file,
+  the policy applies to read-time kinds, `detail.inFile`. Docs say what the documentation files and recipes hold.

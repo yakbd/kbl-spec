@@ -1,13 +1,12 @@
-# Recipes for language models
+# Editing recipes
 
-Short, checked procedures for a language model or a coding agent that writes or changes a `.kbl.json` file for a
-person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
+Short, checked procedures for writing or changing a `.kbl.json` file for a person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
 [specification](SPEC.md) and the [reference](reference/index.md); where a recipe and those differ, they win.
 
 ## Start here: the pages to read before you edit a layout
 
-These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
-agents that can search a file instead of reading it whole. A small edit can skip the pages whose "skip" applies.
+These pages hold what most edits need. Read them before you touch a file; the large one-file documentation holds
+all of them in one file. A small edit can skip the pages whose "skip" applies.
 The build rules of a target ([Windows builds](targets/windows.md) and the others) are not on this list: this page
 summarises what an edit needs from them ([layers in brief](#layers-in-brief), [Windows in brief](#windows-in-brief));
 open them at the section a build's diagnostic names.

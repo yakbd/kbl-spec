@@ -1,6 +1,6 @@
 # `targets.keyman` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.10 targets.keyman](../SPEC.md#1610-targetskeyman)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.10 targets.keyman](../SPEC.md#1610-targetskeyman)) is the normative text: where the two differ, the specification wins.
 
 The Keyman package build options of a layout. The target's build rules: [targets/keyman.md](../targets/keyman.md).
 

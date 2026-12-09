@@ -1,7 +1,7 @@
 # Compatibility of `.kbl.json` 0.x
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, and **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, and **0.7** (tag `v0.7.0`) is 0.6 with three more loss kinds and one more default rule (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -66,6 +66,30 @@ byte for byte as they were; the 0.6 schema differs from the 0.5 one only in the 
 - **Tools read all three.** yakbd reads, validates and builds 0.4, 0.5 and 0.6 files (from yakbd 0.9.0) and writes the
   version of the file it was given.
 - 0.6 makes the promises of 0.4 below for its own schema path, `schema/0.6/`, frozen at its release.
+
+## 0.7: every refusal has a way through the file
+
+0.7 (D311) is 0.6 plus the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and
+`androidime.nameInvalid` (D315) and the default rule `keymanDefault.touchFromHardware` (D312). `schema/0.4/` to
+`schema/0.6/` are byte for byte as they were; the 0.7 schema differs from the 0.6 one only in the kind list of
+`onLoss` and the description of `extensions`.
+
+- **What a tool reports does not depend on the version.** The kinds and default policies of `SPEC.md` §17.3 hold
+  for files of every version. Where 0.7 changes a default, a file that was refused stays refused or now builds;
+  no file that built is refused:
+  - `general.longPressDefaultInvalid`, `general.multiTapSelf`, `general.bindingOnModifier`,
+    `general.touchBaseMissing` and `general.rowHeightsMismatch` are fatal (D313); a tool refused such files before
+    it read `onLoss`, so lowering them never worked;
+  - `androidime.noTouchLayout`, `ios.noTouchLayout` (a file with neither touch nor hardware layers),
+    `dll.architectureUnsupported` and `kmn.sourceMissing` are fatal: lowering them never gave an output;
+  - `dll.modifierDropped` is a warning (D314): the import now writes the file;
+  - an accepted `*.noHardwareLayers` now builds (D312), and accepted kinds that gave broken output now give correct
+    output (D316).
+- **Only naming a new kind needs 0.7.** A file whose `onLoss` names one of the four must say `"kbl": "0.7"`
+  and the 0.7 `$schema`; any other file may stay as it is, and an earlier file reaches the new kinds through
+  `windows.*`, `androidime.*`, `keymanDefault.*` or `default`. A 0.6 file becomes a 0.7 file by changing those
+  two strings.
+- 0.7 makes the promises of 0.4 below for its own schema path, `schema/0.7/`, frozen at its release.
 
 ## What 0.4 promises
 

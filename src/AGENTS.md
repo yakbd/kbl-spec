@@ -12,10 +12,11 @@
   JSON Schema agree on it.
 - `z.int()` bounds of ±(2⁵³−1) are dropped from the JSON Schema by `tools/schema-json.ts`; zod alone keeps them.
   Any other difference between the two is a bug.
-- Three versions come from this file (D281, D303, D308): 0.4 (`KblFile04`), 0.5 (`KblFile05`) and 0.6 (`KblFile06`). `versions`, `schemas` and
+- Four versions come from this file (D281, D303, D308, D311): 0.4 (`KblFile04`), 0.5 (`KblFile05`), 0.6 (`KblFile06`) and 0.7 (`KblFile07`). `versions`, `schemas` and
   `schemaPath`/`schemaId` are keyed by version. 0.5 `.extend()`s the 0.4 objects on the path to its new member
   (`TargetsWindows05`, `Targets05`) and copies their `.meta()`, so their `$defs` names stay; 0.6 does the same for
-  every object with an `onLoss` (`OnLoss06` with the kind list `lossKinds06`, `withOnLoss06`, `Targets06`); everything else is
+  every object with an `onLoss` (`OnLoss06` with the kind list `lossKinds06`, `withOnLoss06`, `Targets06`), and 0.7 again (`lossKinds07` built with `insertKind`, `OnLoss07`, `Targets07`, and the
+  published description of `extensions`); everything else is
   shared. A shared schema edited changes both files: only documentation keys may change in a shared part, and a new
   member of a later version goes into an extended copy, never into the 0.4 object. A released version is frozen: an edit that changes its schema file fails
   `npm test` (pinned hash). Give a new member `since: "<version>"`.

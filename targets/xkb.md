@@ -394,7 +394,8 @@ data. After pinning, a build reports no `xkbDefault.*` entry and gives the same 
 Nothing: every member of `targets.xkb` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not part
 of an XKB layout (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the name and the id reports `general.metadataDropped`. A file
-without hardware layers fails with `xkb.noHardwareLayers`.
+without hardware layers reports `xkb.noHardwareLayers` (error); accepted, the symbols section holds only its name,
+with its registry entry and no Compose file (D312).
 
 ## 8. Unmeasured (informative)
 

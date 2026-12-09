@@ -57,7 +57,7 @@ const cldrSpecial = (parent: string) =>
     )
     .meta({
       description: `Complete XML text of each CLDR <special> element whose parent corresponds to ${parent}, in document order (SPEC §18).`,
-      doc: `The CLDR \`<special>\` elements of the CLDR element that corresponds to ${parent}, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports \`general.extensionDropped\`. Data of other tools belongs in \`extensions\`.`,
+      doc: `The CLDR \`<special>\` elements of the CLDR element that corresponds to ${parent}, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports \`general.extensionDropped\`. Members this specification does not define belong in \`extensions\`.`,
       examples: [['<special xmlns:ex="https://example.org/ns"><ex:note>kept verbatim</ex:note></special>']],
       invalidExamples: [{ json: "<special/>", error: "cldrSpecial is an array of strings, even for one element" }],
       spec: ["SPEC.md §18"],
@@ -1324,7 +1324,7 @@ const CustomModifiersEntry = z
     }),
     positions: unique(z.array(PositionId).min(1)).meta({
       description: "The positions that operate the component; at least one, each once.",
-      doc: "The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is an error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).",
+      doc: "The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is a fatal error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).",
       examples: [["CapsLock"], ["AltRight", "IntlRo"]],
       invalidExamples: [
         { json: [], error: "a custom modifier has at least one position" },
@@ -5040,7 +5040,7 @@ const TargetsAndroidime =
           "The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.",
           "",
           "- `\"androidimeDefault.*\": \"error\"` makes the build fail on every choice a default rule made.",
-          "- `androidime.noTouchLayout` (no touch sets and no hardware layers) defaults to `error`; the others of the family default to `warning`, except that a `packageName` with a keyword segment is reported as an error (`androidime.settingNotCompiled`).",
+          "- `androidime.noTouchLayout` (no touch sets and no hardware layers) is fatal and `androidime.nameInvalid` (a `packageName` with a keyword segment, 0.7) defaults to `error`; the others of the family default to `warning`.",
         ].join("\n"),
         examples: [
           { kinds: { "androidimeDefault.*": "error" } },
@@ -5162,7 +5162,7 @@ const TargetsIos =
           "The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `ios.*` and `iosDefault.<rule>`.",
           "",
           "- `\"iosDefault.*\": \"error\"` makes the build fail on every choice a default rule made.",
-          "- `ios.noTouchLayout` defaults to `error`; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.",
+          "- `ios.noTouchLayout` (no touch sets and no hardware layers) is fatal; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.",
         ].join("\n"),
         examples: [
           { kinds: { "iosDefault.*": "error" } },
@@ -5618,9 +5618,9 @@ const TargetsKeyman =
 
 // ---- the file ----
 
-/** The format versions this source generates, oldest first (D281, D303). Each schema accepts only its own `kbl`
+/** The format versions this source generates, oldest first (D281, D303, D308, D311). Each schema accepts only its own `kbl`
  * value. */
-export const versions = ["0.4", "0.5", "0.6"] as const;
+export const versions = ["0.4", "0.5", "0.6", "0.7"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
@@ -5889,7 +5889,7 @@ export const KblFile04 = z
       .string()
       .meta({
         description: "The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names.",
-        doc: "The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+        doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
         examples: [schemaId("0.4")],
         spec: ["SPEC.md §1.1", "SPEC.md §3"],
       })
@@ -6000,7 +6000,7 @@ export const KblFile04 = z
       )
       .meta({
         description: "Data of other tools, by URI or reverse-DNS name (SPEC §18).",
-        doc: "Data of other tools, the one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.",
+        doc: "The one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.",
         examples: [{ "org.example.mytool": { colour: "blue", rev: 3 } }],
         invalidExamples: [{ json: { mytool: {} }, error: "an extension name is an absolute URI or a reverse-DNS name" }],
         spec: ["SPEC.md §18"],
@@ -6024,7 +6024,7 @@ export const KblFile04 = z
 /** The 0.5 schema: 0.4 with targets.windows.indicatorIcon (D303). Frozen once released, like 0.4. */
 export const KblFile05 = KblFile04.extend({
   $schema: KblFile04.shape.$schema.meta({
-    doc: "The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
     examples: [schemaId("0.5")],
   }),
   kbl: z.literal("0.5").meta({
@@ -6090,7 +6090,7 @@ const Targets06 = Targets05.extend({
 /** The 0.6 schema: 0.5 with the loss kind klc.importPinsDropped (D308). Frozen once released, like 0.4 and 0.5. */
 export const KblFile06 = KblFile05.extend({
   $schema: KblFile04.shape.$schema.meta({
-    doc: "The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
     examples: [schemaId("0.6")],
   }),
   kbl: z.literal("0.6").meta({
@@ -6112,8 +6112,92 @@ export const KblFile06 = KblFile05.extend({
     "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
 });
 
+// ---- 0.7: what it adds ----
+// 0.7 is 0.6 with three more loss kinds (windows.keyNameShared, windows.stringKeyDuplicate, androidime.nameInvalid;
+// D315) and the default rule keymanDefault.touchFromHardware (D312). As for 0.6, each object on a path to onLoss is
+// extended and keeps its $defs name, so the 0.7 schema differs from the 0.6 one only in that enum, in the description
+// of `extensions` and in `kbl`, `$schema`, `$id` and `title`.
+
+/** `list` with `add` inserted after the last kind of its family that sorts before it. */
+const insertKind = (list: readonly string[], add: string): string[] => {
+  const family = add.slice(0, add.indexOf(".") + 1);
+  let at = -1;
+  list.forEach((k, i) => {
+    if (k.startsWith(family) && k <= add) at = i;
+  });
+  if (at < 0) throw new Error(`no family for ${add}`);
+  return [...list.slice(0, at + 1), add, ...list.slice(at + 1)];
+};
+
+/** The loss kinds of 0.7: those of 0.6 and the four of D312 and D315. */
+const lossKinds07 = [
+  "windows.keyNameShared",
+  "windows.stringKeyDuplicate",
+  "androidime.nameInvalid",
+  "keymanDefault.touchFromHardware",
+].reduce((l, k) => insertKind(l, k), [...lossKinds06] as string[]) as unknown as readonly [string, ...string[]];
+
+const OnLoss07 = OnLoss.extend({
+  kinds: z
+    .partialRecord(z.enum(lossKinds07).meta({ ...onLossKinds04.keyType.meta() }), Policy)
+    .meta({ ...onLossKinds04.meta() })
+    .optional(),
+}).meta({ ...OnLoss.meta() });
+
+/** The use of OnLoss07 in place of an object's own onLoss, with that use's metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const onLoss07 = (s: any) => OnLoss07.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const withOnLoss07 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss07(s) }).meta({ ...s.meta() });
+
+const Targets07 = Targets05.extend({
+  windows: member06(Targets05.shape.windows, withOnLoss07(TargetsWindows05)),
+  macos: member06(Targets05.shape.macos, withOnLoss07(TargetsMacos)),
+  xkb: member06(Targets05.shape.xkb, withOnLoss07(TargetsXkb)),
+  android: member06(Targets05.shape.android, withOnLoss07(TargetsAndroid)),
+  androidime: member06(Targets05.shape.androidime, withOnLoss07(TargetsAndroidime)),
+  ios: member06(Targets05.shape.ios, withOnLoss07(TargetsIos)),
+  chromeos: member06(Targets05.shape.chromeos, withOnLoss07(TargetsChromeos)),
+  keyman: member06(Targets05.shape.keyman, withOnLoss07(TargetsKeyman)),
+  klc: member06(Targets05.shape.klc, withOnLoss07(Targets05.shape.klc.unwrap())),
+  cldr: member06(Targets05.shape.cldr, withOnLoss07(Targets05.shape.cldr.unwrap())),
+}).meta({ ...Targets05.meta() });
+
+const extensions04 = KblFile04.shape.extensions.unwrap();
+
+/** The 0.7 schema: 0.6 with the kinds of D312 and D315. Frozen once released, like 0.4 to 0.6. */
+export const KblFile07 = KblFile06.extend({
+  $schema: KblFile04.shape.$schema.meta({
+    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+    examples: [schemaId("0.7")],
+  }),
+  kbl: z.literal("0.7").meta({
+    description: "The format version, \"0.7\".",
+    doc: 'The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).',
+    examples: ["0.7"],
+    invalidExamples: [
+      { json: "0.6", error: "the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema" },
+      { json: 0.7, error: "kbl is a string" },
+    ],
+    spec: ["SPEC.md §1.1"],
+  }),
+  extensions: extensions04
+    .meta({
+      ...extensions04.meta(),
+      description: "Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18).",
+    })
+    .optional(),
+  targets: Targets07.optional(),
+  onLoss: onLoss07(KblFile06),
+}).meta({
+  $id: schemaId("0.7"),
+  title: ".kbl.json keyboard layout, version 0.7",
+  description:
+    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
+});
+
 /** The schema of each version. */
-export const schemas = { "0.4": KblFile04, "0.5": KblFile05, "0.6": KblFile06 } as const;
+export const schemas = { "0.4": KblFile04, "0.5": KblFile05, "0.6": KblFile06, "0.7": KblFile07 } as const;
 
 /** The newest version's schema. */
-export const KblFile = KblFile06;
+export const KblFile = KblFile07;

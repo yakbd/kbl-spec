@@ -1,11 +1,11 @@
-# The .kbl.json keyboard-layout format, version 0.6: complete documentation
+# The .kbl.json keyboard-layout format, version 0.7: complete documentation
 
-> Everything about the .kbl.json format in one Markdown file, for language models and other tools: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
+> Everything about the .kbl.json format in one Markdown file: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
 
 ## Parts
 
-- [Recipes for language models](https://yakbd.github.io/spec/recipes)
-- [The .kbl.json keyboard-layout format, version 0.6](https://yakbd.github.io/spec/format)
+- [Editing recipes](https://yakbd.github.io/spec/recipes)
+- [The .kbl.json keyboard-layout format, version 0.7](https://yakbd.github.io/spec/format)
 - [The .kbl.json reference](https://yakbd.github.io/spec/reference/)
 - [metadata reference](https://yakbd.github.io/spec/reference/metadata)
 - [settings reference](https://yakbd.github.io/spec/reference/settings)
@@ -59,18 +59,17 @@ What each import format covers (also in kbl-docs.json):
 - [Coverage: Windows layout DLLs and .klc files → .kbl.json](https://yakbd.github.io/spec/coverage/windows)
 - [Coverage: Linux XKB symbols and Compose files → .kbl.json](https://yakbd.github.io/spec/coverage/xkb)
 
-# Recipes for language models
+# Editing recipes
 
 Source: https://yakbd.github.io/spec/recipes
 
-Short, checked procedures for a language model or a coding agent that writes or changes a `.kbl.json` file for a
-person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
+Short, checked procedures for writing or changing a `.kbl.json` file for a person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
 specification and the reference; where a recipe and those differ, they win.
 
 ## Start here: the pages to read before you edit a layout
 
-These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
-agents that can search a file instead of reading it whole. A small edit can skip the pages whose "skip" applies.
+These pages hold what most edits need. Read them before you touch a file; the large one-file documentation holds
+all of them in one file. A small edit can skip the pages whose "skip" applies.
 The build rules of a target (Windows builds and the others) are not on this list: this page
 summarises what an edit needs from them (layers in brief, Windows in brief);
 open them at the section a build's diagnostic names.
@@ -286,14 +285,14 @@ new in 0.5; Windows builds §2.2, §2.3).
 Start from the example files closest to what the person wants (`minimal-qwerty` is the
 smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
-# The `.kbl.json` keyboard-layout format, version 0.6
+# The `.kbl.json` keyboard-layout format, version 0.7
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.6** (tag `v0.6.0`), which is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with three more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
-`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.7/kbl.schema.json`, `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
 this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
 (D101).
 
@@ -324,23 +323,27 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-three versions (D303, D308):
+four versions (D303, D308, D311):
 
+- **0.7**: `kbl` `"0.7"`, schema `schema/0.7/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`;
 - **0.6**: `kbl` `"0.6"`, schema `schema/0.6/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`;
 - **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. Everything else, the default
-rules and position tables included, is the same in all three, and means the same. What a tool reports does not
-depend on the version: a `.klc` export of a 0.4 or 0.5 file reports `klc.importPinsDropped` too, and such a file
-sets its policy through `klc.*` or `default`.
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with three more loss kinds and one more default rule**
+(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` (§17.3, D315), and
+`keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
+else, the default rules and position tables included, is the same in all four, and means the same. What a tool
+reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
+this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
+`default`.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -358,7 +361,11 @@ sets its policy through `klc.*` or `default`.
   `"kbl": "0.6"`; in a 0.5 or 0.4 file that key fails the schema. A file that does not name it MAY stay a 0.5 or 0.4
   file, and becomes a 0.6 file by changing `"kbl"` and `"$schema"`. A reader of 0.6 SHOULD read 0.4 and 0.5 files
   too (yakbd reads and writes all three). A writer keeps the version of the file it changes.
-- What a 0.4, 0.5 or 0.6 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.6 and 0.7.** A file whose `onLoss` names one of the four kinds new in 0.7 MUST say `"kbl": "0.7"`; in an
+  earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes a 0.7
+  file by changing `"kbl"` and `"$schema"`. A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
+  the version of the file it changes.
+- What a 0.4, 0.5, 0.6 or 0.7 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -417,7 +424,7 @@ Reference: the whole file.
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.6"`, `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
+| `kbl` | `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -1223,10 +1230,27 @@ file (or a format-specific locator such as a `.klc` line number for imports); `m
 `detail` is free-form. A tool also prints a human summary (count per kind and severity). A build or conversion
 **fails** when any entry has severity `error`, and writes nothing.
 
+- **A failure says why.** An operation that fails reports at least one entry of severity `error`; it never fails
+  with a report whose entries are all `warning`, `accept` or `info` (D312).
+- **The way through is in the file.** An entry of severity `error` whose kind is not fatal names the way through
+  in the file: its message says which member to set or change, and that `onLoss` (§17.2) can lower the kind. yakbd's
+  report file holds the same text in `detail.inFile` (D316). The last column of §17.3 gives that way for every kind
+  whose default is `error` ("In the file:"), and what a build writes when the kind is accepted ("Accepted:").
+- **Accepting never writes broken output.** A kind lowered to `warning` or `accept` gives correct output, with the
+  part the loss concerns left out or written as its row of §17.3 says (D316). A kind whose loss leaves nothing that
+  could be written is fatal.
+- **A check agrees with the build.** A check of a file for one target (yakbd's `validate -target`) reports the
+  entries of that target's build with the same severities, and fails exactly when that build would (D312).
+- **An import writes the file** (D314). An import (a conversion that writes `.kbl.json`) writes its result whenever
+  the input holds a layout, with every loss in the report: the default of every import kind of §17.3 is `warning`
+  or lower, except the fatal kinds that say the input holds no layout. The input has no `onLoss`, so an import uses
+  the defaults and a tool's per-run acceptance. The file it writes passes §19: where the input would break a rule of
+  §19, the importer leaves that part out or renames it, and reports a loss of its format's family.
+
 Besides losses and defaulted choices, a tool may report **diagnostics** of its own about its input: a schema error, a
 malformed source line, a failing test (§15). Their kinds are the tool's, not loss kinds: they are not in §17.3, the
-`onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the schema's `onLoss` (frozen with the
-0.4 schema, and the same in 0.5) does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
+`onLoss` policy (§17.2) does not apply to them, and the closed list of kinds in the
+`onLoss` of each version's schema does not name them. A diagnostic of severity `error` fails the operation like a loss does (D287). yakbd's
 include `kbl.schema`, `kbl.testFailed`, `kbl.testNotRun`, `kbl.tests` and, for DLL input, `dll.sharedVK` (info: a
 scan code without a position name that gives the virtual key of a named position gets no bindings of its own,
 `coverage/windows.md` §11 item 2) and `dll.registration` (info: where `registration.langId` came from, `-langid` or
@@ -1236,8 +1260,7 @@ build or `validate` of a file without `targets.windows.registration.langId`, tha
 installer supplies the LANGID on the machine), and that a layout fixed to one language, or a bare DLL, needs it set (`targets/windows.md` §9, D290). A warning
 never fails an operation; like every diagnostic it is not lowered or raised by `onLoss` (or a tool's command-line
 policy), and the file removes it by setting the member.
-yakbd's `kbl.keyNameShared` (error) is a Windows build of a file with two named positions whose names would fill one
-key-name entry: `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291).
+Before D315 yakbd reported the loss kind `windows.keyNameShared` (§17.3) as its diagnostic `kbl.keyNameShared`.
 yakbd's `icon.invalid` (error) is a `targets.windows.indicatorIcon.ico` that is not a `.ico` file the build can read,
 reported by `validate` and every Windows build; `icon.sizesMissing` (warning) is such a file without some of the
 frame sizes 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80, `icon.notSquare` (warning) one with a frame that is not
@@ -1263,6 +1286,11 @@ The policy of a loss of kind K in target T is the first that applies:
 5. the default policy of K in §17.3.
 
 Kinds marked **fatal** are always `error`, whatever the file says.
+
+The policy applies to every loss and defaulted choice of an operation, those found while the file is read (the
+`general.*` kinds of §19) included; an operation for no target (yakbd's `validate` without `-target`) skips the
+`targets.T` steps. A tool's per-run acceptance (yakbd's `-accept`) comes before step 1 and only lowers a kind to
+`accept`; it is never the only way through, since every kind it can lower can be lowered in `onLoss` too.
 
 ### 17.3 Loss kinds
 
@@ -1372,7 +1400,7 @@ KeyA…KeyL and KeyZ…KeyM.)
 
 Source: https://yakbd.github.io/spec/reference/
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -1403,7 +1431,7 @@ A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks struct
 - `targets.chromeos` — The ChromeOS input method build options of a layout. The target's build rules: targets/chromeos.md.
 - `targets.keyman` — The Keyman package build options of a layout. The target's build rules: targets/keyman.md.
 - `onLoss` and loss kinds — What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
-- `extensions` and `cldrSpecial` — Data of other tools, and CLDR `special` elements kept verbatim.
+- `extensions` and `cldrSpecial` — Members the specification does not define, and CLDR `special` elements kept verbatim.
 - Shared types — The value types used on several pages: text, identifiers, modifier sets, and the like.
 - Example files — The complete sample layouts of the specification, each one valid.
 
@@ -1871,42 +1899,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** SPEC §1.1 Versions, SPEC §3 Top level
 
-The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.6".
+The format version, "0.7".
 
-- **Type:** `"0.6"`
+- **Type:** `"0.7"`
 - **Required:** yes
 - **Specification:** SPEC §1.1 Versions
 
-The format version of the file, `"0.6"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.6 is 0.5 with the loss kind `klc.importPinsDropped`: a 0.4 or 0.5 file becomes a 0.6 file by changing `kbl` to `"0.6"` and `$schema` to the 0.6 `$id`, and means what it meant. A file that does not name `klc.importPinsDropped` in an `onLoss` may stay a 0.5 (or 0.4) file (SPEC §1.1).
+The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).
 
 **Example**
+
+```json
+"0.7"
+```
+
+**Invalid examples**
+
+Rejected: the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema.
 
 ```json
 "0.6"
 ```
 
-**Invalid examples**
-
-Rejected: the 0.6 schema reads only 0.6 files; a 0.5 file is checked against the 0.5 schema.
-
-```json
-"0.5"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.6
+0.7
 ```
 
 ### `targets`
@@ -1952,7 +1980,7 @@ Rejected: Target names are lower case..
 
 Source: https://yakbd.github.io/spec/reference/metadata
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
 
 Who made the layout, what it is called, where it came from.
 
@@ -2678,7 +2706,7 @@ Free text about the origin of the data, such as how it was converted or checked.
 
 Source: https://yakbd.github.io/spec/reference/settings
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
 
 Switches that change how the whole layout behaves.
 
@@ -2963,7 +2991,7 @@ Rejected: the value is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/positions-forms
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
@@ -3357,7 +3385,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#formscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this form, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this form, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -3389,7 +3417,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/modifiers
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 
@@ -3645,7 +3673,7 @@ The positions that operate the component; at least one, each once.
 - **Items:** `PositionId`
 - **Specification:** SPEC §7.2 customModifiers, SPEC §19 Validation rules beyond the schema
 
-The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is an error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).
+The positions that operate the component. A position may operate one `held` and one `lock` component at once (the Japanese Kana key). A position that operates a modifier produces no text: a binding on it is a fatal error (`general.bindingOnModifier`). Each position must be defined (`general.unresolvedReference`).
 
 **Examples**
 
@@ -3711,7 +3739,7 @@ Free text about the custom modifier, for people reading the file.
 
 Source: https://yakbd.github.io/spec/reference/keys
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 
@@ -4417,7 +4445,7 @@ true
 
 Source: https://yakbd.github.io/spec/reference/hardware
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
 
 The layers of the physical keyboard and what each position does in them.
 
@@ -5206,7 +5234,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#hardwarelayerscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -5243,7 +5271,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to the
 - **Each item:** [`[]`](#hardwarecldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to the hardware layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to the hardware layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -5275,7 +5303,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/touch
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 
@@ -5802,7 +5830,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#touchlayerscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -5904,7 +5932,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#touchcldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -6020,7 +6048,7 @@ Rejected: systemRow is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/dead-keys
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
 
 Dead keys and their tables.
 
@@ -6776,7 +6804,7 @@ The text shown on the dead key's key cap when it should differ from `spacing`.
 
 Source: https://yakbd.github.io/spec/reference/gestures
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
 
 Flick gestures of touch keys (long press and multi-tap are members of `keys`).
 
@@ -7151,7 +7179,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#flickscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this flick, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this flick, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -7183,7 +7211,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/displays
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
 
 What key caps show where the output is not a good label.
 
@@ -7432,7 +7460,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to dis
 - **Each item:** [`[]`](#displayscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to displays, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to displays, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -7464,7 +7492,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/variables-transforms
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
 
 Variables, and the transforms and reorders applied to the text after each input.
 
@@ -7899,7 +7927,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to tra
 - **Each item:** [`[]`](#transformscldrspecialsimple-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to transforms type=simple, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to transforms type=simple, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -7936,7 +7964,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to tra
 - **Each item:** [`[]`](#transformscldrspecialbackspace-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to transforms type=backspace, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to transforms type=backspace, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -8134,7 +8162,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#transformgroupcldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this transformGroup, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this transformGroup, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -8422,7 +8450,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#reordergroupcldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this transformGroup, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this transformGroup, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -8454,7 +8482,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/tests
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
 
 Test files: keystrokes and the text they must produce.
 
@@ -9471,7 +9499,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#testssuitestestscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this test, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this test, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -9508,7 +9536,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#testssuitescldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this suite, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this suite, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -9545,7 +9573,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#testscldrspecial-each-item)
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this test file, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this test file, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -9577,7 +9605,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/targets-windows
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
 
 The Windows (layout DLL and installer) build options of a layout. The target's build rules: targets/windows.md and targets/windows-install.md.
 
@@ -13375,7 +13403,7 @@ Rejected: each part of a Windows version is at most 65535.
 
 Source: https://yakbd.github.io/spec/reference/targets-klc
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
 
 The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value comes from `targets.windows` and the Windows default rules.
 
@@ -13655,7 +13683,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-cldr
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
 
 The CLDR Keyboard 3.0 XML build options of a layout. What the XML holds and how it maps: [coverage/cldr-keyboard3.md](https://yakbd.github.io/spec/coverage/cldr-keyboard3).
 
@@ -13931,7 +13959,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-macos
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
 
 The macOS (`.keylayout` bundle) build options of a layout. The target's build rules: targets/macos.md.
 
@@ -15309,7 +15337,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-xkb
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
 
 The Linux (XKB and Compose) build options of a layout. The target's build rules: targets/xkb.md.
 
@@ -16374,7 +16402,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-android
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
 
 The Android physical keyboard build options of a layout. The target's build rules: targets/android.md.
 
@@ -17165,7 +17193,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-androidime
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
 
 The Android on-screen keyboard build options of a layout. The target's build rules: targets/androidime.md.
 
@@ -17961,7 +17989,7 @@ Loss policy for builds of this target; at each step of SPEC §17.2 it is asked b
 The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.
 
 - `"androidimeDefault.*": "error"` makes the build fail on every choice a default rule made.
-- `androidime.noTouchLayout` (no touch sets and no hardware layers) defaults to `error`; the others of the family default to `warning`, except that a `packageName` with a keyword segment is reported as an error (`androidime.settingNotCompiled`).
+- `androidime.noTouchLayout` (no touch sets and no hardware layers) is fatal and `androidime.nameInvalid` (a `packageName` with a keyword segment, 0.7) defaults to `error`; the others of the family default to `warning`.
 
 **Examples**
 
@@ -17991,7 +18019,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-ios
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
 
 The iOS on-screen keyboard build options of a layout. The target's build rules: targets/ios.md.
 
@@ -18831,7 +18859,7 @@ Loss policy for builds of this target; at each step of SPEC §17.2 it is asked b
 The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `ios.*` and `iosDefault.<rule>`.
 
 - `"iosDefault.*": "error"` makes the build fail on every choice a default rule made.
-- `ios.noTouchLayout` defaults to `error`; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.
+- `ios.noTouchLayout` (no touch sets and no hardware layers) is fatal; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.
 
 **Examples**
 
@@ -18864,7 +18892,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-chromeos
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
 
 The ChromeOS input method build options of a layout. The target's build rules: targets/chromeos.md.
 
@@ -19514,7 +19542,7 @@ Rejected: onLoss holds only default and kinds.
 
 Source: https://yakbd.github.io/spec/reference/targets-keyman
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
 
 The Keyman package build options of a layout. The target's build rules: targets/keyman.md.
 
@@ -20104,7 +20132,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/on-loss
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
 
 What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 
@@ -20276,8 +20304,8 @@ The policy for a kind that no entry of `kinds` names, by its full name or by its
 
 Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.
 
-- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.keyIdGenerated"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.importPinsDropped"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"` to `Policy`
-- **Rules:** names: 367 values (listed below)
+- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.keyIdGenerated"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.importPinsDropped"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.keyNameShared"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringKeyDuplicate"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.nameInvalid"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.touchFromHardware"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"` to `Policy`
+- **Rules:** names: 371 values (listed below)
 - **Required:** no
 - **Values:** `Policy`
 - **Specification:** SPEC §17.2 onLoss policy, SPEC §17.3 Loss kinds
@@ -20359,10 +20387,10 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `general.modifierSetInvalid` | **fatal** | a modifier set mixes `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, a left with a right variant, or `none`/`other` with anything (§7.1) |
 | `general.duplicateScanCode` | **fatal** | two positions have the same `scanCode` |
 | `general.duplicateVariableId` | **fatal** | two variables have the same id |
-| `general.longPressDefaultInvalid` | error | `longPressDefaultKeyId` is not in `longPressKeyIds` |
-| `general.multiTapSelf` | error | a key is in its own `multiTapKeyIds` |
-| `general.bindingOnModifier` | error | a position that operates a modifier or lock has a binding |
-| `general.touchBaseMissing` | error | a touch layer set has no layer `base` |
+| `general.longPressDefaultInvalid` | **fatal** | `longPressDefaultKeyId` is not in `longPressKeyIds`. In the file: add the key to `longPressKeyIds`, or change `longPressDefaultKeyId` (D313) |
+| `general.multiTapSelf` | **fatal** | a key is in its own `multiTapKeyIds`. In the file: take the key's own id out of its `multiTapKeyIds` (D313) |
+| `general.bindingOnModifier` | **fatal** | a position that operates a modifier or lock has a binding. In the file: remove the binding (D313) |
+| `general.touchBaseMissing` | **fatal** | a touch layer set has no layer `base`. In the file: name the set's first layer `base` (D313) |
 | `general.codeUnitsAreText` | warning | a CodeUnits value is valid text and should be a Text |
 | `general.importInlined` | accept | an importer inlined imported data (CLDR `import`, implied forms) |
 | `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance) |
@@ -20370,59 +20398,61 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `general.outputNormalized` | accept | an output was changed by build-time NFC (D72, D73): one entry per changed output, its path and the text before and after in `detail`; a Windows limit the normalised output then exceeds reports its own kind |
 | `general.touchDropped` | accept | touch layer sets, flicks, long-press and multi-tap are not part of the output |
 | `general.deviceClassDerived` | accept | a writer needed a device class for a touch set without `deviceClass` and derived it from `minDeviceWidth` (§9.4; the class in `detail.value`) |
-| `general.rowHeightsMismatch` | error | a touch layer's `rowHeights` does not have exactly one entry per row |
+| `general.rowHeightsMismatch` | **fatal** | a touch layer's `rowHeights` does not have exactly one entry per row. In the file: give `rowHeights` one entry per row, or leave it out (D313) |
 | `general.displayDropped` | accept | `displays` not part of the output |
 | `general.testsDropped` | accept | `tests` not part of the output |
 | `general.extensionDropped` | accept | `extensions` or `cldrSpecial` not part of the output |
 
 ### Family `windows`
 
-45 kinds, from SPEC.md.
+47 kinds, from SPEC.md.
 
 | kind | default | when |
 |---|---|---|
-| `windows.vkMissing` | error | a position needs a virtual key and has none (no pin, no default) |
-| `windows.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the DLL would hold only Table A's default rows (D89) |
-| `windows.vkDuplicate` | error | two positions get the same virtual key, except where Table A gives both positions that VK and both keep it (D38), between a position of the file and a Table A row added for a scan code no position uses (D86), in a file with `useTableA: false`, and for `_none_` (D59) |
-| `windows.scanCodeMissing` | error | a position with bindings has no `scanCode` |
-| `windows.scanCodeUnsupported` | error | a scan code Windows tables cannot hold (an `E1` scan code other than `E11D`) |
+| `windows.vkMissing` | error | a position needs a virtual key and has none (no pin, no default). In the file: pin `targets.windows.keys.<p>.vk`. Accepted: the position is left out of the DLL |
+| `windows.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the DLL would hold only Table A's default rows (D89). In the file: hardware layers. Accepted: the DLL is written with those rows |
+| `windows.vkDuplicate` | error | two positions get the same virtual key, except where Table A gives both positions that VK and both keep it (D38), between a position of the file and a Table A row added for a scan code no position uses (D86), in a file with `useTableA: false`, and for `_none_` (D59). In the file: pin another `targets.windows.keys.<p>.vk` for one of them. Accepted: they share the VK's row, the first row wins (`windows.sharedVkRowConflict`) |
+| `windows.scanCodeMissing` | error | a position with bindings has no `scanCode`. In the file: give the position a `scanCode`. Accepted: the position is left out |
+| `windows.scanCodeUnsupported` | error | a scan code Windows tables cannot hold (an `E1` scan code other than `E11D`). In the file: change the position's `scanCode`. Accepted: the position is left out |
 | `windows.sideModifierWidened` | warning | a layer for `ctrlL`/`ctrlR`/`altL` (or `altR` without AltGr) also answers the other side on Windows |
-| `windows.altGrConflict` | error | with AltGr, `altR` and Ctrl+Alt states need different outputs in one column |
+| `windows.altGrConflict` | error | with AltGr, `altR` and Ctrl+Alt states need different outputs in one column. In the file: give the key the same output in both states. Accepted: the column holds its representative's output (`targets/windows.md` §4) |
 | `windows.altOnlyLayer` | warning | a layer is reached only with Alt and without Ctrl: Windows never reaches it |
-| `windows.tooManyColumns` | error | more than 15 shift-state columns are needed |
-| `windows.modifierUnmapped` | error | a custom modifier has no Windows bit or no usable virtual key |
-| `windows.lockUnmapped` | error | a custom lock other than the pinned Kana lock |
-| `windows.capsNotExpressible` | error | the Caps Lock outputs of a key cannot be expressed by CAPLOK, SGCAPS or CAPLOKALTGR |
+| `windows.tooManyColumns` | error | more than 15 shift-state columns are needed. In the file: fewer distinct modifier states in the hardware layers, or a pinned `targets.windows.modifiers.modNumber` of at most 15 columns. Accepted: the states beyond the 15th column are `SHFT_INVALID` and their layers are left out (D315) |
+| `windows.modifierUnmapped` | error | a custom modifier has no Windows bit or no usable virtual key. In the file: pin the component's virtual key (`targets.windows.keys.<p>.vk`) and bit (`targets.windows.modifiers`). Accepted: the layers that need it are left out |
+| `windows.lockUnmapped` | error | a custom lock other than the pinned Kana lock. In the file: pin it as `targets.windows.modifiers.kanaLockComponent`. Accepted: the layers that need it are left out |
+| `windows.capsNotExpressible` | error | the Caps Lock outputs of a key cannot be expressed by CAPLOK, SGCAPS or CAPLOKALTGR. In the file: pin `targets.windows.keys.<p>.attributes`, or change the key's Caps Lock outputs. Accepted: the key gets no Caps Lock attribute for those outputs |
 | `windows.capsUnmatched` | warning | in some column the file gives nothing with Caps Lock on (no fallback) where it gives something without; Windows types the output without Caps Lock (one entry per build, D40) |
-| `windows.kanaLockNotExpressible` | error | Kana-lock outputs of a key are neither those of the Kana layer nor of the base (KANALOK) |
+| `windows.kanaLockNotExpressible` | error | Kana-lock outputs of a key are neither those of the Kana layer nor of the base (KANALOK). In the file: change the key's Kana-lock outputs. Accepted: the key gets no KANALOK |
 | `windows.ctrlLetterFallback` | accept | Windows types control characters U+0001–U+001A for Ctrl+letter keys that the file leaves without output |
 | `windows.unreachableState` | warning | a layer serves only states that Windows maps to no column (for example states above `wMaxModBits`; a state a pinned `modNumber` does not list gets a column of its own, `targets/windows.md` §4, D299) |
-| `windows.sgcapsDeadKey` | error | a key is SGCAPS and dead in a shape Windows cannot express (reference `dll-format` §4.2) |
-| `windows.sgcapsLigature` | error | an SGCAPS Caps Lock output needs more than one unit |
-| `windows.outputUnencodable` | error | an output Windows cannot emit from a key (U+F000 alone; an empty CodeUnits) |
+| `windows.sgcapsDeadKey` | error | a key is SGCAPS and dead in a shape Windows cannot express (reference `dll-format` §4.2). In the file: change the key's Caps Lock outputs or dead keys. Accepted: the key is written without SGCAPS |
+| `windows.sgcapsLigature` | error | an SGCAPS Caps Lock output needs more than one unit. In the file: a one-unit Caps Lock output. Accepted: the Caps Lock row keeps the first unit |
+| `windows.outputUnencodable` | error | an output Windows cannot emit from a key (U+F000 alone; an empty CodeUnits). In the file: change the output. Accepted: the cell is empty |
 | `windows.sharedVkRowConflict` | warning | two positions with the same VK (Enter and number-pad Enter) need different cells; Windows has one row per VK, the position with the lower scan code wins |
 | `windows.deadKeyFirstUnitComposes` | warning | a pending dead key meets a multi-unit output that has no entry of its own while an entry exists for its first unit: Windows composes the first unit (wb §6.2), the file says `noMatch` |
-| `windows.ligatureTooLong` | error | an output of more than 125 units |
+| `windows.ligatureTooLong` | error | an output of more than 125 units. In the file: a shorter output. Accepted: the cell is empty |
 | `windows.ligatureTruncatedTyped` | warning | an output of 17 to 125 units: `ToUnicodeEx` returns it, typing delivers only the first 16 units |
 | `windows.markerNotCompiled` | warning | a binding emits a marker that is not a recognised dead-key pattern |
 | `windows.transformNotCompiled` | warning | a transform, reorder or backspace transform that is not compiled into dead keys |
-| `windows.deadCharacterInvalid` | error | a dead character is not exactly one unit |
-| `windows.deadCharacterCollision` | error | two dead keys get the same dead character |
-| `windows.deadKeyBaseUnencodable` | error | an entry's base is not one unit and not a multi-unit output whose first unit can carry it (`targets/windows.md` §6) |
-| `windows.deadKeyResultUnencodable` | error | an entry's result cannot be encoded (`targets/windows.md` §6) |
+| `windows.deadCharacterInvalid` | error | a dead character is not exactly one unit. In the file: pin `targets.windows.deadKeys.<id>.character`. Accepted: the dead key is not written as one; its keys type its spacing text, and the entries of other dead keys whose result is it are left out (D316) |
+| `windows.deadCharacterCollision` | error | two dead keys get the same dead character. In the file: pin another `targets.windows.deadKeys.<id>.character` for one of them. Accepted: the later dead key in file order is written as for an accepted `windows.deadCharacterInvalid` (D316) |
+| `windows.deadKeyBaseUnencodable` | error | an entry's base is not one unit and not a multi-unit output whose first unit can carry it (`targets/windows.md` §6). In the file: change the entry's base. Accepted: the entry is left out |
+| `windows.deadKeyResultUnencodable` | error | an entry's result cannot be encoded (`targets/windows.md` §6). In the file: change the entry's result. Accepted: the entry is left out |
 | `windows.deadKeyNoMatchExpanded` | accept | `noMatch: emitText` was compiled by adding an entry per reachable character |
-| `windows.deadKeyNoMatchNotExpressible` | error | `noMatch` `emitSpacing` or `emitNothing`, or `emitText` for inputs that cannot be enumerated |
+| `windows.deadKeyNoMatchNotExpressible` | error | `noMatch` `emitSpacing` or `emitNothing`, or `emitText` for inputs that cannot be enumerated. In the file: `noMatch` `emitBoth`, or enumerable inputs. Accepted: the dead key behaves as `emitBoth` |
 | `windows.bidiMarksConflict` | warning | `bidiMarksOnShiftBackspace` hides other Shift+Backspace outputs |
 | `windows.numpadShiftUnreachable` | warning | a `numLock` position has an output in a Shift layer that differs from its output without Shift; Windows turns Shift+number-pad into navigation (an equal output is not reported, D297) |
 | `windows.frameKeyWithoutText` | warning | Enter, Backspace, Tab or Escape has no base-layer text; many applications need the character |
 | `windows.nlsNotCompiled` | warning | `targets.windows.nls` is carried but not built |
 | `windows.dispatcherNotCompiled` | warning | `targets.windows.dispatcher` is carried but not built |
-| `windows.architectureUnsupported` | error | the file lists a build in `targets.windows.builds` that the tool cannot make yet (`arm64x` for a tool whose ARM64X writer has not passed the test of `targets/windows.md` §2.1, D44; yakbd's has, D66). Defaulted builds the tool cannot make are skipped and listed in `windowsDefault.builds` (D39) |
-| `windows.registrationInvalid` | error | `registration` values that cannot work: a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, a `langId` of `1000`, `1400` or a transient LANGID; `install.enableForSignInAndNewUsers` `true` with `langId` `0C00` (`targets/windows-install.md` §2) |
+| `windows.architectureUnsupported` | error | the file lists a build in `targets.windows.builds` that the tool cannot make yet (`arm64x` for a tool whose ARM64X writer has not passed the test of `targets/windows.md` §2.1, D44; yakbd's has, D66). Defaulted builds the tool cannot make are skipped and listed in `windowsDefault.builds` (D39). In the file: remove the build from `targets.windows.builds`. Accepted: that build is skipped |
+| `windows.registrationInvalid` | error | `registration` values that cannot work: a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, a `langId` of `1000`, `1400` or a transient LANGID; `install.enableForSignInAndNewUsers` `true` with `langId` `0C00` (`targets/windows-install.md` §2). In the file: correct or remove the value. Accepted: the value is not used: a `klid` is left to the installer, other values as rule `registration` gives them (D316) |
 | `windows.installerMachinesMissing` | warning | an installer lacks the builds for some machine kind (x86, x64, ARM64) and will refuse to install there (`targets/windows-install.md` §3); one entry per installer listing the machine kinds |
 | `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
 | `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins. A pinned `modNumber` that does not list a state and a pinned table narrower than a row it lists are not this: the build adds the column or moves the row (D299) |
-| `windows.langIdMissing` | error | a DLL build (not an installer, `targets/windows.md` §9) without `registration.langId`: no LANGID for its strings, and none can be derived (Q2, D284) |
+| `windows.langIdMissing` | error | a DLL build (not an installer, `targets/windows.md` §9) without `registration.langId`: no LANGID for its strings, and none can be derived (Q2, D284). In the file: `targets.windows.registration.langId`. Accepted: the strings are written under `0000` |
+| `windows.keyNameShared` | error | two named positions whose names would fill one key-name entry: scan codes `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291; 0.7 names it, §1.1, D315). In the file: put Num Lock's name on the position with scan code `45` only (yakbd's report holds the repair in `detail.fix`). Accepted: the name of the position with scan code `45` is written |
+| `windows.stringKeyDuplicate` | error | two keys of a `targets.windows.strings` member name one LANGID in different case (`0c09` and `0C09`; 0.7 names it, §1.1, D315). In the file: remove one of them. Accepted: the first in file order is written |
 | `windows.stringLanguageUnmapped` | warning | a localised name whose language has no LANGID |
 | `windows.versionUnrepresentable` | warning | `metadata.version` does not fit four 16-bit numbers |
 | `windows.sizeLimit` | **fatal** | the DLL would exceed 262,144 bytes |
@@ -20433,8 +20463,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `klc.nameTooLong` | error | DLL name or description beyond the `.klc` limits (8 / 255) |
-| `klc.notRepresentable` | error | a Windows table feature a `.klc` cannot write (scan-code flags other than the defaults, `modNumber` with several states in one column, `extraRows`, keyboard type, version word, ligature beyond 5 units, a one-unit output that is a lone surrogate half (D79), a Ctrl+Alt column without `localeFlags.altGr`, which MSKLC always gives `KLLF_ALTGR`, D93). Before D308 also the two cases of `klc.importPinsDropped` |
+| `klc.nameTooLong` | error | DLL name or description beyond the `.klc` limits (8 / 255). In the file: a shorter `targets.windows.dllName` or `metadata.name`. Accepted: the `.klc` holds the value as it is |
+| `klc.notRepresentable` | error | a Windows table feature a `.klc` cannot write (scan-code flags other than the defaults, `modNumber` with several states in one column, `extraRows`, keyboard type, version word, ligature beyond 5 units, a one-unit output that is a lone surrogate half (D79), a Ctrl+Alt column without `localeFlags.altGr`, which MSKLC always gives `KLLF_ALTGR`, D93). Before D308 also the two cases of `klc.importPinsDropped`. In the file: remove the feature from `targets.windows`. Accepted: the `.klc` is written without it |
 | `klc.importPinsDropped` | warning | pins of a Windows build that a `.klc` file cannot hold and that MSKLC replaces by its own (D308; 0.6 names it, §1.1): `useTableA: false` when it changes the scan-code tables (MSKLC adds its default keys, so the built layout has more keys than the source), and the pinned order of the character tables (`tables`; MSKLC orders them itself). The keys of the source type as before; a DLL import pins both. The file is written. `onLoss` (`klc.importPinsDropped`, `klc.*`) or a tool's per-run acceptance makes it `accept` or `error` |
 | `klc.editorDropped` | warning | with `msklcEditorCompatible`: something the MSKLC editor would drop or refuse (chained dead keys, E0 scan codes, 5-unit ligatures, keywords in texts) |
 | `klc.impliedRows` | accept | the `.klc` importer wrote the rows MSKLC adds to every layout (D36), or the exporter left them out because they equal those rows, or the exported file gains them: a cell the source leaves empty in a state the `.klc` declares (states 0, 1 and 2 always, D78) is one MSKLC fills, so the `.klc` types more than the source (one entry per export, the cells in `detail`) |
@@ -20446,7 +20476,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `dll.malformed` | **fatal** | the input is not a readable layout DLL: not a PE file, no `KbdLayerDescriptor`, a descriptor function of no shape of reference `dll-format` §1.4, a pointer, count or size outside the file or beyond the limits of `dll-format` §1.2 and §4, a loop, a dead-key cell without its following row (`coverage/windows.md` §11) |
-| `dll.architectureUnsupported` | error | a Machine the importer does not read (IA64, ARM32; `coverage/windows.md` §11 item 1) |
+| `dll.architectureUnsupported` | **fatal** | a Machine the importer does not read (IA64, ARM32; `coverage/windows.md` §11 item 1). There is no layout to write (D314) |
 | `dll.containerIgnored` | accept | PE details that are the writer's choices and not layout data (header values, sections, alignment, padding, time stamp, linker version, debug data, relocations, signature, the shape of the descriptor function) are not kept |
 | `dll.resourceDropped` | warning | a resource that cannot be read (skipped, the layout is still imported), resources other than the strings 1000, 1100, 1200 and the version resource, and version-resource fields without a home in `versionInfo` (comments, trademarks, further translations; not the product name and the internal and original file names, which every build writes itself, D298) |
 | `dll.keyboardTypeNotTrusted` | accept | `dwType` / `dwSubType` were read and not kept (reference `dll-format` §3: not to be trusted in a file one did not write); kept in `keyboardType` only when the importer is told to |
@@ -20456,7 +20486,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `dll.unknownFlags` | warning | bits outside the defined sets: scan-code flag bits other than the eight of SPEC §16.1, row attribute bits other than the five, locale-flag bits other than the three; dropped |
 | `dll.unreachableData` | warning | data the importer drops because Windows never reaches it or the format has no place for it (stray FF rows, empty tables, dead-row cells outside dead columns, second DEADKEY pairs, second E0/E1 entries, second or empty key names, cells beyond column 15; `coverage/windows.md` §11 item 4) |
 | `dll.unusualShape` | warning | a shape other writers do not produce, imported as if well formed: a dead-character row whose VK is not `FF`, an SGCAPS row at the end of a table |
-| `dll.modifierDropped` | error | a `VK_TO_BIT` entry with several bits, which no custom component can express (one bit each); dropped, so the rebuilt layout types differently with that key held |
+| `dll.modifierDropped` | warning | a `VK_TO_BIT` entry with several bits, which no custom component can express (one bit each); dropped, so the rebuilt layout types differently with that key held. The rest is written (D314) |
 | `dll.capsCellUnexpressed` | warning | a Caps Lock cell the layers cannot say: a `CAPLOK` / `CAPLOKALTGR` key with one partner column empty, Caps Lock cells beyond column 1, the Caps Lock row of an extra row (`coverage/windows.md` §11 item 5; an SGCAPS `WCH_NONE` cell is the explicit nothing, D64) |
 | `dll.nlsUnreadable` | warning | export 2 (`KbdNlsLayerDescriptor`) points at a table that cannot be read; it is dropped, the layout is imported |
 | `dll.dispatcherNotRead` | warning | the DLL has dispatcher exports (3, 5, 6), which are code; nothing is carried into `targets.windows.dispatcher` |
@@ -20468,10 +20498,10 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `cldr.customModifierDropped` | error | a custom modifier or lock, which CLDR cannot express |
+| `cldr.customModifierDropped` | error | a custom modifier or lock, which CLDR cannot express. In the file: `targets.cldr.onLoss`. Accepted: the layers that need it are carried in a `special` element (`carryInSpecial`) or left out |
 | `cldr.capsFallbackExpanded` | accept | `capsLockFallback` was expressed by writing Caps Lock layers explicitly |
 | `cldr.windowsOnlyDropped` | warning | Windows-only data (`settings.capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace`, CodeUnits outputs, `targets.windows`) not representable in CLDR elements; carried in `<special>` when `carryInSpecial` |
-| `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows |
+| `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows. In the file: `hardware.formId` naming a form with the position, or a form of `forms` that has it. Accepted: the binding is carried in a `special` element (`carryInSpecial`) or left out |
 | `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
 | `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
 | `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (D267) |
@@ -20482,22 +20512,22 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the layout would hold only the standard keys |
-| `macos.keyCodeMissing` | error | a position with bindings has no key code (no pin, no row of `targets/macos-default-keycode.tsv`) and is not a position of another target's table (`macos.positionWithoutKey`) |
+| `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard). In the file: hardware layers. Accepted: the layout holds only the standard keys (rule `standardKeys`, D312) |
+| `macos.keyCodeMissing` | error | a position with bindings has no key code (no pin, no row of `targets/macos-default-keycode.tsv`) and is not a position of another target's table (`macos.positionWithoutKey`). In the file: pin `targets.macos.keys.<p>.keyCode`. Accepted: the position is left out |
 | `macos.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`, `PrintScreen`, media keys) and this target's table has not: the macOS build has no key for it, and its bindings are left out (`targets/macos.md` §2) |
-| `macos.keyCodeDuplicate` | error | two positions get the same key code (rules `keyCode`, `isoKeys`) |
+| `macos.keyCodeDuplicate` | error | two positions get the same key code (rules `keyCode`, `isoKeys`). In the file: pin another `targets.macos.keys.<p>.keyCode` for one of them. Accepted: the second position is left out (D316) |
 | `macos.sideModifierWidened` | warning | a layer for `ctrlL`, `ctrlR`, `altL` or `altR` is built for either side (`anyControl`, `anyOption`); where two layers then serve the same state, the earlier layer wins (`targets/macos.md` §3) |
-| `macos.modifierUnmapped` | error | a layer needs a custom `held` component that is not `modifiers.command`; macOS key maps select by Shift, Option, Control, Command and Caps Lock only |
-| `macos.lockUnmapped` | error | a layer needs a custom `lock` component; Caps Lock is the only lock of a `.keylayout` |
+| `macos.modifierUnmapped` | error | a layer needs a custom `held` component that is not `modifiers.command`; macOS key maps select by Shift, Option, Control, Command and Caps Lock only. In the file: `targets.macos.modifiers.command` naming the component. Accepted: the layers that need it are left out |
+| `macos.lockUnmapped` | error | a layer needs a custom `lock` component; Caps Lock is the only lock of a `.keylayout`. In the file: no member maps a custom lock here, so `onLoss` is the way. Accepted: the layers that need it are left out |
 | `macos.settingNotCompiled` | warning | a setting the `.keylayout` cannot express: `capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace` |
 | `macos.numLockIgnored` | accept | a `numLock` position always types its binding: macOS has no Num Lock (the key there is Clear) |
-| `macos.outputBeyondMaxout` | error | an output (a key's, a dead-key result, a terminator) has more UTF-16 units than a pinned `maxout` |
-| `macos.outputUnencodable` | error | an output a `.keylayout` cannot hold: U+0000, or CodeUnits that are not well-formed UTF-16 (a lone surrogate) |
+| `macos.outputBeyondMaxout` | error | an output (a key's, a dead-key result, a terminator) has more UTF-16 units than a pinned `maxout`. In the file: raise or remove `targets.macos.maxout`. Accepted: the pinned `maxout` is written |
+| `macos.outputUnencodable` | error | an output a `.keylayout` cannot hold: U+0000, or CodeUnits that are not well-formed UTF-16 (a lone surrogate). In the file: change the output. Accepted: the key types nothing there |
 | `macos.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
 | `macos.transformNotCompiled` | warning | a transform, reorder or backspace transform; a macOS build compiles `deadKeys` only |
 | `macos.deadKeyEndedByEmptyKey` | warning | the layout has dead keys and a key code with a key (a row of `targets/macos-default-keycode.tsv` that is not a modifier, or a pinned code) that types nothing in some key map: pressed while a dead key is pending, macOS emits the terminator and ends the dead key, where the model keeps it pending (`targets/macos.md` §4); one entry per build, the dead keys in `detail` |
 | `macos.deadKeyNoMatchExpanded` | accept | `noMatch` other than `emitBoth`, or a dead key pressed while another one is pending, was compiled by giving keys an explicit `when` for the pending state (`targets/macos.md` §4) |
-| `macos.stateNameDuplicate` | error | two dead keys get the same state name (rule `stateName`), or a dead key gets the name `none` of the base state |
+| `macos.stateNameDuplicate` | error | two dead keys get the same state name (rule `stateName`), or a dead key gets the name `none` of the base state. In the file: pin another `targets.macos.deadKeys.<id>.state`. Accepted: the later dead key in file order gets a name by rule `stateName` (D316) |
 | `macos.malformed` | **fatal** | the input is not a readable `.keylayout`: not well-formed XML, a missing required element or attribute, a reference (`modifiers`, `mapSet`, `action`, `baseMapSet`/`baseIndex`) that resolves to nothing, a loop of `baseMapSet` references (`coverage/macos.md` §2) |
 | `macos.xmlDetailsIgnored` | accept | XML details that are not layout data (declaration, DOCTYPE, comments, white space, attribute order, character references against literal characters, action and table numbering) are not kept |
 | `macos.keyCodeUnknown` | accept | an imported key code that no row of the position table names became the position `MacKey<code>` with a `keys.<p>.keyCode` pin; a code above 255 is dropped |
@@ -20512,34 +20542,34 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `xkb.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): there is nothing to build |
-| `xkb.keyNameMissing` | error | a position with bindings has no XKB key name (no pin, no row of `targets/xkb-default-keyname.tsv`) and is not a position of another target's table (`xkb.positionWithoutKey`) |
+| `xkb.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard). In the file: hardware layers. Accepted: the symbols section holds only its name, with its registry entry and no Compose file (D312) |
+| `xkb.keyNameMissing` | error | a position with bindings has no XKB key name (no pin, no row of `targets/xkb-default-keyname.tsv`) and is not a position of another target's table (`xkb.positionWithoutKey`). In the file: pin `targets.xkb.keys.<p>.keyName`. Accepted: the position is left out |
 | `xkb.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`) and this target's table has not: XKB gives it no key of its own, and its bindings are left out (`targets/xkb.md` §2) |
-| `xkb.keyNameDuplicate` | error | two positions get the same key name (rule `keyName`) |
-| `xkb.modifierUnmapped` | error | a layer needs a custom `held` component that is neither `modifiers.levelThree` nor `modifiers.levelFive`; XKB levels are selected by Shift, Caps Lock and the two level shifts only |
-| `xkb.lockUnmapped` | error | a layer needs a custom `lock` component; Caps Lock is the only lock an XKB build uses |
+| `xkb.keyNameDuplicate` | error | two positions get the same key name (rule `keyName`). In the file: pin another `targets.xkb.keys.<p>.keyName` for one of them. Accepted: the second position is left out |
+| `xkb.modifierUnmapped` | error | a layer needs a custom `held` component that is neither `modifiers.levelThree` nor `modifiers.levelFive`; XKB levels are selected by Shift, Caps Lock and the two level shifts only. In the file: `targets.xkb.modifiers.levelThree` or `levelFive` naming the component. Accepted: the layers that need it are left out |
+| `xkb.lockUnmapped` | error | a layer needs a custom `lock` component; Caps Lock is the only lock an XKB build uses. In the file: no member maps a custom lock here, so `onLoss` is the way. Accepted: the layers that need it are left out |
 | `xkb.controlAltLayerDropped` | warning | a layer, or one of its modifier sets, needs Control or an Alt key that is not the level-3 shift; Linux programs read Control and Alt shortcuts from the levels themselves, so the build leaves it out (`targets/xkb.md` §3) |
 | `xkb.capsLockNotExpressible` | warning | no stock key type gives every state of a key its output, so the build uses the closest one (rule `keyType`); the keys and the states that differ, all with Caps Lock on, in `detail` |
 | `xkb.capsLockStacks` | warning | a key types a letter that Caps Lock leaves lower case (its output with Caps Lock alone is not case-stable): GTK 4 on X11 types its upper case whatever the key type (measured; `targets/xkb.md` §3); one entry per build listing the positions |
 | `xkb.customKeyType` | warning | the build wrote a yakbd key type (`customTypes`, or a pin): it works with libxkbcommon 1.13 and later, and on X11 when the types are named when loading the layout; older libxkbcommon and `xkbcomp` without the types fall back to another type (`targets/xkb.md` §5) |
 | `xkb.keyTypeNotExact` | warning | a pinned key type does not give some state of the key its output; each level gets the output of the first state that selects it |
-| `xkb.tooManyLevels` | error | a yakbd key type would need more than 8 levels, the most that X11 and libxkbcommon before 1.11 accept |
+| `xkb.tooManyLevels` | error | a yakbd key type would need more than 8 levels, the most that X11 and libxkbcommon before 1.11 accept. In the file: `targets.xkb.customTypes` `false`, or pin `targets.xkb.keys.<p>.type`. Accepted: the key gets the best stock type, as with `customTypes` `false` (D316) |
 | `xkb.multiCharacterOutput` | warning | a level types several characters (several keysyms): libxkbcommon and Qt type them and GTK 4 types nothing (measured), an X11 server refuses the whole layout (measured: Xvfb 21.1), so the build adds the X11 section, in which those levels are empty (`targets/xkb.md` §3, §5); the level cannot be the base of a Compose sequence |
-| `xkb.outputUnencodable` | error | an output no keysym carries: U+0000, a control character other than Backspace, Tab, Line Feed, Vertical Tab, Return, Escape and Delete, or CodeUnits that are not well-formed UTF-16 |
+| `xkb.outputUnencodable` | error | an output no keysym carries: U+0000, a control character other than Backspace, Tab, Line Feed, Vertical Tab, Return, Escape and Delete, or CodeUnits that are not well-formed UTF-16. In the file: change the output. Accepted: the level is `VoidSymbol` |
 | `xkb.utf8Characters` | warning | the file pins `characters` `utf8`: libxkbcommon before 1.9 and `xkbcomp` (X11) reject the symbols file (measured) |
 | `xkb.systemLayoutShadowed` | warning | a variant whose symbols name does not begin with `yakbd-`: if the name is a system layout, the user's symbols file hides it, and libxkbcommon before 1.13.2 gives the variant for the layout alone (measured; `targets/xkb.md` §5) |
 | `xkb.numLockKeyReduced` | warning | a `numLock` position is built with XKB's `KEYPAD` type: its navigation keysym and, with Num Lock on, its base binding; its other layers are left out; with Num Lock on, Shift gives the base binding with xkeyboard-config 2.48 and later and the navigation keysym (no text) with 2.42 and 2.46 (measured) |
 | `xkb.settingNotCompiled` | warning | a setting an XKB layout cannot express: `capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace` |
 | `xkb.markerNotCompiled` | warning | a binding emits a marker; the output is built without it |
 | `xkb.transformNotCompiled` | warning | a transform, reorder or backspace transform; an XKB build compiles `deadKeys` only |
-| `xkb.deadKeysymMissing` | error | a dead key that a key types gets no keysym: no pin, and rule `deadKeysym` has none left |
-| `xkb.deadKeysymDuplicate` | error | two dead keys get the same keysym |
+| `xkb.deadKeysymMissing` | error | a dead key that a key types gets no keysym: no pin, and rule `deadKeysym` has none left. In the file: pin `targets.xkb.deadKeys.<id>.keysym`. Accepted: the key types `VoidSymbol` there |
+| `xkb.deadKeysymDuplicate` | error | two dead keys get the same keysym. In the file: pin another `targets.xkb.deadKeys.<id>.keysym` for one of them. Accepted: the second dead key types `VoidSymbol` |
 | `xkb.deadKeyChainCut` | warning | a chain of dead-key results comes back to a dead key already in the sequence; a Compose sequence cannot loop, so the sequence ends there (`targets/xkb.md` §4) |
 | `xkb.composeBaseNotSingle` | warning | an entry whose base is more than one character: each step of a Compose sequence is one keysym, so the entry is not written |
 | `xkb.deadKeyNoMatchNotCompiled` | warning | `noMatch` is not compiled: what a key without a sequence types after a dead key is decided by the program's input method (`targets/xkb.md` §4); one entry per build, the dead keys and their `noMatch` in `detail` |
 | `xkb.deadKeyStacks` | warning | the dead keys work only where the input stack reads the Compose file: measured to work with libxkbcommon, Qt, and GTK 4 on X11 and weston, and to fail in GTK 4 on sway, KWin and mutter without an input method (`targets/xkb.md` §8); one entry per build with dead keys |
 | `xkb.systemComposeSequences` | accept | with `include "%L"`, the system's sequences for the same dead keysyms also apply where the file has no entry, and the file's sequences replace the system's for the same keys, in every layout of the user |
-| `xkb.malformed` | **fatal** | the input is not a readable symbols, registry or Compose file: a syntax error, an unterminated block or string, invalid UTF-8 (`coverage/xkb.md` §2) |
+| `xkb.malformed` | **fatal** | the input is not a readable symbols or Compose file: a syntax error, an unterminated block or string, invalid UTF-8 (`coverage/xkb.md` §2) |
 | `xkb.syntaxDetailsIgnored` | accept | text that is not layout data (comments, white space, section flags, merge modes, how a keysym is spelled, the order of sections) is not kept |
 | `xkb.includeUnresolved` | warning | an `include` that names no file and section the importer was given; it is left out |
 | `xkb.groupDropped` | warning | groups other than the first (`symbols[Group2]` …); a `.kbl.json` file is one layout |
@@ -20557,12 +20587,12 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `android.noHardwareLayers` | error | the file has no hardware layers: there is no key character map to build |
+| `android.noHardwareLayers` | error | the file has no hardware layers. In the file: hardware layers. Accepted: the key character map is an overlay with no keys, so the system's map types every key (D312) |
 | `android.keyCodeMissing` | warning | a position with bindings has no Android key code (no pin `keys.<p>.keyCode`, no row of `targets/android-default-keycode.tsv`); its bindings are left out |
-| `android.keyCodeUnknown` | error | a pinned key code is not a key code name Android 15 knows (`targets/android.md` §2): the system would refuse the whole key character map |
-| `android.keyCodeDuplicate` | error | two positions get the same key code (rule `keyCode`) |
-| `android.scanCodeDuplicate` | error | two positions get the same scan code (rule `scanCode`) |
-| `android.nameInvalid` | error | a pinned `packageName` that is not an Android package name, or a `layoutName` that is not a resource name |
+| `android.keyCodeUnknown` | error | a pinned key code is not a key code name Android 15 knows (`targets/android.md` §2): the system would refuse the whole key character map. In the file: change or remove the pin. Accepted: the position is left out (D316) |
+| `android.keyCodeDuplicate` | error | two positions get the same key code (rule `keyCode`). In the file: pin another `targets.android.keys.<p>.keyCode` for one of them. Accepted: the second position is left out (D316) |
+| `android.scanCodeDuplicate` | error | two positions get the same scan code (rule `scanCode`). In the file: pin another `targets.android.keys.<p>.scanCode` for one of them. Accepted: the second position is left out (D316) |
+| `android.nameInvalid` | error | a pinned `packageName` that is not an Android package name, or a `layoutName` that is not a resource name. In the file: change the pin. Accepted: the value of the default rule is used (D316) |
 | `android.systemKeyKept` | warning | a position whose key code is a system key of the position table (Enter, Backspace, Tab, Escape, modifiers, navigation, function keys) binds something other than the control character that key types; Android keeps the key's own behaviour (`targets/android.md` §2) |
 | `android.outputMultiCharacter` | warning | an output of more than one UTF-16 unit (a string); a key character map types one character per key and state; left out |
 | `android.outputOutsideBmp` | warning | an output that is one character outside the BMP (two UTF-16 units); a key character map holds one UTF-16 unit; left out |
@@ -20582,11 +20612,11 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 ### Family `androidime`
 
-10 kinds, from SPEC.md.
+11 kinds, from SPEC.md.
 
 | kind | default | when |
 |---|---|---|
-| `androidime.noTouchLayout` | error | the file has no touch layer set and no hardware layers to derive one from (rule `touchFromHardware`); there is nothing to build |
+| `androidime.noTouchLayout` | **fatal** | the file has neither touch layer sets nor hardware layers: there is no keyboard to build (D312). In the file: `touch` or `hardware` |
 | `androidime.layerNotDerived` | warning | rule `touchFromHardware` built the touch layout from the hardware layers without modifiers and with Shift only; each other hardware layer (AltGr, Caps Lock, …) is not on the touch keyboard (it still types in physical-key mode) |
 | `androidime.transformNotCompiled` | warning | a transform whose `from` cannot be expanded into at most 1024 literal texts, whose `to` uses what a literal rule cannot say, or a `reorders` group (`targets/androidime.md` §4.1); left out |
 | `androidime.tooManyMarkers` | warning | the file uses more than 32 markers; outputs and transforms with the others are built without them |
@@ -20595,7 +20625,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `androidime.keyCodeMissing` | warning | physical-key mode: a position with bindings has no Android key code (no pin in `targets.android.keys`, no row of the table of `android`); it is left to the system |
 | `androidime.modifierUnmapped` | warning | physical-key mode: a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and left and right Alt only, so the layer is not compiled |
 | `androidime.sideModifierWidened` | warning | physical-key mode: a layer for `ctrlL` or `ctrlR` is built for either Control |
-| `androidime.settingNotCompiled` | warning | physical-key mode: `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace. Also, as an error, a `packageName` the sources cannot use (a segment that is a Java or Kotlin keyword) |
+| `androidime.settingNotCompiled` | warning | physical-key mode: `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace |
+| `androidime.nameInvalid` | error | a pinned `packageName` the sources cannot use: a segment that is a Java or Kotlin keyword (`targets/androidime.md` §1; 0.7 names it, §1.1, D315). In the file: change the pin. Accepted: the value of rule `packageName` is used |
 
 ### Family `ios`
 
@@ -20603,7 +20634,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `ios.noTouchLayout` | error | as `androidime.noTouchLayout` |
+| `ios.noTouchLayout` | **fatal** | as `androidime.noTouchLayout` |
 | `ios.layerNotDerived` | warning | as `androidime.layerNotDerived` (iOS has no physical-key mode, so those layers are lost) |
 | `ios.hardwareDropped` | accept | the file has touch layer sets and hardware layers; an iOS keyboard extension cannot serve a physical keyboard, so the hardware layers are not part of the build |
 | `ios.transformNotCompiled` | warning | as `androidime.transformNotCompiled` |
@@ -20618,10 +20649,10 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `chromeos.noHardwareLayers` | error | the file has no hardware layers: a ChromeOS input method types a physical keyboard |
-| `chromeos.codeMissing` | error | a position with bindings has no DOM code (no pin, no row of `targets/chromeos-default-code.tsv`) and is not a position of another target's table |
+| `chromeos.noHardwareLayers` | error | the file has no hardware layers: a ChromeOS input method types a physical keyboard. In the file: hardware layers. Accepted: the input method has no key handlers, so its `systemLayout` types every key (D312) |
+| `chromeos.codeMissing` | error | a position with bindings has no DOM code (no pin, no row of `targets/chromeos-default-code.tsv`) and is not a position of another target's table. In the file: pin `targets.chromeos.keys.<p>.code`. Accepted: the position is left out |
 | `chromeos.positionWithoutCode` | warning | a position with bindings that another target's position table has (`Break`, `SysRq`) and this target's has not; its bindings are left out |
-| `chromeos.codeDuplicate` | error | two positions get the same DOM code (rule `code`) |
+| `chromeos.codeDuplicate` | error | two positions get the same DOM code (rule `code`). In the file: pin another `targets.chromeos.keys.<p>.code` for one of them. Accepted: the second position is left out |
 | `chromeos.modifierUnmapped` | warning | a modifier set needs a fifth or later custom component; the runtime tracks four, so the set is left out (`targets/chromeos.md` §3) |
 | `chromeos.shortcutsFollowSystemLayout` | warning | Control and Alt presses that type nothing are passed through as shortcuts to the system layout `us`, and the base layer types another ASCII letter than `us` at some positions: there a shortcut follows the `us` letter, not the layout's; one entry per build listing the positions |
 | `chromeos.controlCharacterDropped` | warning | an output with a control character other than the backspace action, Return, Tab, Escape and Delete on their own keys and one control character with Control (a shortcut); it is built as nothing |
@@ -20637,7 +20668,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `keyman.noHardwareLayers` | error | route `ldml`: the file has no hardware layers, and the CLDR keyboard source types a physical keyboard (`targets/keyman.md` §9: route `kmn` does not report it) |
+| `keyman.noHardwareLayers` | error | route `ldml`: the file has no hardware layers, and the CLDR keyboard source types a physical keyboard (`targets/keyman.md` §9: route `kmn` does not report it). In the file: `targets.keyman.route` `kmn`, or hardware layers. Accepted: the build takes route `kmn` (D312) |
 | `keyman.desktopOnly` | accept | every build of route `ldml` (not route `kmn`, `targets/keyman.md` §9): the package holds a keyboard compiled from a CLDR keyboard source, which Keyman for Windows, macOS and Linux run and Keyman for Android, iOS and the web cannot load (`targets/keyman.md` §0) |
 | `keyman.touchNotCompiled` | warning | the file has touch layer sets or flicks; they are not part of the package |
 | `keyman.positionUnreachable` | warning | a position with bindings that is not in the form of the build (`targets/keyman.md` §2: the number pad, the function keys, Backspace, Enter, …); its bindings are left out and Keyman leaves the key to the system; one entry per position |
@@ -20673,7 +20704,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `kmn.malformed` | **fatal** | the input is not a keyboard source: an unclosed string or bracket, a line that is neither a statement nor a rule, no `begin`, a begin group that does not exist (`coverage/kmn.md` §4) |
-| `kmn.sourceMissing` | error | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported |
+| `kmn.sourceMissing` | **fatal** | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported. There is no layout to write; the folder that holds it is given to the importer (yakbd's `-include`) (D314) |
 | `kmn.touchLayoutMissing` | warning | the touch layout `&LAYOUTFILE` names cannot be read; the layout has no touch sets |
 | `kmn.languageUnknown` | warning | neither the source (`&ETHNOLOGUECODE`) nor a package names a language: `metadata.id` is `und-x-` and the keyboard id (D275) |
 | `kmn.storeDropped` | accept | system stores without a home: `&VERSION`, `&TARGETS`, `&BITMAP`, `&VISUALKEYBOARD`, `&HOTKEY`, `&DISPLAYMAP`, `&KMW_*`, … (one entry listing them) |
@@ -20837,7 +20868,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 ### Family `keymanDefault`
 
-9 kinds, from targets/keyman.md.
+10 kinds, from targets/keyman.md.
 
 | kind | default | when |
 |---|---|---|
@@ -20849,15 +20880,16 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `keymanDefault.name` | accept | the default rule `name` decided: `metadata.name` |
 | `keymanDefault.packageId` | accept | the default rule `packageId` decided: the keyboard id |
 | `keymanDefault.route` | accept | the default rule `route` decided: `kmn` when the file has touch layer sets, else `ldml` |
+| `keymanDefault.touchFromHardware` | accept | the default rule `touchFromHardware` decided: a touch layout written for a file without touch layer sets (`convert -to keymantouch`) is derived from its hardware layers, as `targets/androidime.md` §2.2 (D312) |
 | `keymanDefault.version` | accept | the default rule `version` decided: the leading one, two or three dot-separated integers of `metadata.version`, padded with `.0` to three; `1.0.0` when it has none |
 
 # `extensions` and `cldrSpecial` reference
 
 Source: https://yakbd.github.io/spec/reference/extensions
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
 
-Data of other tools, and CLDR `special` elements kept verbatim.
+Members the specification does not define, and CLDR `special` elements kept verbatim.
 
 ## Example
 
@@ -20915,7 +20947,7 @@ Data of other tools, and CLDR `special` elements kept verbatim.
 
 ### `extensions`
 
-Data of other tools, by URI or reverse-DNS name (SPEC §18).
+Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18).
 
 - **Type:** map from string to any JSON value
 - **Rules:** names match `^([a-z][a-z0-9+.-]*:.+|[a-z0-9-]+(\.[a-z0-9-]+)+)$`
@@ -20923,7 +20955,7 @@ Data of other tools, by URI or reverse-DNS name (SPEC §18).
 - **Values:** any JSON value
 - **Specification:** SPEC §18 Extensions and CLDR special
 
-Data of other tools, the one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.
+The one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.
 
 **Example**
 
@@ -21004,7 +21036,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/types
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
 
 The value types used on several pages: text, identifiers, modifier sets, and the like.
 
@@ -21577,7 +21609,7 @@ The id of the dead key referred to, a key of `deadKeys`. It must be defined (`ge
 
 Source: https://yakbd.github.io/spec/reference/examples
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 
@@ -26363,9 +26395,9 @@ The complete sample layouts of the specification, each one valid.
 
 Source: https://yakbd.github.io/spec/reference/known-values
 
-> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.6/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.6/kbl.known-values.json).
+> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.7/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.7/kbl.known-values.json).
 
-Labels for the values of some fields, for editors and messages (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.
+Labels for the values of some fields (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.
 
 ## `windowsLangId`: Windows LANGIDs
 
@@ -27129,7 +27161,8 @@ add nothing (they are handled by §6). A set with `ctrlL`, `ctrlR` or `altL`, or
 and except sets containing `caps` or a lock, in ascending order; column *i* is the *i*-th. `wMaxModBits` = the
 highest such state. `ModNumber[s]` = the column of `s`, or `SHFT_INVALID` (null in the pin). If an `["other"]`
 layer exists, it gets one more column, and every `s` ≤ `wMaxModBits` that is still invalid and has not 4 without 2
-gets that column. More than 15 columns: `windows.tooManyColumns`.
+gets that column. More than 15 columns: `windows.tooManyColumns`; accepted, `ModNumber` gives `SHFT_INVALID` to every
+state past the 15th column, whose layers are left out, and `pin` writes that `modNumber` (D315).
 
 **States and columns** are different numbers. A *state* `s` is an index of `ModNumber` (the OR of the bits above:
 Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
@@ -27336,7 +27369,8 @@ tables, such as Ctrl+letter, still give both). `emitSpacing`, `emitNothing`: `wi
 `pKeyNames` and `pKeyNamesExt` hold `positions.<p>.name` at the entry of the scan code Windows reports for the key
 (`coverage/windows.md` §2): the position's own `scanCode`, except that the Num Lock key (`45`) is `pKeyNamesExt` 45
 and the Pause key (`E11D`) is `pKeyNames` 45 (D291). A position `E045` with a name and a named `45` would fill the
-same entry: the build fails (yakbd `kbl.keyNameShared`, a tool diagnostic, SPEC §17.1).
+same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only; accepted, the name of
+the position `45` is written.
 
 **Markers and transforms are not compiled**: a Windows build compiles `deadKeys` only. Every `transforms` group
 reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `deadKeys` is the CLDR importer's job,
@@ -27354,7 +27388,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 
 | command | result |
 |---|---|
-| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). Accepted with `-accept` or `onLoss`, the DLL is written with the strings under `0000` (§2) |
+| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). `registration.langId` in the file removes it; accepted in `onLoss` (`"windows.langIdMissing": "accept"`), the DLL is written with the strings under `0000` (§2) |
 | an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"`; and a warning (below) |
 | `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry and the same warning |
 | `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known; no warning (a pin records choices, it does not judge them) |
@@ -28215,7 +28249,8 @@ as decided) and `deadKeys.<id>.state`. It never changes other general data. Afte
 Nothing: every member of `targets.macos` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not
 part of a `.keylayout` (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the names and the version reports `general.metadataDropped`. A file
-without hardware layers fails with `macos.noHardwareLayers`.
+without hardware layers reports `macos.noHardwareLayers` (error); accepted, the layout holds only the standard keys
+(rule `standardKeys`, D312).
 
 ## 8. Measured and unmeasured (informative)
 
@@ -28638,7 +28673,8 @@ data. After pinning, a build reports no `xkbDefault.*` entry and gives the same 
 Nothing: every member of `targets.xkb` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not part
 of an XKB layout (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the name and the id reports `general.metadataDropped`. A file
-without hardware layers fails with `xkb.noHardwareLayers`.
+without hardware layers reports `xkb.noHardwareLayers` (error); accepted, the symbols section holds only its name,
+with its registry entry and no Compose file (D312).
 
 ## 8. Unmeasured (informative)
 
@@ -28921,8 +28957,8 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
 replaced by one `_`, leading and trailing `_` removed, `layout` if nothing is left, and `l` put in front when it
 starts with a digit, and `_` put after it when it is a Java or Kotlin keyword (`is` → `is_`): `fo-t-k0-windows` →
 `org.yakbd.keyboard.fo_t_k0_windows.ime`. The package name is the Kotlin package of the sources: segments of
-`a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a `packageName` with
-such a segment is refused, `androidime.settingNotCompiled`); a hyphen is not allowed, so the slug of
+`a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a pinned `packageName` with
+such a segment is `androidime.nameInvalid`; accepted, the rule's value is used, D315); a hyphen is not allowed, so the slug of
 `targets/macos.md` does not fit. The package also names the input method's resources and asset (§5), so one app can
 hold several keyboards; the suffix `.ime` keeps it apart from the receiver package of the same layout's
 physical-keyboard build (`targets/android.md`), so one app can hold both.
@@ -28964,8 +29000,9 @@ with a Shift key (width 1.5; on `base` the key `hw.shift` to `shift`, on `shift`
 the start of row 4 and a Backspace key `hw.backspace` (width 1.5) at its end; a position's key is `hw.<layer>.<position>`
 (ids as pinned, §6; compiled with `@` in front, D265). Without a `shift` layer there is no Shift key. A row without
 any bound position is left out. Every hardware layer that serves another state (AltGr, Caps Lock, …) is not on the
-touch keyboard: `androidime.layerNotDerived`. A file with neither touch sets nor
-hardware layers cannot be built (`androidime.noTouchLayout`). The rule is knowingly crude: no caps lock, no symbols
+touch keyboard: `androidime.layerNotDerived`. When no row is left, the layers hold the system row
+only, with the Backspace key in a row above it. A file with neither touch sets nor hardware layers cannot be built
+(`androidime.noTouchLayout`, fatal, D312). The rule is knowingly crude: no caps lock, no symbols
 layer, the digits always in the first row.
 
 ### 2.3 Return key, popups, special keys
@@ -29543,6 +29580,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 | `form` | `abnt2` when the hardware layers bind `IntlBackslash` and `IntlRo`; else `jis` when they bind `IntlRo` or `IntlYen`; else `iso` when they bind `IntlBackslash`; else `us` | `hardware.formId`, naming a form of `forms` (SPEC §6.2) | 2 |
 | `kmcVersion` | `18.0.255` | `kmcVersion` | 6 |
 | `route` | `kmn` when the file has touch layer sets, else `ldml` | `route` (or the command line's `-route`) | 9 |
+| `touchFromHardware` | a touch layout written for a file without touch layer sets (`convert -to keymantouch`) is derived from its hardware layers, as `targets/androidime.md` §2.2 (D312) | `touch` in the file | 9 |
 
 **Slug.** `fo-FO` gives `yakbd_fo_fo`, `und-Latn-t-k0-kbldemo` gives `yakbd_und_latn_t_k0_kbldemo`. The prefix keeps
 the keyboard clear of the ids of Keyman's own keyboard repository, under which an installed keyboard is known.
@@ -29596,7 +29634,8 @@ layout, which differs from the layout as follows (D191). The layout itself is no
 
 The other CLDR losses (custom modifiers, the Windows-only settings, generated key ids, …) are reported by the CLDR
 writer with their `cldr.*` kinds and their default policies (SPEC §17.3), under this target's policy (§0, item 5).
-A file without hardware layers has nothing to build: `keyman.noHardwareLayers` (error).
+A file without hardware layers reports `keyman.noHardwareLayers` (error); `route` `kmn` in the file builds it, and so
+does accepting the kind, which makes the build take route `kmn` (D312).
 
 Messages `kmc` gives for a correct source and that are not errors: KM00001 (normalisation disabled is not
 recommended), KM00008 (a locale that is not minimal), KM0002B (a string neither NFC nor NFD) **[CHECK]**. They are
@@ -29704,7 +29743,7 @@ rules of this route on desktop Keyman.
 Source: https://yakbd.github.io/spec/compatibility
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, and **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, and **0.7** (tag `v0.7.0`) is 0.6 with three more loss kinds and one more default rule (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -29769,6 +29808,30 @@ byte for byte as they were; the 0.6 schema differs from the 0.5 one only in the 
 - **Tools read all three.** yakbd reads, validates and builds 0.4, 0.5 and 0.6 files (from yakbd 0.9.0) and writes the
   version of the file it was given.
 - 0.6 makes the promises of 0.4 below for its own schema path, `schema/0.6/`, frozen at its release.
+
+## 0.7: every refusal has a way through the file
+
+0.7 (D311) is 0.6 plus the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and
+`androidime.nameInvalid` (D315) and the default rule `keymanDefault.touchFromHardware` (D312). `schema/0.4/` to
+`schema/0.6/` are byte for byte as they were; the 0.7 schema differs from the 0.6 one only in the kind list of
+`onLoss` and the description of `extensions`.
+
+- **What a tool reports does not depend on the version.** The kinds and default policies of `SPEC.md` §17.3 hold
+  for files of every version. Where 0.7 changes a default, a file that was refused stays refused or now builds;
+  no file that built is refused:
+  - `general.longPressDefaultInvalid`, `general.multiTapSelf`, `general.bindingOnModifier`,
+    `general.touchBaseMissing` and `general.rowHeightsMismatch` are fatal (D313); a tool refused such files before
+    it read `onLoss`, so lowering them never worked;
+  - `androidime.noTouchLayout`, `ios.noTouchLayout` (a file with neither touch nor hardware layers),
+    `dll.architectureUnsupported` and `kmn.sourceMissing` are fatal: lowering them never gave an output;
+  - `dll.modifierDropped` is a warning (D314): the import now writes the file;
+  - an accepted `*.noHardwareLayers` now builds (D312), and accepted kinds that gave broken output now give correct
+    output (D316).
+- **Only naming a new kind needs 0.7.** A file whose `onLoss` names one of the four must say `"kbl": "0.7"`
+  and the 0.7 `$schema`; any other file may stay as it is, and an earlier file reaches the new kinds through
+  `windows.*`, `androidime.*`, `keymanDefault.*` or `default`. A 0.6 file becomes a 0.7 file by changing those
+  two strings.
+- 0.7 makes the promises of 0.4 below for its own schema path, `schema/0.7/`, frozen at its release.
 
 ## What 0.4 promises
 

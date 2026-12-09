@@ -217,7 +217,8 @@ add nothing (they are handled by §6). A set with `ctrlL`, `ctrlR` or `altL`, or
 and except sets containing `caps` or a lock, in ascending order; column *i* is the *i*-th. `wMaxModBits` = the
 highest such state. `ModNumber[s]` = the column of `s`, or `SHFT_INVALID` (null in the pin). If an `["other"]`
 layer exists, it gets one more column, and every `s` ≤ `wMaxModBits` that is still invalid and has not 4 without 2
-gets that column. More than 15 columns: `windows.tooManyColumns`.
+gets that column. More than 15 columns: `windows.tooManyColumns`; accepted, `ModNumber` gives `SHFT_INVALID` to every
+state past the 15th column, whose layers are left out, and `pin` writes that `modNumber` (D315).
 
 **States and columns** are different numbers. A *state* `s` is an index of `ModNumber` (the OR of the bits above:
 Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
@@ -424,7 +425,8 @@ tables, such as Ctrl+letter, still give both). `emitSpacing`, `emitNothing`: `wi
 `pKeyNames` and `pKeyNamesExt` hold `positions.<p>.name` at the entry of the scan code Windows reports for the key
 (`coverage/windows.md` §2): the position's own `scanCode`, except that the Num Lock key (`45`) is `pKeyNamesExt` 45
 and the Pause key (`E11D`) is `pKeyNames` 45 (D291). A position `E045` with a name and a named `45` would fill the
-same entry: the build fails (yakbd `kbl.keyNameShared`, a tool diagnostic, SPEC §17.1).
+same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only; accepted, the name of
+the position `45` is written.
 
 **Markers and transforms are not compiled**: a Windows build compiles `deadKeys` only. Every `transforms` group
 reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `deadKeys` is the CLDR importer's job,
@@ -442,7 +444,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 
 | command | result |
 |---|---|
-| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). Accepted with `-accept` or `onLoss`, the DLL is written with the strings under `0000` (§2) |
+| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). `registration.langId` in the file removes it; accepted in `onLoss` (`"windows.langIdMissing": "accept"`), the DLL is written with the strings under `0000` (§2) |
 | an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"`; and a warning (below) |
 | `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry and the same warning |
 | `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known; no warning (a pin records choices, it does not judge them) |

@@ -1,6 +1,6 @@
 # `touch` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.4 touch](../SPEC.md#94-touch)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.4 touch](../SPEC.md#94-touch)) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 
@@ -550,7 +550,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#touchlayerscldrspecial-each-item)
 - **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -652,7 +652,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#touchcldrspecial-each-item)
 - **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 

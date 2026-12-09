@@ -1,6 +1,6 @@
 # The `.kbl.json` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -31,7 +31,7 @@ A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks struct
 - [`targets.chromeos`](targets-chromeos.md) — The ChromeOS input method build options of a layout. The target's build rules: [targets/chromeos.md](../targets/chromeos.md).
 - [`targets.keyman`](targets-keyman.md) — The Keyman package build options of a layout. The target's build rules: [targets/keyman.md](../targets/keyman.md).
 - [`onLoss` and loss kinds](on-loss.md) — What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
-- [`extensions` and `cldrSpecial`](extensions.md) — Data of other tools, and CLDR `special` elements kept verbatim.
+- [`extensions` and `cldrSpecial`](extensions.md) — Members the specification does not define, and CLDR `special` elements kept verbatim.
 - [Shared types](types.md) — The value types used on several pages: text, identifiers, modifier sets, and the like.
 - [Example files](examples.md) — The complete sample layouts of the specification, each one valid.
 
@@ -499,42 +499,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions), [SPEC §3 Top level](../SPEC.md#3-top-level)
 
-The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.6".
+The format version, "0.7".
 
-- **Type:** `"0.6"`
+- **Type:** `"0.7"`
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.6"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.6 is 0.5 with the loss kind `klc.importPinsDropped`: a 0.4 or 0.5 file becomes a 0.6 file by changing `kbl` to `"0.6"` and `$schema` to the 0.6 `$id`, and means what it meant. A file that does not name `klc.importPinsDropped` in an `onLoss` may stay a 0.5 (or 0.4) file (SPEC §1.1).
+The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).
 
 **Example**
+
+```json
+"0.7"
+```
+
+**Invalid examples**
+
+Rejected: the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema.
 
 ```json
 "0.6"
 ```
 
-**Invalid examples**
-
-Rejected: the 0.6 schema reads only 0.6 files; a 0.5 file is checked against the 0.5 schema.
-
-```json
-"0.5"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.6
+0.7
 ```
 
 ### `targets`

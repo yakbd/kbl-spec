@@ -1,6 +1,6 @@
 # `hardware` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.1 hardware](../SPEC.md#91-hardware)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.1 hardware](../SPEC.md#91-hardware)) is the normative text: where the two differ, the specification wins.
 
 The layers of the physical keyboard and what each position does in them.
 
@@ -808,7 +808,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to thi
 - **Each item:** [`[]`](#hardwarelayerscldrspecial-each-item)
 - **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
 
-The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to this layer, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 
@@ -845,7 +845,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to the
 - **Each item:** [`[]`](#hardwarecldrspecial-each-item)
 - **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
 
-The CLDR `<special>` elements of the CLDR element that corresponds to the hardware layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to the hardware layers element, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 

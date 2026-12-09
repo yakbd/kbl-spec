@@ -68,7 +68,11 @@ layer (§3, `nextlayer`): each set gets none of them.
 
 ## 5. Writing a touch layout
 
-`convert -to keymantouch` (and the `keyman` target when it writes a `.kmn`) writes one platform per touch set:
+`convert -to keymantouch` (and the `keyman` target when it writes a `.kmn`) writes one platform per touch set. A file
+without touch sets gets one from its hardware layers for `convert -to keymantouch` (rule `touchFromHardware` of
+`targets/keyman.md`, reported as `keymanDefault.touchFromHardware`, whose `detail` lists the
+hardware layers it does not take, D312); with neither, there is nothing to
+write, and the conversion fails with an error entry that says so (SPEC §17.1).
 
 | `.kbl.json` | touch layout | loss |
 |---|---|---|

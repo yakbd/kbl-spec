@@ -1,6 +1,6 @@
 # `displays` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §12 displays](../SPEC.md#12-displays)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §12 displays](../SPEC.md#12-displays)) is the normative text: where the two differ, the specification wins.
 
 What key caps show where the output is not a good label.
 
@@ -261,7 +261,7 @@ Complete XML text of each CLDR <special> element whose parent corresponds to dis
 - **Each item:** [`[]`](#displayscldrspecial-each-item)
 - **Specification:** [SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)
 
-The CLDR `<special>` elements of the CLDR element that corresponds to displays, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Data of other tools belongs in `extensions`.
+The CLDR `<special>` elements of the CLDR element that corresponds to displays, each kept as its complete XML text and in document order, so that a CLDR file round-trips. Only the CLDR writer puts them back; every other output drops them and reports `general.extensionDropped`. Members this specification does not define belong in `extensions`.
 
 **Example**
 

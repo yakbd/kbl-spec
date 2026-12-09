@@ -1,6 +1,6 @@
 # `targets.androidime` reference
 
-> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime)) is the normative text: where the two differ, the specification wins.
 
 The Android on-screen keyboard build options of a layout. The target's build rules: [targets/androidime.md](../targets/androidime.md).
 
@@ -809,7 +809,7 @@ Loss policy for builds of this target; at each step of SPEC §17.2 it is asked b
 The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.
 
 - `"androidimeDefault.*": "error"` makes the build fail on every choice a default rule made.
-- `androidime.noTouchLayout` (no touch sets and no hardware layers) defaults to `error`; the others of the family default to `warning`, except that a `packageName` with a keyword segment is reported as an error (`androidime.settingNotCompiled`).
+- `androidime.noTouchLayout` (no touch sets and no hardware layers) is fatal and `androidime.nameInvalid` (a `packageName` with a keyword segment, 0.7) defaults to `error`; the others of the family default to `warning`.
 
 **Examples**
 
