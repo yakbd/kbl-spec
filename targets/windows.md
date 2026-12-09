@@ -6,7 +6,7 @@ about Windows are cited from the reference specification, revision 10: "dll §4.
 
 **Reading this page.** The rules are the plain text and the tables. The notes in parentheses and the marks **[VM]**
 say where a rule comes from: decisions (`D299`, `DECISIONS.md`), measurements on Windows (`VM-7`,
-[`windows-vm-tests.md`](windows-vm-tests.md)) and sections of the reference specification (`dll §4.2`, `wb §9.1`). A
+`targets/windows-vm-tests.md`) and sections of the reference specification (`dll §4.2`, `wb §9.1`). A
 reader who wants only the rules can skip them. For an author editing a layout, the recipes' "Windows in brief"
 summarises §4, §6, §7 and §8.
 
