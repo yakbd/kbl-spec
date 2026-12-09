@@ -67,7 +67,7 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   `arm64x` without `wow64` reports `windows.wow64Missing` (inst §2.1). What each build is and where it goes: §2.1.
 - **`strings`** (dll §1.6, written into every build):
   - `layoutName` = `{ <langId>: metadata.name }`, where `<langId>` is `registration.langId`. Without a LANGID
-    (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `pin`, and `validate` with the kind accepted, §9)
+    (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `pin`, and `validate`, §9)
     the key is `0000` (LANG_NEUTRAL), so that the strings are found whatever LANGID the installer chooses. A DLL built
     with `windows.langIdMissing` accepted also gets the key `0000`. `metadata.localizedNames` are not used (no
     LANGID table, Q2): `windows.stringLanguageUnmapped` if present. String 1000 is the name Windows shows for the
@@ -450,9 +450,9 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 
 | command | result |
 |---|---|
-| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). `registration.langId` in the file removes it; accepted in `onLoss` (`"windows.langIdMissing": "accept"`), the DLL is written with the strings under `0000` (§2) |
+| a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` as an error unless an `onLoss` policy applies to it (D321). `registration.langId` in the file removes it; `"windows.langIdMissing": "accept"` (or `"warning"`) in `onLoss`, the DLL is written with the strings under `0000` (§2) |
 | an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"`; and a warning (below) |
-| `validate` (target `windows`) | as for a DLL build (D318): `windows.langIdMissing`, whose message also says that an installer chooses the LANGID at install time; accepted in `onLoss`, valid, judged as an installer for the rest, with the same `windowsDefault.registration` entry and no warning |
+| `validate` (target `windows`) | the warning `windows.langIdMissing` (D318, D321), whose message says that a bare DLL needs `langId` and that an installer chooses the LANGID at install time; valid, judged as an installer for the rest, with the same `windowsDefault.registration` entry. `"windows.langIdMissing": "error"` in `onLoss` makes it fail as a DLL build does |
 | `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known; no warning (a pin records choices, it does not judge them) |
 
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
@@ -464,7 +464,7 @@ A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the 
 wants every choice in the file.
 
 **The warning** (D290). `langId` is the one member a DLL needs that an installer supplies on the machine: an installer
-build without it reports a warning that says so (`validate` reports `windows.langIdMissing` instead, D318) (yakbd: the diagnostic `installer.supplies`, SPEC
+build without it reports a warning that says so (`validate` reports the warning `windows.langIdMissing` instead, D318, D321) (yakbd: the diagnostic `installer.supplies`, SPEC
 §17.1): leaving `langId` out is a supported choice, and the installer then uses the user's keyboard language at
 install time; to fix the layout to one language, or for a bare DLL, which needs it, set `langId`, and how. No other
 member is of that kind: `klid` and `layoutId` are allocated by the

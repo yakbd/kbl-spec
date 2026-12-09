@@ -231,7 +231,7 @@ the wording of the messages is not.
 
 **The build says so** (D290, `targets/windows.md` §9). `langId` is the only member a DLL needs that the installer
 supplies; a tool building an installer from a file without it reports a warning (validating such a file for target
-`windows` reports `windows.langIdMissing`, as a DLL build does, D318) (yakbd: the diagnostic `installer.supplies`, SPEC §17.1) that leaving `langId` out is a supported
+`windows` reports the warning `windows.langIdMissing` instead, D318, D321) (yakbd: the diagnostic `installer.supplies`, SPEC §17.1) that leaving `langId` out is a supported
 choice, that the installer then uses the user's keyboard language at install time (step 3 below, unless a LANGID is
 given on its command line), and that a layout fixed to one language, or a bare DLL, needs `langId` set, and how. A warning never fails the build.
 

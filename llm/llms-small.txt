@@ -1230,7 +1230,7 @@ The policy of a loss of kind K in target T is the first that applies:
 2. `onLoss.kinds[K]`
 3. `targets.T.onLoss.kinds["<prefix>.*"]`, then `onLoss.kinds["<prefix>.*"]` (prefix = part of K before the dot)
 4. `targets.T.onLoss.default`, then `onLoss.default`
-5. the default policy of K in §17.3.
+5. the default policy of K in §17.3 (for `windows.langIdMissing` in a DLL build: `error`, D321).
 
 Kinds marked **fatal** are always `error`, whatever the file says.
 

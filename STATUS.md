@@ -248,3 +248,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   maximum 999 and `targets.windows.dispatcher.tables[].type`/`subType` the maximum 4294967295 (D319); imports write
   the file where they refused one before, with the loss kinds `cldr.layerSetDropped`, `cldr.idShortened`,
   `cldr.valueDropped` and `kbdgen.entrySkipped` (warning, D320); `kbdgen.malformed` is YAML that is not valid.
+- 2026-12-09 (`main`, for `v0.7.1`; text only, schema files unchanged): `windows.langIdMissing` is a warning by
+  default (D321): `validate` for target `windows` reports the warning, as the installer builds such a file; a DLL
+  build still takes it as an error unless an `onLoss` policy applies to it; `"error"` in `onLoss` makes `validate`
+  strict again.

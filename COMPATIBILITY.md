@@ -91,7 +91,9 @@ description of `extensions`.
     longer `cldr.positionNotInForm` (error).
   - an import writes the file where it refused one before: a second hardware `<layers>` of a CLDR file, an id longer
     than 64 characters, a value the schema refuses, and kbdgen YAML outside the subset are left out (or the id
-    shortened) and reported as warnings (D320).
+    shortened) and reported as warnings (D320);
+  - from 0.7.1 (text only, D321) `windows.langIdMissing` is a warning by default: `validate` for target `windows`
+    passes a file without `registration.langId`, as the installer builds it; a DLL build refuses it as before.
 - **The six maxima (D319).** A 0.4, 0.5 or 0.6 file with a larger value in one of the six integers is valid against
   its own schema and means what it meant (yakbd reports `kbl.decode` for a value beyond what a program holds); it
   becomes a 0.7 file only with the value within the maximum, which no CLDR version, test or KBDTABLE_DESC entry exceeds.

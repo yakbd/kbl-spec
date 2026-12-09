@@ -1986,3 +1986,17 @@ and `kbdgen.entrySkipped` (the mapping entry or sequence item holding YAML outsi
 lines indented under it). They stay hard only where nothing usable remains: a CLDR file whose remaining parts refer
 to a part left out (`cldr.xml.invalid`), and YAML that is not valid (tab indentation, an indentation that fits no
 node, a duplicate key, several documents: `kbdgen.malformed`). The four kinds are part of 0.7 (before its release).
+
+**D321 (owner, 2026-12-09; changes D318 for `validate`, adds to D284 and D290). `windows.langIdMissing` is a warning
+by default; a DLL build still refuses.** Owner: "Warning by default". `validate` for target `windows` judges a file as
+an installer build (D284), and an installer builds without `registration.langId`: it chooses the LANGID at install
+time. Under D318 `validate` failed such a file although the installer, the usual Windows output, builds it. Now the
+default policy of `windows.langIdMissing` (SPEC §17.3) is `warning`: `validate` reports the warning, whose message
+says that a bare DLL build needs `langId` and that an installer chooses the language at install time, so `validate`
+agrees with the installer (D312). A bare DLL has no LANGID to file its strings under and no installer to choose one,
+so a DLL build (`yakbd compile -target windows`) takes the kind as `error` when no `onLoss` policy applies to it
+(step 5 of SPEC §17.2); its message names `targets.windows.registration.langId`. Every policy the file names still
+wins, in the order of §17.2: `"windows.langIdMissing": "error"` (or `windows.*`, or a `default` of `error`) makes
+`validate` fail as the DLL build does, which is D318's behaviour; `"accept"` or `"warning"` lets a DLL build write
+its strings under `0000`, as before. A text change of 0.7 (`v0.7.1`): the schema is byte for byte that of 0.7.0, no
+file that built is refused, and the DLL build is unchanged for every file.
