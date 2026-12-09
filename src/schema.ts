@@ -2281,7 +2281,7 @@ const PositionPress = z
     )
       .meta({
         description: "Locks on during the press: caps, custom lock components.",
-        doc: "The locks that are on during the press: `caps` and custom `lock` components. Each once.",
+        doc: "The locks that are on during this press: `caps` and custom `lock` components. Each once. Each keystroke states its own locks: a lock is not carried from one step to the next, so a test that turns Caps Lock on for several keys lists `caps` on every one of them (a keystroke without `locks` is typed with every lock off).",
         examples: [["caps"]],
         invalidExamples: [{ json: "caps", error: "locks is an array" }],
         spec: ["SPEC.md §15"],
@@ -2958,7 +2958,7 @@ const TargetsWindowsRegistration = z
       .meta({
         description:
           "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing).",
-        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.\n- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].\n- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file never guesses: it asks the person, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A language the list lacks (no LCID) is `0C00` with `localeName`.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
+        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` and `pin` accept the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing`.\n- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].\n- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file takes the language the person names for the layout (\"US English\" → `0409`), never one inferred from the letters or the file; when the person names none, it asks, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A DLL import takes it from `-langid`, or from the registry of the machine when that names the DLL under one language; when the registry names it under several, the import warns and lists them (`dll.registrationMissing`), and `-langid auto` takes the one whose Layout Text is the DLL's own name. A language the list lacks (no LCID) is `0C00` with `localeName`.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
         knownValues: "windowsLangId",
         examples: ["0438", "0409", "0C00"],
         invalidExamples: [
@@ -5620,7 +5620,7 @@ const TargetsKeyman =
 
 /** The format versions this source generates, oldest first (D281, D303). Each schema accepts only its own `kbl`
  * value. */
-export const versions = ["0.4", "0.5"] as const;
+export const versions = ["0.4", "0.5", "0.6"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
@@ -5666,7 +5666,7 @@ const Targets = z
           .optional(),
         onLoss: OnLoss.meta({
           description: "Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file's own onLoss.",
-          doc: "Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` (warning), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.",
+          doc: "Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning; the second named here from 0.6, D308), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.",
           examples: [
             { kinds: { "klc.editorDropped": "error" } },
             { default: "warning", kinds: { "klc.impliedRows": "accept" } },
@@ -6045,8 +6045,75 @@ export const KblFile05 = KblFile04.extend({
     "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
 });
 
+
+// ---- 0.6: what it adds ----
+// 0.6 is 0.5 with one more loss kind, klc.importPinsDropped (D308). The onLoss enum is one $defs entry (OnLoss) used
+// by the file and by every target; 0.6 extends each object on a path to it and keeps their $defs names, so the 0.6
+// schema differs from the 0.5 one only in that enum and in `kbl`, `$schema`, `$id` and `title`.
+
+/** The loss kinds of 0.6: those of 0.4 and 0.5, and klc.importPinsDropped (D308). */
+const lossKinds06 = [...lossKinds.slice(0, lossKinds.indexOf("klc.impliedRows") + 1), "klc.importPinsDropped", ...lossKinds.slice(lossKinds.indexOf("klc.impliedRows") + 1)] as const;
+
+const onLossKinds04 = OnLoss.shape.kinds.unwrap();
+const OnLoss06 = OnLoss.extend({
+  kinds: z
+    .partialRecord(z.enum(lossKinds06).meta({ ...onLossKinds04.keyType.meta() }), Policy)
+    .meta({ ...onLossKinds04.meta() })
+    .optional(),
+}).meta({ ...OnLoss.meta() });
+
+/** The use of OnLoss06 in place of an object's own onLoss, with that use's metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const onLoss06 = (s: any) => OnLoss06.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const withOnLoss06 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss06(s) }).meta({ ...s.meta() });
+/** A member of Targets with a new inner object, keeping the member's own (optional wrapper) metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const member06 = (orig: any, inner: z.ZodType) => {
+  const m = orig.meta();
+  return m ? inner.optional().meta({ ...m }) : inner.optional();
+};
+
+const Targets06 = Targets05.extend({
+  windows: member06(Targets05.shape.windows, withOnLoss06(TargetsWindows05)),
+  macos: member06(Targets05.shape.macos, withOnLoss06(TargetsMacos)),
+  xkb: member06(Targets05.shape.xkb, withOnLoss06(TargetsXkb)),
+  android: member06(Targets05.shape.android, withOnLoss06(TargetsAndroid)),
+  androidime: member06(Targets05.shape.androidime, withOnLoss06(TargetsAndroidime)),
+  ios: member06(Targets05.shape.ios, withOnLoss06(TargetsIos)),
+  chromeos: member06(Targets05.shape.chromeos, withOnLoss06(TargetsChromeos)),
+  keyman: member06(Targets05.shape.keyman, withOnLoss06(TargetsKeyman)),
+  klc: member06(Targets05.shape.klc, withOnLoss06(Targets05.shape.klc.unwrap())),
+  cldr: member06(Targets05.shape.cldr, withOnLoss06(Targets05.shape.cldr.unwrap())),
+}).meta({ ...Targets05.meta() });
+
+/** The 0.6 schema: 0.5 with the loss kind klc.importPinsDropped (D308). Frozen once released, like 0.4 and 0.5. */
+export const KblFile06 = KblFile05.extend({
+  $schema: KblFile04.shape.$schema.meta({
+    doc: "The URL of the JSON Schema the file follows, so that editors can validate it. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+    examples: [schemaId("0.6")],
+  }),
+  kbl: z.literal("0.6").meta({
+    description: "The format version, \"0.6\".",
+    doc: 'The format version of the file, `"0.6"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.6 is 0.5 with the loss kind `klc.importPinsDropped`: a 0.4 or 0.5 file becomes a 0.6 file by changing `kbl` to `"0.6"` and `$schema` to the 0.6 `$id`, and means what it meant. A file that does not name `klc.importPinsDropped` in an `onLoss` may stay a 0.5 (or 0.4) file (SPEC §1.1).',
+    examples: ["0.6"],
+    invalidExamples: [
+      { json: "0.5", error: "the 0.6 schema reads only 0.6 files; a 0.5 file is checked against the 0.5 schema" },
+      { json: 0.6, error: "kbl is a string" },
+    ],
+    spec: ["SPEC.md §1.1"],
+  }),
+  targets: Targets06.optional(),
+  onLoss: onLoss06(KblFile05),
+}).meta({
+  $id: schemaId("0.6"),
+  title: ".kbl.json keyboard layout, version 0.6",
+  description:
+    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
+});
+
 /** The schema of each version. */
-export const schemas = { "0.4": KblFile04, "0.5": KblFile05 } as const;
+export const schemas = { "0.4": KblFile04, "0.5": KblFile05, "0.6": KblFile06 } as const;
 
 /** The newest version's schema. */
-export const KblFile = KblFile05;
+export const KblFile = KblFile06;

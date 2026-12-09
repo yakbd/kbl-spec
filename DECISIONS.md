@@ -1835,3 +1835,43 @@ reference, into the frame set of D306, each frame a 32-bit PNG image; a non-squa
 square and a small one enlarged, each with a warning; a `.ico` is checked and kept byte for byte (`targets/windows.md`
 §2.2). The converter is the tool's, informative here; the format holds only the `.ico` bytes.
 - Compatibility: none (tool behaviour).
+
+**D308 (owner, 2026-12-09; changes D54 and the `klc.notRepresentable` row of SPEC §17.3; adds to D281, D303). A `.klc`
+export of a DLL import is written, with the warning `klc.importPinsDropped`; format 0.6 names the kind.** A layout
+imported from a DLL pins `useTableA: false` and the order of the character tables (D54, D299); a `.klc` file holds
+neither, and until now the export refused such a file with the error `klc.notRepresentable`, so an imported layout
+could not be opened in MSKLC at all. The owner decided that the export must not refuse: losing those two pins is a
+loss of data with a warning by default, and a way to handle it. Both cases leave `klc.notRepresentable` for a kind of
+their own, `klc.importPinsDropped` (default `warning`): MSKLC adds its default keys where `useTableA: false` left them
+out, and orders the tables itself; the keys of the source type as before. `klc.notRepresentable` stays an error for
+the cases that would mean a different layout (D79 lone surrogate, D81 Caps Lock dead key, D93 Ctrl+Alt without
+`altGr`, and the rest of its row). A file sets the new kind's policy in `onLoss` or `targets.klc.onLoss`; yakbd's
+`convert` also takes `-accept KINDS` for one run.
+- **Why a new minor version.** The kind list of `onLoss` is part of the schema, and the 0.4 and 0.5 schemas are frozen.
+  `COMPATIBILITY.md` allows a loss kind to be added within a version, and the checker's `frozen` note allows the pin to
+  move for one, so adding the kind to 0.4 and 0.5 was the alternative; it was not taken because it changes the bytes
+  of two released schemas (a 0.4 schema change also waits for the owner, D303 chose a new minor version over it), and
+  the owner's version rule makes a new feature a minor version. 0.6 is 0.5 with that one kind (SPEC §1.1);
+  `src/schema.ts` extends each object on the path to `onLoss` and keeps their `$defs` names, so the 0.6 schema differs
+  from the 0.5 one only in the kind list and in `kbl`, `$schema`, `$id` and `title`.
+- Compatibility: every 0.4 and 0.5 file stays valid with the same meaning. What a tool reports does not depend on the
+  version: a 0.4 or 0.5 file that a `.klc` export used to refuse is now written with the warning; such a file sets
+  the policy with `klc.*` or `default` (or `-accept`), and a file that set `klc.notRepresentable` to `accept` to get
+  through no longer needs to. Only naming the kind in `onLoss` needs `"kbl": "0.6"`.
+
+**D309 (owner, 2026-12-09; adds to D286). `-langid auto`, and the candidates as data.** A DLL that the registry names
+under several LANGIDs (`kbdus.dll`: seven KLIDs) gets no `langId` from the lookup, and `dll.registrationMissing` lists
+the candidates. The owner kept that default (a warning, no guess) and asked for an opt-in that takes the first registration whose text is the plain layout name, and for the candidate
+list in the report as data. The choice lives in the file: `targets.windows.registration.langId` (and `layoutText`) is
+what any of these ways writes, and an author may set it there directly. yakbd's `convert -langid auto` takes, among the candidates, the lowest KLID whose
+`Layout Text` is the DLL's own name (string 1000, else `FileDescription`; Windows names the file's own registration
+with it, "US", and the others with a prefix), with its `layoutText`, and says which one in `dll.registration`; with no
+such candidate, or no registry, nothing is taken and the warning says why. The candidates (KLID, LANGID, Layout Text)
+are in the report's `detail.registry.candidates` (since D286), with `detail.registry.auto` when `-langid auto` chose. Tool behaviour:
+the format is unchanged.
+
+**D310 (2026-12-09; changes the suggestion of D300).** The name `installer.dllNameTaken` suggests comes first from
+`kbd` and the `-t-k0-` name of `metadata.id` (`en-US-t-k0-usfo` gives `kbdusfo`), then, for a file imported from a
+DLL or `.klc` file, from that file's name with a digit (`kbdus1`), and only then from `metadata.id` and
+`metadata.name`. An import keeps the id of the layout it came from, so a name from that id (`enus` for a changed US
+layout) named the old layout, not the new one. Tool behaviour.

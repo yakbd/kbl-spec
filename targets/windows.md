@@ -4,6 +4,12 @@ How a `.kbl.json` file becomes a Windows keyboard-layout DLL when `targets.windo
 about Windows are cited from the reference specification, revision 10: "dll §4.2" = `spec/dll-format/README.md` §4.2,
 "wb" = `windows-behaviour`, "klc" = `klc-format`, "inst" = `installation`.
 
+**Reading this page.** The rules are the plain text and the tables. The notes in parentheses and the marks **[VM]**
+say where a rule comes from: decisions (`D299`, `DECISIONS.md`), measurements on Windows (`VM-7`,
+[`windows-vm-tests.md`](windows-vm-tests.md)) and sections of the reference specification (`dll §4.2`, `wb §9.1`). A
+reader who wants only the rules can skip them. For an author editing a layout, the recipes' "Windows in brief"
+summarises §4, §6, §7 and §8.
+
 ## 0. Principles
 
 1. **The rules are few, fixed and mechanical** (D16): a fixed table and one-line rules, no heuristics, no
@@ -235,7 +241,10 @@ layer); likewise `["shift", "ctrl", "alt"]` against `["shift", "altR"]` reports 
 Without `altGr` a `ctrl alt` layer has state 6 to itself. Listing `["ctrl", "alt"]` in the same layer as
 `["altR"]`, and `["shift", "ctrl", "alt"]` beside `["shift", "altR"]` and so on, gives both sets the same bindings:
 that is the intended pattern, it never reports either kind, and it makes the file say what Windows types for
-Ctrl+Alt anyway.
+Ctrl+Alt anyway. **Leaving the twins out** changes no Windows build and reports nothing: with `altGr` Windows types
+the AltGr bindings for Ctrl+Alt whatever the file lists. It changes the file's own model: for `["ctrl", "alt"]` no
+layer matches, so the format's tests (SPEC §14) and the targets that read the sets as written type nothing there
+(XKB leaves Control and Alt to programs either way, `xkb.controlAltLayerDropped`).
 
 ## 5. Scan codes and virtual keys (dll §4.5, §4.6)
 

@@ -1,6 +1,6 @@
 # Example files
 
-> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, [SPEC.md](../SPEC.md), is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, [SPEC.md](../SPEC.md), is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 

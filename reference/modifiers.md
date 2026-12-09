@@ -1,6 +1,6 @@
 # `customModifiers` reference
 
-> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers)) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 

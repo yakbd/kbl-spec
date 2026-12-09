@@ -1,6 +1,6 @@
 # `targets.klc` reference
 
-> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc)) is the normative text: where the two differ, the specification wins.
 
 The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value comes from [`targets.windows`](targets-windows.md) and the Windows default rules.
 
@@ -257,7 +257,7 @@ Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file
 - **Required:** no
 - **Specification:** [SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
 
-Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` (warning), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.
+Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning; the second named here from 0.6, D308), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.
 
 **Examples**
 

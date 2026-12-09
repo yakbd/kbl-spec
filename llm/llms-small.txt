@@ -1,6 +1,6 @@
-# The .kbl.json keyboard-layout format, version 0.5: short documentation
+# The .kbl.json keyboard-layout format, version 0.6: short documentation
 
-> Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json
+> Recipes for language models, the specification of the .kbl.json format without its two long tables, the Windows encoding limits, and every member of a file with its type, rules and one example. It leaves out the other build rules of the targets. The complete documentation, with every example and the build rules of every target: https://yakbd.github.io/spec/llms-full.txt · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json
 
 # Recipes for language models
 
@@ -14,22 +14,26 @@ specification and the [reference](https://yakbd.github.io/spec/reference/); wher
 
 These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
 agents that can search a file instead of reading it whole. A small edit can skip the pages whose "skip" applies.
+The build rules of a target ([Windows builds](https://yakbd.github.io/spec/windows) and the others) are not on this list: this page
+summarises what an edit needs from them (layers in brief, Windows in brief);
+open them at the section a build's diagnostic names.
 
 1. This page.
 2. [Compatibility](https://yakbd.github.io/spec/compatibility): which version a file is, and how a file from before 0.4 becomes a 0.4 file.
-   Skip when the file says `"kbl": "0.4"` or `"kbl": "0.5"` (0.5 is 0.4 with a taskbar icon for Windows).
-3. [`metadata`](https://yakbd.github.io/spec/reference/metadata): `id`, `name`, authors, `attribution`, `copyright`.
+   Skip when the file says `"kbl": "0.4"`, `"0.5"` or `"0.6"` (0.5 is 0.4 with a taskbar icon for Windows; 0.6 is 0.5
+   with the loss kind `klc.importPinsDropped`).
+3. [`metadata`](https://yakbd.github.io/spec/reference/metadata): `id`, `name`, authors, `attribution`, `copyright`. Skip when steps 6 and 8
+   of the next recipe answer what you change.
 4. [`hardware`](https://yakbd.github.io/spec/reference/hardware): layers, modifier sets, Caps Lock layers and bindings.
 5. [`deadKeys`](https://yakbd.github.io/spec/reference/dead-keys): dead keys, `spacing`, `noMatch`. Skip when you add or change no dead key.
 6. [`positions` and `forms`](https://yakbd.github.io/spec/reference/positions-forms): the physical keys and their names. Skip when you add
    no physical key and the file's own `positions` tell you which key is which.
-7. [Windows builds](https://yakbd.github.io/spec/windows), §4 (states and columns), §6 (what one key can type), §7 (tables) and §8
-   (what a dead key can compose), when the layout is built for Windows.
-8. The [Windows guide](https://yakbd.github.io/guide/windows.md) and the list of
-   [Windows LANGIDs](https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids), when you have to choose
-   `targets.windows.registration.langId`. Skip when the file keeps its `langId` or the person wants none. The
-   [layout DLL names Windows ships](https://yakbd.github.io/spec/reference/known-values#layout-dll-names-windows-ships), when you choose a new
-   `targets.windows.dllName`.
+7. The [Windows guide](https://yakbd.github.io/guide/windows.md), when the layout is built for Windows and you
+   choose `targets.windows.registration.langId` or its name. Look values up in
+   [Known values](https://yakbd.github.io/spec/reference/known-values) by searching it (the language's name or tag in
+   [Windows LANGIDs](https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids), a new `dllName` in
+   [the layout DLL names Windows ships](https://yakbd.github.io/spec/reference/known-values#layout-dll-names-windows-ships)); it is a long list,
+   not a page to read.
 
 Read further pages when the task needs them: [`keys`](https://yakbd.github.io/spec/reference/keys) for keys that type several characters or
 have touch gestures, [`tests`](https://yakbd.github.io/spec/reference/tests), the build rules of the other targets (`/spec/macos`, `/spec/xkb`,
@@ -38,7 +42,8 @@ have touch gestures, [`tests`](https://yakbd.github.io/spec/reference/tests), th
 ## Edit an existing layout
 
 1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
-   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below).
+   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below), and a file at its
+   version unless its `onLoss` names a kind of a later one (`klc.importPinsDropped` needs 0.6).
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
    file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
@@ -85,7 +90,10 @@ have touch gestures, [`tests`](https://yakbd.github.io/spec/reference/tests), th
    cannot tell.
 7. **`targets.windows.registration.langId`** (Windows only) is never invented. Take it from the
    [list of Windows LANGIDs](https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids) for the language the person
-   names (`0438` Faroese, `0406` Danish). If you do not know the language, ask, or leave `langId` out and say so: an
+   names for the layout ("US English" → `0409`, `0438` Faroese, `0406` Danish), never from the letters the layout
+   types. An imported file may already have it; a DLL import that the registry names under several languages has
+   none and lists them in its warning: set the one the person means. If the person names no language, ask, or
+   leave `langId` out and say so: an
    installer (`yakbd installer`) then installs the layout for the keyboard language the user has switched to when
    installing; only a bare DLL (`yakbd compile -target windows`) needs it.
 8. **A derived layout names its new author.** Put the person in `metadata.authors`, keep the maker of the original
@@ -119,7 +127,9 @@ A summary of SPEC §7.3 and §9.3; they are the rule.
   like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]` (an
   import of a Windows layout with AltGr does), give your new AltGr layers the matching sets in the same layer
   (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …); a file whose AltGr layer lists `["altR"]` alone, like the
-  [`hardware` example](https://yakbd.github.io/spec/reference/hardware#examples), needs no twins.
+  [`hardware` example](https://yakbd.github.io/spec/reference/hardware#examples), needs no twins. Leaving twins out changes no Windows build
+  (Windows types AltGr for Ctrl+Alt whatever the file says); the file's model and its tests then type nothing for
+  Ctrl+Alt ([Windows builds](https://yakbd.github.io/spec/windows) §4).
   Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern and never conflict;
   `windows.altGrConflict` fires exactly when some key types differently for `["ctrl", "alt"]` than for `["altR"]`,
   that is, when they sit in different layers that differ ([Windows builds](https://yakbd.github.io/spec/windows) §4). No two layers may match one state
@@ -132,6 +142,25 @@ A summary of SPEC §7.3 and §9.3; they are the rule.
   `["caps", "altR"]` layer with the capitals and a `["caps", "shift", "altR"]` layer with the small letters, each
   listing only those letters. On Windows this becomes `CAPLOKALTGR` ([Windows builds](https://yakbd.github.io/spec/windows) §6
   rule 2); a file with pins needs step 5 first.
+
+## Windows in brief
+
+A summary of [Windows builds](https://yakbd.github.io/spec/windows) §4, §6, §7 and §8 for an author; those sections are the rule, and
+their notes in parentheses (decisions `Dnnn`, measurements `VM-…`, sections of the reference specification) say
+where a rule comes from.
+
+- **States and columns** (§4): each modifier state the layers use gets a column. With AltGr (`altR` in a layer)
+  Ctrl+Alt is the same state as AltGr. A file with a pinned `modNumber` keeps its columns; a new state gets a new
+  column after them.
+- **What one key types** (§6): one UTF-16 unit, a dead key, or 2 to 16 units (a ligature; up to 125 are stored, Windows
+  types 16). Caps Lock can swap the base and Shift outputs (`CAPLOK`), the AltGr and Shift+AltGr outputs
+  (`CAPLOKALTGR`), or give its own pair for base and Shift (`SGCAPS`); any other Caps Lock difference is
+  `windows.capsNotExpressible`. Ctrl+letter types U+0001 to U+001A where the file leaves it empty.
+- **Tables** (§7): rows are grouped by width. A pinned `tables` keeps its order, and a row that needs more columns
+  moves to a table after the pinned ones (`windowsDefault.tables`); leave the pin as it is.
+- **Dead keys** (§8): each entry maps one unit to one unit (or to another dead key). A result of several units from
+  a one-unit base cannot be compiled (`windows.deadKeyResultUnencodable`): Windows types the dead key's character
+  and the key. A key with no entry types both (`noMatch` `emitBoth`, what Windows does).
 
 ## Upgrade a file from 0.1, 0.2 or 0.3
 
@@ -200,14 +229,14 @@ new in 0.5; [Windows builds](https://yakbd.github.io/spec/windows) §2.2, §2.3)
 Start from the [example files](https://yakbd.github.io/spec/reference/examples) closest to what the person wants (`minimal-qwerty` is the
 smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
-# The `.kbl.json` keyboard-layout format, version 0.5
+# The `.kbl.json` keyboard-layout format, version 0.6
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.5** (tag `v0.5.0`), which is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.6** (tag `v0.6.0`), which is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
-`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
+`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
 this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
 (D101).
 
@@ -238,19 +267,23 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.5"` or `"0.4"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-two versions (D303):
+three versions (D303, D308):
 
+- **0.6**: `kbl` `"0.6"`, schema `schema/0.6/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`;
 - **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
-**0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). Everything else, the default
-rules and position tables included, is the same in both, and means the same.
+**0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. Everything else, the default
+rules and position tables included, is the same in all three, and means the same. What a tool reports does not
+depend on the version: a `.klc` export of a 0.4 or 0.5 file reports `klc.importPinsDropped` too, and such a file
+sets its policy through `klc.*` or `default`.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -264,7 +297,11 @@ rules and position tables included, is the same in both, and means the same.
   that uses none MAY stay a 0.4 file. A 0.4 file becomes a 0.5 file by changing `"kbl"` to `"0.5"` and `"$schema"` to
   the 0.5 `$id`, and it then means what it meant before. A reader of 0.5 SHOULD read 0.4 files too (yakbd reads and
   writes both). A writer keeps the version of the file it changes, and raises it to 0.5 only when it adds a 0.5 member.
-- What a 0.4 or 0.5 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.5 and 0.6.** A file whose `onLoss` (the file's or a target's) names `klc.importPinsDropped` MUST say
+  `"kbl": "0.6"`; in a 0.5 or 0.4 file that key fails the schema. A file that does not name it MAY stay a 0.5 or 0.4
+  file, and becomes a 0.6 file by changing `"kbl"` and `"$schema"`. A reader of 0.6 SHOULD read 0.4 and 0.5 files
+  too (yakbd reads and writes all three). A writer keeps the version of the file it changes.
+- What a 0.4, 0.5 or 0.6 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -323,7 +360,7 @@ Reference: [the whole file](https://yakbd.github.io/spec/reference/#the-whole-fi
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
+| `kbl` | `"0.6"`, `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -809,7 +846,7 @@ Suite: `{ "name": string, "tests": [Test], "cldrSpecial"?: [...] }`. Test: `{ "n
 | Step | meaning |
 |---|---|
 | `{ "keystroke": { "key": KeyId, "flick"?: [direction], "longPress"?: integer ≥ 0, "tapCount"?: integer ≥ 2 } }` | CLDR keystroke: press the Key (at most one gesture). `longPress` 0 = the default choice |
-| `{ "keystroke": { "position": PositionId, "modifiers"?: [component], "locks"?: [component] } }` | kbl extension: press a hardware position with these modifiers held and these locks on (`caps`, custom `lock` components). Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl`, `alt` mean the left key. (`shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`.) |
+| `{ "keystroke": { "position": PositionId, "modifiers"?: [component], "locks"?: [component] } }` | kbl extension: press a hardware position with these modifiers held and these locks on (`caps`, custom `lock` components). Locks are per keystroke: a keystroke without `locks` is typed with every lock off, whatever an earlier step had on. Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl`, `alt` mean the left key. (`shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`.) |
 | `{ "emit": Text }` | input this text as if a key produced it (CLDR `emit`) |
 | `{ "backspace": true }` | the backspace action |
 | `{ "check": Text }` | the text before the insertion point (including `startContext`) must equal this |
@@ -1249,8 +1286,8 @@ What a dead-key entry becomes (§8). An entry that cannot be written is dropped,
 
 Source: https://yakbd.github.io/spec/reference/
 
-- `$schema` (string; optional): The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names. Example: `"https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json"`
-- `kbl` (`"0.5"`; required): The format version, "0.5". Example: `"0.5"`
+- `$schema` (string; optional): The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names. Example: `"https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json"`
+- `kbl` (`"0.6"`; required): The format version, "0.6". Example: `"0.6"`
 - `targets` (object; optional): Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules. Example: `{ "windows": { "registration": { "langId": "0438" } } }`
 
 ## Reference: `metadata`
@@ -1789,7 +1826,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 366 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 366 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 367 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 367 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

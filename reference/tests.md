@@ -1,6 +1,6 @@
 # `tests` reference
 
-> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §15 tests](../SPEC.md#15-tests)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §15 tests](../SPEC.md#15-tests)) is the normative text: where the two differ, the specification wins.
 
 Test files: keystrokes and the text they must produce.
 
@@ -962,7 +962,7 @@ Locks on during the press: caps, custom lock components.
 - **Each item:** [`[]`](#testssuitestestsstepskeystrokelocks-each-item)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-The locks that are on during the press: `caps` and custom `lock` components. Each once.
+The locks that are on during this press: `caps` and custom `lock` components. Each once. Each keystroke states its own locks: a lock is not carried from one step to the next, so a test that turns Caps Lock on for several keys lists `caps` on every one of them (a keystroke without `locks` is typed with every lock off).
 
 **Example**
 

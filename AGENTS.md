@@ -11,7 +11,7 @@ other majors).
 
     npm ci                           # exact pins from package-lock.json
     npm test                         # tsc + schema freshness + tools/check + docs freshness; this is what CI runs
-    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4, 0.5)
+    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4, 0.5, 0.6)
     npm run check                    # checker only (examples, schema cases, cross-document checks)
     npm run docs                     # rewrite the generated reference/ and llm/ (after any doc, schema or SPEC edit)
     npx tsx tools/gen-schema.ts --check   # schema freshness only
@@ -31,10 +31,11 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D281, D303): the source writes **0.4** (tag `v0.4.0`) and **0.5** (0.4 plus
+- Versions (SPEC §1.1, D281, D303, D308): the source writes **0.4** (tag `v0.4.0`), **0.6** (0.5 plus the loss kind
+  `klc.importPinsDropped`) and **0.5** (0.4 plus
   `targets.windows.indicatorIcon`); the previews 0.1–0.3 were withdrawn. A released version is frozen: the checker
   pins the hash of its schema file (`frozen`, set at release). Pages publishes `main`, and `schema/latest/` is the
-  newest `schema/<version>/` there, so a next minor version goes to `main` only when the owner says so (0.5 did, D303).
+  newest `schema/<version>/` there, so a next minor version goes to `main` only when the owner says so (0.5 did, D303; 0.6, D308).
 - Record every format design decision as the next numbered entry of `DECISIONS.md`, with its reason; a later
   entry that changes an earlier one says so. Entries are never renumbered. Questions for the owner go to
   `OPEN-QUESTIONS.md`, each with a recommendation.

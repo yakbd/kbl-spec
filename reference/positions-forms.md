@@ -1,6 +1,6 @@
 # `positions` and `forms` reference
 
-> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 

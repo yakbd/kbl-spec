@@ -8,22 +8,26 @@ person. They say what to read, what to ask the person, and how to check the resu
 
 These pages hold what most edits need. Read them before you touch a file; the large one-file documentation is for
 agents that can search a file instead of reading it whole. A small edit can skip the pages whose "skip" applies.
+The build rules of a target ([Windows builds](targets/windows.md) and the others) are not on this list: this page
+summarises what an edit needs from them ([layers in brief](#layers-in-brief), [Windows in brief](#windows-in-brief));
+open them at the section a build's diagnostic names.
 
 1. This page.
 2. [Compatibility](COMPATIBILITY.md): which version a file is, and how a file from before 0.4 becomes a 0.4 file.
-   Skip when the file says `"kbl": "0.4"` or `"kbl": "0.5"` (0.5 is 0.4 with a taskbar icon for Windows).
-3. [`metadata`](reference/metadata.md): `id`, `name`, authors, `attribution`, `copyright`.
+   Skip when the file says `"kbl": "0.4"`, `"0.5"` or `"0.6"` (0.5 is 0.4 with a taskbar icon for Windows; 0.6 is 0.5
+   with the loss kind `klc.importPinsDropped`).
+3. [`metadata`](reference/metadata.md): `id`, `name`, authors, `attribution`, `copyright`. Skip when steps 6 and 8
+   of the next recipe answer what you change.
 4. [`hardware`](reference/hardware.md): layers, modifier sets, Caps Lock layers and bindings.
 5. [`deadKeys`](reference/dead-keys.md): dead keys, `spacing`, `noMatch`. Skip when you add or change no dead key.
 6. [`positions` and `forms`](reference/positions-forms.md): the physical keys and their names. Skip when you add
    no physical key and the file's own `positions` tell you which key is which.
-7. [Windows builds](targets/windows.md), §4 (states and columns), §6 (what one key can type), §7 (tables) and §8
-   (what a dead key can compose), when the layout is built for Windows.
-8. The [Windows guide](https://yakbd.github.io/guide/windows.md) and the list of
-   [Windows LANGIDs](reference/known-values.md#windowslangid-windows-langids), when you have to choose
-   `targets.windows.registration.langId`. Skip when the file keeps its `langId` or the person wants none. The
-   [layout DLL names Windows ships](reference/known-values.md#layout-dll-names-windows-ships), when you choose a new
-   `targets.windows.dllName`.
+7. The [Windows guide](https://yakbd.github.io/guide/windows.md), when the layout is built for Windows and you
+   choose `targets.windows.registration.langId` or its name. Look values up in
+   [Known values](reference/known-values.md) by searching it (the language's name or tag in
+   [Windows LANGIDs](reference/known-values.md#windowslangid-windows-langids), a new `dllName` in
+   [the layout DLL names Windows ships](reference/known-values.md#layout-dll-names-windows-ships)); it is a long list,
+   not a page to read.
 
 Read further pages when the task needs them: [`keys`](reference/keys.md) for keys that type several characters or
 have touch gestures, [`tests`](reference/tests.md), the build rules of the other targets (`/spec/macos`, `/spec/xkb`,
@@ -32,7 +36,8 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 ## Edit an existing layout
 
 1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
-   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below).
+   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below), and a file at its
+   version unless its `onLoss` names a kind of a later one (`klc.importPinsDropped` needs 0.6).
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
    file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
@@ -79,7 +84,10 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    cannot tell.
 7. **`targets.windows.registration.langId`** (Windows only) is never invented. Take it from the
    [list of Windows LANGIDs](reference/known-values.md#windowslangid-windows-langids) for the language the person
-   names (`0438` Faroese, `0406` Danish). If you do not know the language, ask, or leave `langId` out and say so: an
+   names for the layout ("US English" → `0409`, `0438` Faroese, `0406` Danish), never from the letters the layout
+   types. An imported file may already have it; a DLL import that the registry names under several languages has
+   none and lists them in its warning: set the one the person means. If the person names no language, ask, or
+   leave `langId` out and say so: an
    installer (`yakbd installer`) then installs the layout for the keyboard language the user has switched to when
    installing; only a bare DLL (`yakbd compile -target windows`) needs it.
 8. **A derived layout names its new author.** Put the person in `metadata.authors`, keep the maker of the original
@@ -113,7 +121,9 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]` (an
   import of a Windows layout with AltGr does), give your new AltGr layers the matching sets in the same layer
   (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …); a file whose AltGr layer lists `["altR"]` alone, like the
-  [`hardware` example](reference/hardware.md#examples), needs no twins.
+  [`hardware` example](reference/hardware.md#examples), needs no twins. Leaving twins out changes no Windows build
+  (Windows types AltGr for Ctrl+Alt whatever the file says); the file's model and its tests then type nothing for
+  Ctrl+Alt ([Windows builds](targets/windows.md) §4).
   Windows types AltGr for Ctrl+Alt, so these twins in one layer are the intended pattern and never conflict;
   `windows.altGrConflict` fires exactly when some key types differently for `["ctrl", "alt"]` than for `["altR"]`,
   that is, when they sit in different layers that differ ([Windows builds](targets/windows.md) §4). No two layers may match one state
@@ -126,6 +136,25 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   `["caps", "altR"]` layer with the capitals and a `["caps", "shift", "altR"]` layer with the small letters, each
   listing only those letters. On Windows this becomes `CAPLOKALTGR` ([Windows builds](targets/windows.md) §6
   rule 2); a file with pins needs step 5 first.
+
+## Windows in brief
+
+A summary of [Windows builds](targets/windows.md) §4, §6, §7 and §8 for an author; those sections are the rule, and
+their notes in parentheses (decisions `Dnnn`, measurements `VM-…`, sections of the reference specification) say
+where a rule comes from.
+
+- **States and columns** (§4): each modifier state the layers use gets a column. With AltGr (`altR` in a layer)
+  Ctrl+Alt is the same state as AltGr. A file with a pinned `modNumber` keeps its columns; a new state gets a new
+  column after them.
+- **What one key types** (§6): one UTF-16 unit, a dead key, or 2 to 16 units (a ligature; up to 125 are stored, Windows
+  types 16). Caps Lock can swap the base and Shift outputs (`CAPLOK`), the AltGr and Shift+AltGr outputs
+  (`CAPLOKALTGR`), or give its own pair for base and Shift (`SGCAPS`); any other Caps Lock difference is
+  `windows.capsNotExpressible`. Ctrl+letter types U+0001 to U+001A where the file leaves it empty.
+- **Tables** (§7): rows are grouped by width. A pinned `tables` keeps its order, and a row that needs more columns
+  moves to a table after the pinned ones (`windowsDefault.tables`); leave the pin as it is.
+- **Dead keys** (§8): each entry maps one unit to one unit (or to another dead key). A result of several units from
+  a one-unit base cannot be compiled (`windows.deadKeyResultUnencodable`): Windows types the dead key's character
+  and the key. A key with no entry types both (`noMatch` `emitBoth`, what Windows does).
 
 ## Upgrade a file from 0.1, 0.2 or 0.3
 

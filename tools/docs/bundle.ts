@@ -106,7 +106,7 @@ export const KblDocs = z
   .strictObject({
     $schema: z.literal(bundleSchemaId).meta({ description: "This schema." }),
     format: z.literal("kbl-docs/1").meta({ description: "The bundle format and its version." }),
-    specVersion: z.string().meta({ description: "The .kbl.json format version documented (the newest, `0.5`)." }),
+    specVersion: z.string().meta({ description: "The .kbl.json format version documented (the newest)." }),
     schemaId: url.meta({ description: "The `$id` of the format's JSON Schema." }),
     schema: z.record(z.string(), z.unknown()).meta({ description: "The format's JSON Schema, as published at `schemaId`." }),
     sections: z.array(Section).meta({ description: "Every document, split at its H2 headings: SPEC.md, the reference pages, the target documents, the coverage documents, COMPATIBILITY.md." }),

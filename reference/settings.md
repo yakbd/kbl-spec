@@ -1,6 +1,6 @@
 # `settings` reference
 
-> Reference of the `.kbl.json` format, version 0.5, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §5 settings](../SPEC.md#5-settings)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.6, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §5 settings](../SPEC.md#5-settings)) is the normative text: where the two differ, the specification wins.
 
 Switches that change how the whole layout behaves.
 
