@@ -239,3 +239,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-12-09 (`main`, for `v0.7.0`, before its release): 0.7 also has the loss kind `cldr.controlKeyLeftOut`
   (accept, D317): a binding of one control character (Backspace, Tab, Enter, Escape) outside the hardware form is
   no longer `cldr.positionNotInForm` (error), so a plain layout converts to CLDR XML by default.
+- 2026-12-09 (`main`, for `v0.7.0`, before its release; text only): `validate` for target `windows` reports
+  `windows.langIdMissing` as a DLL build does (D318); a pinned `modNumber` leaves a state that would need a 16th
+  column invalid (`windows.tooManyColumns`) instead of numbering it; accepted `macos.stateNameDuplicate` and
+  `windows.stringKeyDuplicate` follow code-point order.

@@ -67,7 +67,7 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   `arm64x` without `wow64` reports `windows.wow64Missing` (inst §2.1). What each build is and where it goes: §2.1.
 - **`strings`** (dll §1.6, written into every build):
   - `layoutName` = `{ <langId>: metadata.name }`, where `<langId>` is `registration.langId`. Without a LANGID
-    (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `validate` and `pin`, §9)
+    (D284): the build of a DLL fails with `windows.langIdMissing`; under an installer (and `pin`, and `validate` with the kind accepted, §9)
     the key is `0000` (LANG_NEUTRAL), so that the strings are found whatever LANGID the installer chooses. A DLL built
     with `windows.langIdMissing` accepted also gets the key `0000`. `metadata.localizedNames` are not used (no
     LANGID table, Q2): `windows.stringLanguageUnmapped` if present. String 1000 is the name Windows shows for the
@@ -76,7 +76,7 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
     Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
   - A pinned member whose keys name one LANGID in different case (`0c09` and `0C09`) reports
-    `windows.stringKeyDuplicate` (error; accepted, the first key in file order is written, D315).
+    `windows.stringKeyDuplicate` (error; accepted, the key first in code-point order is written, D315).
 - **`versionInfo`**: `fileVersion` = `productVersion` = the first three dot-separated numbers of `metadata.version`
   followed by `.0` (missing numbers are 0; a part above 65535 or not a number reports
   `windows.versionUnrepresentable` and is 0); `companyName` = `metadata.organization`, `legalCopyright` =
@@ -228,7 +228,9 @@ Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of th
 column 2, say). Everything this document writes as `out(s)`, `capsOut(s)` or "state 6" means a state; "column"
 means a column. A pinned `modNumber` keeps every entry it gives; a state of the layers that it does not list (past
 its end, or `null` in it) gets a new column after the pinned ones, in ascending state order, as rule `modNumber`
-would number the rest (D299; Alt-only states stay invalid, `windows.altOnlyLayer`). The build reports the added
+would number the rest (D299; Alt-only states stay invalid, `windows.altOnlyLayer`). A state that would get a column past the
+15th stays invalid and is `windows.tooManyColumns`, not a new column (D318): a file `pin` wrote after an accepted
+`windows.tooManyColumns` rebuilds with that kind again and no `windowsDefault.modNumber`. The build reports the added
 columns as `windowsDefault.modNumber`, and `pin` writes them. So a layer added to a pinned file is built without
 editing the pin; a pinned entry that puts a state in a column is never moved.
 
@@ -450,7 +452,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 |---|---|
 | a DLL build (`yakbd compile -target windows`) | `windows.langIdMissing` (error). `registration.langId` in the file removes it; accepted in `onLoss` (`"windows.langIdMissing": "accept"`), the DLL is written with the strings under `0000` (§2) |
 | an installer (`yakbd installer -target windows`) | builds; the installer chooses the LANGID on the machine (`targets/windows-install.md` §6.1). Strings under `0000` (§2). The `windowsDefault.registration` entry also lists `langId`, with `detail.langId` `"atInstall"`; and a warning (below) |
-| `validate` (target `windows`) | as for an installer: valid, with the same `windowsDefault.registration` entry and the same warning |
+| `validate` (target `windows`) | as for a DLL build (D318): `windows.langIdMissing`, whose message also says that an installer chooses the LANGID at install time; accepted in `onLoss`, valid, judged as an installer for the rest, with the same `windowsDefault.registration` entry and no warning |
 | `pin` (target `windows`) | pins everything else, `strings` with the key `0000`; it writes no `langId`, which cannot be known; no warning (a pin records choices, it does not judge them) |
 
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
@@ -462,7 +464,7 @@ A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the 
 wants every choice in the file.
 
 **The warning** (D290). `langId` is the one member a DLL needs that an installer supplies on the machine: an installer
-build and `validate` without it report a warning that says so (yakbd: the diagnostic `installer.supplies`, SPEC
+build without it reports a warning that says so (`validate` reports `windows.langIdMissing` instead, D318) (yakbd: the diagnostic `installer.supplies`, SPEC
 §17.1): leaving `langId` out is a supported choice, and the installer then uses the user's keyboard language at
 install time; to fix the layout to one language, or for a bare DLL, which needs it, set `langId`, and how. No other
 member is of that kind: `klid` and `layoutId` are allocated by the

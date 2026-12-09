@@ -167,7 +167,8 @@ the key acts as in `none` (TN2056, its dead-key example).
 - The rows that give keys extra `when` elements for `noMatch` (`emitSpacing`, `emitNothing`, a dead key pressed
   while another is pending) report one `macos.deadKeyNoMatchExpanded` per build, the dead keys in `detail`.
 - Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`;
-  accepted, the later dead key in file order gets a name by rule `stateName` (D316).
+  accepted, a dead key named `none`, and of dead keys with one name every one but the first by id in code-point order,
+  gets a name by rule `stateName` (D316).
 - **Empty outputs.** Every empty output of a `when` (`emitNothing`, an empty spacing or result) is written as
   `output=""`. A `when` with only `next="none"`, or with only a `next` that names a state no `when` or terminator
   defines, makes the system reject the whole layout: it is never listed **[MAC run 46126097229]** (D129).

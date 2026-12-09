@@ -1948,3 +1948,16 @@ carried in the `special` element with `carryInSpecial`, as before, or left out. 
 `cldr.positionNotInForm`. The kind is part of 0.7 (before its release). Measured with the CLDR writer of yakbd: with
 `carryInSpecial` an accepted `cldr.customModifierDropped` brings the layers back on reading the XML, without it they
 are left out, as §17.3 says; on Keyman route `ldml` the kinds of the CLDR writer resolve under `targets.keyman`.
+
+**D318 (2026-12-09, D311, D312; changes D284 and D290 for `validate`). A Windows check agrees with the DLL build;
+pinned columns past the 15th.** `validate` for target `windows` judged a file as an installer build (D284): a file
+without `registration.langId` was valid, with the warning of D290, while `yakbd compile` refused it with
+`windows.langIdMissing`. A check must fail exactly when the build would (D312), so `validate` for target `windows`
+now reports `windows.langIdMissing` as a DLL build does; its message says that an installer chooses the LANGID at
+install time. Accepted in `onLoss`, the file is valid, and the rest is judged as an installer, as before. The
+installer build is unchanged (no `langId` needed, the warning of D290). Second: a pinned `modNumber` gives a state it
+does not list a new column (D299) only while a column is left; a state that would get a column past the 15th stays
+`SHFT_INVALID` and is `windows.tooManyColumns`. So the file `pin` writes after an accepted `windows.tooManyColumns`
+(D315) rebuilds with that kind again and without a `windowsDefault.modNumber` entry. The accepted orders of
+`windows.stringKeyDuplicate` (D315) and `macos.stateNameDuplicate` (D316) are code-point orders of keys and dead-key
+ids; "file order" in their earlier text was wrong (Go maps keep no file order).
