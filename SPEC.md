@@ -1,6 +1,6 @@
 # The `.kbl.json` keyboard-layout format, version 0.7
 
-Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with three more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with four more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
 `OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.7/kbl.schema.json`, `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
@@ -48,9 +48,9 @@ four versions (D303, D308, D311):
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with three more loss kinds and one more default rule**
-(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` (§17.3, D315), and
-`keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with four more loss kinds and one more default rule**
+(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315) and
+`cldr.controlKeyLeftOut` (§17.3, D317), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
 else, the default rules and position tables included, is the same in all four, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -1103,10 +1103,11 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `dll.nlsUnreadable` | warning | export 2 (`KbdNlsLayerDescriptor`) points at a table that cannot be read; it is dropped, the layout is imported |
 | `dll.dispatcherNotRead` | warning | the DLL has dispatcher exports (3, 5, 6), which are code; nothing is carried into `targets.windows.dispatcher` |
 | `dll.registrationMissing` | warning | what the person has to supply because no DLL contains it and the importer was not given it or did not find it in the registry (`coverage/windows.md` §11 items 12 and 14, D286, D298): `registration.langId`, and `metadata.id` when it stays `und`; one entry. `klid`, `layoutId`, `layoutText`, `productCode` and the custom-language values, which the installer and the rules give every layout, are not reported |
-| `cldr.customModifierDropped` | error | a custom modifier or lock, which CLDR cannot express. In the file: `targets.cldr.onLoss`. Accepted: the layers that need it are carried in a `special` element (`carryInSpecial`) or left out |
+| `cldr.customModifierDropped` | error | a custom modifier or lock, which CLDR cannot express. In the file: `targets.cldr.onLoss` (for a Keyman build on route `ldml`, `targets.keyman.onLoss`). Accepted: the layers that need it are carried in a `special` element (`carryInSpecial`) or left out |
 | `cldr.capsFallbackExpanded` | accept | `capsLockFallback` was expressed by writing Caps Lock layers explicitly |
 | `cldr.windowsOnlyDropped` | warning | Windows-only data (`settings.capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace`, CodeUnits outputs, `targets.windows`) not representable in CLDR elements; carried in `<special>` when `carryInSpecial` |
-| `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows. In the file: `hardware.formId` naming a form with the position, or a form of `forms` that has it. Accepted: the binding is carried in a `special` element (`carryInSpecial`) or left out |
+| `cldr.positionNotInForm` | error | a bound position has no place in the hardware form's rows (a binding there that types one control character is `cldr.controlKeyLeftOut`). In the file: `hardware.formId` naming a form with the position, or a form of `forms` that has it. Accepted: the binding is carried in a `special` element (`carryInSpecial`) or left out |
+| `cldr.controlKeyLeftOut` | accept | a binding that types one control character (U+0000–U+001F, U+007F: Backspace, Tab, Enter, Escape) on a position outside the hardware form's rows: a CLDR keyboard leaves those keys to the system, which does them on its own keys (D317). It is carried in a `special` element (`carryInSpecial`) or left out; one entry per conversion, listing the positions |
 | `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
 | `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
 | `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (D267) |

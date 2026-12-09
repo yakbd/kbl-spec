@@ -1937,3 +1937,14 @@ type, `android.nameInvalid` the default name, an accepted `windows.deadCharacter
 spacing text, and an accepted `windows.registrationInvalid` leaves a `klid` that does not fit `langId` to the installer). A tool's message for
 such an entry names the member and `onLoss`, and yakbd's report file holds the same text in `detail.inFile`, an
 addition that keeps the report's format number.
+
+**D317 (2026-12-09, D311). Control keys outside the form are left to the system in CLDR XML.** A plain layout binds
+Backspace, Tab, Enter and Escape to their control characters, and no CLDR form has a place for those positions, so
+writing CLDR XML reported `cldr.positionNotInForm` (error) for nearly every layout: a valid file needed an `onLoss`
+to convert at all. Such a binding (one control character, U+0000–U+001F or U+007F, on a position outside the form's
+rows) is now the loss kind `cldr.controlKeyLeftOut` (accept, one entry listing the positions), as
+`keyman.controlKeyLeftOut` already does for Keyman: a CLDR keyboard leaves those keys to the system. The binding is
+carried in the `special` element with `carryInSpecial`, as before, or left out. Other bindings outside the form stay
+`cldr.positionNotInForm`. The kind is part of 0.7 (before its release). Measured with the CLDR writer of yakbd: with
+`carryInSpecial` an accepted `cldr.customModifierDropped` brings the layers back on reading the XML, without it they
+are left out, as §17.3 says; on Keyman route `ldml` the kinds of the CLDR writer resolve under `targets.keyman`.

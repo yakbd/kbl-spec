@@ -229,4 +229,4 @@ none of `output`, `deadKey`, `gap`, `layerId` (a Backspace key that only has its
 its width, since CLDR requires one of them. Report kinds:
 `cldr.touchDataDropped`, `cldr.windowsOnlyDropped`,
 `cldr.customModifierDropped` (the layers themselves cannot be written as CLDR layers), `cldr.capsFallbackExpanded`,
-`cldr.positionNotInForm`, `cldr.customForm`, `cldr.keyIdGenerated`, `general.metadataDropped`.
+`cldr.positionNotInForm`, `cldr.controlKeyLeftOut`, `cldr.customForm`, `cldr.keyIdGenerated`, `general.metadataDropped`.

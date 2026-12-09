@@ -515,7 +515,7 @@ The format version, "0.7".
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).
+The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` and `cldr.controlKeyLeftOut` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).
 
 **Example**
 

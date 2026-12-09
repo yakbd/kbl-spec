@@ -232,7 +232,7 @@ smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with three more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
+Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with four more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
 says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
 behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
 `OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.7/kbl.schema.json`, `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
@@ -280,9 +280,9 @@ four versions (D303, D308, D311):
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with three more loss kinds and one more default rule**
-(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` (§17.3, D315), and
-`keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with four more loss kinds and one more default rule**
+(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315) and
+`cldr.controlKeyLeftOut` (§17.3, D317), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
 else, the default rules and position tables included, is the same in all four, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -1854,7 +1854,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 371 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 371 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 372 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 372 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

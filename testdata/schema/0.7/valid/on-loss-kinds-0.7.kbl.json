@@ -38,6 +38,7 @@
       "windows.keyNameShared": "accept",
       "windows.stringKeyDuplicate": "warning",
       "androidime.nameInvalid": "accept",
+      "cldr.controlKeyLeftOut": "warning",
       "keymanDefault.touchFromHardware": "error"
     }
   }

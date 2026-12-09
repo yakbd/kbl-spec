@@ -6113,8 +6113,8 @@ export const KblFile06 = KblFile05.extend({
 });
 
 // ---- 0.7: what it adds ----
-// 0.7 is 0.6 with three more loss kinds (windows.keyNameShared, windows.stringKeyDuplicate, androidime.nameInvalid;
-// D315) and the default rule keymanDefault.touchFromHardware (D312). As for 0.6, each object on a path to onLoss is
+// 0.7 is 0.6 with four more loss kinds (windows.keyNameShared, windows.stringKeyDuplicate, androidime.nameInvalid;
+// D315; cldr.controlKeyLeftOut, D317) and the default rule keymanDefault.touchFromHardware (D312). As for 0.6, each object on a path to onLoss is
 // extended and keeps its $defs name, so the 0.7 schema differs from the 0.6 one only in that enum, in the description
 // of `extensions` and in `kbl`, `$schema`, `$id` and `title`.
 
@@ -6129,11 +6129,12 @@ const insertKind = (list: readonly string[], add: string): string[] => {
   return [...list.slice(0, at + 1), add, ...list.slice(at + 1)];
 };
 
-/** The loss kinds of 0.7: those of 0.6 and the four of D312 and D315. */
+/** The loss kinds of 0.7: those of 0.6 and the five of D312, D315 and D317. */
 const lossKinds07 = [
   "windows.keyNameShared",
   "windows.stringKeyDuplicate",
   "androidime.nameInvalid",
+  "cldr.controlKeyLeftOut",
   "keymanDefault.touchFromHardware",
 ].reduce((l, k) => insertKind(l, k), [...lossKinds06] as string[]) as unknown as readonly [string, ...string[]];
 
@@ -6165,7 +6166,7 @@ const Targets07 = Targets05.extend({
 
 const extensions04 = KblFile04.shape.extensions.unwrap();
 
-/** The 0.7 schema: 0.6 with the kinds of D312 and D315. Frozen once released, like 0.4 to 0.6. */
+/** The 0.7 schema: 0.6 with the kinds of D312, D315 and D317. Frozen once released, like 0.4 to 0.6. */
 export const KblFile07 = KblFile06.extend({
   $schema: KblFile04.shape.$schema.meta({
     doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
@@ -6173,7 +6174,7 @@ export const KblFile07 = KblFile06.extend({
   }),
   kbl: z.literal("0.7").meta({
     description: "The format version, \"0.7\".",
-    doc: 'The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate` and `androidime.nameInvalid` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).',
+    doc: 'The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` and `cldr.controlKeyLeftOut` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).',
     examples: ["0.7"],
     invalidExamples: [
       { json: "0.6", error: "the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema" },
