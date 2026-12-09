@@ -3565,10 +3565,10 @@ Rejected: a file name is a string.
 
 ### `targets.windows.dispatcher.tables[].type`
 
-dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type).
+dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type).
 
 - **Type:** integer
-- **Rules:** at least 0
+- **Rules:** from 0 to 4294967295
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
@@ -3594,12 +3594,18 @@ Rejected: dwType is an integer.
 1.5
 ```
 
+Rejected: at most 4294967295 (0.7).
+
+```json
+4294967296
+```
+
 ### `targets.windows.dispatcher.tables[].subType`
 
-dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType).
+dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType).
 
 - **Type:** integer
-- **Rules:** at least 0
+- **Rules:** from 0 to 4294967295
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
@@ -3611,12 +3617,18 @@ Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the fo
 0
 ```
 
-**Invalid example**
+**Invalid examples**
 
 Rejected: dwSubType is a number.
 
 ```json
 "0"
+```
+
+Rejected: at most 4294967295 (0.7).
+
+```json
+4294967296
 ```
 
 ### `targets.windows.dispatcher.realDllFile`

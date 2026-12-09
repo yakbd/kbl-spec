@@ -675,10 +675,10 @@ Rejected: the format is one of the listed source formats; use other.
 
 ### `metadata.provenance.cldrConformsTo`
 
-The keyboard3/@conformsTo of a CLDR source, an integer of at least 45.
+The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999.
 
 - **Type:** integer
-- **Rules:** at least 45
+- **Rules:** from 45 to 999
 - **Required:** no
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
@@ -706,6 +706,12 @@ Rejected: Keyboard 3.0 files conform to 45 or later.
 
 ```json
 44
+```
+
+Rejected: at most 999 (0.7).
+
+```json
+1000
 ```
 
 ### `metadata.provenance.cldrImports`

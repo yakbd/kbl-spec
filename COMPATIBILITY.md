@@ -70,9 +70,11 @@ byte for byte as they were; the 0.6 schema differs from the 0.5 one only in the 
 ## 0.7: every refusal has a way through the file
 
 0.7 (D311) is 0.6 plus the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`,
-`androidime.nameInvalid` (D315) and `cldr.controlKeyLeftOut` (D317) and the default rule `keymanDefault.touchFromHardware` (D312). `schema/0.4/` to
-`schema/0.6/` are byte for byte as they were; the 0.7 schema differs from the 0.6 one only in the kind list of
-`onLoss` and the description of `extensions`.
+`androidime.nameInvalid` (D315), `cldr.controlKeyLeftOut` (D317), `cldr.layerSetDropped`, `cldr.idShortened`,
+`cldr.valueDropped` and `kbdgen.entrySkipped` (D320), the default rule `keymanDefault.touchFromHardware` (D312) and a
+maximum for six integers (D319). `schema/0.4/` to `schema/0.6/` are byte for byte as they were; the 0.7 schema
+differs from the 0.6 one only in the kind list of `onLoss`, those six maxima (and their descriptions) and the
+description of `extensions`.
 
 - **What a tool reports does not depend on the version.** The kinds and default policies of `SPEC.md` §17.3 hold
   for files of every version. Where 0.7 changes a default, a file that was refused stays refused or now builds;
@@ -87,10 +89,16 @@ byte for byte as they were; the 0.6 schema differs from the 0.5 one only in the 
     output (D316);
   - a binding of one control character outside the hardware form is `cldr.controlKeyLeftOut` (accept, D317), no
     longer `cldr.positionNotInForm` (error).
-- **Only naming a new kind needs 0.7.** A file whose `onLoss` names one of the five must say `"kbl": "0.7"`
+  - an import writes the file where it refused one before: a second hardware `<layers>` of a CLDR file, an id longer
+    than 64 characters, a value the schema refuses, and kbdgen YAML outside the subset are left out (or the id
+    shortened) and reported as warnings (D320).
+- **The six maxima (D319).** A 0.4, 0.5 or 0.6 file with a larger value in one of the six integers is valid against
+  its own schema and means what it meant (yakbd reports `kbl.decode` for a value beyond what a program holds); it
+  becomes a 0.7 file only with the value within the maximum, which no CLDR version, test or KBDTABLE_DESC entry exceeds.
+- **Only naming a new kind needs 0.7.** A file whose `onLoss` names one of the nine must say `"kbl": "0.7"`
   and the 0.7 `$schema`; any other file may stay as it is, and an earlier file reaches the new kinds through
-  `windows.*`, `androidime.*`, `cldr.*`, `keymanDefault.*` or `default`. A 0.6 file becomes a 0.7 file by changing those
-  two strings.
+  `windows.*`, `androidime.*`, `cldr.*`, `kbdgen.*`, `keymanDefault.*` or `default`. A 0.6 file within the six
+  maxima becomes a 0.7 file by changing those two strings.
 - 0.7 makes the promises of 0.4 below for its own schema path, `schema/0.7/`, frozen at its release.
 
 ## What 0.4 promises

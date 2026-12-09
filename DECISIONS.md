@@ -1961,3 +1961,28 @@ does not list a new column (D299) only while a column is left; a state that woul
 (D315) rebuilds with that kind again and without a `windowsDefault.modNumber` entry. The accepted orders of
 `windows.stringKeyDuplicate` (D315) and `macos.stateNameDuplicate` (D316) are code-point orders of keys and dead-key
 ids; "file order" in their earlier text was wrong (Go maps keep no file order).
+
+**D319 (2026-12-09, D311). Six integers get a maximum in 0.7.** `metadata.provenance.cldrConformsTo`,
+`targets.cldr.conformsTo`, a test keystroke's `longPress` and `tapCount`, and `type` and `subType` of
+`targets.windows.dispatcher.tables` had only a minimum, so a schema-valid file could hold a number no program holds
+(`99999999999999999999`), and a reader failed on it after the schema had passed. In 0.7 they have a maximum: 999 for
+the two CLDR versions (CLDR is at 49), `longPress` (an index into a long-press list) and `tapCount`, and 4294967295
+for the two dispatcher numbers (`dwType` and `dwSubType` are unsigned 32-bit, as `keyboardType` already says), so the
+schema refuses such a value with a message that names the member. The earlier schemas are frozen and keep no maximum:
+a 0.4, 0.5 or 0.6 file with a larger value stays valid against its own schema and becomes a 0.7 file only with the
+value within the maximum. The 0.7 schema differs from the 0.6 one in these six maxima and their descriptions (part of
+0.7, before its release).
+
+**D320 (2026-12-09, D311 decision 3). Imports write what the format holds where they refused the whole file.** Three
+import refusals remained where the input still holds a usable layout: a CLDR file with a second hardware
+`<layers>` element, a CLDR value this format refuses (such as an id longer than the 64 characters of §2.5), and
+kbdgen YAML outside the subset the importer reads. Each now gives the file, with the rest reported as a
+warning: `cldr.layerSetDropped` (the first hardware `<layers>` is kept, the others are left out; a `.kbl.json` file
+has one hardware layer set, §9.1), `cldr.idShortened` (the id becomes its first 55 characters, `-` and the first 8
+hex digits of the SHA-256 of its UTF-8 bytes in every id attribute of the keyboard file, so the layout means what it
+meant; `-` keeps it an XML name token),
+`cldr.valueDropped` (any other value the schema refuses is left out, the deepest first, until the layout is valid)
+and `kbdgen.entrySkipped` (the mapping entry or sequence item holding YAML outside the subset is left out with the
+lines indented under it). They stay hard only where nothing usable remains: a CLDR file whose remaining parts refer
+to a part left out (`cldr.xml.invalid`), and YAML that is not valid (tab indentation, an indentation that fits no
+node, a duplicate key, several documents: `kbdgen.malformed`). The four kinds are part of 0.7 (before its release).

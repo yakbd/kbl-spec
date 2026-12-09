@@ -6113,10 +6113,12 @@ export const KblFile06 = KblFile05.extend({
 });
 
 // ---- 0.7: what it adds ----
-// 0.7 is 0.6 with four more loss kinds (windows.keyNameShared, windows.stringKeyDuplicate, androidime.nameInvalid;
-// D315; cldr.controlKeyLeftOut, D317) and the default rule keymanDefault.touchFromHardware (D312). As for 0.6, each object on a path to onLoss is
-// extended and keeps its $defs name, so the 0.7 schema differs from the 0.6 one only in that enum, in the description
-// of `extensions` and in `kbl`, `$schema`, `$id` and `title`.
+// 0.7 is 0.6 with eight more loss kinds (windows.keyNameShared, windows.stringKeyDuplicate, androidime.nameInvalid;
+// D315; cldr.controlKeyLeftOut, D317; cldr.layerSetDropped, cldr.idShortened, cldr.valueDropped, kbdgen.entrySkipped,
+// D320), the default rule keymanDefault.touchFromHardware (D312) and a maximum for six integers (D319). As for 0.6,
+// each object on a path to onLoss or to one of those integers is extended and keeps its $defs name, so the 0.7 schema
+// differs from the 0.6 one only in that enum, those maxima, the description of `extensions` and in `kbl`, `$schema`,
+// `$id` and `title`.
 
 /** `list` with `add` inserted after the last kind of its family that sorts before it. */
 const insertKind = (list: readonly string[], add: string): string[] => {
@@ -6129,12 +6131,16 @@ const insertKind = (list: readonly string[], add: string): string[] => {
   return [...list.slice(0, at + 1), add, ...list.slice(at + 1)];
 };
 
-/** The loss kinds of 0.7: those of 0.6 and the five of D312, D315 and D317. */
+/** The loss kinds of 0.7: those of 0.6 and the nine of D312, D315, D317 and D320. */
 const lossKinds07 = [
   "windows.keyNameShared",
   "windows.stringKeyDuplicate",
   "androidime.nameInvalid",
   "cldr.controlKeyLeftOut",
+  "cldr.layerSetDropped",
+  "cldr.idShortened",
+  "cldr.valueDropped",
+  "kbdgen.entrySkipped",
   "keymanDefault.touchFromHardware",
 ].reduce((l, k) => insertKind(l, k), [...lossKinds06] as string[]) as unknown as readonly [string, ...string[]];
 
@@ -6151,8 +6157,83 @@ const onLoss07 = (s: any) => OnLoss07.meta({ ...s.shape.onLoss.unwrap().meta() }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const withOnLoss07 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss07(s) }).meta({ ...s.meta() });
 
+// 0.7 also gives the six integers that had only a minimum a maximum (D319), so that a reader refuses a value too
+// large for it as a schema error. Each object on a path to one of them is extended and keeps its $defs name.
+
+/** `s` (an object, refined or not) with the members `add` in place of its own, keeping its metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const with07 = (s: any, add: Record<string, z.ZodType>) => s.safeExtend(add).meta({ ...s.meta() });
+/** An integer member (optional or not) with the maximum `max`, its description saying so. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const capped07 = (member: any, max: number, description: string) => {
+  const optional = member instanceof z.ZodOptional;
+  const inner = optional ? member.unwrap() : member;
+  const m = inner.meta() ?? {};
+  const invalidExamples = [...(m.invalidExamples ?? []), { json: max + 1, error: `at most ${max} (0.7)` }];
+  const out = inner.max(max).meta({ ...m, description, invalidExamples });
+  return optional ? out.optional() : out;
+};
+
+const Provenance07 = with07(MetadataProvenance, {
+  cldrConformsTo: capped07(
+    MetadataProvenance.shape.cldrConformsTo,
+    999,
+    "The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999.",
+  ),
+});
+const Metadata07 = with07(Metadata, { provenance: Provenance07.optional() });
+
+const KeyPress07 = with07(KeyPress, {
+  longPress: capped07(KeyPress.shape.longPress, 999, "Long-press the key and choose this item, 0 to 999; 0 = the default choice."),
+  tapCount: capped07(KeyPress.shape.tapCount, 999, "Tap the key this many times quickly, 2 to 999."),
+});
+const KeystrokeStep07 = with07(KeystrokeStep, {
+  keystroke: z.xor([KeyPress07, PositionPress]).meta({ ...KeystrokeStep.shape.keystroke.meta() }),
+});
+const testSteps04 = Test.shape.steps;
+const testStep04 = testSteps04.element;
+const Test07 = with07(Test, {
+  steps: z
+    .array(z.xor([KeystrokeStep07, ...testStep04.options.slice(1)]).meta({ ...testStep04.meta() }))
+    .meta({ ...testSteps04.meta() }),
+});
+const suiteTests04 = TestSuite.shape.tests;
+const TestSuite07 = with07(TestSuite, { tests: z.array(Test07).min(1).meta({ ...suiteTests04.meta() }) });
+const suites04 = Tests.shape.suites.unwrap();
+const Tests07 = with07(Tests, { suites: z.array(TestSuite07).meta({ ...suites04.meta() }).optional() });
+const fileTests04 = KblFile04.shape.tests.unwrap();
+
+const dispatcherTables04 = TargetsWindowsDispatcher.shape.tables.unwrap();
+const dispatcherTable04 = dispatcherTables04.element;
+const TargetsWindowsDispatcher07 = with07(TargetsWindowsDispatcher, {
+  tables: z
+    .array(
+      with07(dispatcherTable04, {
+        type: capped07(dispatcherTable04.shape.type, 4294967295, "dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type)."),
+        subType: capped07(
+          dispatcherTable04.shape.subType,
+          4294967295,
+          "dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType).",
+        ),
+      }),
+    )
+    .max(8)
+    .meta({ ...dispatcherTables04.meta() })
+    .optional(),
+});
+const TargetsWindows07 = with07(TargetsWindows05, { dispatcher: TargetsWindowsDispatcher07.optional() });
+
+const targetsCldr04 = Targets05.shape.cldr.unwrap();
+const TargetsCldr07 = with07(targetsCldr04, {
+  conformsTo: capped07(
+    targetsCldr04.shape.conformsTo,
+    999,
+    "The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data.",
+  ),
+});
+
 const Targets07 = Targets05.extend({
-  windows: member06(Targets05.shape.windows, withOnLoss07(TargetsWindows05)),
+  windows: member06(Targets05.shape.windows, withOnLoss07(TargetsWindows07)),
   macos: member06(Targets05.shape.macos, withOnLoss07(TargetsMacos)),
   xkb: member06(Targets05.shape.xkb, withOnLoss07(TargetsXkb)),
   android: member06(Targets05.shape.android, withOnLoss07(TargetsAndroid)),
@@ -6161,12 +6242,12 @@ const Targets07 = Targets05.extend({
   chromeos: member06(Targets05.shape.chromeos, withOnLoss07(TargetsChromeos)),
   keyman: member06(Targets05.shape.keyman, withOnLoss07(TargetsKeyman)),
   klc: member06(Targets05.shape.klc, withOnLoss07(Targets05.shape.klc.unwrap())),
-  cldr: member06(Targets05.shape.cldr, withOnLoss07(Targets05.shape.cldr.unwrap())),
+  cldr: member06(Targets05.shape.cldr, withOnLoss07(TargetsCldr07)),
 }).meta({ ...Targets05.meta() });
 
 const extensions04 = KblFile04.shape.extensions.unwrap();
 
-/** The 0.7 schema: 0.6 with the kinds of D312, D315 and D317. Frozen once released, like 0.4 to 0.6. */
+/** The 0.7 schema: 0.6 with the kinds of D312, D315, D317 and D320 and the maxima of D319. Frozen once released, like 0.4 to 0.6. */
 export const KblFile07 = KblFile06.extend({
   $schema: KblFile04.shape.$schema.meta({
     doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
@@ -6174,7 +6255,7 @@ export const KblFile07 = KblFile06.extend({
   }),
   kbl: z.literal("0.7").meta({
     description: "The format version, \"0.7\".",
-    doc: 'The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` and `cldr.controlKeyLeftOut` and the default rule `keymanDefault.touchFromHardware`: a 0.4, 0.5 or 0.6 file becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of them in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).',
+    doc: 'The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut`, `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and `kbdgen.entrySkipped`, the default rule `keymanDefault.touchFromHardware` and a maximum for six integers that had none (D319: 999 for the CLDR versions, `longPress` and `tapCount`, 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`): a 0.4, 0.5 or 0.6 file within those maxima becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of the new kinds in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).',
     examples: ["0.7"],
     invalidExamples: [
       { json: "0.6", error: "the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema" },
@@ -6188,6 +6269,8 @@ export const KblFile07 = KblFile06.extend({
       description: "Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18).",
     })
     .optional(),
+  metadata: Metadata07,
+  tests: z.array(Tests07).meta({ ...fileTests04.meta() }).optional(),
   targets: Targets07.optional(),
   onLoss: onLoss07(KblFile06),
 }).meta({

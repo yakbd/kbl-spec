@@ -165,10 +165,10 @@ Rejected: Unknown member: the CLDR version is conformsTo..
 
 ### `targets.cldr.conformsTo`
 
-The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data.
+The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data.
 
 - **Type:** integer
-- **Rules:** at least 45
+- **Rules:** from 45 to 999
 - **Required:** no
 - **Specification:** [SPEC §16.3 targets.cldr](../SPEC.md#163-targetscldr), [coverage/cldr-keyboard3 §2.1 Keyboard file (ldmlKeyboard3.dtd)](../coverage/cldr-keyboard3.md#21-keyboard-file-ldmlkeyboard3dtd)
 
@@ -196,6 +196,12 @@ Rejected: An integer, not a string..
 
 ```json
 "45"
+```
+
+Rejected: at most 999 (0.7).
+
+```json
+1000
 ```
 
 ### `targets.cldr.locale`

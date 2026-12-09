@@ -280,9 +280,13 @@ four versions (D303, D308, D311):
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with four more loss kinds and one more default rule**
-(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315) and
-`cldr.controlKeyLeftOut` (§17.3, D317), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with eight more loss kinds, one more default rule and six maxima**
+(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315),
+`cldr.controlKeyLeftOut` (§17.3, D317), `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and
+`kbdgen.entrySkipped` (§17.3, D320), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an
+`onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
+`metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
+4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. Everything
 else, the default rules and position tables included, is the same in all four, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -304,9 +308,9 @@ this document gives them (D311), and sets the policy of a kind its schema cannot
   `"kbl": "0.6"`; in a 0.5 or 0.4 file that key fails the schema. A file that does not name it MAY stay a 0.5 or 0.4
   file, and becomes a 0.6 file by changing `"kbl"` and `"$schema"`. A reader of 0.6 SHOULD read 0.4 and 0.5 files
   too (yakbd reads and writes all three). A writer keeps the version of the file it changes.
-- **0.6 and 0.7.** A file whose `onLoss` names one of the four kinds new in 0.7 MUST say `"kbl": "0.7"`; in an
-  earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes a 0.7
-  file by changing `"kbl"` and `"$schema"`. A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
+- **0.6 and 0.7.** A file whose `onLoss` names one of the kinds or the default rule new in 0.7 MUST say `"kbl": "0.7"`;
+  in an earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes
+  a 0.7 file by changing `"kbl"` and `"$schema"` when its values are within the six maxima of 0.7 (D319). A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
   the version of the file it changes.
 - What a 0.4, 0.5, 0.6 or 0.7 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
@@ -1346,7 +1350,7 @@ Source: https://yakbd.github.io/spec/reference/metadata
 - `metadata.provenance` (object; optional): Informative record of where the data came from; never changes behaviour. Example: `{ "source": "kbdfr.klc", "format": "klc" }`
 - `metadata.provenance.source` (string; optional): The source the data came from, such as a file name. Example: `"kbdfr.klc"`
 - `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other. Example: `"cldr"`
-- `metadata.provenance.cldrConformsTo` (integer; optional; at least 45): The keyboard3/@conformsTo of a CLDR source, an integer of at least 45. Example: `45`
+- `metadata.provenance.cldrConformsTo` (integer; optional; from 45 to 999): The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999. Example: `45`
 - `metadata.provenance.cldrImports` (array of string; optional): CLDR import paths that were inlined (cldr: prefix for base=cldr). Example: `["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]`
 - `metadata.provenance.cldrImports[]` (string): One CLDR import path that was inlined. Example: `"cldr:45/keys-Zyyy-punctuation.xml"`
 - `metadata.provenance.notes` (Text; optional): Free text about where the data came from. Example: `"Imported from a .klc file and checked by hand."`
@@ -1566,8 +1570,8 @@ Source: https://yakbd.github.io/spec/reference/tests
 - `tests[].suites[].tests[].steps[].keystroke.key` (Id; required): The KeyId of the key pressed. Example: `"a"`
 - `tests[].suites[].tests[].steps[].keystroke.flick` (array of string, one of `"n"`, `"e"`, `"s"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`; optional; at least 1 item): Flick the key along this path of directions. Example: `["n"]`
 - `tests[].suites[].tests[].steps[].keystroke.flick[]` (string, one of `"n"`, `"e"`, `"s"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`): A direction: n, e, s, w, ne, nw, se or sw. Example: `"n"`
-- `tests[].suites[].tests[].steps[].keystroke.longPress` (integer; optional; at least 0): Long-press the key and choose this item; 0 = the default choice. Example: `0`
-- `tests[].suites[].tests[].steps[].keystroke.tapCount` (integer; optional; at least 2): Tap the key this many times quickly, at least 2. Example: `2`
+- `tests[].suites[].tests[].steps[].keystroke.longPress` (integer; optional; from 0 to 999): Long-press the key and choose this item, 0 to 999; 0 = the default choice. Example: `0`
+- `tests[].suites[].tests[].steps[].keystroke.tapCount` (integer; optional; from 2 to 999): Tap the key this many times quickly, 2 to 999. Example: `2`
 - `tests[].suites[].tests[].steps[].keystroke.position` (PositionId; required): The hardware position pressed. Example: `"KeyA"`
 - `tests[].suites[].tests[].steps[].keystroke.modifiers` (array of string; optional; no item twice): Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components. Example: `["shift"]`
 - `tests[].suites[].tests[].steps[].keystroke.modifiers[]` (string; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one. Example: `"shiftR"`
@@ -1677,8 +1681,8 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.dispatcher.tables` (array of object with `dllName`, `type`, `subType`; optional; at most 8 items): The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in order. Example: `[{ "dllName": "kblref1.dll", "type": 4, "subType": 0 }]`
 - `targets.windows.dispatcher.tables[]` (object with `dllName`, `type`, `subType`): One KBDTABLE_DESC entry: a layout DLL file name with its dwType and dwSubType.
 - `targets.windows.dispatcher.tables[].dllName` (string; required): The file name of a layout DLL that this KBDTABLE_DESC entry lists. Example: `"kblref1.dll"`
-- `targets.windows.dispatcher.tables[].type` (integer; required; at least 0): dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type). Example: `4`
-- `targets.windows.dispatcher.tables[].subType` (integer; required; at least 0): dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType). Example: `0`
+- `targets.windows.dispatcher.tables[].type` (integer; required; from 0 to 4294967295): dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type). Example: `4`
+- `targets.windows.dispatcher.tables[].subType` (integer; required; from 0 to 4294967295): dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType). Example: `0`
 - `targets.windows.dispatcher.realDllFile` (string; optional): The file name that the dispatcher's KbdLayerRealDllFile export returns. Example: `"kblref1.dll"`
 - `targets.windows.onLoss` (OnLoss; optional): Loss policy for Windows builds, consulted before the file's onLoss at each step of SPEC §17.2. Example: `{ "kinds": { "windowsDefault.*": "error" } }`
 - `targets.windows.indicatorIcon` (object with `ico`, `placement`; optional): The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation. Example: `{ "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==" }`
@@ -1701,7 +1705,7 @@ Source: https://yakbd.github.io/spec/reference/targets-klc
 Source: https://yakbd.github.io/spec/reference/targets-cldr
 
 - `targets.cldr` (object; optional): Choices for writing a CLDR keyboard 3.0 file (SPEC §16.3): conformsTo, locale, the <special> carrier and a loss policy. Example: `{ "conformsTo": 45 }`
-- `targets.cldr.conformsTo` (integer; optional; at least 45): The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data. Example: `45`
+- `targets.cldr.conformsTo` (integer; optional; from 45 to 999): The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data. Example: `45`
 - `targets.cldr.locale` (string; optional): The keyboard3/@locale to write when it must differ from metadata.id (default: metadata.id). Example: `"fo-t-k0-kbldoc"`
 - `targets.cldr.carryInSpecial` (boolean; optional): Write kbl-only data into a root <special> element so that a round trip loses nothing (default true). Example: `true`
 - `targets.cldr.onLoss` (OnLoss; optional): Loss policy for the CLDR conversion: per cldr.* kind or wildcard, before the file's own onLoss. Example: `{ "kinds": { "cldr.windowsOnlyDropped": "accept" } }`
@@ -1854,7 +1858,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 372 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 372 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 376 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 376 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

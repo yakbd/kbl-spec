@@ -812,10 +812,10 @@ A direction: n, e, s, w, ne, nw, se or sw.
 
 ### `tests[].suites[].tests[].steps[].keystroke.longPress`
 
-Long-press the key and choose this item; 0 = the default choice.
+Long-press the key and choose this item, 0 to 999; 0 = the default choice.
 
 - **Type:** integer
-- **Rules:** at least 0
+- **Rules:** from 0 to 999
 - **Required:** no
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
@@ -845,12 +845,18 @@ Rejected: the choice is an integer.
 1.5
 ```
 
+Rejected: at most 999 (0.7).
+
+```json
+1000
+```
+
 ### `tests[].suites[].tests[].steps[].keystroke.tapCount`
 
-Tap the key this many times quickly, at least 2.
+Tap the key this many times quickly, 2 to 999.
 
 - **Type:** integer
-- **Rules:** at least 2
+- **Rules:** from 2 to 999
 - **Required:** no
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
@@ -866,12 +872,18 @@ Tap the key this many times in quick succession (at least 2), which presses the 
 3
 ```
 
-**Invalid example**
+**Invalid examples**
 
 Rejected: a multi-tap is at least 2 taps; one tap is a plain keystroke.
 
 ```json
 1
+```
+
+Rejected: at most 999 (0.7).
+
+```json
+1000
 ```
 
 ### `tests[].suites[].tests[].steps[].keystroke.position`

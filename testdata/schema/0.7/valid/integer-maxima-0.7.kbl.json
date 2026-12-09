@@ -1,0 +1,87 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json",
+  "kbl": "0.7",
+  "metadata": {
+    "id": "en-t-k0-case",
+    "name": "Schema test case",
+    "provenance": {
+      "format": "cldr",
+      "cldrConformsTo": 999
+    }
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    }
+  },
+  "keys": {
+    "a": {
+      "output": "a"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": {
+            "key": "a"
+          },
+          "KeyB": "b"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "info": {
+        "name": "t"
+      },
+      "suites": [
+        {
+          "name": "s",
+          "tests": [
+            {
+              "name": "lp",
+              "steps": [
+                {
+                  "keystroke": {
+                    "key": "a",
+                    "longPress": 999
+                  }
+                },
+                {
+                  "keystroke": {
+                    "key": "a",
+                    "tapCount": 999
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "windows": {
+      "dispatcher": {
+        "tables": [
+          {
+            "dllName": "kblref1.dll",
+            "type": 4294967295,
+            "subType": 4294967295
+          }
+        ]
+      }
+    },
+    "cldr": {
+      "conformsTo": 999
+    }
+  }
+}

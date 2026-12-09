@@ -216,6 +216,20 @@ importer: the build's NFC step (SPEC §13.3, D72, D73) turns `e\u{301}` into `é
 - A test whose steps need something the target cannot express (a transform or marker the build reports as not
   compiled, a gesture) is skipped and listed with the loss kind that explains it, never counted as passed.
 
+### 3.8 What an import leaves out (D320)
+
+An import writes the file and reports what it could not take:
+
+- A second hardware `<layers>` element (another form) is left out; the file holds the first
+  (`cldr.layerSetDropped`). Touch `<layers>` are all read.
+- An id longer than the 64 characters of SPEC §2.5 becomes its first 55 characters, `-` and the first 8 hex
+  digits of the SHA-256 of its UTF-8 bytes, in every id attribute of the keyboard file that names it (marker names
+  and test files are not changed)
+  (`cldr.idShortened`, one entry listing them).
+- Any other value the schema refuses is left out, the deepest first, until the layout is valid (`cldr.valueDropped`,
+  one entry per value at its JSON Pointer). When what is left refers to a part left out (a key a layer still
+  uses), nothing usable remains of that part and the import fails with `cldr.xml.invalid`.
+
 ## 4. Writing CLDR from `.kbl.json`
 
 What CLDR elements cannot hold is written, when `targets.cldr.carryInSpecial` is true, into one root-level

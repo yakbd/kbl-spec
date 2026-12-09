@@ -39,6 +39,10 @@
       "windows.stringKeyDuplicate": "warning",
       "androidime.nameInvalid": "accept",
       "cldr.controlKeyLeftOut": "warning",
+      "cldr.layerSetDropped": "accept",
+      "cldr.idShortened": "accept",
+      "cldr.valueDropped": "error",
+      "kbdgen.entrySkipped": "accept",
       "keymanDefault.touchFromHardware": "error"
     }
   }

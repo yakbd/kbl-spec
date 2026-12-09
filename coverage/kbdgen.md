@@ -133,8 +133,11 @@ key and the keys typing its text become dead keys.
    `touchFromHardware`.
 4. YAML features: the bundles use block mappings, block sequences, flow sequences of strings, plain scalars (also
    continued over several lines), single- and double-quoted scalars, literal (`|`) and folded (`>`, `>-`) block
-   scalars (tabs inside them are text), and comments; an importer MAY refuse anything else as `kbdgen.malformed`.
-   A mapping with a duplicate key is refused (`kbdgen.malformed`), as kbdgen's own YAML reader refuses it; two of the
+   scalars (tabs inside them are text), and comments. A mapping entry or sequence item that holds anything else (an
+   anchor, alias or tag, a flow mapping, a mapping on one line or in a sequence item, a quoted scalar or flow sequence
+   on several lines) is left out with the lines indented under it and reported as `kbdgen.entrySkipped`; the rest of
+   the file is read (D320). YAML that is not valid (tab indentation, an indentation that fits no node, several
+   documents) is `kbdgen.malformed`. A mapping with a duplicate key is refused (`kbdgen.malformed`), as kbdgen's own YAML reader refuses it; two of the
    78 giellalt bundles read on 2026-11-28 have one.
 5. macOS `space` gives the binding of `Space` in whichever section the hardware layers come from (only macOS
    names Space).

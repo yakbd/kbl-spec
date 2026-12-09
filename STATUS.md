@@ -1,13 +1,13 @@
 # Status
 
-Format version: **0.7** (tag `v0.7.0`), which is **0.6** with four more loss kinds and one more default rule (D311), 0.6 (tag `v0.6.0`) is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
+Format version: **0.7** (tag `v0.7.0`), which is **0.6** with eight more loss kinds, one more default rule and six integer maxima (D311), 0.6 (tag `v0.6.0`) is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
 **0.4** (tag `v0.4.0`) with a taskbar icon for Windows layouts (D303): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry. The previews 0.1–0.3 are withdrawn
 (D281). Last update: 2026-12-09.
 
 ## In short
 
 - **What it is**: version 0.7 of the `.kbl.json` format, which is 0.6 plus the loss kinds `windows.keyNameShared`,
-  `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut` and the default rule `keymanDefault.touchFromHardware` (D311);
+  `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut`, `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped`, `kbdgen.entrySkipped`, the default rule `keymanDefault.touchFromHardware` and maxima for six integers (D311, D319, D320);
   0.6 is 0.5 plus the loss kind `klc.importPinsDropped` (D308); 0.5 is 0.4 plus `targets.windows.indicatorIcon` (D303, D304); a 0.4, 0.5 or 0.6 file stays valid and becomes a
   0.7 file by changing `kbl` and `$schema`. 0.4 replaced the previews 0.1, 0.2 and 0.3 and has
   the shapes of 0.3 apart from seven tightened checks (D282); an older file becomes a 0.4 file by changing `kbl` and `$schema` (`COMPATIBILITY.md`). The
@@ -243,3 +243,8 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `windows.langIdMissing` as a DLL build does (D318); a pinned `modNumber` leaves a state that would need a 16th
   column invalid (`windows.tooManyColumns`) instead of numbering it; accepted `macos.stateNameDuplicate` and
   `windows.stringKeyDuplicate` follow code-point order.
+- 2026-12-09 (`main`, for `v0.7.0`, before its release; `schema/0.4/` to `schema/0.6/` unchanged): 0.7 gives
+  `metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo`, a test keystroke's `longPress` and `tapCount` the
+  maximum 999 and `targets.windows.dispatcher.tables[].type`/`subType` the maximum 4294967295 (D319); imports write
+  the file where they refused one before, with the loss kinds `cldr.layerSetDropped`, `cldr.idShortened`,
+  `cldr.valueDropped` and `kbdgen.entrySkipped` (warning, D320); `kbdgen.malformed` is YAML that is not valid.

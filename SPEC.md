@@ -48,9 +48,13 @@ four versions (D303, D308, D311):
 - **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with four more loss kinds and one more default rule**
-(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315) and
-`cldr.controlKeyLeftOut` (§17.3, D317), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an `onLoss` of a 0.7 file may name. Everything
+kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with eight more loss kinds, one more default rule and six maxima**
+(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315),
+`cldr.controlKeyLeftOut` (§17.3, D317), `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and
+`kbdgen.entrySkipped` (§17.3, D320), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an
+`onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
+`metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
+4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. Everything
 else, the default rules and position tables included, is the same in all four, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -72,9 +76,9 @@ this document gives them (D311), and sets the policy of a kind its schema cannot
   `"kbl": "0.6"`; in a 0.5 or 0.4 file that key fails the schema. A file that does not name it MAY stay a 0.5 or 0.4
   file, and becomes a 0.6 file by changing `"kbl"` and `"$schema"`. A reader of 0.6 SHOULD read 0.4 and 0.5 files
   too (yakbd reads and writes all three). A writer keeps the version of the file it changes.
-- **0.6 and 0.7.** A file whose `onLoss` names one of the four kinds new in 0.7 MUST say `"kbl": "0.7"`; in an
-  earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes a 0.7
-  file by changing `"kbl"` and `"$schema"`. A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
+- **0.6 and 0.7.** A file whose `onLoss` names one of the kinds or the default rule new in 0.7 MUST say `"kbl": "0.7"`;
+  in an earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes
+  a 0.7 file by changing `"kbl"` and `"$schema"` when its values are within the six maxima of 0.7 (D319). A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
   the version of the file it changes.
 - What a 0.4, 0.5, 0.6 or 0.7 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
@@ -1111,6 +1115,9 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `cldr.customForm` | warning | the form is not one of CLDR's implied forms (CLDR's repository refuses such files) |
 | `cldr.keyIdGenerated` | accept | key ids were invented for bindings that had none |
 | `cldr.touchDataDropped` | warning | touch data CLDR elements cannot hold: a key's `function` (every value; a key with none of `output`, `deadKey`, `gap`, `layerId` is written as a gap of its width) or `hint`, a layer's `rowHeights` or `returnLayerId`, a set's `orientation`, `deviceClass` or `systemRow`; one entry per key, layer or set; carried in `<special>` when `carryInSpecial` (D267) |
+| `cldr.layerSetDropped` | warning | import: a second hardware `<layers>` element (another form); the file holds the first and leaves this one out (D320) |
+| `cldr.idShortened` | warning | import: an id longer than the 64 characters of §2.5 becomes its first 55 characters, `-` and the first 8 hex digits of the SHA-256 of its UTF-8 bytes, in every id attribute of the keyboard file; one entry listing them (D320) |
+| `cldr.valueDropped` | warning | import: a value the schema refuses (outside a range or a pattern of this format) is left out, the deepest first, until the layout is valid; one entry per value, at its JSON Pointer. When what is left refers to a part left out, the import fails (D320) |
 | `macos.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard). In the file: hardware layers. Accepted: the layout holds only the standard keys (rule `standardKeys`, D312) |
 | `macos.keyCodeMissing` | error | a position with bindings has no key code (no pin, no row of `targets/macos-default-keycode.tsv`) and is not a position of another target's table (`macos.positionWithoutKey`). In the file: pin `targets.macos.keys.<p>.keyCode`. Accepted: the position is left out |
 | `macos.positionWithoutKey` | warning | a position with bindings that the position table of another target has (`Break`, `SysRq`, `PrintScreen`, media keys) and this target's table has not: the macOS build has no key for it, and its bindings are left out (`targets/macos.md` §2) |
@@ -1232,7 +1239,8 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `keyman.controlKeyLeftOut` | accept | bindings that type one control character (U+0000–U+001F, U+007F), on any position, are left out and the key is left to the system, which does Backspace, Tab, Enter and Escape on its own keys and keeps Control shortcuts; one entry per build listing the positions |
 | `keyman.compilerRejected` | **fatal** | `kmc` ran and failed; its error messages are in `detail` |
 | `keyman.kmcVersionUntested` | warning | `kmc` ran and its version is not `kmcVersion` (rule `kmcVersion`) |
-| `kbdgen.malformed` | **fatal** | the input is not a readable bundle: a YAML feature outside the subset of `coverage/kbdgen.md` §4, a missing `project.yaml` or `layouts/`, a layout file that is not a mapping |
+| `kbdgen.malformed` | **fatal** | the input is not a readable bundle: a file that is not YAML (tab indentation, a duplicate key, an indentation that fits no node, several documents), a missing `project.yaml` or `layouts/`, a layout file that is not a mapping |
+| `kbdgen.entrySkipped` | warning | import: a mapping entry or sequence item that holds YAML outside the subset of `coverage/kbdgen.md` §4 (an anchor, alias or tag, a flow mapping, a mapping on one line or in a sequence item, a quoted scalar or flow sequence on several lines) is left out with the lines indented under it; the rest of the file is read (D320) |
 | `kbdgen.bundleDataDropped` | accept | bundle-level data with no home, reported in the report of every layout: `project.yaml` `dependencies`, store, signing, version and app data of `targets/*.yaml`, kbdgen's own installer data, `resources/` (`coverage/kbdgen.md` §2; never the values) |
 | `kbdgen.layoutDataDropped` | accept | layout data with no home: `decimal`, the sections' `config` (speller packages, locale and id overrides) |
 | `kbdgen.hardwareSectionsDiffer` | warning | the `windows`, `macOS` and `chromeOS` sections type differently; the file holds the layers of one of them (`coverage/kbdgen.md` §3.1), the differences are in `detail` |
