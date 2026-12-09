@@ -167,7 +167,10 @@ With `route` `kmn` (rule `route`: when the file has touch layer sets) the build 
 a keyboard source in Keyman's own language and, with touch sets, its touch layout, as `convert -to kmn` writes them
 (`coverage/kmn.md` §5, `coverage/keymantouch.md` §5; their `kmn.*` and `keymantouch.*` kinds are this build's
 losses). `kmc` compiles the source to a `.kmx` (desktop Keyman) and, with a touch layout, to a KeymanWeb `.js`
-(Keyman for Android, iOS and the web); the package holds both, one keyboard (D150). `keyman.desktopOnly` and
+(Keyman for Android, iOS and the web); the package holds both, one keyboard (D150). A touch layout written alone
+(`convert -to keymantouch`) for a file without touch sets is derived from its hardware layers (rule
+`touchFromHardware`, as `targets/androidime.md` §2.2; `coverage/keymantouch.md` §5); this build writes a touch
+layout only for touch sets. `keyman.desktopOnly` and
 `keyman.touchNotCompiled` are not reported on this route; `keyman.noHardwareLayers` is not either (a touch-only layout
 is a mobile keyboard; on a hardware keyboard Keyman types US English, `kmn.passThroughKeys`). The package rules of
 §1 (ids, name, version, copyright, languages, `kmcVersion`) are the same on both routes.

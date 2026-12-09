@@ -133,7 +133,8 @@ fifth level for Control+Alt, which no build state reaches.
   of the states that first need them, state 0 being level 1; states with equal output share a level. Its modifiers
   are Shift, Lock and LevelThree (and LevelFive with 16 digits), every one consumed in every state, so the level
   holds the output exactly. The same
-  name always means the same type, whichever layout writes it. More than 8 levels: `xkb.tooManyLevels`. Every build
+  name always means the same type, whichever layout writes it. More than 8 levels: `xkb.tooManyLevels`
+  (accepted, the key gets the best stock type, as with `customTypes` `false`, D316). Every build
   that writes one reports `xkb.customKeyType` (installation, §5).
 
 A pinned type gives each level the output of the lowest state that selects it; a state it then does not give its

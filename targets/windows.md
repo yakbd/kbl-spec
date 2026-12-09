@@ -75,6 +75,8 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
     Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
+  - A pinned member whose keys name one LANGID in different case (`0c09` and `0C09`) reports
+    `windows.stringKeyDuplicate` (error; accepted, the first key in file order is written, D315).
 - **`versionInfo`**: `fileVersion` = `productVersion` = the first three dot-separated numbers of `metadata.version`
   followed by `.0` (missing numbers are 0; a part above 65535 or not a number reports
   `windows.versionUnrepresentable` and is 0); `companyName` = `metadata.organization`, `legalCopyright` =
@@ -399,6 +401,8 @@ reports such rows as `windowsDefault.tables`, and `pin` writes the tables as bui
 
 **`deadCharacter`**: the dead character of a dead key is `deadKeys.<id>.character`, else its `spacing`. It must be one
 unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`).
+Accepted, such a dead key (of a collision, the later in file order) is not written as a dead key: its keys type its
+spacing text, and entries of other dead keys whose result is it are left out (D316).
 
 **Entries**, in file order, one `DEADKEY` entry each (dead character of D, base unit → composed unit, flags):
 
@@ -452,7 +456,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
 carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
 (`targets/windows-install.md` §6.1). A `klid` without `langId` fails the build with `windows.registrationInvalid`
-(a fixed KLID needs the LANGID that is its low word); a `layoutId` without `langId` is allowed.
+(a fixed KLID needs the LANGID that is its low word; accepted, the installer allocates the KLID); a `layoutId` without `langId` is allowed.
 
 A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
 wants every choice in the file.

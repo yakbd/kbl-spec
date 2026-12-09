@@ -44,7 +44,7 @@ measured; §8).
 every run of characters outside `a`–`z`, `0`–`9` one `_`, leading and trailing `_` removed, `layout` if nothing is
 left, `l` in front of a leading digit; for `packageName` also `_` after a Java or Kotlin keyword: `fo-t-k0-windows` →
 `org.yakbd.keyboard.fo_t_k0_windows.kcm`. The package name is the Java package of the receiver class (§5); a
-`packageName` with a segment that is a keyword is refused (`android.nameInvalid`). The suffix `.kcm` keeps it apart
+`packageName` with a segment that is a keyword is `android.nameInvalid` (error; accepted, the rule's value is used, D316). The suffix `.kcm` keeps it apart
 from the on-screen keyboard's package of the same layout (`.ime`), so one app can hold both.
 
 No rule exists for `keyboardLayoutType`: absent unless given (Android then treats the type as undefined **[AOSP]**).
@@ -60,10 +60,10 @@ that scan code, and a class. Android reads a hardware key as scan code → key c
 
 - **`keyCode`**: a position's key code is `keys.<p>.keyCode`; otherwise the table's; otherwise it has none, and a
   position with bindings and no key code is left out (`android.keyCodeMissing`). A pinned name that Android 15 does not
-  know is `android.keyCodeUnknown` (an error: the system would refuse the whole file). Two positions with the same key
-  code report `android.keyCodeDuplicate`.
+  know is `android.keyCodeUnknown` (an error: the system would refuse the whole file; accepted, the position is left out).
+  Two positions with the same key code report `android.keyCodeDuplicate` (accepted, the second is left out, D316).
 - **`scanCode`**: a position's scan code is `keys.<p>.scanCode`, otherwise the table's; two positions with the same
-  scan code report `android.scanCodeDuplicate`.
+  scan code report `android.scanCodeDuplicate` (accepted, the second is left out).
 - **`map key` lines** (no rule; decided by the two above). A position with bindings or a pin, whose key code is not the
   key code the generic key layout gives its scan code, gets the line `map key <scanCode> <keyCode>`; so does one whose
   scan code is not in the table. The table's one row whose key code differs from the generic one is `IntlBackslash`:
@@ -180,7 +180,8 @@ Touch layer sets and flicks (`general.touchDropped`: target `androidime` builds 
 (`general.extensionDropped`); metadata other than the names and `locales` (`general.metadataDropped`);
 `transforms` (`android.transformNotCompiled`); with normalisation enabled, outputs are normalised at build time only
 (`general.normalizationNotApplied`). The `label` of each key block is derived, not carried: the spacing accent of a
-dead key, else the upper case of the base character.
+dead key, else the upper case of the base character. A file without hardware layers reports `android.noHardwareLayers`
+(error); accepted, the key character map is an overlay with no keys, so the system's map types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
 

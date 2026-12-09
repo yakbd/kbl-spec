@@ -1934,6 +1934,6 @@ registry file, which no importer reads).
 (`macos.keyCodeDuplicate` and the Android key-code and scan-code duplicates leave the second position out,
 `macos.stateNameDuplicate` renames the later state by rule `stateName`, `xkb.tooManyLevels` takes the best stock
 type, `android.nameInvalid` the default name, an accepted `windows.deadCharacterInvalid` makes the dead key type its
-spacing text, and an accepted `windows.registrationInvalid` leaves the value to the installer). A tool's message for
+spacing text, and an accepted `windows.registrationInvalid` leaves a `klid` that does not fit `langId` to the installer). A tool's message for
 such an entry names the member and `onLoss`, and yakbd's report file holds the same text in `detail.inFile`, an
 addition that keeps the report's format number.

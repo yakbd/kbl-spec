@@ -20419,13 +20419,13 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.altOnlyLayer` | warning | a layer is reached only with Alt and without Ctrl: Windows never reaches it |
 | `windows.tooManyColumns` | error | more than 15 shift-state columns are needed. In the file: fewer distinct modifier states in the hardware layers, or a pinned `targets.windows.modifiers.modNumber` of at most 15 columns. Accepted: the states beyond the 15th column are `SHFT_INVALID` and their layers are left out (D315) |
 | `windows.modifierUnmapped` | error | a custom modifier has no Windows bit or no usable virtual key. In the file: pin the component's virtual key (`targets.windows.keys.<p>.vk`) and bit (`targets.windows.modifiers`). Accepted: the layers that need it are left out |
-| `windows.lockUnmapped` | error | a custom lock other than the pinned Kana lock. In the file: pin it as `targets.windows.modifiers.kanaLockComponent`. Accepted: the layers that need it are left out |
-| `windows.capsNotExpressible` | error | the Caps Lock outputs of a key cannot be expressed by CAPLOK, SGCAPS or CAPLOKALTGR. In the file: pin `targets.windows.keys.<p>.attributes`, or change the key's Caps Lock outputs. Accepted: the key gets no Caps Lock attribute for those outputs |
+| `windows.lockUnmapped` | error | a custom lock other than the pinned Kana lock. In the file: pin it as `targets.windows.modifiers.kanaLockComponent`. Accepted: the DLL is written without the lock |
+| `windows.capsNotExpressible` | error | the Caps Lock outputs of a key cannot be expressed by CAPLOK, SGCAPS or CAPLOKALTGR. In the file: pin `targets.windows.keys.<p>.attributes`, or change the key's Caps Lock outputs. Accepted: the key is written without the Caps Lock attribute those outputs need |
 | `windows.capsUnmatched` | warning | in some column the file gives nothing with Caps Lock on (no fallback) where it gives something without; Windows types the output without Caps Lock (one entry per build, D40) |
 | `windows.kanaLockNotExpressible` | error | Kana-lock outputs of a key are neither those of the Kana layer nor of the base (KANALOK). In the file: change the key's Kana-lock outputs. Accepted: the key gets no KANALOK |
 | `windows.ctrlLetterFallback` | accept | Windows types control characters U+0001–U+001A for Ctrl+letter keys that the file leaves without output |
 | `windows.unreachableState` | warning | a layer serves only states that Windows maps to no column (for example states above `wMaxModBits`; a state a pinned `modNumber` does not list gets a column of its own, `targets/windows.md` §4, D299) |
-| `windows.sgcapsDeadKey` | error | a key is SGCAPS and dead in a shape Windows cannot express (reference `dll-format` §4.2). In the file: change the key's Caps Lock outputs or dead keys. Accepted: the key is written without SGCAPS |
+| `windows.sgcapsDeadKey` | error | a key is SGCAPS and dead in a shape Windows cannot express (reference `dll-format` §4.2). In the file: change the key's Caps Lock outputs or dead keys. Accepted: the DLL is written, and that key's Caps Lock state may type differently from the file (the entry names it) |
 | `windows.sgcapsLigature` | error | an SGCAPS Caps Lock output needs more than one unit. In the file: a one-unit Caps Lock output. Accepted: the Caps Lock row keeps the first unit |
 | `windows.outputUnencodable` | error | an output Windows cannot emit from a key (U+F000 alone; an empty CodeUnits). In the file: change the output. Accepted: the cell is empty |
 | `windows.sharedVkRowConflict` | warning | two positions with the same VK (Enter and number-pad Enter) need different cells; Windows has one row per VK, the position with the lower scan code wins |
@@ -20437,7 +20437,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.deadCharacterInvalid` | error | a dead character is not exactly one unit. In the file: pin `targets.windows.deadKeys.<id>.character`. Accepted: the dead key is not written as one; its keys type its spacing text, and the entries of other dead keys whose result is it are left out (D316) |
 | `windows.deadCharacterCollision` | error | two dead keys get the same dead character. In the file: pin another `targets.windows.deadKeys.<id>.character` for one of them. Accepted: the later dead key in file order is written as for an accepted `windows.deadCharacterInvalid` (D316) |
 | `windows.deadKeyBaseUnencodable` | error | an entry's base is not one unit and not a multi-unit output whose first unit can carry it (`targets/windows.md` §6). In the file: change the entry's base. Accepted: the entry is left out |
-| `windows.deadKeyResultUnencodable` | error | an entry's result cannot be encoded (`targets/windows.md` §6). In the file: change the entry's result. Accepted: the entry is left out |
+| `windows.deadKeyResultUnencodable` | error | an entry's result cannot be encoded (`targets/windows.md` §6). In the file: one-unit results. Accepted: those entries are left out, and Windows types the dead character and then the key (with `noMatch` `emitText`, the key alone) |
 | `windows.deadKeyNoMatchExpanded` | accept | `noMatch: emitText` was compiled by adding an entry per reachable character |
 | `windows.deadKeyNoMatchNotExpressible` | error | `noMatch` `emitSpacing` or `emitNothing`, or `emitText` for inputs that cannot be enumerated. In the file: `noMatch` `emitBoth`, or enumerable inputs. Accepted: the dead key behaves as `emitBoth` |
 | `windows.bidiMarksConflict` | warning | `bidiMarksOnShiftBackspace` hides other Shift+Backspace outputs |
@@ -20445,8 +20445,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `windows.frameKeyWithoutText` | warning | Enter, Backspace, Tab or Escape has no base-layer text; many applications need the character |
 | `windows.nlsNotCompiled` | warning | `targets.windows.nls` is carried but not built |
 | `windows.dispatcherNotCompiled` | warning | `targets.windows.dispatcher` is carried but not built |
-| `windows.architectureUnsupported` | error | the file lists a build in `targets.windows.builds` that the tool cannot make yet (`arm64x` for a tool whose ARM64X writer has not passed the test of `targets/windows.md` §2.1, D44; yakbd's has, D66). Defaulted builds the tool cannot make are skipped and listed in `windowsDefault.builds` (D39). In the file: remove the build from `targets.windows.builds`. Accepted: that build is skipped |
-| `windows.registrationInvalid` | error | `registration` values that cannot work: a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, a `langId` of `1000`, `1400` or a transient LANGID; `install.enableForSignInAndNewUsers` `true` with `langId` `0C00` (`targets/windows-install.md` §2). In the file: correct or remove the value. Accepted: the value is not used: a `klid` is left to the installer, other values as rule `registration` gives them (D316) |
+| `windows.architectureUnsupported` | error | the file lists a build in `targets.windows.builds` that the tool cannot make yet (`arm64x` for a tool whose ARM64X writer has not passed the test of `targets/windows.md` §2.1, D44; yakbd's has, D66). Defaulted builds the tool cannot make are skipped and listed in `windowsDefault.builds` (D39). In the file: remove the build from `targets.windows.builds`. Accepted: the other builds are made |
+| `windows.registrationInvalid` | error | `registration` values that cannot work: a `klid` whose low word is not `langId`, a `layoutId` of `0000` or above `0FFF`, a `langId` of `1000`, `1400` or a transient LANGID; `install.enableForSignInAndNewUsers` `true` with `langId` `0C00` (`targets/windows-install.md` §2). In the file: correct or remove the value. Accepted: the build goes on with the values as written, except a `klid` that does not fit `langId` (or has none), which is left to the installer (D316) |
 | `windows.installerMachinesMissing` | warning | an installer lacks the builds for some machine kind (x86, x64, ARM64) and will refuse to install there (`targets/windows-install.md` §3); one entry per installer listing the machine kinds |
 | `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
 | `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins. A pinned `modNumber` that does not list a state and a pinned table narrower than a row it lists are not this: the build adds the column or moves the row (D299) |
@@ -20704,7 +20704,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `kmn.malformed` | **fatal** | the input is not a keyboard source: an unclosed string or bracket, a line that is neither a statement nor a rule, no `begin`, a begin group that does not exist (`coverage/kmn.md` §4) |
-| `kmn.sourceMissing` | **fatal** | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported. There is no layout to write; the folder that holds it is given to the importer (yakbd's `-include`) (D314) |
+| `kmn.sourceMissing` | **fatal** | a keyboard of a package source (`.kps`) whose `.kmn` is not found; the package's other keyboards are imported. There is no layout to write: put the `.kmn` next to the `.kps`, or give the importer its folder (yakbd's `-include`) (D314) |
 | `kmn.touchLayoutMissing` | warning | the touch layout `&LAYOUTFILE` names cannot be read; the layout has no touch sets |
 | `kmn.languageUnknown` | warning | neither the source (`&ETHNOLOGUECODE`) nor a package names a language: `metadata.id` is `und-x-` and the keyboard id (D275) |
 | `kmn.storeDropped` | accept | system stores without a home: `&VERSION`, `&TARGETS`, `&BITMAP`, `&VISUALKEYBOARD`, `&HOTKEY`, `&DISPLAYMAP`, `&KMW_*`, … (one entry listing them) |
@@ -27019,6 +27019,8 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   - `languageName` = `{ <langId>: the language subtag of metadata.id }` (`pt`), with the same key as `layoutName`.
   - `localeName` = `metadata.id` up to its first singleton extension (`-t-`, `-u-`, `-x-`, …): `pt-t-k0-abnt2` → `pt`.
     Without a LANGID, string 1200 is written under `0000` too, so all three strings are in one neutral table (D284).
+  - A pinned member whose keys name one LANGID in different case (`0c09` and `0C09`) reports
+    `windows.stringKeyDuplicate` (error; accepted, the first key in file order is written, D315).
 - **`versionInfo`**: `fileVersion` = `productVersion` = the first three dot-separated numbers of `metadata.version`
   followed by `.0` (missing numbers are 0; a part above 65535 or not a number reports
   `windows.versionUnrepresentable` and is 0); `companyName` = `metadata.organization`, `legalCopyright` =
@@ -27343,6 +27345,8 @@ reports such rows as `windowsDefault.tables`, and `pin` writes the tables as bui
 
 **`deadCharacter`**: the dead character of a dead key is `deadKeys.<id>.character`, else its `spacing`. It must be one
 unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`).
+Accepted, such a dead key (of a collision, the later in file order) is not written as a dead key: its keys type its
+spacing text, and entries of other dead keys whose result is it are left out (D316).
 
 **Entries**, in file order, one `DEADKEY` entry each (dead character of D, base unit → composed unit, flags):
 
@@ -27396,7 +27400,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
 carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
 (`targets/windows-install.md` §6.1). A `klid` without `langId` fails the build with `windows.registrationInvalid`
-(a fixed KLID needs the LANGID that is its low word); a `layoutId` without `langId` is allowed.
+(a fixed KLID needs the LANGID that is its low word; accepted, the installer allocates the KLID); a `layoutId` without `langId` is allowed.
 
 A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
 wants every choice in the file.
@@ -27524,7 +27528,9 @@ to upgrade pins `registration.productCode` first (`yakbd pin` writes it).
 **Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`, or a `klid`
 without `langId`; `layoutId` `0000` or above `0FFF` (inst §3.3: only 12 bits reach the HKL); `langId` `1000`, `1400` or a transient LANGID
 (`2000`, `2400`, … `4C00`), which Windows assigns per user and may reassign (inst §6); `install.enableForSignInAndNewUsers`
-`true` with `langId` `0C00` (§7.1: no measured route puts a custom-language layout into those profiles).
+`true` with `langId` `0C00` (§7.1: no measured route puts a custom-language layout into those profiles). Accepted
+(`onLoss`), the build goes on with the values as written, except a `klid` that does not fit `langId`, which the
+installer then allocates (SPEC §17.3, D316).
 
 **Machines the installer will refuse** (`windows.installerMachinesMissing`, warning, one entry per installer listing
 them): every machine kind of §3 for which the installer lacks a build. A default installer of a tool that cannot make
@@ -28053,7 +28059,8 @@ the standard output of the keys that have one (rule `standardKeys`, §3).
   browser, mail and sleep keys, `Convert`, `NonConvert`, `KanaMode`), it is a key this table does not have,
   `macos.positionWithoutKey` (a warning; a file converted from a `.klc` file binds `Break`, the row MSKLC adds to
   every layout, D145); otherwise `macos.keyCodeMissing` (an error). A file that wants such a binding built pins a
-  key code. Two positions with the same key code report `macos.keyCodeDuplicate`. Positions
+  key code. Two positions with the same key code report `macos.keyCodeDuplicate` (accepted, the second is left out,
+  D316). Positions
   that operate Shift, Option, Control, Caps Lock or Command need no key element: macOS reads those keys itself.
 - **`isoKeys`**: macOS delivers the key left of `1` and the key right of the left Shift with swapped codes from ISO
   keyboards: the key left of `1` (`Backquote`) as 10, the key next to the left Shift (`IntlBackslash`) as 50, while
@@ -28157,7 +28164,8 @@ the key acts as in `none` (TN2056, its dead-key example).
   nowhere.
 - The rows that give keys extra `when` elements for `noMatch` (`emitSpacing`, `emitNothing`, a dead key pressed
   while another is pending) report one `macos.deadKeyNoMatchExpanded` per build, the dead keys in `detail`.
-- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`.
+- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`;
+  accepted, the later dead key in file order gets a name by rule `stateName` (D316).
 - **Empty outputs.** Every empty output of a `when` (`emitNothing`, an empty spacing or result) is written as
   `output=""`. A `when` with only `next="none"`, or with only a `next` that names a state no `when` or terminator
   defines, makes the system reject the whole layout: it is never listed **[MAC run 46126097229]** (D129).
@@ -28412,7 +28420,8 @@ fifth level for Control+Alt, which no build state reaches.
   of the states that first need them, state 0 being level 1; states with equal output share a level. Its modifiers
   are Shift, Lock and LevelThree (and LevelFive with 16 digits), every one consumed in every state, so the level
   holds the output exactly. The same
-  name always means the same type, whichever layout writes it. More than 8 levels: `xkb.tooManyLevels`. Every build
+  name always means the same type, whichever layout writes it. More than 8 levels: `xkb.tooManyLevels`
+  (accepted, the key gets the best stock type, as with `customTypes` `false`, D316). Every build
   that writes one reports `xkb.customKeyType` (installation, §5).
 
 A pinned type gives each level the output of the lowest state that selects it; a state it then does not give its
@@ -28749,7 +28758,7 @@ measured; §8).
 every run of characters outside `a`–`z`, `0`–`9` one `_`, leading and trailing `_` removed, `layout` if nothing is
 left, `l` in front of a leading digit; for `packageName` also `_` after a Java or Kotlin keyword: `fo-t-k0-windows` →
 `org.yakbd.keyboard.fo_t_k0_windows.kcm`. The package name is the Java package of the receiver class (§5); a
-`packageName` with a segment that is a keyword is refused (`android.nameInvalid`). The suffix `.kcm` keeps it apart
+`packageName` with a segment that is a keyword is `android.nameInvalid` (error; accepted, the rule's value is used, D316). The suffix `.kcm` keeps it apart
 from the on-screen keyboard's package of the same layout (`.ime`), so one app can hold both.
 
 No rule exists for `keyboardLayoutType`: absent unless given (Android then treats the type as undefined **[AOSP]**).
@@ -28765,10 +28774,10 @@ that scan code, and a class. Android reads a hardware key as scan code → key c
 
 - **`keyCode`**: a position's key code is `keys.<p>.keyCode`; otherwise the table's; otherwise it has none, and a
   position with bindings and no key code is left out (`android.keyCodeMissing`). A pinned name that Android 15 does not
-  know is `android.keyCodeUnknown` (an error: the system would refuse the whole file). Two positions with the same key
-  code report `android.keyCodeDuplicate`.
+  know is `android.keyCodeUnknown` (an error: the system would refuse the whole file; accepted, the position is left out).
+  Two positions with the same key code report `android.keyCodeDuplicate` (accepted, the second is left out, D316).
 - **`scanCode`**: a position's scan code is `keys.<p>.scanCode`, otherwise the table's; two positions with the same
-  scan code report `android.scanCodeDuplicate`.
+  scan code report `android.scanCodeDuplicate` (accepted, the second is left out).
 - **`map key` lines** (no rule; decided by the two above). A position with bindings or a pin, whose key code is not the
   key code the generic key layout gives its scan code, gets the line `map key <scanCode> <keyCode>`; so does one whose
   scan code is not in the table. The table's one row whose key code differs from the generic one is `IntlBackslash`:
@@ -28885,7 +28894,8 @@ Touch layer sets and flicks (`general.touchDropped`: target `androidime` builds 
 (`general.extensionDropped`); metadata other than the names and `locales` (`general.metadataDropped`);
 `transforms` (`android.transformNotCompiled`); with normalisation enabled, outputs are normalised at build time only
 (`general.normalizationNotApplied`). The `label` of each key block is derived, not carried: the spacing accent of a
-dead key, else the upper case of the base character.
+dead key, else the upper case of the base character. A file without hardware layers reports `android.noHardwareLayers`
+(error); accepted, the key character map is an overlay with no keys, so the system's map types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
 
@@ -29516,7 +29526,9 @@ extension with any later table, and reports no `chromeosDefault.*`.
 Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`): an own on-screen keyboard
 (`input_components` `input_view`) is not built. `displays` (`general.displayDropped`), `tests`
 (`general.testsDropped`), extensions and CLDR `special` (`general.extensionDropped`), and metadata beyond the name,
-description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used.
+description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used. A file without
+hardware layers reports `chromeos.noHardwareLayers` (error); accepted, the input method has no key handlers, so its
+`systemLayout` types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
 
@@ -29708,7 +29720,10 @@ With `route` `kmn` (rule `route`: when the file has touch layer sets) the build 
 a keyboard source in Keyman's own language and, with touch sets, its touch layout, as `convert -to kmn` writes them
 (`coverage/kmn.md` §5, `coverage/keymantouch.md` §5; their `kmn.*` and `keymantouch.*` kinds are this build's
 losses). `kmc` compiles the source to a `.kmx` (desktop Keyman) and, with a touch layout, to a KeymanWeb `.js`
-(Keyman for Android, iOS and the web); the package holds both, one keyboard (D150). `keyman.desktopOnly` and
+(Keyman for Android, iOS and the web); the package holds both, one keyboard (D150). A touch layout written alone
+(`convert -to keymantouch`) for a file without touch sets is derived from its hardware layers (rule
+`touchFromHardware`, as `targets/androidime.md` §2.2; `coverage/keymantouch.md` §5); this build writes a touch
+layout only for touch sets. `keyman.desktopOnly` and
 `keyman.touchNotCompiled` are not reported on this route; `keyman.noHardwareLayers` is not either (a touch-only layout
 is a mobile keyboard; on a hardware keyboard Keyman types US English, `kmn.passThroughKeys`). The package rules of
 §1 (ids, name, version, copyright, languages, `kmcVersion`) are the same on both routes.

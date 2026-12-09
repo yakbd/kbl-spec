@@ -61,7 +61,8 @@ the standard output of the keys that have one (rule `standardKeys`, §3).
   browser, mail and sleep keys, `Convert`, `NonConvert`, `KanaMode`), it is a key this table does not have,
   `macos.positionWithoutKey` (a warning; a file converted from a `.klc` file binds `Break`, the row MSKLC adds to
   every layout, D145); otherwise `macos.keyCodeMissing` (an error). A file that wants such a binding built pins a
-  key code. Two positions with the same key code report `macos.keyCodeDuplicate`. Positions
+  key code. Two positions with the same key code report `macos.keyCodeDuplicate` (accepted, the second is left out,
+  D316). Positions
   that operate Shift, Option, Control, Caps Lock or Command need no key element: macOS reads those keys itself.
 - **`isoKeys`**: macOS delivers the key left of `1` and the key right of the left Shift with swapped codes from ISO
   keyboards: the key left of `1` (`Backquote`) as 10, the key next to the left Shift (`IntlBackslash`) as 50, while
@@ -165,7 +166,8 @@ the key acts as in `none` (TN2056, its dead-key example).
   nowhere.
 - The rows that give keys extra `when` elements for `noMatch` (`emitSpacing`, `emitNothing`, a dead key pressed
   while another is pending) report one `macos.deadKeyNoMatchExpanded` per build, the dead keys in `detail`.
-- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`.
+- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`;
+  accepted, the later dead key in file order gets a name by rule `stateName` (D316).
 - **Empty outputs.** Every empty output of a `when` (`emitNothing`, an empty spacing or result) is written as
   `output=""`. A `when` with only `next="none"`, or with only a `next` that names a state no `when` or terminator
   defines, makes the system reject the whole layout: it is never listed **[MAC run 46126097229]** (D129).

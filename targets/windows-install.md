@@ -78,7 +78,9 @@ to upgrade pins `registration.productCode` first (`yakbd pin` writes it).
 **Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`, or a `klid`
 without `langId`; `layoutId` `0000` or above `0FFF` (inst §3.3: only 12 bits reach the HKL); `langId` `1000`, `1400` or a transient LANGID
 (`2000`, `2400`, … `4C00`), which Windows assigns per user and may reassign (inst §6); `install.enableForSignInAndNewUsers`
-`true` with `langId` `0C00` (§7.1: no measured route puts a custom-language layout into those profiles).
+`true` with `langId` `0C00` (§7.1: no measured route puts a custom-language layout into those profiles). Accepted
+(`onLoss`), the build goes on with the values as written, except a `klid` that does not fit `langId`, which the
+installer then allocates (SPEC §17.3, D316).
 
 **Machines the installer will refuse** (`windows.installerMachinesMissing`, warning, one entry per installer listing
 them): every machine kind of §3 for which the installer lacks a build. A default installer of a tool that cannot make

@@ -177,7 +177,9 @@ extension with any later table, and reports no `chromeosDefault.*`.
 Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`): an own on-screen keyboard
 (`input_components` `input_view`) is not built. `displays` (`general.displayDropped`), `tests`
 (`general.testsDropped`), extensions and CLDR `special` (`general.extensionDropped`), and metadata beyond the name,
-description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used.
+description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used. A file without
+hardware layers reports `chromeos.noHardwareLayers` (error); accepted, the input method has no key handlers, so its
+`systemLayout` types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
 
