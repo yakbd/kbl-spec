@@ -1,7 +1,7 @@
 # Compatibility of `.kbl.json` 0.x
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, and **0.7** (tag `v0.7.0`) is 0.6 with four more loss kinds and one more default rule (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, and **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -149,7 +149,7 @@ yakbd: up to 0.4.x every Windows build and `validate -target windows` need `targ
 (from 0.5.0 only a bare DLL does); before 0.5.0 `yakbd validate` carries a file's `tests` without running them; before
 0.7.0 a DLL import pins every key's `attributes` and other values the default rules give (the recipes say which to
 delete); before 0.7.2 a CLDR XML export without `hardware.formId` names form `us` even when `IntlBackslash` is
-bound (give such a file an `iso` form); before 0.8.0 yakbd reads only 0.4 files, so a 0.5 file needs 0.8.0; before 0.9.0 it reads no 0.6 file and refuses a `.klc` export of a DLL import (`klc.notRepresentable`). `yakbd version -check` says whether a newer release exists.
+bound (give such a file an `iso` form); before 0.8.0 yakbd reads only 0.4 files, so a 0.5 file needs 0.8.0; before 0.9.0 it reads no 0.6 file and refuses a `.klc` export of a DLL import (`klc.notRepresentable`); before 0.10.0 it reads no 0.7 file, and a refusal of a 0.4 to 0.6 file may have no way through the file (the kinds of 0.7 and the defaults D312-D320 hold from 0.10.0). `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced
 

@@ -49,6 +49,7 @@ const frozen: Partial<Record<Version, string>> = {
   "0.4": "68c13613a96435a85757c0cbca2257f906c47218ae9c0ed703e423d73a0f4a56",
   "0.5": "97edb8cf0d1b5afa2bfcf705a6dfab37d98fea8fd7823c2ef6ee1f7c9694e734",
   "0.6": "09ca3d680f2b327af17a4a62455c6276ce16189d859fb9daaa8efcab181a7cc9",
+  "0.7": "1a8e9c61fafa48b1b6a6505be31aed0c2bdbe2a0a8ef8d5cbaa2528d19267f5f",
 };
 
 /** The build targets: the files of their rule indexes and their position tables (SPEC §16). A new target adds a

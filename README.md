@@ -4,7 +4,7 @@
 builds need; the [YAKBD](https://yakbd.github.io/) tools turn it into installable layouts and convert it to and from
 other keyboard formats. The format is a superset of Unicode CLDR Keyboard 3.0.
 
-Version **0.7** (0.6 with three more loss kinds and one more default rule; 0.6 is 0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
+Version **0.7** (0.6 with eight more loss kinds, one more default rule and six integer maxima; 0.6 is 0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
 
 - Windows (layout DLL with its installer and taskbar icon, `.klc`)
 - macOS (`.keylayout` bundle)
