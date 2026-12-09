@@ -1864,8 +1864,10 @@ under several LANGIDs (`kbdus.dll`: seven KLIDs) gets no `langId` from the looku
 the candidates. The owner kept that default (a warning, no guess) and asked for an opt-in that takes the first registration whose text is the plain layout name, and for the candidate
 list in the report as data. The choice lives in the file: `targets.windows.registration.langId` (and `layoutText`) is
 what any of these ways writes, and an author may set it there directly. yakbd's `convert -langid auto` takes, among the candidates, the lowest KLID whose
-`Layout Text` is the DLL's own name (string 1000, else `FileDescription`; Windows names the file's own registration
-with it, "US", and the others with a prefix), with its `layoutText`, and says which one in `dll.registration`; with no
+`Layout Text` is a plain layout name, without the " - " of the "<language> - <layout>" texts by which Windows names a
+layout under another language (measured on Windows 11: `kbdus.dll` is "US" under `00000409`, "Chinese (Traditional) - US
+Keyboard" under `00000404` and four more like it, and "Bulgarian (Latin)" under `00010402`, so it takes `0409`; the DLL
+holds no string 1000, and its `FileDescription` "United States Keyboard Layout" matches no text), with its `layoutText`, and says which one in `dll.registration`; with no
 such candidate, or no registry, nothing is taken and the warning says why. The candidates (KLID, LANGID, Layout Text)
 are in the report's `detail.registry.candidates` (since D286), with `detail.registry.auto` when `-langid auto` chose. Tool behaviour:
 the format is unchanged.
