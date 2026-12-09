@@ -401,8 +401,8 @@ reports such rows as `windowsDefault.tables`, and `pin` writes the tables as bui
 
 **`deadCharacter`**: the dead character of a dead key is `deadKeys.<id>.character`, else its `spacing`. It must be one
 unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`).
-Accepted, such a dead key (of a collision, the later in file order) is not written as a dead key: its keys type its
-spacing text, and entries of other dead keys whose result is it are left out (D316).
+Accepted, such a dead key (of a collision, the one whose id is later in code-point order) is not written as a dead key:
+its keys type its spacing text, and entries of other dead keys whose base or result is it are left out (D316).
 
 **Entries**, in file order, one `DEADKEY` entry each (dead character of D, base unit → composed unit, flags):
 
