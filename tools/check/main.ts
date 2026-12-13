@@ -45,7 +45,9 @@ import { schemaId, schemaPath, schemas, versions, type Version } from "../../src
 
 /** SHA-256 of the frozen schema files as published. A version gets its pin when it is released (RELEASES.md); change
  * one only for a recorded bug fix of that version, or a new loss kind COMPATIBILITY.md allows within it. */
-const frozen: Partial<Record<Version, string>> = {};
+const frozen: Partial<Record<Version, string>> = {
+  "0.12": "55faf201c9a134fe780eb8d52ac76e60401494eda19aa14fd0c369a3fc231804",
+};
 
 /** The build targets: the files of their rule indexes and their position tables (SPEC §16; `tables` for a target with
  * one table per board). A new target adds a line here. Its position table may be missing until the target writes it. */

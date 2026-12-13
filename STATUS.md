@@ -279,3 +279,4 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   fatal); `targets.via`, `targets.vial`, `targets.kbdgen` new; `hostLayout` at the top level; `positions.<p>.name` →
   `targets.windows.keys.<p>.name`; `metadata.year`/`url` → `targets.dof.year`/`link`; examples and schema cases
   moved to 0.12, each example adds only the outputs it needs.
+- 2026-12-13 (`v0.12.0`): 0.12 released; `schema/0.12/` frozen (hash pinned in `tools/check`).
