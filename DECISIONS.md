@@ -2000,3 +2000,10 @@ wins, in the order of §17.2: `"windows.langIdMissing": "error"` (or `windows.*`
 `validate` fail as the DLL build does, which is D318's behaviour; `"accept"` or `"warning"` lets a DLL build write
 its strings under `0000`, as before. A text change of 0.7 (`v0.7.1`): the schema is byte for byte that of 0.7.0, no
 file that built is refused, and the DLL build is unchanged for every file.
+
+**D322 (owner, 2026-12-13). Format 0.8: new members of `targets`.** The next targets (programmable keyboards and
+the keyboard-analysis files) add members to `targets` and loss kinds of their own, which no 0.7 file may hold: a new
+minor version. 0.8 is 0.7 plus those members and kinds; `schema/0.4/` to `schema/0.7/` stay byte for byte as
+released, and a 0.7 file becomes a 0.8 file by changing `kbl` and `$schema`. In `src/schema.ts` 0.8 extends
+every object on a path to `onLoss` as 0.6 and 0.7 did (`lossKinds08`, `OnLoss08`, `Targets08`), so their `$defs`
+names stay. The members and kinds follow in their own decisions.

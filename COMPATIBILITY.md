@@ -1,7 +1,7 @@
 # Compatibility of `.kbl.json` 0.x
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, and **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima, and **0.8** (on `main`, not released) is 0.7 with new `targets` members and their loss kinds (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -102,6 +102,16 @@ description of `extensions`.
   `windows.*`, `androidime.*`, `cldr.*`, `kbdgen.*`, `keymanDefault.*` or `default`. A 0.6 file within the six
   maxima becomes a 0.7 file by changing those two strings.
 - 0.7 makes the promises of 0.4 below for its own schema path, `schema/0.7/`, frozen at its release.
+
+## 0.8: more targets
+
+0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets.
+`schema/0.4/` to `schema/0.7/` are byte for byte as they were.
+
+- **Only using a new member or naming a new kind needs 0.8.** Such a file must say `"kbl": "0.8"` and the 0.8
+  `$schema`; any other file may stay as it is. A 0.7 file becomes a 0.8 file by changing those two strings.
+- What a tool reports for the targets of 0.7 does not depend on the version.
+- 0.8 makes the promises of 0.4 below for its own schema path, `schema/0.8/`, frozen at its release.
 
 ## What 0.4 promises
 

@@ -1,6 +1,6 @@
-# The .kbl.json keyboard-layout format, version 0.7: complete documentation
+# The .kbl.json keyboard-layout format, version 0.8: complete documentation
 
-> Everything about the .kbl.json format in one Markdown file: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
+> Everything about the .kbl.json format in one Markdown file: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
 
 ## Parts
 
@@ -323,14 +323,15 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.8"`, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-four versions (D303, D308, D311):
+five versions (D303, D308, D311, D322):
 
+- **0.8**: `kbl` `"0.8"`, schema `schema/0.8/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`;
 - **0.7**: `kbl` `"0.7"`, schema `schema/0.7/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`;
 - **0.6**: `kbl` `"0.6"`, schema `schema/0.6/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`;
 - **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
@@ -343,8 +344,9 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 `kbdgen.entrySkipped` (§17.3, D320), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an
 `onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
 `metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
-4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. Everything
-else, the default rules and position tables included, is the same in all four, and means the same. What a tool
+4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
+`targets` and their loss kinds** (§16, D322), which only a 0.8 file may use or name. Everything
+else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
 `default`.
@@ -369,7 +371,12 @@ this document gives them (D311), and sets the policy of a kind its schema cannot
   in an earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes
   a 0.7 file by changing `"kbl"` and `"$schema"` when its values are within the six maxima of 0.7 (D319). A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
   the version of the file it changes.
-- What a 0.4, 0.5, 0.6 or 0.7 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.7 and 0.8.** A file that uses a member new in 0.8, or whose `onLoss` names a kind new in 0.8, MUST say
+  `"kbl": "0.8"`; in an earlier file such a member is an unknown member and such a key fails the schema. A file
+  that uses none MAY stay a 0.7 (or earlier) file, and becomes a 0.8 file by changing `"kbl"` and `"$schema"` when
+  its values are within the six maxima of 0.7. A reader of 0.8 SHOULD read 0.4 to 0.7 files too. A writer keeps the
+  version of the file it changes, and raises it to 0.8 only when it adds a 0.8 member or kind.
+- What a 0.4, 0.5, 0.6, 0.7 or 0.8 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -1404,7 +1411,7 @@ KeyA…KeyL and KeyZ…KeyM.)
 
 Source: https://yakbd.github.io/spec/reference/
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -1903,42 +1910,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** SPEC §1.1 Versions, SPEC §3 Top level
 
-The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.8 `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`, for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.7".
+The format version, "0.8".
 
-- **Type:** `"0.7"`
+- **Type:** `"0.8"`
 - **Required:** yes
 - **Specification:** SPEC §1.1 Versions
 
-The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut`, `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and `kbdgen.entrySkipped`, the default rule `keymanDefault.touchFromHardware` and a maximum for six integers that had none (D319: 999 for the CLDR versions, `longPress` and `tapCount`, 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`): a 0.4, 0.5 or 0.6 file within those maxima becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of the new kinds in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).
+The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with new members of `targets` and their loss kinds (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).
 
 **Example**
+
+```json
+"0.8"
+```
+
+**Invalid examples**
+
+Rejected: the 0.8 schema reads only 0.8 files; a 0.7 file is checked against the 0.7 schema.
 
 ```json
 "0.7"
 ```
 
-**Invalid examples**
-
-Rejected: the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema.
-
-```json
-"0.6"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.7
+0.8
 ```
 
 ### `targets`
@@ -1984,7 +1991,7 @@ Rejected: Target names are lower case..
 
 Source: https://yakbd.github.io/spec/reference/metadata
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
 
 Who made the layout, what it is called, where it came from.
 
@@ -2716,7 +2723,7 @@ Free text about the origin of the data, such as how it was converted or checked.
 
 Source: https://yakbd.github.io/spec/reference/settings
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
 
 Switches that change how the whole layout behaves.
 
@@ -3001,7 +3008,7 @@ Rejected: the value is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/positions-forms
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
@@ -3427,7 +3434,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/modifiers
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 
@@ -3749,7 +3756,7 @@ Free text about the custom modifier, for people reading the file.
 
 Source: https://yakbd.github.io/spec/reference/keys
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 
@@ -4455,7 +4462,7 @@ true
 
 Source: https://yakbd.github.io/spec/reference/hardware
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
 
 The layers of the physical keyboard and what each position does in them.
 
@@ -5313,7 +5320,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/touch
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 
@@ -6058,7 +6065,7 @@ Rejected: systemRow is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/dead-keys
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
 
 Dead keys and their tables.
 
@@ -6814,7 +6821,7 @@ The text shown on the dead key's key cap when it should differ from `spacing`.
 
 Source: https://yakbd.github.io/spec/reference/gestures
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
 
 Flick gestures of touch keys (long press and multi-tap are members of `keys`).
 
@@ -7221,7 +7228,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/displays
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
 
 What key caps show where the output is not a good label.
 
@@ -7502,7 +7509,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/variables-transforms
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
 
 Variables, and the transforms and reorders applied to the text after each input.
 
@@ -8492,7 +8499,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/tests
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
 
 Test files: keystrokes and the text they must produce.
 
@@ -9627,7 +9634,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/targets-windows
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
 
 The Windows (layout DLL and installer) build options of a layout. The target's build rules: targets/windows.md and targets/windows-install.md.
 
@@ -13437,7 +13444,7 @@ Rejected: each part of a Windows version is at most 65535.
 
 Source: https://yakbd.github.io/spec/reference/targets-klc
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
 
 The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value comes from `targets.windows` and the Windows default rules.
 
@@ -13717,7 +13724,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-cldr
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
 
 The CLDR Keyboard 3.0 XML build options of a layout. What the XML holds and how it maps: [coverage/cldr-keyboard3.md](https://yakbd.github.io/spec/coverage/cldr-keyboard3).
 
@@ -13999,7 +14006,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-macos
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
 
 The macOS (`.keylayout` bundle) build options of a layout. The target's build rules: targets/macos.md.
 
@@ -15377,7 +15384,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-xkb
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
 
 The Linux (XKB and Compose) build options of a layout. The target's build rules: targets/xkb.md.
 
@@ -16442,7 +16449,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-android
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
 
 The Android physical keyboard build options of a layout. The target's build rules: targets/android.md.
 
@@ -17233,7 +17240,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-androidime
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
 
 The Android on-screen keyboard build options of a layout. The target's build rules: targets/androidime.md.
 
@@ -18059,7 +18066,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-ios
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
 
 The iOS on-screen keyboard build options of a layout. The target's build rules: targets/ios.md.
 
@@ -18932,7 +18939,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-chromeos
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
 
 The ChromeOS input method build options of a layout. The target's build rules: targets/chromeos.md.
 
@@ -19582,7 +19589,7 @@ Rejected: onLoss holds only default and kinds.
 
 Source: https://yakbd.github.io/spec/reference/targets-keyman
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
 
 The Keyman package build options of a layout. The target's build rules: targets/keyman.md.
 
@@ -20172,7 +20179,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/on-loss
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
 
 What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 
@@ -20932,7 +20939,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 Source: https://yakbd.github.io/spec/reference/extensions
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
 
 Members the specification does not define, and CLDR `special` elements kept verbatim.
 
@@ -21081,7 +21088,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/types
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
 
 The value types used on several pages: text, identifiers, modifier sets, and the like.
 
@@ -21654,7 +21661,7 @@ The id of the dead key referred to, a key of `deadKeys`. It must be defined (`ge
 
 Source: https://yakbd.github.io/spec/reference/examples
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 
@@ -26440,7 +26447,7 @@ The complete sample layouts of the specification, each one valid.
 
 Source: https://yakbd.github.io/spec/reference/known-values
 
-> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.7/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.7/kbl.known-values.json).
+> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.8/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.8/kbl.known-values.json).
 
 Labels for the values of some fields (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.
 
@@ -29806,7 +29813,7 @@ rules of this route on desktop Keyman.
 Source: https://yakbd.github.io/spec/compatibility
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, and **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima, and **0.8** (on `main`, not released) is 0.7 with new `targets` members and their loss kinds (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -29907,6 +29914,16 @@ description of `extensions`.
   `windows.*`, `androidime.*`, `cldr.*`, `kbdgen.*`, `keymanDefault.*` or `default`. A 0.6 file within the six
   maxima becomes a 0.7 file by changing those two strings.
 - 0.7 makes the promises of 0.4 below for its own schema path, `schema/0.7/`, frozen at its release.
+
+## 0.8: more targets
+
+0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets.
+`schema/0.4/` to `schema/0.7/` are byte for byte as they were.
+
+- **Only using a new member or naming a new kind needs 0.8.** Such a file must say `"kbl": "0.8"` and the 0.8
+  `$schema`; any other file may stay as it is. A 0.7 file becomes a 0.8 file by changing those two strings.
+- What a tool reports for the targets of 0.7 does not depend on the version.
+- 0.8 makes the promises of 0.4 below for its own schema path, `schema/0.8/`, frozen at its release.
 
 ## What 0.4 promises
 

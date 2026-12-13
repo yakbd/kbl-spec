@@ -34,14 +34,15 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.8"`, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
 `$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-four versions (D303, D308, D311):
+five versions (D303, D308, D311, D322):
 
+- **0.8**: `kbl` `"0.8"`, schema `schema/0.8/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`;
 - **0.7**: `kbl` `"0.7"`, schema `schema/0.7/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`;
 - **0.6**: `kbl` `"0.6"`, schema `schema/0.6/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`;
 - **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
@@ -54,8 +55,9 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 `kbdgen.entrySkipped` (§17.3, D320), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an
 `onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
 `metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
-4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. Everything
-else, the default rules and position tables included, is the same in all four, and means the same. What a tool
+4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
+`targets` and their loss kinds** (§16, D322), which only a 0.8 file may use or name. Everything
+else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
 `default`.
@@ -80,7 +82,12 @@ this document gives them (D311), and sets the policy of a kind its schema cannot
   in an earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes
   a 0.7 file by changing `"kbl"` and `"$schema"` when its values are within the six maxima of 0.7 (D319). A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
   the version of the file it changes.
-- What a 0.4, 0.5, 0.6 or 0.7 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.7 and 0.8.** A file that uses a member new in 0.8, or whose `onLoss` names a kind new in 0.8, MUST say
+  `"kbl": "0.8"`; in an earlier file such a member is an unknown member and such a key fails the schema. A file
+  that uses none MAY stay a 0.7 (or earlier) file, and becomes a 0.8 file by changing `"kbl"` and `"$schema"` when
+  its values are within the six maxima of 0.7. A reader of 0.8 SHOULD read 0.4 to 0.7 files too. A writer keeps the
+  version of the file it changes, and raises it to 0.8 only when it adds a 0.8 member or kind.
+- What a 0.4, 0.5, 0.6, 0.7 or 0.8 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 

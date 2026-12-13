@@ -1,6 +1,6 @@
 # `extensions` and `cldrSpecial` reference
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §18 Extensions and CLDR special](../SPEC.md#18-extensions-and-cldr-special)) is the normative text: where the two differ, the specification wins.
 
 Members the specification does not define, and CLDR `special` elements kept verbatim.
 

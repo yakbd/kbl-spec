@@ -5618,9 +5618,9 @@ const TargetsKeyman =
 
 // ---- the file ----
 
-/** The format versions this source generates, oldest first (D281, D303, D308, D311). Each schema accepts only its own `kbl`
+/** The format versions this source generates, oldest first (D281, D303, D308, D311, D322). Each schema accepts only its own `kbl`
  * value. */
-export const versions = ["0.4", "0.5", "0.6", "0.7"] as const;
+export const versions = ["0.4", "0.5", "0.6", "0.7", "0.8"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
@@ -6280,8 +6280,69 @@ export const KblFile07 = KblFile06.extend({
     "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
 });
 
+// ---- 0.8: what it adds ----
+// 0.8 is 0.7 with new members of `targets` and their loss kinds (D322). As for 0.7, each object on a path to onLoss is
+// extended and keeps its $defs name; the new kinds go into lossKinds08, the new members into Targets08.
+
+/** The loss kinds of 0.8: those of 0.7 and the ones 0.8 adds. */
+const lossKinds08 = ([] as string[]).reduce((l, k) => insertKind(l, k), [...lossKinds07] as string[]) as unknown as readonly [
+  string,
+  ...string[],
+];
+
+const OnLoss08 = OnLoss.extend({
+  kinds: z
+    .partialRecord(z.enum(lossKinds08).meta({ ...onLossKinds04.keyType.meta() }), Policy)
+    .meta({ ...onLossKinds04.meta() })
+    .optional(),
+}).meta({ ...OnLoss.meta() });
+
+/** The use of OnLoss08 in place of an object's own onLoss, with that use's metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const onLoss08 = (s: any) => OnLoss08.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const withOnLoss08 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss08(s) }).meta({ ...s.meta() });
+
+const Targets08 = Targets07.extend({
+  windows: member06(Targets05.shape.windows, withOnLoss08(TargetsWindows07)),
+  macos: member06(Targets05.shape.macos, withOnLoss08(TargetsMacos)),
+  xkb: member06(Targets05.shape.xkb, withOnLoss08(TargetsXkb)),
+  android: member06(Targets05.shape.android, withOnLoss08(TargetsAndroid)),
+  androidime: member06(Targets05.shape.androidime, withOnLoss08(TargetsAndroidime)),
+  ios: member06(Targets05.shape.ios, withOnLoss08(TargetsIos)),
+  chromeos: member06(Targets05.shape.chromeos, withOnLoss08(TargetsChromeos)),
+  keyman: member06(Targets05.shape.keyman, withOnLoss08(TargetsKeyman)),
+  klc: member06(Targets05.shape.klc, withOnLoss08(Targets05.shape.klc.unwrap())),
+  cldr: member06(Targets05.shape.cldr, withOnLoss08(TargetsCldr07)),
+}).meta({ ...Targets05.meta() });
+
+/** The 0.8 schema: 0.7 with the members and kinds of D322. Frozen once released, like 0.4 to 0.7. */
+export const KblFile08 = KblFile07.extend({
+  $schema: KblFile04.shape.$schema.meta({
+    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.8 `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`, for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
+    examples: [schemaId("0.8")],
+  }),
+  kbl: z.literal("0.8").meta({
+    description: "The format version, \"0.8\".",
+    doc: 'The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with new members of `targets` and their loss kinds (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).',
+    examples: ["0.8"],
+    invalidExamples: [
+      { json: "0.7", error: "the 0.8 schema reads only 0.8 files; a 0.7 file is checked against the 0.7 schema" },
+      { json: 0.8, error: "kbl is a string" },
+    ],
+    spec: ["SPEC.md §1.1"],
+  }),
+  targets: Targets08.optional(),
+  onLoss: onLoss08(KblFile07),
+}).meta({
+  $id: schemaId("0.8"),
+  title: ".kbl.json keyboard layout, version 0.8",
+  description:
+    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
+});
+
 /** The schema of each version. */
-export const schemas = { "0.4": KblFile04, "0.5": KblFile05, "0.6": KblFile06, "0.7": KblFile07 } as const;
+export const schemas = { "0.4": KblFile04, "0.5": KblFile05, "0.6": KblFile06, "0.7": KblFile07, "0.8": KblFile08 } as const;
 
 /** The newest version's schema. */
-export const KblFile = KblFile07;
+export const KblFile = KblFile08;

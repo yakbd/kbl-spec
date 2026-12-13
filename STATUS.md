@@ -2,7 +2,7 @@
 
 Format version: **0.7** (tag `v0.7.0`), which is **0.6** with eight more loss kinds, one more default rule and six integer maxima (D311), 0.6 (tag `v0.6.0`) is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
 **0.4** (tag `v0.4.0`) with a taskbar icon for Windows layouts (D303): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry. The previews 0.1–0.3 are withdrawn
-(D281). Last update: 2026-12-09.
+(D281). On `main`, not released: **0.8**, 0.7 with new `targets` members (D322). Last update: 2026-12-13.
 
 ## In short
 
@@ -252,3 +252,5 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   default (D321): `validate` for target `windows` reports the warning, as the installer builds such a file; a DLL
   build still takes it as an error unless an `onLoss` policy applies to it; `"error"` in `onLoss` makes `validate`
   strict again.
+- 2026-12-13 (`main`, for `v0.8.0`, before its release; `schema/0.4/` to `schema/0.7/` unchanged): format 0.8 =
+  0.7 + new `targets` members and their loss kinds (D322); `schema/0.8/` and its schema cases; the members follow.

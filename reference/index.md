@@ -1,6 +1,6 @@
 # The `.kbl.json` reference
 
-> Reference of the `.kbl.json` format, version 0.7, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -499,42 +499,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions), [SPEC §3 Top level](../SPEC.md#3-top-level)
 
-The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
+The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.8 `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`, for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.7".
+The format version, "0.8".
 
-- **Type:** `"0.7"`
+- **Type:** `"0.8"`
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut`, `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and `kbdgen.entrySkipped`, the default rule `keymanDefault.touchFromHardware` and a maximum for six integers that had none (D319: 999 for the CLDR versions, `longPress` and `tapCount`, 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`): a 0.4, 0.5 or 0.6 file within those maxima becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of the new kinds in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).
+The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with new members of `targets` and their loss kinds (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).
 
 **Example**
+
+```json
+"0.8"
+```
+
+**Invalid examples**
+
+Rejected: the 0.8 schema reads only 0.8 files; a 0.7 file is checked against the 0.7 schema.
 
 ```json
 "0.7"
 ```
 
-**Invalid examples**
-
-Rejected: the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema.
-
-```json
-"0.6"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.7
+0.8
 ```
 
 ### `targets`
