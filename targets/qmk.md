@@ -145,7 +145,7 @@ table's `keycode` or `long` column holds is written in its `via` spelling, the r
 hold `KC_NO`.
 `macros` is not written: VIA compares a present `macros` with the board's macro count and refuses a file whose count
 differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
-needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key (`qmk.matrixMissing`); more built layers than
+needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`); more built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
 A file with fewer layers than the board changes only the board's first layers, and VIA fails on a file with more
 layers than the board (from VIA's loader source). VIA loads a name it does not know as `KC_NO`, without a message.
@@ -155,7 +155,7 @@ layers than the board (from VIA's loader source). VIA loads a name it does not k
 `encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `tap_dance`,
 `combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object), `vial_protocol` `6` and
 `via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
-needs a `matrix` on every key (`qmk.matrixMissing`) and at most `layerCount` built layers (`qmk.tooManyLayers`).
+needs a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`) and at most `layerCount` built layers (`qmk.tooManyLayers`).
 `macro` is not written: Vial replaces the board's macros with the file's list, an empty list included (and asks for
 the board to be unlocked first); without the member it keeps them. Measured with Vial's own loader on a simulated
 board (§10): it reads neither `version` nor the two protocol values; the empty lists and `settings` leave the board's

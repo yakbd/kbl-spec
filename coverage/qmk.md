@@ -41,7 +41,8 @@ QMK's documentation (`keymap.json`, `info.json`, basic and modifier keycodes, la
 | `layout` | the built layers, per row and column of `targets.qmk.matrix`; places no key uses hold `KC_NO` |
 | `layout_options` | `targets.qmk.vial.layoutOptions` (rule `vialLayoutOptions`) |
 | `encoder_layout` | written as one empty array per built layer |
-| `macro`, `tap_dance`, `combo`, `key_override`, `alt_repeat_key` | written empty |
+| `macro` | not written: Vial would replace the board's macros with it (`targets/qmk.md` §6) |
+| `tap_dance`, `combo`, `key_override`, `alt_repeat_key` | written empty |
 | `settings` | written as an empty object |
 | `vial_protocol`, `via_protocol` | written `6` and `9` (`targets/qmk.md` §6) |
 

@@ -23325,7 +23325,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `qmk.boardMissing` | **fatal** | a `keymap.json`, VIA or Vial output, or a `keymap.json` import, without `targets.qmk.keyboard`, `layout` or `keys`: nothing says which key of the board is which position. In the file: give the three members (a tool fills them from the board's `info.json`, rule `positions`) |
-| `qmk.matrixMissing` | **fatal** | a VIA or Vial output with a `targets.qmk.keys` entry without `matrix`: the file has no place for its keycode. In the file: give every key its `matrix` place from the board's `info.json` |
+| `qmk.matrixMissing` | **fatal** | a VIA or Vial output with a `targets.qmk.keys` entry without `matrix`, or with a `matrix` place outside a given `targets.qmk.matrix`: the file has no place for its keycode. In the file: give every key its `matrix` place from the board's `info.json`, and `matrix` the board's size |
 | `qmk.viaIdMissing` | **fatal** | a VIA output without `targets.qmk.via`: VIA loads a file only on the board with its USB ids. In the file: give `targets.qmk.via.vendorId` and `productId` from the board's `info.json` |
 | `qmk.malformed` | **fatal** | the `keymap.json` to import is not a JSON object with `layers` as an array of arrays of strings, or a layer does not have one keycode per entry of `targets.qmk.keys` |
 | `qmk.noHardwareLayers` | error | the file has no hardware layers: a programmable keyboard types the hardware layers. In the file: hardware layers. Accepted: the base layer holds the keycode of rule `keycode` for every key, as if nothing were bound |
@@ -35428,7 +35428,7 @@ table's `keycode` or `long` column holds is written in its `via` spelling, the r
 hold `KC_NO`.
 `macros` is not written: VIA compares a present `macros` with the board's macro count and refuses a file whose count
 differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
-needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key (`qmk.matrixMissing`); more built layers than
+needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`); more built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
 A file with fewer layers than the board changes only the board's first layers, and VIA fails on a file with more
 layers than the board (from VIA's loader source). VIA loads a name it does not know as `KC_NO`, without a message.
@@ -35438,7 +35438,7 @@ layers than the board (from VIA's loader source). VIA loads a name it does not k
 `encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `tap_dance`,
 `combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object), `vial_protocol` `6` and
 `via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
-needs a `matrix` on every key (`qmk.matrixMissing`) and at most `layerCount` built layers (`qmk.tooManyLayers`).
+needs a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`) and at most `layerCount` built layers (`qmk.tooManyLayers`).
 `macro` is not written: Vial replaces the board's macros with the file's list, an empty list included (and asks for
 the board to be unlocked first); without the member it keeps them. Measured with Vial's own loader on a simulated
 board (§10): it reads neither `version` nor the two protocol values; the empty lists and `settings` leave the board's
