@@ -272,3 +272,5 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `Space` with its pin (D330; examples `dof-lyng` and `akl-lyng` changed), rule `finger` for a cell without a table
   position and `metadata.id` in `general.metadataDropped` for `dof`/`akl` (D331), and a board fill of
   `targets.qmk.keys` adds and reports positions (D332), commit 792c930. Schema unchanged.
+- 2026-12-13 (`main`, for `v0.8.0`, before its release): an unpinned `Space` is written to the first free thumb cell
+  of a `.dof` ortho board or an akl.gg file (D333, the counterpart of D330). Schema unchanged.

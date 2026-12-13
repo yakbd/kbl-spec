@@ -21,7 +21,7 @@ file is written and read as a file: no tool reads or writes it over a network.
 | rule | decides | overridden by | § |
 |---|---|---|---|
 | `board` | the board `ansi` | `board` or `boardKeys` | 2 |
-| `cells` | the cell of each bound position: its cell in the position table of the board (§2) minus the anchor; reading, the thumb cell that types a space is the position `Space` (§2) | `keys.<p>` | 2 |
+| `cells` | the cell of each bound position: its cell in the position table of the board (§2) minus the anchor; writing, `Space` without a cell goes to the first free thumb cell; reading, the thumb cell that types a space is the position `Space` (§2) | `keys.<p>` | 2 |
 | `finger` | the finger of a position without `finger`, in a file that writes its fingering cell by cell (§3): the `finger` column of the board's position table, `LT` for `ThumbLeft<n>`, `RT` for `ThumbRight<n>`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) | `positions.<p>.finger` (SPEC §6.1), or `fingering` (a named fingering) | 3 |
 | `layerNames` | the name of a layer other than `main` and `shift` whose `id` is not a valid name: the component of its modifier set (§4), with `-shift` added for a set that also holds `shift` | `hardware.layers[].id` | 4 |
 
@@ -43,7 +43,10 @@ and `source` (SPEC §16, "Position tables").
 
 - **Writing** (rule `cells`): a bound position's layer cell is its table cell minus the anchor; a cell outside the
   grid (a negative row or column) is not written (`dof.positionNotExpressible`). A position the table does not list
-  and that has no pin is not written either (`dof.positionNotExpressible`).
+  and that has no pin is not written either (`dof.positionNotExpressible`), except `Space` on a board whose table has
+  thumb cells (the ortho table): it takes the first of the cells of `ThumbLeft1` to `ThumbLeft3`, then `ThumbRight1`
+  to `ThumbRight3` (minus the anchor), that no other written position has, reported in `dofDefault.cells` (D333); the
+  import reads it back as `Space` (below). With every thumb cell taken it is not written (`dof.positionNotExpressible`).
 - **Pinning**: `targets.dof.keys.<p>` = `{ "row": r, "column": c }` gives position `p` the layer cell (r, c), whatever
   the table says. Of two positions with the same cell, the one whose id is first in code-point order keeps it; the other is not written (`dof.positionNotExpressible`).
 - **Reading**: the cell (r, c) of a layer is the position whose table cell is (r + anchor row, c + anchor column). A

@@ -2107,3 +2107,13 @@ said. Schema unchanged.
 `targets/qmk.md` §3 gives board keys positions the file may not have (a 60 % board's F-row keys on a file without
 them). A tool that fills `keys` from an `info.json` adds each such position to `positions` (no scan code), so the
 file stays valid (SPEC §19 item 1), and reports each added position; it never removes one. Schema unchanged.
+
+**D333 (2026-12-13). `Space` is written to a thumb, the counterpart of D330.** With D330 alone, a layout imported
+from a `.dof` file with a space thumb lost its space when written as an akl.gg file (and the reverse): the pin D330
+writes belongs to one format, and `Space` has no cell in the akl.gg table or the ortho table. Rule `cells` of both
+formats now writes a `Space` without a pin or table cell to the first thumb cell, in D330's order, that no other
+written position has: in a `.dof` file whose board uses the ortho table, the cells of `ThumbLeft1` to `ThumbLeft3`,
+then `ThumbRight1` to `ThumbRight3`; in an akl.gg file, `leftThumb` from column 0. D330 reads that cell back as
+`Space`, so `dof` -> `.kbl.json` -> `akl` and the reverse keep the space with no pins. Reported in
+`dofDefault.cells` / `aklDefault.cells`; a pin or a table cell (`ansi`, `iso`) still wins. Changes D330 before 0.8
+is released; schema and examples unchanged.

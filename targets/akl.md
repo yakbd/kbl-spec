@@ -20,7 +20,7 @@ becomes is in `coverage/akl.md`; the format's facts come from akl.gg's own impor
 | rule | decides | overridden by | § |
 |---|---|---|---|
 | `board` | the `board` member `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }` (a row-staggered PC keyboard) | `board` | 3 |
-| `cells` | the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2); reading, the thumb cell that types a space is the position `Space` (§2) | `keys.<p>` | 2 |
+| `cells` | the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2); writing, `Space` without a pin goes to the first free `leftThumb` cell; reading, the thumb cell that types a space is the position `Space` (§2) | `keys.<p>` | 2 |
 | `finger` | the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) | `positions.<p>.finger` (SPEC §6.1) | 3 |
 
 ## 2. Position table
@@ -34,7 +34,8 @@ and `rightThumb <n>`, n counted from 0 in the string, and are the positions `Thu
 (position ids of this format, not W3C code values, SPEC §6.1).
 
 - **Writing** (rule `cells`): a bound position without a cell (not in the table, not a thumb position, no pin) is
-  not written (`akl.positionNotExpressible`).
+  not written (`akl.positionNotExpressible`), except `Space`: without a pin it takes the first `leftThumb` cell (column 0, 1, …) that
+  no other written position has, reported in `aklDefault.cells` (D333); the import reads it back as `Space` (below).
 - **Pinning**: `targets.akl.keys.<p>` = `{ "row": "home", "column": 3 }` (rows `number`, `top`, `home`, `bottom`,
   `leftThumb`, `rightThumb`) gives position `p` that cell. Of two positions with the same cell, the one whose id is first in code-point
   order keeps it; the other is not written (`akl.positionNotExpressible`).
