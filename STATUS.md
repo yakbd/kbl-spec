@@ -1,19 +1,19 @@
 # Status
 
-Format version: **0.7** (tag `v0.7.0`), which is **0.6** with eight more loss kinds, one more default rule and six integer maxima (D311), 0.6 (tag `v0.6.0`) is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
+Format version: **0.8** (tag `v0.8.0`), which is **0.7** with the host table `targets.hostLayout`, the targets `qmk` (QMK `keymap.json`, VIA, Vial) and `kanata` (D322 to D326), the formats `dof` and `akl` with a finger per position, `metadata.year` and `metadata.url` (D327 to D333); 0.7 (tag `v0.7.0`) is **0.6** with eight more loss kinds, one more default rule and six integer maxima (D311), 0.6 (tag `v0.6.0`) is **0.5** with one more loss kind (D308), and 0.5 (tag `v0.5.0`) is
 **0.4** (tag `v0.4.0`) with a taskbar icon for Windows layouts (D303): Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, touch geometry. The previews 0.1–0.3 are withdrawn
-(D281). On `main`, not released: **0.8**, 0.7 with the host table `targets.hostLayout` and the targets `qmk` (QMK `keymap.json`, VIA, Vial) and `kanata` (D322 to D326). Last update: 2026-12-13.
+(D281). Last update: 2026-12-13.
 
 ## In short
 
-- **What it is**: version 0.7 of the `.kbl.json` format, which is 0.6 plus the loss kinds `windows.keyNameShared`,
+- **What it is**: version 0.8 of the `.kbl.json` format, which is 0.7 plus the members and kinds of the targets `qmk` and `kanata` and the formats `dof` and `akl` (D322 to D333); 0.7 is 0.6 plus the loss kinds `windows.keyNameShared`,
   `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut`, `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped`, `kbdgen.entrySkipped`, the default rule `keymanDefault.touchFromHardware` and maxima for six integers (D311, D319, D320);
-  0.6 is 0.5 plus the loss kind `klc.importPinsDropped` (D308); 0.5 is 0.4 plus `targets.windows.indicatorIcon` (D303, D304); a 0.4, 0.5 or 0.6 file stays valid and becomes a
-  0.7 file by changing `kbl` and `$schema`. 0.4 replaced the previews 0.1, 0.2 and 0.3 and has
+  0.6 is 0.5 plus the loss kind `klc.importPinsDropped` (D308); 0.5 is 0.4 plus `targets.windows.indicatorIcon` (D303, D304); a 0.4 to 0.7 file stays valid and becomes a
+  0.8 file by changing `kbl` and `$schema`. 0.4 replaced the previews 0.1, 0.2 and 0.3 and has
   the shapes of 0.3 apart from seven tightened checks (D282); an older file becomes a 0.4 file by changing `kbl` and `$schema` (`COMPATIBILITY.md`). The
-  specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.7/`, `schema/0.6/`, `schema/0.5/` and `schema/0.4/` and the examples are complete and
+  specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.8/`, `schema/0.7/`, `schema/0.6/`, `schema/0.5/` and `schema/0.4/` and the examples are complete and
   agree with each other; `npm test` checks that.
-- **What you can rely on**: within 0.4, 0.5, 0.6 and 0.7 a valid file stays valid and keeps its meaning. New minor versions get their
+- **What you can rely on**: within 0.4, 0.5, 0.6, 0.7 and 0.8 a valid file stays valid and keeps its meaning. New minor versions get their
   own schema path. The rules, and when 1.0 comes, are in [`COMPATIBILITY.md`](COMPATIBILITY.md).
 - **Targets**: Windows (layout DLLs for x86, x64, WOW64 and ARM64X, and their installation), macOS
   (`targets/macos.md`: a `.keylayout` file in a layout bundle) and Linux XKB (`targets/xkb.md`: a symbols file,
@@ -274,3 +274,4 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `targets.qmk.keys` adds and reports positions (D332), commit 792c930. Schema unchanged.
 - 2026-12-13 (`main`, for `v0.8.0`, before its release): an unpinned `Space` is written to the first free thumb cell
   of a `.dof` ortho board or an akl.gg file (D333, the counterpart of D330). Schema unchanged.
+- 2026-12-13 (`v0.8.0`): 0.8 released; `schema/0.8/` frozen (hash pinned in `tools/check`).
