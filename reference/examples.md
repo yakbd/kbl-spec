@@ -145,7 +145,8 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "35",
       "finger": "RP"
     },
-    "ThumbRight1": {
+    "Space": {
+      "scanCode": "39",
       "finger": "RT"
     }
   },
@@ -188,7 +189,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "*",
           "Period": ";",
           "Slash": ".",
-          "ThumbRight1": " "
+          "Space": " "
         }
       },
       {
@@ -230,7 +231,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "*",
           "Period": ":",
           "Slash": ">",
-          "ThumbRight1": " "
+          "Space": " "
         }
       }
     ]
@@ -263,6 +264,12 @@ The complete sample layouts of the specification, each one valid.
           0.75
         ],
         "splitAngle": 0
+      },
+      "keys": {
+        "Space": {
+          "row": "rightThumb",
+          "column": 0
+        }
       }
     }
   }
@@ -1372,10 +1379,11 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "35",
       "finger": "RP"
     },
-    "ThumbLeft2": {
+    "Space": {
+      "scanCode": "39",
       "finger": "LT"
     },
-    "ThumbLeft3": {
+    "ThumbLeft2": {
       "finger": "LT"
     },
     "ThumbRight1": {
@@ -1431,7 +1439,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "'",
           "Period": ";",
           "Slash": ".",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -1486,7 +1494,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "\"",
           "Period": ":",
           "Slash": ">",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -1541,7 +1549,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "+",
           "Period": "/",
           "Slash": "\\",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -1591,6 +1599,12 @@ The complete sample layouts of the specification, each one valid.
       "board": "colstag",
       "languages": {
         "english": 100
+      },
+      "keys": {
+        "Space": {
+          "row": 3,
+          "column": 2
+        }
       }
     }
   }

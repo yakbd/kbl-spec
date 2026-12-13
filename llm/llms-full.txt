@@ -22966,7 +22966,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `general.touchBaseMissing` | **fatal** | a touch layer set has no layer `base`. In the file: name the set's first layer `base` (D313) |
 | `general.codeUnitsAreText` | warning | a CodeUnits value is valid text and should be a Text |
 | `general.importInlined` | accept | an importer inlined imported data (CLDR `import`, implied forms) |
-| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance) |
+| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance; `metadata.id` in a format without an id, such as `dof` and `akl`, D331) |
 | `general.normalizationNotApplied` | accept | `settings.normalization` is `enabled` and the target does not normalise while typing: each output was NFC-normalised at build time, but text that several keystrokes make together is not (D73) |
 | `general.outputNormalized` | accept | an output was changed by build-time NFC (D72, D73): one entry per changed output, its path and the text before and after in `detail`; a Windows limit the normalised output then exceeds reports its own kind |
 | `general.touchDropped` | accept | touch layer sets, flicks, long-press and multi-tap are not part of the output |
@@ -23571,8 +23571,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `dofDefault.board` | accept | the default rule `board` decided: the board `ansi` |
-| `dofDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in the position table of the board (§2) minus the anchor |
-| `dofDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`, in a file that writes its fingering cell by cell (§3): the `finger` column of the board's position table, `LT` for `ThumbLeft<n>`, `RT` for `ThumbRight<n>` |
+| `dofDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in the position table of the board (§2) minus the anchor; reading, the thumb cell that types a space is the position `Space` (§2) |
+| `dofDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`, in a file that writes its fingering cell by cell (§3): the `finger` column of the board's position table, `LT` for `ThumbLeft<n>`, `RT` for `ThumbRight<n>`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) |
 | `dofDefault.layerNames` | accept | the default rule `layerNames` decided: the name of a layer other than `main` and `shift` whose `id` is not a valid name: the component of its modifier set (§4), with `-shift` added for a set that also holds `shift` |
 
 ### Family `aklDefault`
@@ -23582,8 +23582,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `aklDefault.board` | accept | the default rule `board` decided: the `board` member `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }` (a row-staggered PC keyboard) |
-| `aklDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2) |
-| `aklDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv` |
+| `aklDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2); reading, the thumb cell that types a space is the position `Space` (§2) |
+| `aklDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) |
 
 # `extensions` and `cldrSpecial` reference
 
@@ -24546,7 +24546,8 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "35",
       "finger": "RP"
     },
-    "ThumbRight1": {
+    "Space": {
+      "scanCode": "39",
       "finger": "RT"
     }
   },
@@ -24589,7 +24590,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "*",
           "Period": ";",
           "Slash": ".",
-          "ThumbRight1": " "
+          "Space": " "
         }
       },
       {
@@ -24631,7 +24632,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "*",
           "Period": ":",
           "Slash": ">",
-          "ThumbRight1": " "
+          "Space": " "
         }
       }
     ]
@@ -24664,6 +24665,12 @@ The complete sample layouts of the specification, each one valid.
           0.75
         ],
         "splitAngle": 0
+      },
+      "keys": {
+        "Space": {
+          "row": "rightThumb",
+          "column": 0
+        }
       }
     }
   }
@@ -25773,10 +25780,11 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "35",
       "finger": "RP"
     },
-    "ThumbLeft2": {
+    "Space": {
+      "scanCode": "39",
       "finger": "LT"
     },
-    "ThumbLeft3": {
+    "ThumbLeft2": {
       "finger": "LT"
     },
     "ThumbRight1": {
@@ -25832,7 +25840,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "'",
           "Period": ";",
           "Slash": ".",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -25887,7 +25895,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "\"",
           "Period": ":",
           "Slash": ">",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -25942,7 +25950,7 @@ The complete sample layouts of the specification, each one valid.
           "Comma": "+",
           "Period": "/",
           "Slash": "\\",
-          "ThumbLeft3": " ",
+          "Space": " ",
           "ThumbRight1": {
             "output": [
               {
@@ -25992,6 +26000,12 @@ The complete sample layouts of the specification, each one valid.
       "board": "colstag",
       "languages": {
         "english": 100
+      },
+      "keys": {
+        "Space": {
+          "row": 3,
+          "column": 2
+        }
       }
     }
   }
@@ -35359,7 +35373,10 @@ six rows of positions, bottom row first, and the *k*-th key of a board row gets 
 
 A board key past the end of its row, and every key of a board row above the sixth, gets no position. The rule knows
 nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them; every key it assigns is listed in
-`qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`.
+`qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`. A position the rule gives a key that
+the file does not have is added to `positions` (with no scan code, so the file stays valid, SPEC §19), and each added
+position is reported (yakbd: the info diagnostic `board.positionAdded`, one entry per position, D332); the rule never
+removes a position.
 
 ## 4. Layers and modifiers
 

@@ -2084,3 +2084,26 @@ the board's entries alone and the protocol values were not read (Q22). So the `.
 file leaves `macros` out (D324). A key whose `matrix` place lies outside a given `targets.qmk.matrix` has no place in
 a VIA or Vial file just as a key without `matrix` has none, so it is the same fatal kind with the same way through
 the file (the board's size, or the key's place). Changes D324 and `targets/qmk.md` §6 before 0.8 is released.
+
+**D330 (2026-12-13). A thumb that types a space imports as the position `Space`.** Many alternative layouts put
+space on a thumb key, and the thumb positions of `.dof` and akl.gg (`ThumbLeft<n>`, `ThumbRight<n>`) have no key on
+Windows, macOS or XKB, so every such import lost space until the file was given pins. Rule `cells` of
+`targets/dof.md` and `targets/akl.md` now reads, on import, the first thumb cell whose base key types a space (dof:
+`ThumbLeft1` to `ThumbLeft3`, then `ThumbRight1` to `ThumbRight3`, the `main` layer; akl.gg: `leftThumb` then
+`rightThumb`, left to right) as the position `Space` (scan code 39), and pins it in `targets.dof.keys.Space` or
+`targets.akl.keys.Space`, so writing the file back gives the same cell. One fixed rule, reported as
+`dofDefault.cells` or `aklDefault.cells`; a second space thumb keeps its thumb id. Schema unchanged; the examples
+`dof-lyng` and `akl-lyng` change with it (before 0.8 is released).
+
+**D331 (2026-12-13). Finger of a cell without a table position; `metadata.id` is reported dropped.** Rule `finger`
+of `targets/dof.md` and `targets/akl.md` gave no finger for a cell that the position table does not list (a pinned
+position, `DofR<r>C<c>`, `Akl<Row><n>`), which a fingering written cell by cell or a `fingermap` must still fill: such
+a cell takes `LI` when its column is less than half the length of its written row (rounded up), `RI` otherwise, a
+one-line rule that is right for a split keyboard's halves and knowingly wrong elsewhere. Neither format has an id,
+so a conversion to `dof` or `akl` lists `metadata.id` in `general.metadataDropped`, as `coverage/dof.md` already
+said. Schema unchanged.
+
+**D332 (2026-12-13). Filling `targets.qmk.keys` from a board may add positions.** Rule `positions` of
+`targets/qmk.md` §3 gives board keys positions the file may not have (a 60 % board's F-row keys on a file without
+them). A tool that fills `keys` from an `info.json` adds each such position to `positions` (no scan code), so the
+file stays valid (SPEC §19 item 1), and reports each added position; it never removes one. Schema unchanged.

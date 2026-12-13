@@ -19,7 +19,7 @@ number of rows other than one to four or six, is `akl.malformed` (fatal).
 | member | home in `.kbl.json` | loss |
 |---|---|---|
 | `layout.fingers` (rows of keys) | the bindings of the `[]` layer (§3) | §3 |
-| `layout.thumbs` (left, right) | the bindings of `ThumbLeft<n>`, `ThumbRight<n>` (`targets/akl.md` §2) | §3 |
+| `layout.thumbs` (left, right) | the bindings of `ThumbLeft<n>`, `ThumbRight<n>`; the first thumb cell that is `space` or `␣` is `Space` with its pin (`targets/akl.md` §2, D330) | §3 |
 | `fingermap` (one digit per cell of `layout.fingers`) | `positions.<p>.finger` | — |
 | `board` | `targets.akl.board` (its five members) | `akl.memberDropped` for other members of `board` |
 | `magic.rules[]` (`inputs`, `output`) | `transforms.simple`, one group (§4) | `akl.ruleDropped` |
@@ -29,7 +29,8 @@ number of rows other than one to four or six, is `akl.malformed` (fatal).
 | any other member | none | `akl.memberDropped` |
 | the file name | `metadata.name` (without `.jsonc`); `metadata.id` `und-x-` + its slug as for `dof` (`coverage/dof.md` §2, `und-x-akl` when nothing is left); `metadata.provenance.format` `akl` | — |
 
-The file has no name, author or other metadata: writing drops all of `metadata` (`general.metadataDropped`).
+The file has no name, author or other metadata: writing drops all of `metadata` (`general.metadataDropped`, which
+lists `id`, `name` and every other member the file has).
 
 ## 3. Keys
 

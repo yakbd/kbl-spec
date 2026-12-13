@@ -265,7 +265,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `general.touchBaseMissing` | **fatal** | a touch layer set has no layer `base`. In the file: name the set's first layer `base` (D313) |
 | `general.codeUnitsAreText` | warning | a CodeUnits value is valid text and should be a Text |
 | `general.importInlined` | accept | an importer inlined imported data (CLDR `import`, implied forms) |
-| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance) |
+| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance; `metadata.id` in a format without an id, such as `dof` and `akl`, D331) |
 | `general.normalizationNotApplied` | accept | `settings.normalization` is `enabled` and the target does not normalise while typing: each output was NFC-normalised at build time, but text that several keystrokes make together is not (D73) |
 | `general.outputNormalized` | accept | an output was changed by build-time NFC (D72, D73): one entry per changed output, its path and the text before and after in `detail`; a Windows limit the normalised output then exceeds reports its own kind |
 | `general.touchDropped` | accept | touch layer sets, flicks, long-press and multi-tap are not part of the output |
@@ -870,8 +870,8 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `dofDefault.board` | accept | the default rule `board` decided: the board `ansi` |
-| `dofDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in the position table of the board (§2) minus the anchor |
-| `dofDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`, in a file that writes its fingering cell by cell (§3): the `finger` column of the board's position table, `LT` for `ThumbLeft<n>`, `RT` for `ThumbRight<n>` |
+| `dofDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in the position table of the board (§2) minus the anchor; reading, the thumb cell that types a space is the position `Space` (§2) |
+| `dofDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`, in a file that writes its fingering cell by cell (§3): the `finger` column of the board's position table, `LT` for `ThumbLeft<n>`, `RT` for `ThumbRight<n>`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) |
 | `dofDefault.layerNames` | accept | the default rule `layerNames` decided: the name of a layer other than `main` and `shift` whose `id` is not a valid name: the component of its modifier set (§4), with `-shift` added for a set that also holds `shift` |
 
 ### Family `aklDefault`
@@ -881,5 +881,5 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | kind | default | when |
 |---|---|---|
 | `aklDefault.board` | accept | the default rule `board` decided: the `board` member `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }` (a row-staggered PC keyboard) |
-| `aklDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2) |
-| `aklDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv` |
+| `aklDefault.cells` | accept | the default rule `cells` decided: the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2); reading, the thumb cell that types a space is the position `Space` (§2) |
+| `aklDefault.finger` | accept | the default rule `finger` decided: the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) |

@@ -1152,7 +1152,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `general.touchBaseMissing` | **fatal** | a touch layer set has no layer `base`. In the file: name the set's first layer `base` (D313) |
 | `general.codeUnitsAreText` | warning | a CodeUnits value is valid text and should be a Text |
 | `general.importInlined` | accept | an importer inlined imported data (CLDR `import`, implied forms) |
-| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance) |
+| `general.metadataDropped` | accept | metadata the output format has no field for (authors beyond the first, licence, localised names, description, provenance; `metadata.id` in a format without an id, such as `dof` and `akl`, D331) |
 | `general.normalizationNotApplied` | accept | `settings.normalization` is `enabled` and the target does not normalise while typing: each output was NFC-normalised at build time, but text that several keystrokes make together is not (D73) |
 | `general.outputNormalized` | accept | an output was changed by build-time NFC (D72, D73): one entry per changed output, its path and the text before and after in `detail`; a Windows limit the normalised output then exceeds reports its own kind |
 | `general.touchDropped` | accept | touch layer sets, flicks, long-press and multi-tap are not part of the output |

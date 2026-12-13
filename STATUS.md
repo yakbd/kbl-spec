@@ -268,3 +268,7 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-12-13 (`main`, for `v0.8.0`, before its release): Vial's `.vil` has no `macro` member and `qmk.matrixMissing`
   also covers a `matrix` place outside a given `targets.qmk.matrix` (D329, commits 0d1ce06 and 5525c32; Q22 (3) and
   (4) settled). Schema unchanged.
+- 2026-12-13 (`main`, for `v0.8.0`, before its release): an imported thumb that types a space is the position
+  `Space` with its pin (D330; examples `dof-lyng` and `akl-lyng` changed), rule `finger` for a cell without a table
+  position and `metadata.id` in `general.metadataDropped` for `dof`/`akl` (D331), and a board fill of
+  `targets.qmk.keys` adds and reports positions (D332). Schema unchanged.

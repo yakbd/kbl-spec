@@ -20,8 +20,8 @@ becomes is in `coverage/akl.md`; the format's facts come from akl.gg's own impor
 | rule | decides | overridden by | § |
 |---|---|---|---|
 | `board` | the `board` member `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }` (a row-staggered PC keyboard) | `board` | 3 |
-| `cells` | the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2) | `keys.<p>` | 2 |
-| `finger` | the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv` | `positions.<p>.finger` (SPEC §6.1) | 3 |
+| `cells` | the cell of each bound position: its cell in `targets/akl-default-cell.tsv`, or the thumb cell of `ThumbLeft<n>` / `ThumbRight<n>` (§2); reading, the thumb cell that types a space is the position `Space` (§2) | `keys.<p>` | 2 |
+| `finger` | the finger of a position without `finger`: the `finger` column of `targets/akl-default-cell.tsv`; for a cell the table has no position for, `LI` in the left half of its row and `RI` in the right half (§3) | `positions.<p>.finger` (SPEC §6.1) | 3 |
 
 ## 2. Position table
 
@@ -40,10 +40,17 @@ and `rightThumb <n>`, n counted from 0 in the string, and are the positions `Thu
   order keeps it; the other is not written (`akl.positionNotExpressible`).
 - **Reading**: each cell is the position the table (or the thumb rule) gives; a cell the table has none for becomes
   the position `Akl` + the row name with a capital + the column (`AklTop13`), with its pin.
+- **Reading a thumb space** (rule `cells`): the first thumb cell, `leftThumb` before `rightThumb` and left to right
+  in each, that is `space` or `␣` is the position `Space`, not its thumb id, with the pin `targets.akl.keys.Space` =
+  that cell; the import reports it as `aklDefault.cells` (`detail.value` `{ "Space": "<row> <column>" }`). So a layout
+  with space on a thumb types space on every target without pins of its own, and the file written back gives the
+  same cell. Its `finger` is `LT` on the left thumb and `RT` on the right.
 
 ## 3. Board and fingers
 
 The `board` member describes the physical board for akl.gg's analysis; it changes no position. `targets.akl.board`
 is written as it is; without it, rule `board`. The `fingermap` member gives one finger digit (`0` = `LP` … `9` =
 `RP`, SPEC §6.1) for each cell of `layout.fingers`: the `finger` of the cell's position, or rule `finger` (also for
-a `skip` cell, from the table). Thumb cells have no digit (akl.gg takes `LT` and `RT`).
+a `skip` cell, from the table). A cell the table has no position for (a pinned position, `Akl<Row><n>`) and with no
+`finger` takes `LI` when its column is less than half the length of its written row, rounded up, and `RI` otherwise
+(rule `finger`). Thumb cells have no digit (akl.gg takes `LT` and `RT`).

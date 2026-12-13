@@ -32,11 +32,11 @@ the README leaves open (`CLEAN-ROOM.md`, "dof"). A `.dof` file is JSON; the impo
 | any other member | none | `dof.memberDropped` |
 
 Writing, each member comes from the home in its row; `metadata.authors[].email` and `.url`, `metadata.id` and the
-other metadata are dropped (`general.metadataDropped`). `name` is always written (`metadata.name`).
+other metadata are dropped (`general.metadataDropped`, which always lists `id`: a `.dof` file has no id). `name` is always written (`metadata.name`).
 
 ## 3. Layers and keys
 
-**Positions.** Each cell of a layer is a position (`targets/dof.md` §2). The import writes `positions` with every
+**Positions.** Each cell of a layer is a position (`targets/dof.md` §2); the thumb cell that types a space is the position `Space` (`targets/dof.md` §2, D330). The import writes `positions` with every
 position it binds or that operates a modifier, with the scan code of SPEC Appendix A where the position has one, and
 `finger` where the fingering gives one.
 

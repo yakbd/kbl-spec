@@ -76,7 +76,10 @@ six rows of positions, bottom row first, and the *k*-th key of a board row gets 
 
 A board key past the end of its row, and every key of a board row above the sixth, gets no position. The rule knows
 nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them; every key it assigns is listed in
-`qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`.
+`qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`. A position the rule gives a key that
+the file does not have is added to `positions` (with no scan code, so the file stays valid, SPEC §19), and each added
+position is reported (yakbd: the info diagnostic `board.positionAdded`, one entry per position, D332); the rule never
+removes a position.
 
 ## 4. Layers and modifiers
 
