@@ -1,6 +1,6 @@
 # `tests` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §15 tests](../SPEC.md#15-tests)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §15 tests](../SPEC.md#15-tests)) is the normative text: where the two differ, the specification wins.
 
 Test files: keystrokes and the text they must produce.
 
@@ -10,8 +10,8 @@ Test files: keystrokes and the text they must produce.
 
 ```json {57-128}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kbltests",
     "name": "Tests (example)",
@@ -196,7 +196,7 @@ Test files (SPEC §15), CLDR keyboard tests held in the layout.
 
 CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).
 
-**Which tools run them**: yakbd 0.4 and earlier only carry them; a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. From yakbd 0.5.0, `yakbd validate` (with or without `-target`) runs them on the format's model (SPEC §14), not on a target build: a check that does not hold is the error `kbl.testFailed` at that step, a test that needs something the tool does not model is `kbl.testNotRun` (info, never a pass), and `kbl.tests` (info) gives the counts. These are diagnostics of the tool (SPEC §17.1), not loss kinds, so `onLoss` cannot accept a failing test. `compile`, `installer` and `pin` do not run them. Until a tool has run them, a file that validates is not a tested file.
+**Which tools run them**: a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. `yakbd validate` (with or without `-target`) runs them on the format's model (SPEC §14), not on a target build: a check that does not hold is the error `kbl.testFailed` at that step, a test that needs something the tool does not model is `kbl.testNotRun` (info, never a pass), and `kbl.tests` (info) gives the counts. These are diagnostics of the tool (SPEC §17.1), not loss kinds, so `onLoss` cannot accept a failing test. `compile`, `installer` and `pin` do not run them. Until a tool has run them, a file that validates is not a tested file.
 
 **Example**
 
@@ -845,7 +845,7 @@ Rejected: the choice is an integer.
 1.5
 ```
 
-Rejected: at most 999 (0.7).
+Rejected: at most 999.
 
 ```json
 1000
@@ -880,7 +880,7 @@ Rejected: a multi-tap is at least 2 taps; one tap is a plain keystroke.
 1
 ```
 
-Rejected: at most 999 (0.7).
+Rejected: at most 999.
 
 ```json
 1000

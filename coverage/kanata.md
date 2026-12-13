@@ -2,7 +2,7 @@
 
 What a Kanata configuration file (`.kbd`) holds, with its home in `.kbl.json` (target `kanata`, `targets/kanata.md`).
 The build direction only: **there is no importer**. A Kanata file holds keys, not characters: the characters come
-from the host table `targets.hostLayout` (SPEC §16.12).
+from the host table `hostLayout` (SPEC §16.12).
 
 ## 1. Sources
 
@@ -13,7 +13,7 @@ or table was copied.
 
 | element | home in `.kbl.json` |
 |---|---|
-| a `;;` comment | the first line: `metadata.name` and `targets.hostLayout.name` |
+| a `;;` comment | the first line: `metadata.name` and `hostLayout.name` |
 | `defsrc` | the bound positions and the layer keys (`targets/kanata.md` §5), by their key names (`targets.kanata.keys`, rule `keyName`) |
 | `deflayer base` | the hardware layer for the empty modifier state, as host presses (`targets/kanata.md` §3, §4) |
 | `deflayer layer<n>` | `targets.kanata.layers[n-1]` |

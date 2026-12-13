@@ -1,6 +1,6 @@
 # `metadata` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §4 metadata](../SPEC.md#4-metadata)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §4 metadata](../SPEC.md#4-metadata)) is the normative text: where the two differ, the specification wins.
 
 Who made the layout, what it is called, where it came from.
 
@@ -10,8 +10,8 @@ Who made the layout, what it is called, where it came from.
 
 ```json {4-34}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-kblmeta",
     "locales": [
@@ -93,8 +93,6 @@ Who made the layout, what it is called, where it came from.
     - [`metadata.provenance.cldrImports`](#metadataprovenancecldrimports)
       - [`metadata.provenance.cldrImports[]`](#metadataprovenancecldrimports-each-item)
     - [`metadata.provenance.notes`](#metadataprovenancenotes)
-  - [`metadata.year`](#metadatayear)
-  - [`metadata.url`](#metadataurl)
 
 ## Fields
 
@@ -104,7 +102,7 @@ Descriptive data (SPEC §4): id, name, authors, licence, version and provenance.
 
 - **Type:** object
 - **Required:** yes
-- **Members:** [`id`](#metadataid), [`locales`](#metadatalocales), [`name`](#metadataname), [`localizedNames`](#metadatalocalizednames), [`description`](#metadatadescription), [`authors`](#metadataauthors), [`attribution`](#metadataattribution), [`layoutPattern`](#metadatalayoutpattern), [`indicator`](#metadataindicator), [`version`](#metadataversion), [`license`](#metadatalicense), [`copyright`](#metadatacopyright), [`organization`](#metadataorganization), [`draft`](#metadatadraft), [`provenance`](#metadataprovenance), [`year`](#metadatayear), [`url`](#metadataurl)
+- **Members:** [`id`](#metadataid), [`locales`](#metadatalocales), [`name`](#metadataname), [`localizedNames`](#metadatalocalizednames), [`description`](#metadatadescription), [`authors`](#metadataauthors), [`attribution`](#metadataattribution), [`layoutPattern`](#metadatalayoutpattern), [`indicator`](#metadataindicator), [`version`](#metadataversion), [`license`](#metadatalicense), [`copyright`](#metadatacopyright), [`organization`](#metadataorganization), [`draft`](#metadatadraft), [`provenance`](#metadataprovenance)
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
 Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types; targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.
@@ -234,13 +232,13 @@ Rejected: a tag is not empty.
 
 ### `metadata.name`
 
-The keyboard's name (CLDR info/@name); the default display name everywhere.
+The keyboard's name (CLDR info/@name); the default display name of every output.
 
 - **Type:** [`Text`](types.md#text-type)
 - **Required:** yes
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The keyboard's name (CLDR `info/@name`), the default display name in every target. Required. Names in further languages go in `localizedNames`.
+The keyboard's name (CLDR `info/@name`), the default display name of every output. Required. Names in further languages go in `localizedNames`.
 
 **Examples**
 
@@ -651,12 +649,16 @@ The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdge
 - **Required:** no
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `dof`, `akl` (akl.gg layout `.jsonc`; both 0.8) or `other`. Informative only.
+The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`), `dof`, `akl` (akl.gg layout `.jsonc`) or `other`. Informative only.
 
 **Examples**
 
 ```json
 "cldr"
+```
+
+```json
+"klc"
 ```
 
 ```json
@@ -718,7 +720,7 @@ Rejected: Keyboard 3.0 files conform to 45 or later.
 44
 ```
 
-Rejected: at most 999 (0.7).
+Rejected: at most 999.
 
 ```json
 1000
@@ -767,60 +769,4 @@ Free text about the origin of the data, such as how it was converted or checked.
 
 ```json
 "Imported from a .klc file and checked by hand."
-```
-
-### `metadata.year`
-
-The year the layout was made, 0 to 9999 (.dof year; since 0.8).
-
-- **Type:** integer
-- **Rules:** from 0 to 9999
-- **Required:** no
-- **Since:** 0.8
-- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata), [coverage/dof §2 Members](../coverage/dof.md#2-members)
-
-The year the layout was made (`.dof` `year`). Informative. Outputs without a field for it report `general.metadataDropped`.
-
-**Examples**
-
-```json
-1936
-```
-
-```json
-2024
-```
-
-**Invalid example**
-
-Rejected: the year is an integer.
-
-```json
-"2024"
-```
-
-### `metadata.url`
-
-A web page about the layout (.dof link; since 0.8).
-
-- **Type:** string
-- **Rules:** at least 1 character
-- **Required:** no
-- **Since:** 0.8
-- **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata), [coverage/dof §2 Members](../coverage/dof.md#2-members)
-
-A web page with more about the layout (`.dof` `link`). Informative. Outputs without a field for it report `general.metadataDropped`.
-
-**Example**
-
-```json
-"https://example.com/layouts/sample"
-```
-
-**Invalid example**
-
-Rejected: a URL is not empty.
-
-```json
-""
 ```

@@ -1,6 +1,6 @@
 # `displays` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §12 displays](../SPEC.md#12-displays)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §12 displays](../SPEC.md#12-displays)) is the normative text: where the two differ, the specification wins.
 
 What key caps show where the output is not a good label.
 
@@ -10,8 +10,8 @@ What key caps show where the output is not a good label.
 
 ```json {24-40}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "vi-t-k0-kbldisp",
     "name": "Displays (example)",

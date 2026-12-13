@@ -1,7 +1,7 @@
-// The .kbl.json schema, versions 0.4 and 0.5, in zod 4. This file is the source of schema/<version>/kbl.schema.json
+// The .kbl.json schema, version 0.12, in zod 4. This file is the source of schema/<version>/kbl.schema.json
 // (`npm run gen` writes it; CI checks that it is fresh). Normative text: SPEC.md. `versions` lists the versions this
-// file generates: 0.4, and 0.5, which extends it (D281, D303; see "0.5: what it adds" near the end). A released
-// version is frozen: tools/check pins the hash of its generated file, so an edit that changes it fails `npm test`.
+// file generates: 0.12 only (a reset, D334). A released version is frozen: tools/check pins the hash of its generated
+// file, so an edit that changes it fails `npm test`.
 //
 // Every object is a strictObject (JSON Schema `additionalProperties: false`), every exclusive choice a z.xor
 // (`oneOf`), and every schema carries a description. A schema with a metadata `id` becomes an entry of `$defs`.
@@ -25,7 +25,7 @@ declare module "zod" {
     invalidExamples?: { json: unknown; error: string }[];
     /** Sections that define the field: "SPEC.md §8", "targets/windows.md §1". Checked to exist. */
     spec?: string[];
-    /** The format version that added the field; absent means 0.4. */
+    /** The format version that added the field; absent means 0.12. */
     since?: string;
     /** The id of a list of known values for the field (data/known-values/, tools/known-values.ts): labels for
      * editors and messages. The field's schema decides whether other values are valid. */
@@ -357,9 +357,12 @@ export const Policy = z.enum(["error", "warning", "accept"]).meta({
 const lossKindsCore = [
   "cldr.*",
   "cldr.capsFallbackExpanded",
+  "cldr.controlKeyLeftOut",
   "cldr.customForm",
   "cldr.customModifierDropped",
+  "cldr.idShortened",
   "cldr.keyIdGenerated",
+  "cldr.layerSetDropped",
   "cldr.positionNotInForm",
   "cldr.windowsOnlyDropped",
   "dll.*",
@@ -403,8 +406,11 @@ const lossKindsCore = [
   "klc.*",
   "klc.editorDropped",
   "klc.impliedRows",
+  "klc.importPinsDropped",
   "klc.nameTooLong",
   "klc.notRepresentable",
+  "target.*",
+  "target.notAdded",
   "windows.*",
   "windows.altGrConflict",
   "windows.altOnlyLayer",
@@ -424,6 +430,7 @@ const lossKindsCore = [
   "windows.frameKeyWithoutText",
   "windows.installerMachinesMissing",
   "windows.kanaLockNotExpressible",
+  "windows.keyNameShared",
   "windows.langIdMissing",
   "windows.ligatureTooLong",
   "windows.ligatureTruncatedTyped",
@@ -443,6 +450,7 @@ const lossKindsCore = [
   "windows.sharedVkRowConflict",
   "windows.sideModifierWidened",
   "windows.sizeLimit",
+  "windows.stringKeyDuplicate",
   "windows.stringLanguageUnmapped",
   "windows.tooManyColumns",
   "windows.transformNotCompiled",
@@ -582,6 +590,7 @@ const lossKindsXkb = [
 /** Kinds of the touch core (SPEC §9.4, §14.4) in the families `general` and `cldr`. Owner: the spec core. */
 const lossKindsTouch = [
   "cldr.touchDataDropped",
+  "cldr.valueDropped",
   "general.deviceClassDerived",
   "general.rowHeightsMismatch",
 ] as const;
@@ -628,6 +637,7 @@ const lossKindsAndroidime = [
   "androidime.keyCodeMissing",
   "androidime.layerNotDerived",
   "androidime.modifierUnmapped",
+  "androidime.nameInvalid",
   "androidime.noTouchLayout",
   "androidime.outputUnencodable",
   "androidime.settingNotCompiled",
@@ -709,6 +719,7 @@ const lossKindsKeyman = [
   "keymanDefault.name",
   "keymanDefault.packageId",
   "keymanDefault.route",
+  "keymanDefault.touchFromHardware",
   "keymanDefault.version",
 ] as const;
 
@@ -718,6 +729,7 @@ const lossKindsKbdgen = [
   "kbdgen.*",
   "kbdgen.bundleDataDropped",
   "kbdgen.deadKeyNotExpressible",
+  "kbdgen.entrySkipped",
   "kbdgen.geometryDropped",
   "kbdgen.gestureDropped",
   "kbdgen.hardwareSectionsDiffer",
@@ -767,6 +779,98 @@ const lossKindsKeymantouch = [
   "keymantouch.setNotExpressible",
 ] as const;
 
+/** The QMK target and the VIA and Vial outputs, which report the same family (targets/qmk.md). */
+const lossKindsQmk = [
+  "qmk.*",
+  "qmk.boardMissing",
+  "qmk.characterNotTypable",
+  "qmk.deadKeyNotCompiled",
+  "qmk.hostLayoutMissing",
+  "qmk.keycodeMissing",
+  "qmk.keycodeNotImported",
+  "qmk.layerKeyBound",
+  "qmk.layerNotImported",
+  "qmk.malformed",
+  "qmk.matrixMissing",
+  "qmk.noHardwareLayers",
+  "qmk.outputNotOneCharacter",
+  "qmk.positionWithoutBoardKey",
+  "qmk.stateFromHost",
+  "qmk.tooManyLayers",
+  "qmk.transformNotCompiled",
+  "qmk.viaIdMissing",
+  "qmkDefault.*",
+  "qmkDefault.keycode",
+  "qmkDefault.keymap",
+  "qmkDefault.layerCount",
+  "qmkDefault.layers",
+  "qmkDefault.matrix",
+  "qmkDefault.positions",
+  "qmkDefault.viaName",
+  "qmkDefault.vialLayoutOptions",
+  "qmkDefault.vialUid",
+] as const;
+
+/** The Kanata target (targets/kanata.md). */
+const lossKindsKanata = [
+  "kanata.*",
+  "kanata.characterNotTypable",
+  "kanata.deadKeyNotCompiled",
+  "kanata.hostLayoutMissing",
+  "kanata.keyNameDuplicate",
+  "kanata.keyNameMissing",
+  "kanata.layerKeyBound",
+  "kanata.noHardwareLayers",
+  "kanata.outputNotOneCharacter",
+  "kanata.stateFromHost",
+  "kanata.transformNotCompiled",
+  "kanataDefault.*",
+  "kanataDefault.keyName",
+  "kanataDefault.layers",
+] as const;
+
+/** The dof conversion (targets/dof.md). */
+const lossKindsDof = [
+  "dof.*",
+  "dof.comboDropped",
+  "dof.deadKeyDropped",
+  "dof.layerDropped",
+  "dof.layerKeyDropped",
+  "dof.layerNotExpressible",
+  "dof.malformed",
+  "dof.memberDropped",
+  "dof.outputNotExpressible",
+  "dof.positionNotExpressible",
+  "dof.specialKeyDropped",
+  "dof.transformNotExpressible",
+  "dofDefault.*",
+  "dofDefault.board",
+  "dofDefault.cells",
+  "dofDefault.finger",
+  "dofDefault.layerNames",
+] as const;
+
+/** The akl conversion (targets/akl.md). */
+const lossKindsAkl = [
+  "akl.*",
+  "akl.comboDropped",
+  "akl.deadKeyDropped",
+  "akl.duplicateOutput",
+  "akl.layerDropped",
+  "akl.layersDropped",
+  "akl.malformed",
+  "akl.memberDropped",
+  "akl.outputNotExpressible",
+  "akl.positionNotExpressible",
+  "akl.ruleDropped",
+  "akl.tokenDropped",
+  "akl.transformNotExpressible",
+  "aklDefault.*",
+  "aklDefault.board",
+  "aklDefault.cells",
+  "aklDefault.finger",
+] as const;
+
 /** Every loss kind `onLoss` accepts, in the order of the lists above. */
 const lossKinds = [
   ...lossKindsCore,
@@ -781,6 +885,10 @@ const lossKinds = [
   ...lossKindsKbdgen,
   ...lossKindsKmn,
   ...lossKindsKeymantouch,
+  ...lossKindsQmk,
+  ...lossKindsKanata,
+  ...lossKindsDof,
+  ...lossKindsAkl,
 ] as const;
 
 export const OnLoss = z
@@ -900,6 +1008,9 @@ const formats = [
   "kbdgen",
   "kmn",
   "keymantouch",
+  "qmk",
+  "dof",
+  "akl",
   "other",
 ] as const;
 
@@ -919,9 +1030,9 @@ const MetadataProvenance =
       format: z
         .enum(formats)
         .meta({
-          description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other.",
-          doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout) or `other`. Informative only.",
-          examples: ["cldr", "klc", "other"],
+          description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other.",
+          doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`), `dof`, `akl` (akl.gg layout `.jsonc`) or `other`. Informative only.",
+          examples: ["cldr", "klc", "qmk", "dof", "akl", "other"],
           invalidExamples: [{ json: "json", error: "the format is one of the listed source formats; use other" }],
           spec: ["SPEC.md §4"],
         })
@@ -929,13 +1040,15 @@ const MetadataProvenance =
       cldrConformsTo: z
         .int()
         .min(45)
+        .max(999)
         .meta({
-          description: "The keyboard3/@conformsTo of a CLDR source, an integer of at least 45.",
+          description: "The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999.",
           doc: "For a CLDR source: its `keyboard3/@conformsTo` value (the CLDR release it conforms to). Informative only.",
           examples: [45, 49],
           invalidExamples: [
             { json: "45", error: "conformsTo is an integer, not a string" },
             { json: 44, error: "Keyboard 3.0 files conform to 45 or later" },
+            { json: 1000, error: "at most 999" },
           ],
           spec: ["SPEC.md §4"],
         })
@@ -997,8 +1110,8 @@ const Metadata =
         })
         .optional(),
       name: Text.meta({
-        description: "The keyboard's name (CLDR info/@name); the default display name everywhere.",
-        doc: "The keyboard's name (CLDR `info/@name`), the default display name in every target. Required. Names in further languages go in `localizedNames`.",
+        description: "The keyboard's name (CLDR info/@name); the default display name of every output.",
+        doc: "The keyboard's name (CLDR `info/@name`), the default display name of every output. Required. Names in further languages go in `localizedNames`.",
         examples: ["French (AZERTY)", "Føroyskt"],
         invalidExamples: [{ json: { en: "French" }, error: "name is one Text; translations go in localizedNames" }],
         spec: ["SPEC.md §4"],
@@ -1205,6 +1318,8 @@ const Settings = z
     spec: ["SPEC.md §5"],
   });
 
+const fingers = ["LP", "LR", "LM", "LI", "LT", "RT", "RI", "RM", "RR", "RP"] as const;
+
 const PositionsEntry = z
   .strictObject({
     scanCode: z
@@ -1222,12 +1337,6 @@ const PositionsEntry = z
         spec: ["SPEC.md §6.1"],
       })
       .optional(),
-    name: Text.meta({
-      description: "The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).",
-      doc: "The key's name as a user interface shows it (`Esc`, `Num Enter`): the Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`. It names the physical key; what the key types is in the layers.",
-      examples: ["Esc", "Num Enter", "Backspace"],
-      spec: ["SPEC.md §6.1"],
-    }).optional(),
     numLock: z
       .boolean()
       .meta({
@@ -1244,12 +1353,30 @@ const PositionsEntry = z
       examples: ["The extra key left of Z on ISO keyboards."],
       spec: ["SPEC.md §6.1"],
     }).optional(),
+    finger: z
+      .enum(fingers)
+      .meta({
+        description: "The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb.",
+        doc: [
+          "The finger that presses the key, as the `.dof` and akl.gg fingerings give it: `L` or `R` for the hand, then `P` (pinky), `R` (ring), `M` (middle), `I` (index) or `T` (thumb). In the order `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` they are the digits `0` to `9` of those formats.",
+          "",
+          "- Informative: no build changes what a key types because of it. The `dof` and `akl` conversions write and read it (`targets/dof.md` §3, `targets/akl.md` §3).",
+          "- Without it those conversions use the `finger` column of their position table (rule `finger`).",
+        ].join("\n"),
+        examples: ["LI", "RP", "LT"],
+        invalidExamples: [
+          { json: "3", error: "a finger is a name such as LI; the digits are those of the dof and akl.gg files" },
+          { json: "LX", error: "the second letter is P, R, M, I or T" },
+        ],
+        spec: ["SPEC.md §6.1", "targets/dof.md §3", "targets/akl.md §3"],
+      })
+      .optional(),
   })
   .meta({
     id: "Position",
-    description: "A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour.",
+    description: "A physical key (SPEC §6.1): its scan code, Num Lock behaviour and finger.",
     doc: "One physical key of a hardware keyboard, which is not the same as a CLDR key (SPEC §8): the layers bind positions to outputs. Every member is optional. A position with no binding anywhere still means something: it can carry a scan code, a name and target data (Escape or F1 on Windows).",
-    examples: [{ scanCode: "1E" }, { scanCode: "01", name: "Esc" }, { scanCode: "47", numLock: true }, {}],
+    examples: [{ scanCode: "1E" }, { scanCode: "01" }, { scanCode: "47", numLock: true }, { scanCode: "1E", finger: "LP" }, {}],
     invalidExamples: [{ json: { scanCode: "1E", vk: "A" }, error: "virtual keys go in targets.windows.keys, not in positions" }],
     spec: ["SPEC.md §6.1"],
   });
@@ -1259,7 +1386,7 @@ const Positions = z
   .meta({
     description: "Physical keys by PositionId (SPEC §6.1).",
     doc: "The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A); other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.",
-    examples: [{ KeyA: { scanCode: "1E" }, IntlBackslash: { scanCode: "56" }, Escape: { scanCode: "01", name: "Esc" } }],
+    examples: [{ KeyA: { scanCode: "1E" }, IntlBackslash: { scanCode: "56" }, Escape: { scanCode: "01" } }],
     invalidExamples: [{ json: { "1": { scanCode: "02" } }, error: "a position id starts with a letter" }],
     spec: ["SPEC.md §6.1"],
   });
@@ -2204,13 +2331,15 @@ const KeyPress = z
     longPress: z
       .int()
       .min(0)
+      .max(999)
       .meta({
-        description: "Long-press the key and choose this item; 0 = the default choice.",
+        description: "Long-press the key and choose this item, 0 to 999; 0 = the default choice.",
         doc: "Long-press the key and choose an item of its `longPressKeyIds`; `0` means the default choice (`longPressDefaultKeyId`).",
         examples: [0, 2],
         invalidExamples: [
           { json: -1, error: "the choice is 0 or more" },
           { json: 1.5, error: "the choice is an integer" },
+          { json: 1000, error: "at most 999" },
         ],
         spec: ["SPEC.md §15"],
       })
@@ -2218,11 +2347,15 @@ const KeyPress = z
     tapCount: z
       .int()
       .min(2)
+      .max(999)
       .meta({
-        description: "Tap the key this many times quickly, at least 2.",
+        description: "Tap the key this many times quickly, 2 to 999.",
         doc: "Tap the key this many times in quick succession (at least 2), which presses the matching item of its `multiTapKeyIds`.",
         examples: [2, 3],
-        invalidExamples: [{ json: 1, error: "a multi-tap is at least 2 taps; one tap is a plain keystroke" }],
+        invalidExamples: [
+          { json: 1, error: "a multi-tap is at least 2 taps; one tap is a plain keystroke" },
+          { json: 1000, error: "at most 999" },
+        ],
         spec: ["SPEC.md §15"],
       })
       .optional(),
@@ -2782,15 +2915,22 @@ const TargetsWindowsKeysEntry = z
         spec: ["SPEC.md §16.1", "targets/windows.md §6", "coverage/windows.md §4"],
       })
       .optional(),
+    name: Text.meta({
+      description: "The key's name as Windows shows it, such as Esc or Num Enter: the key-name tables of the DLL, .klc KEYNAME.",
+      doc: "The key's name as a Windows user interface shows it (`Esc`, `Num Enter`): the key-name tables `pKeyNames` / `pKeyNamesExt` of the layout DLL, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2). No default: a position without it has no key name. It names the physical key; what the key types is in the layers.",
+      examples: ["Esc", "Num Enter", "Backspace"],
+      spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §2"],
+    }).optional(),
   })
   .meta({
     id: "WindowsKey",
-    description: "The Windows data of one position: its virtual key, scan-code flags and row attributes.",
-    doc: "Each member pins one rule for this position (`vk`, `scanCodeFlags`, `attributes`); absent members come from those rules. The position's scan code is `positions.<p>.scanCode`.",
+    description: "The Windows data of one position: its virtual key, scan-code flags, row attributes and key name.",
+    doc: "Each of `vk`, `scanCodeFlags` and `attributes` pins one rule for this position; absent ones come from those rules. `name` is the key's name in the key-name tables. The position's scan code is `positions.<p>.scanCode`.",
     examples: [
       { vk: "A", attributes: ["CAPLOK"] },
       { vk: "RMENU", scanCodeFlags: ["ext"] },
       { vk: "_none_", scanCodeFlags: ["ext"] },
+      { name: "Esc" },
     ],
     invalidExamples: [{ json: { vk: "A", flags: ["ext"] }, error: "unknown member: the member is scanCodeFlags" }],
     spec: ["SPEC.md §16.1", "targets/windows.md §5", "targets/windows.md §6"],
@@ -3303,24 +3443,30 @@ const TargetsWindowsDispatcher = z
             type: z
               .int()
               .min(0)
+              .max(4294967295)
               .meta({
-                description: "dwType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.type).",
+                description: "dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type).",
                 doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
                 examples: [4],
                 invalidExamples: [
                   { json: -1, error: "dwType is not negative" },
                   { json: 1.5, error: "dwType is an integer" },
+                  { json: 4294967296, error: "at most 4294967295" },
                 ],
                 spec: ["SPEC.md §16.1", "targets/windows.md §11"],
               }),
             subType: z
               .int()
               .min(0)
+              .max(4294967295)
               .meta({
-                description: "dwSubType of this KBDTABLE_DESC entry, an integer ≥ 0 (compare keyboardType.subType).",
+                description: "dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType).",
                 doc: carriedDoc("`targets.windows.dispatcher`", "windows.dispatcherNotCompiled"),
                 examples: [0],
-                invalidExamples: [{ json: "0", error: "dwSubType is a number" }],
+                invalidExamples: [
+                  { json: "0", error: "dwSubType is a number" },
+                  { json: 4294967296, error: "at most 4294967295" },
+                ],
                 spec: ["SPEC.md §16.1", "targets/windows.md §11"],
               }),
           })
@@ -3359,6 +3505,62 @@ const TargetsWindowsDispatcher = z
     invalidExamples: [{ json: { tables: [{ dllName: "kblref1.dll" }] }, error: "every entry has dllName, type and subType" }],
     spec: ["SPEC.md §16.1", "targets/windows.md §11", "coverage/windows.md §1"],
   });
+
+/** A tiny real .ico (one 16x16 32-bit PNG frame, 109 bytes) for the examples. */
+const exampleIco =
+  "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==";
+
+const TargetsWindowsIndicatorIcon = z
+  .strictObject({
+    ico: z
+      .string()
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/u)
+      .meta({
+        description:
+          "The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator.",
+        doc:
+          "The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).",
+        examples: [exampleIco],
+        invalidExamples: [
+          { json: "AAABAAEAEBAA AAEAIABXAAAAFgAAAA==", error: "base64 without spaces or line breaks" },
+          { json: "data:image/x-icon;base64,AAABAA==", error: "the bare base64 text, not a data URL" },
+          { json: "", error: "the icon is not empty" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §2.2"],
+      }),
+    placement: z
+      .enum(["dll", "file"])
+      .meta({
+        description:
+          "Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.",
+        doc:
+          "Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).\n\n" +
+          '- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.\n' +
+          '- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.\n\n' +
+          "The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.",
+        examples: ["dll", "file"],
+        invalidExamples: [
+          { json: "exe", error: "the placements are dll and file" },
+          { json: "DLL", error: "placements are lower case" },
+        ],
+        spec: ["SPEC.md §16.1", "targets/windows.md §2.2", "targets/windows-install.md §7.2"],
+      })
+      .optional(),
+  })
+  .meta({
+    description:
+      "The layout's icon in the taskbar's input indicator and the Windows key + Space list; without it Windows shows the language's abbreviation.",
+    doc:
+      "The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.\n\n" +
+      '- `ico` is required; `placement` defaults to `"dll"`.',
+    examples: [{ ico: exampleIco }, { ico: exampleIco, placement: "file" }],
+    invalidExamples: [
+      { json: { placement: "dll" }, error: "an indicator icon needs its ico data" },
+      { json: { png: exampleIco }, error: "an indicator icon has only ico and placement" },
+    ],
+    spec: ["SPEC.md §16.1", "targets/windows.md §2.2", "targets/windows-install.md §7.2"],
+  });
+
 
 const TargetsWindows =
   z
@@ -3710,6 +3912,7 @@ const TargetsWindows =
         ],
         spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/windows.md §0"],
       }).optional(),
+      indicatorIcon: TargetsWindowsIndicatorIcon.optional(),
     })
     .meta({
       id: "TargetsWindows",
@@ -5040,7 +5243,7 @@ const TargetsAndroidime =
           "The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.",
           "",
           "- `\"androidimeDefault.*\": \"error\"` makes the build fail on every choice a default rule made.",
-          "- `androidime.noTouchLayout` (no touch sets and no hardware layers) is fatal and `androidime.nameInvalid` (a `packageName` with a keyword segment, 0.7) defaults to `error`; the others of the family default to `warning`.",
+          "- `androidime.noTouchLayout` (no touch sets and no hardware layers) is fatal and `androidime.nameInvalid` (a `packageName` with a keyword segment) defaults to `error`; the others of the family default to `warning`.",
         ].join("\n"),
         examples: [
           { kinds: { "androidimeDefault.*": "error" } },
@@ -5618,14 +5821,815 @@ const TargetsKeyman =
 
 // ---- the file ----
 
-/** The format versions this source generates, oldest first (D281, D303, D308, D311, D322). Each schema accepts only its own `kbl`
- * value. */
-export const versions = ["0.4", "0.5", "0.6", "0.7", "0.8"] as const;
+/** The format versions this source generates, oldest first: 0.12 only (D334). Each schema accepts only its own `kbl` value. */
+export const versions = ["0.12"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
 export const schemaPath = (v: Version) => `schema/${v}/kbl.schema.json`;
 export const schemaId = (v: Version) => `https://yakbd.github.io/kbl-spec/schema/${v}/kbl.schema.json`;
+
+/** The modifiers of a host stroke. */
+const hostModifiers = ["shift", "ctrl", "alt", "altR", "gui"] as const;
+
+/** One key press on the host's own keyboard layout: a host key and the modifiers held with it (SPEC §16.12). */
+const HostStroke = z
+  .strictObject({
+    position: z
+      .string()
+      .regex(/^[A-Za-z][A-Za-z0-9_]{0,63}$/u)
+      .meta({
+        description: "The host key, by its W3C code value (as a position name); a key of the host, not a position of this file.",
+        doc: [
+          "The key of the host keyboard that types the character, named as positions are named (SPEC §6.1): the W3C `KeyboardEvent.code` value of the key (`KeyA`, `Digit5`, `IntlBackslash`). It names a key of the host's layout, not a position of this file, so it needs no entry in `positions` (SPEC §19 item 1 does not apply).",
+          "",
+          "- A build sends the key of the target's position table for this name (`targets/qmk-default-keycode.tsv`, `targets/kanata-default-keyname.tsv`); a name without a row there makes the character not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).",
+        ].join("\n"),
+        examples: ["KeyA", "Digit5", "IntlBackslash"],
+        invalidExamples: [
+          { json: "1Key", error: "a host key name starts with a letter" },
+          { json: "Key A", error: "a host key name has letters, digits and _ only" },
+        ],
+        spec: ["SPEC.md §16.12"],
+      }),
+    modifiers: unique(z.array(z.enum(hostModifiers).meta({ description: "A host modifier: shift, ctrl, alt, altR (AltGr) or gui." })))
+      .refine((m) => !(m.includes("alt") && m.includes("altR")), { error: "alt and altR exclude each other" })
+      .meta({
+        description: "The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none.",
+        doc: [
+          "The modifiers the host must see held while the key is pressed. **Default**: none.",
+          "",
+          "- `shift`: Shift; `ctrl`: Control; `alt`: left Alt (Option on macOS); `altR`: right Alt, which is AltGr where the host layout has one; `gui`: the Windows, Command or Super key.",
+          "- Each at most once; `alt` and `altR` exclude each other.",
+        ].join("\n"),
+        examples: [["shift"], ["altR"], ["shift", "altR"]],
+        invalidExamples: [
+          { json: ["shift", "shift"], error: "a modifier appears once" },
+          { json: ["alt", "altR"], error: "alt and altR exclude each other" },
+          { json: ["altGr"], error: "AltGr is altR" },
+        ],
+        spec: ["SPEC.md §16.12"],
+        not: { allOf: [{ contains: { const: "alt" } }, { contains: { const: "altR" } }] },
+      })
+      .optional(),
+  })
+  .meta({
+    id: "HostStroke",
+    description: "One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12).",
+    doc: "One key press on the host: the host key `position` and the `modifiers` held with it. The character it types is the key of `hostLayout.characters` that holds it.",
+    examples: [{ position: "KeyA" }, { position: "KeyE", modifiers: ["altR"] }, { position: "Digit2", modifiers: ["shift"] }],
+    invalidExamples: [
+      { json: { modifiers: ["shift"] }, error: "a host stroke needs position" },
+      { json: { position: "KeyA", modifiers: ["alt", "altR"] }, error: "alt and altR exclude each other" },
+    ],
+    spec: ["SPEC.md §16.12"],
+  });
+
+/** The host table (SPEC §16.12, D323). */
+const HostLayout = z
+  .strictObject({
+    name: z
+      .string()
+      .regex(/^[^\x00-\x1f\x7f]{1,128}$/u)
+      .meta({
+        description: "The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative.",
+        doc: "The name of the keyboard layout the host must have selected, as its source names it (`US`, `Danish`, `German (Switzerland)`). Informative: no build reads it; the Kanata output names it in its first comment line. No default: without it no name is written.",
+        examples: ["US", "Danish", "German (Switzerland)"],
+        invalidExamples: [
+          { json: "", error: "a host layout name has at least one character" },
+          { json: "US\nIntl", error: "a host layout name has no control character" },
+        ],
+        spec: ["SPEC.md §16.12"],
+      })
+      .optional(),
+    characters: z
+      .record(
+        z
+          .string()
+          .regex(/^[\s\S]$/u)
+          .meta({ description: "One character (one Unicode scalar value).", examples: ["a", "€", "\r"] }),
+        HostStroke,
+      )
+      .meta({
+        description: "Per character: the host key press that types it under the host layout.",
+        doc: [
+          "A map from one character (one Unicode scalar value, control characters included) to the key press that types it on the host. A build looks every character a binding types up here (SPEC §16.13, §16.14); a character without an entry is not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).",
+          "",
+          "- One press per character: a character the host types only with a dead key or several keys has no entry.",
+          "- Control characters type with the keys that send them: `\\r` with `Enter`, `\\t` with `Tab`, `\\b` (the backspace action) with `Backspace`, `\\u001b` with `Escape`.",
+          "- Several characters may name one press: the table is read from character to press only.",
+        ].join("\n"),
+        examples: [
+          { a: { position: "KeyA" }, A: { position: "KeyA", modifiers: ["shift"] }, "€": { position: "Digit5", modifiers: ["altR"] } },
+          { "\r": { position: "Enter" }, " ": { position: "Space" } },
+        ],
+        invalidExamples: [
+          { json: { ab: { position: "KeyA" } }, error: "a key of characters is one character" },
+          { json: { a: "KeyA" }, error: "each character maps to a host stroke object" },
+        ],
+        spec: ["SPEC.md §16.12"],
+      }),
+  })
+  .meta({
+    id: "HostLayout",
+    description: "The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout.",
+    doc: "The keyboard layout of the computer a programmable keyboard is plugged into (QMK, VIA, Vial; `targets.qmk`) or that runs Kanata (`targets.kanata`): for each character, the host key and modifiers that type it. Such a keyboard sends keys, not characters, so these builds type a character by sending the press this table gives (D323). The table is held in the file (SPEC §1, self-contained); a tool fills it from a layout file of the host (a `.klc`, a layout DLL, a `.keylayout` or an XKB symbols file). The builds type correctly only while the host has this layout selected.",
+    examples: [
+      {
+        name: "US",
+        characters: { a: { position: "KeyA" }, A: { position: "KeyA", modifiers: ["shift"] }, "1": { position: "Digit1" }, "!": { position: "Digit1", modifiers: ["shift"] } },
+      },
+    ],
+    invalidExamples: [{ json: { name: "US" }, error: "a host layout needs characters" }],
+    spec: ["SPEC.md §16.12"],
+  });
+
+/** A firmware or Kanata layer built for one modifier state of the hardware layers (SPEC §16.13, §16.14). */
+const RemapLayer = z
+  .strictObject({
+    modifiers: ModifierSet.meta({
+      description: "The modifier state whose bindings this layer types (SPEC §7.3).",
+      doc: "The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). With `[]` the layer types the bindings of the base layer.",
+      examples: [["shift"], ["altR"], ["shift", "altR"]],
+      spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
+    }),
+    keys: unique(z.array(PositionId).min(1)).meta({
+      description: "The positions whose key turns the layer on while held; at least one, each once.",
+      doc: "The positions whose key turns this layer on while it is held, in place of what it does in the base layer (`qmk.layerKeyBound`, `kanata.layerKeyBound` when it has a binding there). Such a key no longer sends its own key to the host: a Shift key that is a layer key sends no Shift. Each must be a position of the file (SPEC §19 item 1).",
+      examples: [["ShiftLeft", "ShiftRight"], ["AltRight"]],
+      invalidExamples: [
+        { json: [], error: "a layer has at least one key" },
+        { json: ["AltRight", "AltRight"], error: "a key appears once" },
+      ],
+      spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
+    }),
+  })
+  .meta({
+    id: "RemapLayer",
+    description: "A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3).",
+    doc: "A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `hostLayout`. A position the base layer binds and that state does not types nothing; the other positions fall through to the base layer.",
+    examples: [
+      { modifiers: ["altR"], keys: ["AltRight"] },
+      { modifiers: ["shift"], keys: ["ShiftLeft", "ShiftRight"] },
+    ],
+    invalidExamples: [{ json: { modifiers: ["altR"] }, error: "a layer needs keys" }],
+    spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
+  });
+
+const remapLayers = (target: "qmk" | "kanata") =>
+  z
+    .array(RemapLayer)
+    .max(15)
+    .meta({
+      description: `The layers built above the base layer, at most 15 (rule layers: none). Layer n of the ${target === "qmk" ? "firmware" : "Kanata file"} is entry n-1.`,
+      doc: [
+        `The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (\`RemapLayer\`).`,
+        "",
+        `- **Default** (rule \`layers\`, \`${target}Default.layers\`): none. Every modifier key stays the host's own key, and every modifier state other than the base state types what the host layout gives for the held modifiers and the base layer's press (\`${target}.stateFromHost\`, one entry per state not built).`,
+        `- A state built here types its own bindings, and its keys send no modifier to the host.`,
+        target === "qmk"
+          ? "- At most 15: layer numbers 0–15, the layers QMK's `LT` and `LM` reach; VIA and Vial hold at most `layerCount` layers in all (`qmk.tooManyLayers`)."
+          : "- At most 15, as for `targets.qmk.layers`.",
+      ].join("\n"),
+      examples: [[{ modifiers: ["altR"], keys: ["AltRight"] }], []],
+      invalidExamples: [{ json: { modifiers: ["altR"], keys: ["AltRight"] }, error: "layers is an array" }],
+      spec: [target === "qmk" ? "targets/qmk.md §4" : "targets/kanata.md §3"],
+    });
+
+/** QMK keycode text as keymap.json holds it: a name, or a name with arguments such as LSFT(KC_A) or MO(1). */
+const QmkKeycode = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$/u);
+
+/** The largest unsigned 64-bit integer, for the Vial uid. */
+const decimalAtMost = (max: string) => {
+  const alts = ["0", `[1-9][0-9]{0,${max.length - 2}}`];
+  for (let i = 0; i < max.length; i++) {
+    const d = Number(max[i]);
+    const low = i === 0 ? 1 : 0;
+    if (d > low) alts.push(`${max.slice(0, i)}[${low}-${d - 1}][0-9]{${max.length - i - 1}}`);
+  }
+  alts.push(max);
+  return new RegExp(`^(${alts.join("|")})$`, "u");
+};
+
+const TargetsQmk = z
+  .strictObject({
+    keyboard: z
+      .string()
+      .regex(/^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$/u)
+      .meta({
+        description: "The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard).",
+        doc: [
+          "The keyboard's name in QMK, its folder under `keyboards/` of `qmk_firmware` (`planck/rev6`, `crkbd/rev1`), written as `keyboard` of `keymap.json`.",
+          "",
+          "- No default: a `keymap.json` build without it is `qmk.boardMissing` (fatal). A tool fills it from the board's `info.json` or `keyboard.json`.",
+          "- 1 to 250 characters: ASCII letters, digits, `_`, `.`, `/`, `+` and `-`.",
+        ].join("\n"),
+        examples: ["planck/rev6", "crkbd/rev1"],
+        invalidExamples: [
+          { json: "planck rev6", error: "a QMK keyboard name has no spaces" },
+          { json: "", error: "a QMK keyboard name has at least one character" },
+        ],
+        spec: ["SPEC.md §16.13", "targets/qmk.md §3", "coverage/qmk.md §2"],
+      })
+      .optional(),
+    layout: z
+      .string()
+      .regex(/^LAYOUT(_[0-9A-Za-z_]{1,240})?$/u)
+      .meta({
+        description: "The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout).",
+        doc: [
+          "The layout macro of the board that `keys` follows, written as `layout` of `keymap.json`: `LAYOUT` or `LAYOUT_` and a name, one of the `layouts` of the board's `info.json`.",
+          "",
+          "- No default: a `keymap.json` build without it is `qmk.boardMissing` (fatal).",
+        ].join("\n"),
+        examples: ["LAYOUT_ortho_4x12", "LAYOUT_60_ansi", "LAYOUT"],
+        invalidExamples: [{ json: "layout_60_ansi", error: "a layout macro starts with LAYOUT" }],
+        spec: ["SPEC.md §16.13", "targets/qmk.md §3", "coverage/qmk.md §2"],
+      })
+      .optional(),
+    keymap: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,64}$/u)
+      .meta({
+        description: "The keymap name written as keymap.json keymap (rule keymap: yakbd).",
+        doc: "The keymap's name, written as `keymap` of `keymap.json`; QMK's tools name the keymap's folder after it.\n\n- **Default** (rule `keymap`, `qmkDefault.keymap`): `yakbd`.\n- 1 to 64 ASCII letters, digits, `_` and `-`.",
+        examples: ["yakbd", "fo_fo"],
+        invalidExamples: [{ json: "my keymap", error: "a keymap name has no spaces" }],
+        spec: ["SPEC.md §16.13", "targets/qmk.md §1", "coverage/qmk.md §2"],
+      })
+      .optional(),
+    keys: z
+      .array(
+        z
+          .strictObject({
+            position: PositionId.meta({
+              description: "The position of the file this board key is; absent: the board key has none.",
+              doc: "The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys); each types it. A position of the file (SPEC §19 item 1).",
+              examples: ["KeyQ", "Space"],
+            }).optional(),
+            matrix: z
+              .array(z.int().min(0).max(255).meta({ description: "A row or column number, 0 to 255." }))
+              .length(2)
+              .meta({
+                description: "The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it.",
+                doc: "The key's place in the switch matrix of the board, `[row, column]` as the `matrix` of its `info.json` layout entry gives it. The VIA and Vial outputs hold one keycode per matrix place and need it on every key (`qmk.matrixMissing`); `keymap.json` does not read it.",
+                examples: [[0, 0], [3, 11]],
+                invalidExamples: [
+                  { json: [0], error: "a matrix place is [row, column]" },
+                  { json: [0, 256], error: "a row or column is at most 255" },
+                ],
+              })
+              .optional(),
+            keycode: QmkKeycode.meta({
+              description: "A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode.",
+              doc: "A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands; the build does not check it.",
+              examples: ["KC_MUTE", "KC_F13", "LT(1,KC_SPC)"],
+              invalidExamples: [{ json: "KC MUTE", error: "a keycode has no spaces" }],
+            }).optional(),
+          })
+          .meta({ description: "One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode." }),
+      )
+      .min(1)
+      .max(1024)
+      .meta({
+        description: "The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode.",
+        doc: [
+          "The keys of the layout macro `layout`, in the order of its key list in the board's `info.json` (the order of every layer of `keymap.json`). Each says which position of this file it is.",
+          "",
+          "- No default in a build: without it a build is `qmk.boardMissing` (fatal).",
+          "- A tool that fills it from an `info.json` assigns positions by rule `positions` (`targets/qmk.md` §3), knowingly wrong for many boards; such keys say so in `qmkDefault.positions`.",
+          "- A position bound in a built layer that no key names is left out (`qmk.positionWithoutBoardKey`).",
+        ].join("\n"),
+        examples: [
+          [
+            { position: "KeyQ", matrix: [0, 0] },
+            { position: "KeyW", matrix: [0, 1] },
+            { matrix: [0, 2], keycode: "KC_MUTE" },
+          ],
+        ],
+        invalidExamples: [
+          { json: [], error: "a board has at least one key" },
+          { json: [{ position: "KeyQ", row: 0 }], error: "a board key has position, matrix and keycode only" },
+        ],
+        spec: ["SPEC.md §16.13", "targets/qmk.md §3", "coverage/qmk.md §2"],
+      })
+      .optional(),
+    matrix: z
+      .strictObject({
+        rows: z.int().min(1).max(256).meta({ description: "The number of matrix rows, 1 to 256.", doc: "The number of rows of the switch matrix, 1 to 256.", examples: [4], invalidExamples: [{ json: 0, error: "a matrix has at least one row" }] }),
+        cols: z.int().min(1).max(256).meta({ description: "The number of matrix columns, 1 to 256.", doc: "The number of columns of the switch matrix, 1 to 256.", examples: [12], invalidExamples: [{ json: 257, error: "a matrix has at most 256 columns" }] }),
+      })
+      .meta({
+        description: "The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys).",
+        doc: "The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.\n\n- **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.\n- Places no key uses hold `KC_NO` in the VIA and Vial outputs.",
+        examples: [{ rows: 4, cols: 12 }],
+        invalidExamples: [{ json: { rows: 0, cols: 12 }, error: "a matrix has at least one row" }],
+        spec: ["SPEC.md §16.13", "targets/qmk.md §6", "coverage/qmk.md §3"],
+      })
+      .optional(),
+    layers: remapLayers("qmk").optional(),
+    layerCount: z
+      .int()
+      .min(1)
+      .max(32)
+      .meta({
+        description: "The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4).",
+        doc: "The number of keymap layers the board's VIA or Vial firmware holds (QMK's `DYNAMIC_KEYMAP_LAYER_COUNT`). The VIA and Vial outputs write the built layers only; more built layers than this are `qmk.tooManyLayers`.\n\n- **Default** (rule `layerCount`, `qmkDefault.layerCount`): 4, QMK's default.",
+        examples: [4, 8],
+        invalidExamples: [{ json: 0, error: "a board holds at least one layer" }],
+        spec: ["SPEC.md §16.13", "targets/qmk.md §6"],
+      })
+      .optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for the QMK keymap.json output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+      doc: [
+        "The loss policy of the `keymap.json` output and import (SPEC §17.2; the VIA and Vial outputs have their own, `targets.via.onLoss` and `targets.vial.onLoss`), for its `qmk.*` losses, its defaulted choices `qmkDefault.*` and the `general.*` losses it reports.",
+        "",
+        "- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default; `\"qmkDefault.*\": \"error\"` makes the build fail unless every choice is pinned.",
+        "- Kinds of the target with their default policies (SPEC §17.3): `qmk.boardMissing`, `qmk.matrixMissing`, `qmk.viaIdMissing` and `qmk.malformed` (fatal); `qmk.noHardwareLayers`, `qmk.hostLayoutMissing`, `qmk.characterNotTypable`, `qmk.outputNotOneCharacter` and `qmk.tooManyLayers` (errors); `qmk.positionWithoutBoardKey`, `qmk.keycodeMissing`, `qmk.deadKeyNotCompiled`, `qmk.stateFromHost`, `qmk.layerKeyBound`, `qmk.transformNotCompiled`, `qmk.keycodeNotImported` and `qmk.layerNotImported` (warnings).",
+      ].join("\n"),
+      examples: [
+        { kinds: { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } },
+        { default: "warning", kinds: { "qmkDefault.*": "error" } },
+      ],
+      invalidExamples: [{ json: { kinds: { "qmk.noSuchKind": "error" } }, error: "qmk.noSuchKind is not a loss kind" }],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/qmk.md §0"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsQmk",
+    description: "Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read; characters come from hostLayout.",
+    doc: "The choices of the QMK target, which writes a QMK `keymap.json` for one board. The VIA and Vial outputs (`targets.via`, `targets.vial`) read the board and layers from here when present. The firmware sends keys, not characters: each character a binding types is sent as the host press `hostLayout` gives (D323, D324). The board (`keyboard`, `layout`, `keys`) has no default; a tool fills it from the board's `info.json`. Every other member is optional; where one is absent its rule in `targets/qmk.md` §1 decides and the build reports `qmkDefault.<rule>`.",
+    examples: [
+      {
+        keyboard: "planck/rev6",
+        layout: "LAYOUT_ortho_4x12",
+        keys: [
+          { position: "KeyQ", matrix: [0, 0] },
+          { position: "KeyW", matrix: [0, 1] },
+        ],
+        layers: [{ modifiers: ["altR"], keys: ["AltRight"] }],
+      },
+    ],
+    spec: ["SPEC.md §16.13", "targets/qmk.md §1", "coverage/qmk.md §2"],
+  });
+
+/** The VIA output (SPEC §16.17): the board's USB ids and the file's name; the board itself comes from targets.qmk. */
+const TargetsVia = z
+  .strictObject({
+    name: z
+      .string()
+      .regex(/^[^\x00-\x1f\x7f]{1,250}$/u)
+      .meta({
+        description: "The name the VIA file carries (rule viaName: metadata.name).",
+        doc: "The `name` of the VIA file. VIA shows it when the file belongs to another keyboard.\n\n- **Default** (rule `viaName`, `qmkDefault.viaName`): `metadata.name`, cut to 250 characters.",
+        examples: ["Planck rev6"],
+        invalidExamples: [{ json: "", error: "a VIA name has at least one character" }],
+      })
+      .optional(),
+    vendorId: z
+      .string()
+      .regex(/^0x[0-9A-Fa-f]{4}$/u)
+      .meta({
+        description: "The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid).",
+        doc: "The board's USB vendor id as its `info.json` gives it (`usb.vid`): `0x` and four hexadecimal digits. VIA loads a file only on the board with this vendor and product id.",
+        examples: ["0x03A8"],
+        invalidExamples: [{ json: "03A8", error: "a vendor id starts with 0x" }],
+      })
+      .optional(),
+    productId: z
+      .string()
+      .regex(/^0x[0-9A-Fa-f]{4}$/u)
+      .meta({
+        description: "The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid).",
+        doc: "The board's USB product id as its `info.json` gives it (`usb.pid`): `0x` and four hexadecimal digits.",
+        examples: ["0xA4F9"],
+        invalidExamples: [{ json: "0xA4F", error: "a product id has four hexadecimal digits" }],
+      })
+      .optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for the VIA .layout.json output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+      doc: "The loss policy of the VIA `.layout.json` output (SPEC §17.2), for the `qmk.*` losses and `qmkDefault.*` choices it reports (`targets/qmk.md`) and the `general.*` losses. Looked up before the file-wide `onLoss`.",
+      examples: [{ kinds: { "qmk.characterNotTypable": "accept" } }],
+      invalidExamples: [{ json: { kinds: { "via.noSuchKind": "error" } }, error: "via.noSuchKind is not a loss kind" }],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/qmk.md §0"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsVia",
+    description: "The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name; the board comes from targets.qmk.",
+    doc: "What the VIA `.layout.json` output needs besides the board of `targets.qmk` (`keyboard`, `layout`, `keys` with their `matrix`, `matrix`, `layerCount`, `layers`): the board's USB ids, which VIA checks before it loads the file. A VIA output without both ids is `qmk.viaIdMissing` (fatal; the way through is to give `vendorId` and `productId` here). `{}` adds the output with its default rules.",
+    examples: [{ vendorId: "0x03A8", productId: "0xA4F9" }, { name: "Planck rev6", vendorId: "0x03A8", productId: "0xA4F9" }, {}],
+    invalidExamples: [{ json: { vendorId: "03A8" }, error: "a vendor id starts with 0x" }],
+    spec: ["SPEC.md §16.17", "targets/qmk.md §6", "coverage/qmk.md §3"],
+  });
+
+/** The Vial output (SPEC §16.18): the board's keyboard id and layout options; the board itself comes from targets.qmk. */
+const TargetsVial = z
+  .strictObject({
+    uid: z
+      .string()
+      .regex(decimalAtMost("18446744073709551615"))
+      .meta({
+        description: "The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0).",
+        doc: "The board's Vial keyboard id (`VIAL_KEYBOARD_UID`), the unsigned 64-bit number `uid` of a `.vil` file, held as a decimal string because it can exceed the integers JSON readers hold exactly; the output writes it as a JSON number. Vial asks before it loads a file whose `uid` is not the board's.\n\n- **Default** (rule `vialUid`, `qmkDefault.vialUid`): `0`.",
+        examples: ["0", "12345678901234567890"],
+        invalidExamples: [
+          { json: "18446744073709551616", error: "a Vial uid is at most 18446744073709551615" },
+          { json: "0x10", error: "a Vial uid is decimal" },
+        ],
+      })
+      .optional(),
+    layoutOptions: z
+      .int()
+      .min(0)
+      .max(4294967295)
+      .meta({
+        description: "The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0).",
+        doc: "The `layout_options` value of the `.vil` file: Vial sets the board's layout options (the choices of its VIA definition, such as a split Backspace) to it when it loads the file.\n\n- **Default** (rule `vialLayoutOptions`, `qmkDefault.vialLayoutOptions`): `0`, every option at its first choice.",
+        examples: [0, 3],
+        invalidExamples: [{ json: -1, error: "layout options are at least 0" }],
+      })
+      .optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for the Vial .vil output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+      doc: "The loss policy of the Vial `.vil` output (SPEC §17.2), for the `qmk.*` losses and `qmkDefault.*` choices it reports (`targets/qmk.md`) and the `general.*` losses. Looked up before the file-wide `onLoss`.",
+      examples: [{ kinds: { "qmk.characterNotTypable": "accept" } }],
+      invalidExamples: [{ json: { kinds: { "vial.noSuchKind": "error" } }, error: "vial.noSuchKind is not a loss kind" }],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/qmk.md §0"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsVial",
+    description: "The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options; the board comes from targets.qmk.",
+    doc: "What the Vial `.vil` output takes besides the board of `targets.qmk` (`keys` with their `matrix`, `matrix`, `layerCount`, `layers`). Every member has a default rule; `{}` adds the output with them.",
+    examples: [{ uid: "12345678901234567890", layoutOptions: 0 }, {}],
+    invalidExamples: [{ json: { uid: 5 }, error: "a Vial uid is a string" }],
+    spec: ["SPEC.md §16.18", "targets/qmk.md §6", "coverage/qmk.md §4"],
+  });
+
+const TargetsKanata = z
+  .strictObject({
+    keys: z
+      .record(
+        PositionId,
+        z
+          .strictObject({
+            name: z
+              .string()
+              .regex(/^[!#-'*-:<-~]{1,32}$/u)
+              .meta({
+                description: "The Kanata key name of this position's key (rule keyName).",
+                doc: "The name Kanata knows the position's key by, written in `defsrc` and wherever the key is sent.\n\n- **Default** (rule `keyName`, `kanataDefault.keyName`): the name of the position in `targets/kanata-default-keyname.tsv`.\n- 1 to 32 printable ASCII characters other than space, `\"`, `(`, `)` and `;`.",
+                examples: ["a", "grv", "102d"],
+                invalidExamples: [
+                  { json: "(a)", error: "a Kanata key name has no parentheses" },
+                  { json: "", error: "a Kanata key name has at least one character" },
+                ],
+              }),
+          })
+          .meta({ description: "The Kanata key of one position." }),
+      )
+      .meta({
+        description: "Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv).",
+        doc: [
+          "A map from position id to the Kanata name of its key. A pin overrides the position table for that position only.",
+          "",
+          "- **Default** (rule `keyName`, `kanataDefault.keyName`): for a position not in the map, its name in `targets/kanata-default-keyname.tsv`.",
+          "- A position the build needs without a name is `kanata.keyNameMissing`; two with one name, `kanata.keyNameDuplicate`. Every key of the map names a position of the file (SPEC §19 item 1).",
+        ].join("\n"),
+        examples: [{ IntlBackslash: { name: "102d" } }],
+        invalidExamples: [{ json: { KeyA: "a" }, error: "each entry is an object with a name" }],
+        spec: ["SPEC.md §16.14", "targets/kanata.md §2"],
+      })
+      .optional(),
+    layers: remapLayers("kanata").optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+      doc: [
+        "The loss policy of the Kanata build (SPEC §17.2), for its `kanata.*` losses, its defaulted choices `kanataDefault.*` and the `general.*` losses it reports.",
+        "",
+        "- Kinds of the target with their default policies (SPEC §17.3): `kanata.noHardwareLayers`, `kanata.hostLayoutMissing`, `kanata.characterNotTypable`, `kanata.outputNotOneCharacter`, `kanata.keyNameMissing` and `kanata.keyNameDuplicate` (errors); `kanata.deadKeyNotCompiled`, `kanata.stateFromHost`, `kanata.layerKeyBound` and `kanata.transformNotCompiled` (warnings).",
+      ].join("\n"),
+      examples: [{ kinds: { "kanata.characterNotTypable": "accept" } }],
+      invalidExamples: [{ json: { kinds: { "kanata.noSuchKind": "error" } }, error: "kanata.noSuchKind is not a loss kind" }],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/kanata.md §0"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsKanata",
+    description: "Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from hostLayout.",
+    doc: "The choices of the Kanata target, which writes one Kanata configuration file (`.kbd`): `defsrc` with the keys it remaps and one `deflayer` per built layer. Kanata sends keys, not characters: each character a binding types is sent as the host press `hostLayout` gives (D323, D325). Every member is optional; where one is absent its rule in `targets/kanata.md` §1 decides and the build reports `kanataDefault.<rule>`.",
+    examples: [{ keys: { IntlBackslash: { name: "102d" } }, layers: [{ modifiers: ["altR"], keys: ["AltRight"] }] }],
+    spec: ["SPEC.md §16.14", "targets/kanata.md §1"],
+  });
+
+// dof and akl.gg (D327): the two targets objects.
+const cellIndex = (description: string, doc: string) =>
+  z.int().min(0).max(255).meta({ description, doc, examples: [0, 3], invalidExamples: [{ json: -1, error: "a cell index is 0 or more" }] });
+
+const TargetsDof = z
+  .strictObject({
+    board: z
+      .xor([
+        z.string().min(1).meta({ description: "A named board: ansi, iso, ortho, colstag or another name.", examples: ["ansi", "colstag"] }),
+        z
+          .array(z.string().meta({ description: "One row of a relative board: keys k or <width>k and gaps <width>.", examples: ["k k k 2k"] }))
+          .min(1)
+          .meta({ description: "A relative board: one string per row.", examples: [["k k k k k  k k k k k"]] }),
+      ])
+      .meta({
+        description: "The .dof board when it is a name (ansi, iso, ortho, colstag, …) or a relative board, one string per row (rule board).",
+        doc: [
+          "The `.dof` member `board` when the file gives a named board (`ansi`, `iso`, `ortho`, `colstag`, or another name) or a relative board (one string per row, `\"k 2k 1.5k\"`: keys of width 1 or the given width, a bare number a gap). A board given key by key is `boardKeys`.",
+          "",
+          "- **Default** (rule `board`, `dofDefault.board`): `ansi`, when neither `board` nor `boardKeys` is given.",
+          "- It chooses the position table (`targets/dof.md` §2): `ansi` and `iso` their own, every other board the ortho table.",
+          "- Not together with `boardKeys`.",
+        ].join("\n"),
+        examples: ["ansi", "colstag", ["k k k k k  k k k k k", "k k k k k  k k k k k"]],
+        invalidExamples: [{ json: "", error: "a board name is not empty" }, { json: [["0 0"]], error: "a board given key by key is boardKeys" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+      })
+      .optional(),
+    boardKeys: z
+      .array(
+        z
+          .array(z.string().meta({ description: "One key of the board: x y, optionally width and height.", examples: ["0 0", "1.25 0 1.5 1"] }))
+          .meta({ description: "One row of the board: its keys.", examples: [["0 0", "1 0"]] }),
+      )
+      .min(1)
+      .meta({
+        description: "The .dof board when it is given key by key: rows of keys, each \"x y\" with an optional width and height.",
+        doc: [
+          "The `.dof` member `board` when the file gives the board key by key: rows of keys, each `\"x y\"` with an optional width and height (`\"1.25 0 1.5 1\"`). Kept as the file gives it; written back as `board`.",
+          "",
+          "- The positions use the ortho table (`targets/dof.md` §2).",
+          "- Not together with `board`.",
+        ].join("\n"),
+        examples: [[["0 0", "1 0", "2 0"], ["0 1", "1 1", "2 1"]]],
+        invalidExamples: [{ json: ["k k k"], error: "a relative board is board" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+      })
+      .optional(),
+    anchor: z
+      .tuple([
+        z.int().min(0).max(255).meta({ description: "The column (x) of the board where the layers' first column sits." }),
+        z.int().min(0).max(255).meta({ description: "The row (y) of the board where the layers' first row sits." }),
+      ])
+      .meta({
+        description: "The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own.",
+        doc: "The `.dof` member `anchor`, `[x, y]`: the column and row of the board where the top left cell of the layers sits. Without it the board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for the others (`targets/dof.md` §2).",
+        examples: [[1, 1], [0, 0]],
+        invalidExamples: [{ json: [1], error: "an anchor is two integers" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+      })
+      .optional(),
+    fingering: z
+      .string()
+      .min(1)
+      .meta({
+        description: "A named fingering (traditional, standard, angle, …), written in place of the positions' fingers.",
+        doc: "A named fingering of the `.dof` format (`traditional`, `standard`, `angle`, or another name), written as the `.dof` `fingering` in place of a fingering cell by cell. An import keeps the name here; without it the fingers come from `positions.<p>.finger` (`targets/dof.md` §3).",
+        examples: ["angle", "traditional"],
+        invalidExamples: [{ json: "", error: "a fingering name is not empty" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §3"],
+      })
+      .optional(),
+    languages: z
+      .record(
+        z.string().min(1).meta({ description: "A language name.", examples: ["english"] }),
+        z.int().min(0).max(4294967295).meta({ description: "The weight of the language.", examples: [100] }),
+      )
+      .meta({
+        description: "The .dof languages: language names and their weights.",
+        doc: "The `.dof` member `languages`: the languages the layout is made for, each with a weight (`{\"english\": 70, \"german\": 30}`). Kept as the file gives it; no build reads it.",
+        examples: [{ english: 100 }, { english: 70, german: 30 }],
+        invalidExamples: [{ json: { english: "100" }, error: "a weight is an integer" }],
+        spec: ["SPEC.md §16.15", "coverage/dof.md §2"],
+      })
+      .optional(),
+    keys: z
+      .record(
+        PositionId,
+        z
+          .strictObject({
+            row: cellIndex("The row of the cell in the .dof layers, from 0 at the top.", "The row of the cell in the layers of the `.dof` file, counted from 0 at the top."),
+            column: cellIndex("The column of the cell in its row, from 0 at the left.", "The column of the cell in its row of the `.dof` layers, counted from 0 at the left."),
+          })
+          .meta({ description: "The cell of one position in the .dof layers." }),
+      )
+      .meta({
+        description: "Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells).",
+        doc: [
+          "A map from position id to the cell of that position in the layers of the `.dof` file (row and column, after the anchor). A pin overrides the position table for that position only.",
+          "",
+          "- **Default** (rule `cells`, `dofDefault.cells`): the cell of the board's position table minus the anchor (`targets/dof.md` §2).",
+          "- An import writes a pin for every cell it gives a position of its own (`DofR<r>C<c>`).",
+          "- Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
+        ].join("\n"),
+        examples: [{ ThumbLeft2: { row: 3, column: 2 } }, { DofR0C11: { row: 0, column: 11 } }],
+        invalidExamples: [{ json: { KeyQ: [0, 0] }, error: "a cell is an object with row and column" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+      })
+      .optional(),
+    year: z
+      .int()
+      .min(0)
+      .max(9999)
+      .meta({
+        description: "The .dof year: the year the layout was made, 0 to 9999.",
+        doc: "The `year` of the `.dof` file, the year the layout was made. No default: without it the file has no `year`. An import keeps it here (a year above 9999 is left out, `dof.memberDropped`).",
+        examples: [1936, 2024],
+        invalidExamples: [{ json: "2024", error: "the year is an integer" }],
+        spec: ["SPEC.md §16.15", "coverage/dof.md §2"],
+      })
+      .optional(),
+    link: z
+      .string()
+      .min(1)
+      .meta({
+        description: "The .dof link: a web page about the layout.",
+        doc: "The `link` of the `.dof` file, a web page with more about the layout. No default: without it the file has no `link`.",
+        examples: ["https://example.com/layouts/sample"],
+        invalidExamples: [{ json: "", error: "a link is not empty" }],
+        spec: ["SPEC.md §16.15", "coverage/dof.md §2"],
+      })
+      .optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for dof conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+      doc: "The policies of the entries a dof conversion reports: its own kinds `dof.*` (SPEC §17.3), `dofDefault.<rule>` (the rules of `targets/dof.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).",
+      examples: [{ kinds: { "dofDefault.*": "error" } }, { kinds: { "dof.outputNotExpressible": "error" } }],
+      spec: ["SPEC.md §17.2", "SPEC.md §16.15"],
+    }).optional(),
+  })
+  .refine((o) => o.board === undefined || o.boardKeys === undefined, { message: "board and boardKeys exclude each other" })
+  .meta({
+    id: "TargetsDof",
+    not: { required: ["board", "boardKeys"] },
+    description: "The dof layout file: board, anchor, named fingering, languages and the cell of each position.",
+    doc: "What a `.dof` file holds that has no other home in `.kbl.json` (the board, the anchor, a named fingering, the languages) and the cell of each position. Every member is optional; the default rules of `targets/dof.md` fill the gaps, and an import fills the members from the file it reads.",
+    examples: [{ board: "ansi" }, { board: "colstag", fingering: "traditional", languages: { english: 100 } }],
+    invalidExamples: [
+      { json: { url: "https://example.com" }, error: "the member is link, as in a .dof file" },
+      { json: { board: "ansi", boardKeys: [["0 0"]] }, error: "board and boardKeys exclude each other" },
+    ],
+    spec: ["SPEC.md §16.15"],
+  });
+
+const aklRows = ["number", "top", "home", "bottom", "leftThumb", "rightThumb"] as const;
+
+const TargetsAkl = z
+  .strictObject({
+    board: z
+      .strictObject({
+        alphaTopRow: z.number().meta({ description: "The akl.gg board member alphaTopRow.", doc: "The `.jsonc` `board.alphaTopRow`, kept as it is.", examples: [0] }).optional(),
+        isRowStaggered: z
+          .boolean()
+          .meta({ description: "true: the rows are staggered; false: the columns are.", doc: "The `.jsonc` `board.isRowStaggered`: `true` for a row-staggered board, `false` for a column-staggered one.", examples: [true] })
+          .optional(),
+        mirrorLeftRowStagger: z
+          .boolean()
+          .meta({ description: "The akl.gg board member mirrorLeftRowStagger.", doc: "The `.jsonc` `board.mirrorLeftRowStagger`, kept as it is.", examples: [false] })
+          .optional(),
+        rowOrColumnStagger: z
+          .array(z.number().meta({ description: "The stagger of one row or column, in key units.", examples: [0.25] }))
+          .meta({ description: "The stagger of each row (or column), in key units.", doc: "The `.jsonc` `board.rowOrColumnStagger`: the offset of each row (or column) in key units.", examples: [[0, 0.25, 0.75]] })
+          .optional(),
+        splitAngle: z.number().meta({ description: "The angle of a split board.", doc: "The `.jsonc` `board.splitAngle`, kept as it is.", examples: [0] }).optional(),
+      })
+      .meta({
+        description: "The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board).",
+        doc: [
+          "The `.jsonc` member `board`, its five members kept as the file gives them. It describes the physical board for akl.gg's analysis and moves no key: positions come from rows and columns (`targets/akl.md` §2).",
+          "",
+          "- **Default** (rule `board`, `aklDefault.board`): a row-staggered PC keyboard, `{\"alphaTopRow\": 0, \"isRowStaggered\": true, \"mirrorLeftRowStagger\": false, \"rowOrColumnStagger\": [0, 0.25, 0.75], \"splitAngle\": 0}`.",
+        ].join("\n"),
+        examples: [{ alphaTopRow: 0, isRowStaggered: true, mirrorLeftRowStagger: false, rowOrColumnStagger: [0, 0.25, 0.75], splitAngle: 0 }, { isRowStaggered: false }],
+        invalidExamples: [{ json: { stagger: 0.25 }, error: "board has only the five members akl.gg writes" }],
+        spec: ["SPEC.md §16.16", "targets/akl.md §3"],
+      })
+      .optional(),
+    keys: z
+      .record(
+        PositionId,
+        z
+          .strictObject({
+            row: z.enum(aklRows).meta({
+              description: "The row of the cell: number, top, home, bottom, leftThumb or rightThumb.",
+              doc: "The row of the cell: `number`, `top`, `home` or `bottom` (rows of `layout.fingers`), or `leftThumb` / `rightThumb` (the strings of `layout.thumbs`).",
+              examples: ["home", "leftThumb"],
+            }),
+            column: cellIndex("The column of the cell in its row, from 0 at the left.", "The column of the cell in its row (for a thumb, its place in the thumb's string), counted from 0."),
+          })
+          .meta({ description: "The cell of one position in the akl.gg layout." }),
+      )
+      .meta({
+        description: "Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells).",
+        doc: [
+          "A map from position id to the cell of that position in the `.jsonc` layout. A pin overrides the position table for that position only.",
+          "",
+          "- **Default** (rule `cells`, `aklDefault.cells`): the cell of `targets/akl-default-cell.tsv`, and `leftThumb n` / `rightThumb n` for `ThumbLeft<n+1>` / `ThumbRight<n+1>` (`targets/akl.md` §2).",
+          "- Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
+        ].join("\n"),
+        examples: [{ Space: { row: "leftThumb", column: 0 } }, { AklTop13: { row: "top", column: 13 } }],
+        invalidExamples: [{ json: { KeyQ: { row: "upper", column: 0 } }, error: "the row is number, top, home, bottom, leftThumb or rightThumb" }],
+        spec: ["SPEC.md §16.16", "targets/akl.md §2"],
+      })
+      .optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for akl.gg conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+      doc: "The policies of the entries a akl.gg conversion reports: its own kinds `akl.*` (SPEC §17.3), `aklDefault.<rule>` (the rules of `targets/akl.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).",
+      examples: [{ kinds: { "aklDefault.*": "error" } }, { kinds: { "akl.outputNotExpressible": "error" } }],
+      spec: ["SPEC.md §17.2", "SPEC.md §16.16"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsAkl",
+    description: "The akl.gg layout .jsonc: its board and the cell of each position.",
+    doc: "What an akl.gg layout `.jsonc` holds that has no other home in `.kbl.json` (its `board`) and the cell of each position. Every member is optional; the default rules of `targets/akl.md` fill the gaps.",
+    examples: [{ board: { isRowStaggered: true, rowOrColumnStagger: [0, 0.25, 0.75] } }, {}],
+    invalidExamples: [{ json: { fingermap: ["0 1 2 3 3 6 6 7 8 9"] }, error: "fingers are positions.<p>.finger" }],
+    spec: ["SPEC.md §16.16"],
+  });
+
+
+/** The kbdgen bundle output (SPEC §16.19, coverage/kbdgen.md): the bundle data a .kbl.json file keeps. */
+const TargetsKbdgen = z
+  .strictObject({
+    android: z
+      .strictObject({
+        packageId: z
+          .string()
+          .regex(/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/u)
+          .max(255)
+          .meta({
+            description: "The packageId of the bundle's targets/android.yaml, an Android package name.",
+            doc: "The `packageId` of `targets/android.yaml` in the bundle, the package of kbdgen's Android keyboard: two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters. No default: a bundle written without it has no `targets/android.yaml`. An import keeps a bundle's `packageId` here when no segment is a Java or Kotlin keyword (else `kbdgen.bundleDataDropped`).",
+            examples: ["org.example.keyboard.fo"],
+            invalidExamples: [{ json: "keyboard", error: "a package name has at least two segments joined by dots" }],
+            spec: ["SPEC.md §16.19", "coverage/kbdgen.md §2"],
+          })
+          .optional(),
+      })
+      .meta({
+        description: "The bundle's targets/android.yaml: its packageId.",
+        doc: "What the bundle's `targets/android.yaml` holds that the file keeps: `packageId`. The writer writes the file when `packageId` is given, with `version` `1.0.0` and `build` 1 (the app's version is the developer's).",
+        examples: [{ packageId: "org.example.keyboard.fo" }],
+        spec: ["SPEC.md §16.19", "coverage/kbdgen.md §5"],
+      })
+      .optional(),
+    macos: z
+      .strictObject({
+        packageId: MacosReverseDns.meta({
+          description: "The packageId of the bundle's targets/macos.yaml, a reverse-DNS name.",
+          doc: "The `packageId` of `targets/macos.yaml` in the bundle: two or more dot-separated labels of ASCII letters, digits and `-`, at most 255 characters. No default.",
+          examples: ["org.example.keyboardlayout.fo"],
+          invalidExamples: [{ json: "layout", error: "a package id has at least two dot-separated labels" }],
+          spec: ["SPEC.md §16.19", "coverage/kbdgen.md §2"],
+        }).optional(),
+        bundleName: MacosFileName.meta({
+          description: "The bundleName of the bundle's targets/macos.yaml.",
+          doc: "The `bundleName` of `targets/macos.yaml` in the bundle: 1–128 characters, no `/`, `:` or control character. No default.",
+          examples: ["Faroese"],
+          invalidExamples: [{ json: "a/b", error: "a bundle name holds no slash" }],
+          spec: ["SPEC.md §16.19", "coverage/kbdgen.md §2"],
+        }).optional(),
+        version: z
+          .string()
+          .regex(/^[0-9]{1,9}(\.[0-9]{1,9}){0,2}$/u)
+          .meta({
+            description: "The version of the bundle's targets/macos.yaml: a, a.b or a.b.c in digits.",
+            doc: "The `version` of `targets/macos.yaml` in the bundle: one to three dot-separated numbers of up to 9 digits. No default.",
+            examples: ["1.0.0"],
+            invalidExamples: [{ json: "1.0-beta", error: "a version holds only digits and dots" }],
+            spec: ["SPEC.md §16.19", "coverage/kbdgen.md §2"],
+          })
+          .optional(),
+      })
+      .meta({
+        description: "The bundle's targets/macos.yaml: packageId, bundleName and version.",
+        doc: "What the bundle's `targets/macos.yaml` holds that the file keeps. The writer writes the file when any member is given.",
+        examples: [{ packageId: "org.example.keyboardlayout.fo", bundleName: "Faroese", version: "1.0.0" }],
+        spec: ["SPEC.md §16.19", "coverage/kbdgen.md §5"],
+      })
+      .optional(),
+    onLoss: OnLoss.meta({
+      description: "Loss policy for the kbdgen output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+      doc: "The loss policy of writing and reading a kbdgen bundle (SPEC §17.2), for the `kbdgen.*` losses and the `general.*` losses they report. Looked up before the file-wide `onLoss`.",
+      examples: [{ kinds: { "kbdgen.geometryDropped": "accept" } }],
+      invalidExamples: [{ json: { kinds: { "kbdgen.noSuchKind": "error" } }, error: "kbdgen.noSuchKind is not a loss kind" }],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "coverage/kbdgen.md §5"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsKbdgen",
+    description: "The kbdgen bundle output (SPEC §16.19): the bundle data of targets/android.yaml and targets/macos.yaml.",
+    doc: "The kbdgen bundle (`.kbdgen` folder) output, one layout per bundle (`coverage/kbdgen.md`). It holds the bundle data that has a home in the file: `android` and `macos`, written to `targets/android.yaml` and `targets/macos.yaml`; the rest of a bundle is written from the core. `{}` adds the output; a bundle written from it has no `targets/*.yaml`.",
+    examples: [{}, { macos: { packageId: "org.example.keyboardlayout.fo", bundleName: "Faroese", version: "1.0.0" }, android: { packageId: "org.example.keyboard.fo" } }],
+    invalidExamples: [{ json: { ios: { packageId: "org.example.fo" } }, error: "the iOS app data is the developer's: members are android and macos" }],
+    spec: ["SPEC.md §16.19", "coverage/kbdgen.md §2", "coverage/kbdgen.md §5"],
+  });
 
 const Targets = z
   .strictObject({
@@ -5666,7 +6670,7 @@ const Targets = z
           .optional(),
         onLoss: OnLoss.meta({
           description: "Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file's own onLoss.",
-          doc: "Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning; the second named here from 0.6, D308), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.",
+          doc: "Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.",
           examples: [
             { kinds: { "klc.editorDropped": "error" } },
             { default: "warning", kinds: { "klc.impliedRows": "accept" } },
@@ -5693,14 +6697,16 @@ const Targets = z
         conformsTo: z
           .int()
           .min(45)
+          .max(999)
           .meta({
             description:
-              "The CLDR version written as keyboard3/@conformsTo, at least 45; default: the lowest version that supports the data.",
+              "The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data.",
             doc: "The CLDR release the written keyboard file says it conforms to (`keyboard3/@conformsTo`); the writer derives the namespace and the DTD version from it. **Default**: the lowest value that supports the data, at least 45. When a CLDR file is read, its value goes to `metadata.provenance.cldrConformsTo`, not here.",
             examples: [45, 46],
             invalidExamples: [
               { json: 44, error: "CLDR keyboard 3.0 starts at 45." },
               { json: "45", error: "An integer, not a string." },
+              { json: 1000, error: "at most 999" },
             ],
             spec: ["SPEC.md §16.3", "coverage/cldr-keyboard3.md §2.1"],
           })
@@ -5793,114 +6799,60 @@ const Targets = z
       invalidExamples: [{ json: { keyboardId: "fo-example" }, error: "A keyboard id has only lower-case letters, digits and underscores." }],
       spec: ["SPEC.md §16.10", "targets/keyman.md §1"],
     }),
+    qmk: TargetsQmk.optional().meta({
+      doc: "Programmable keyboards: a QMK `keymap.json` for one board, whose board and layers the VIA and Vial outputs also read. Every member but the board overrides one default rule of `targets/qmk.md`; each default used is reported as `qmkDefault.<rule>`.",
+      examples: [{ keyboard: "planck/rev6", layout: "LAYOUT_ortho_4x12", keys: [{ position: "KeyQ" }, { position: "KeyW" }] }],
+      spec: ["SPEC.md §16.13", "targets/qmk.md §1"],
+    }),
+    via: TargetsVia.optional(),
+    vial: TargetsVial.optional(),
+    kanata: TargetsKanata.optional().meta({
+      doc: "Kanata: one `.kbd` configuration file. Every member overrides one default rule of `targets/kanata.md`; each default used is reported as `kanataDefault.<rule>`.",
+      examples: [{ layers: [{ modifiers: ["altR"], keys: ["AltRight"] }] }],
+      spec: ["SPEC.md §16.14", "targets/kanata.md §1"],
+    }),
+    dof: TargetsDof.optional(),
+    akl: TargetsAkl.optional(),
+    kbdgen: TargetsKbdgen.optional(),
   })
   .meta({
     id: "Targets",
     description:
-      "Per-target build and conversion choices (SPEC §16): one optional member per target or format; what a member leaves out comes from that target's default rules.",
-    doc: "One member per build target (`windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`) and per conversion format with choices of its own (`klc`, `cldr`). Every property of a target is optional: where it is silent the target's default rules apply, and each use of a default rule is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`) so that a build no longer depends on the rules. A target's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).",
+      "The outputs added to the file (SPEC §16): one member per output; an output can be built or written only when its member is present ({} = added with the default rules).",
+    doc: "One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express; its member holds the settings only that output needs. Where a member is silent the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).",
     examples: [
       { windows: { registration: { langId: "0438" } } },
+      { macos: {}, xkb: {} },
       { windows: { dllName: "kbldoc", registration: { langId: "0438" } }, klc: { versionLine: "1.0" }, cldr: { conformsTo: 45 } },
     ],
     invalidExamples: [
-      { json: { notATarget: {} }, error: "Unknown target: the members are the targets and formats of SPEC §16." },
+      { json: { notATarget: {} }, error: "Unknown target: the members are the outputs of SPEC §16." },
+      { json: { hostLayout: { characters: {} } }, error: "The host table is shared data at the top level, not an output." },
       { json: { Windows: { registration: { langId: "0438" } } }, error: "Target names are lower case." },
     ],
     spec: ["SPEC.md §16", "SPEC.md §17.2"],
   });
 
-// ---- 0.5: what it adds ----
-// 0.5 is 0.4 with one more member, targets.windows.indicatorIcon (D303, D304). The 0.4 objects above stay as they are
-// (their schema file is frozen); the 0.5 file extends the three objects on the path to the new member and keeps their
-// $defs names, so the 0.5 schema differs from the 0.4 one only on that path and in `kbl`, `$schema`, `$id` and `title`.
 
-/** A tiny real .ico (one 16x16 32-bit PNG frame, 109 bytes) for the examples. */
-const exampleIco =
-  "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==";
-
-const TargetsWindowsIndicatorIcon = z
-  .strictObject({
-    ico: z
-      .string()
-      .regex(/^[A-Za-z0-9+/]+={0,2}$/u)
-      .meta({
-        description:
-          "The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator.",
-        doc:
-          "The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).",
-        examples: [exampleIco],
-        invalidExamples: [
-          { json: "AAABAAEAEBAA AAEAIABXAAAAFgAAAA==", error: "base64 without spaces or line breaks" },
-          { json: "data:image/x-icon;base64,AAABAA==", error: "the bare base64 text, not a data URL" },
-          { json: "", error: "the icon is not empty" },
-        ],
-        since: "0.5",
-        spec: ["SPEC.md §16.1", "targets/windows.md §2.2"],
-      }),
-    placement: z
-      .enum(["dll", "file"])
-      .meta({
-        description:
-          "Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.",
-        doc:
-          "Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).\n\n" +
-          '- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.\n' +
-          '- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.\n\n' +
-          "The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.",
-        examples: ["dll", "file"],
-        invalidExamples: [
-          { json: "exe", error: "the placements are dll and file" },
-          { json: "DLL", error: "placements are lower case" },
-        ],
-        since: "0.5",
-        spec: ["SPEC.md §16.1", "targets/windows.md §2.2", "targets/windows-install.md §7.2"],
-      })
-      .optional(),
-  })
-  .meta({
-    description:
-      "The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation.",
-    doc:
-      "The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.\n\n" +
-      '- `ico` is required; `placement` defaults to `"dll"`.\n' +
-      '- New in 0.5: a file with an indicator icon says `"kbl": "0.5"`. In a 0.4 file it is an unknown member.',
-    examples: [{ ico: exampleIco }, { ico: exampleIco, placement: "file" }],
-    invalidExamples: [
-      { json: { placement: "dll" }, error: "an indicator icon needs its ico data" },
-      { json: { png: exampleIco }, error: "an indicator icon has only ico and placement" },
-    ],
-    since: "0.5",
-    spec: ["SPEC.md §16.1", "targets/windows.md §2.2", "targets/windows-install.md §7.2"],
-  });
-
-const TargetsWindows05 = TargetsWindows.extend({
-  indicatorIcon: TargetsWindowsIndicatorIcon.optional(),
-}).meta({ ...TargetsWindows.meta() });
-
-const Targets05 = Targets.extend({
-  windows: TargetsWindows05.optional().meta({ ...Targets.shape.windows.meta() }),
-}).meta({ ...Targets.meta() });
-
-/** The 0.4 schema. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
-export const KblFile04 = z
+/** The schema of a .kbl.json file. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
+export const KblFile = z
   .strictObject({
     $schema: z
       .string()
       .meta({
         description: "The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names.",
-        doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
-        examples: [schemaId("0.4")],
+        doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.12 `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.",
+        examples: [schemaId("0.12")],
         spec: ["SPEC.md §1.1", "SPEC.md §3"],
       })
       .optional(),
-    kbl: z.literal("0.4").meta({
-      description: "The format version, \"0.4\".",
-      doc: 'The format version of the file, `"0.4"`. Required. A reader rejects a file whose version it does not implement; it never guesses. A file of the withdrawn previews 0.1–0.3 becomes a 0.4 file by changing `kbl` to `"0.4"` and `$schema` to the 0.4 `$id`.',
-      examples: ["0.4"],
+    kbl: z.literal("0.12").meta({
+      description: "The format version, \"0.12\".",
+      doc: 'The format version of the file, `"0.12"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.12 is a reset: files of the earlier versions 0.4 to 0.8 are not 0.12 files, and no reader of 0.12 reads them (SPEC §1.1).',
+      examples: ["0.12"],
       invalidExamples: [
-        { json: "0.3", error: "0.4 reads only 0.4 files" },
-        { json: 0.4, error: "kbl is a string" },
+        { json: "0.8", error: "a 0.12 reader reads only 0.12 files" },
+        { json: 0.12, error: "kbl is a string" },
       ],
       spec: ["SPEC.md §1.1"],
     }),
@@ -5970,15 +6922,20 @@ export const KblFile04 = z
       .array(Tests)
       .meta({
         description: "Test files (SPEC §15), CLDR keyboard tests held in the layout.",
-        doc: "CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).\n\n**Which tools run them**: yakbd 0.4 and earlier only carry them; a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. From yakbd 0.5.0, `yakbd validate` (with or without `-target`) runs them on the format's model (SPEC §14), not on a target build: a check that does not hold is the error `kbl.testFailed` at that step, a test that needs something the tool does not model is `kbl.testNotRun` (info, never a pass), and `kbl.tests` (info) gives the counts. These are diagnostics of the tool (SPEC §17.1), not loss kinds, so `onLoss` cannot accept a failing test. `compile`, `installer` and `pin` do not run them. Until a tool has run them, a file that validates is not a tested file.",
+        doc: "CLDR keyboard test files held in the layout they test, extended with hardware keystrokes (SPEC §15).\n\n**Which tools run them**: a Windows, macOS or XKB build reports `general.testsDropped`, and a CLDR export writes them out. `yakbd validate` (with or without `-target`) runs them on the format's model (SPEC §14), not on a target build: a check that does not hold is the error `kbl.testFailed` at that step, a test that needs something the tool does not model is `kbl.testNotRun` (info, never a pass), and `kbl.tests` (info) gives the counts. These are diagnostics of the tool (SPEC §17.1), not loss kinds, so `onLoss` cannot accept a failing test. `compile`, `installer` and `pin` do not run them. Until a tool has run them, a file that validates is not a tested file.",
         examples: [[{ info: { name: "smoke" }, suites: [{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { position: "KeyA" } }, { check: "a" }] }] }] }]],
         invalidExamples: [{ json: { info: { name: "smoke" } }, error: "tests is an array of test files" }],
         spec: ["SPEC.md §15"],
       })
       .optional(),
+    hostLayout: HostLayout.optional().meta({
+      doc: "The host table: per character, the host key and modifiers that type it under a named host layout. It is shared data, not an output: the `qmk`, `via`, `vial` and `kanata` outputs read it (SPEC §16.12, D323).",
+      examples: [{ name: "US", characters: { a: { position: "KeyA" }, A: { position: "KeyA", modifiers: ["shift"] } } }],
+      spec: ["SPEC.md §16.12"],
+    }),
     targets: Targets.optional(),
     onLoss: OnLoss.meta({
-      description: "Loss policy for every target (SPEC §17.2); a target's own onLoss comes first.",
+      description: "Loss policy for every output (SPEC §17.2); an output's own onLoss comes first.",
       doc: "The file's loss policy for every build and conversion. A target's own `targets.<target>.onLoss` is consulted first, kind by kind (SPEC §17.2). Kinds marked fatal stay errors.",
       examples: [{ default: "warning" }, { kinds: { "general.metadataDropped": "accept", "windowsDefault.*": "error" } }],
       spec: ["SPEC.md §17.2"],
@@ -5999,7 +6956,7 @@ export const KblFile04 = z
         z.unknown(),
       )
       .meta({
-        description: "Data of other tools, by URI or reverse-DNS name (SPEC §18).",
+        description: "Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18).",
         doc: "The one place where members this specification does not define are allowed. Each name is an absolute URI or a reverse-DNS name owned by the writer (`org.example.mytool`), with any JSON value. Readers keep it on round trips through `.kbl.json`; other outputs report `general.extensionDropped`.",
         examples: [{ "org.example.mytool": { colour: "blue", rev: 3 } }],
         invalidExamples: [{ json: { mytool: {} }, error: "an extension name is an absolute URI or a reverse-DNS name" }],
@@ -6014,1222 +6971,11 @@ export const KblFile04 = z
       .optional(),
   })
   .meta({
-    $id: schemaId("0.4"),
-    title: ".kbl.json keyboard layout, version 0.4",
+    $id: schemaId("0.12"),
+    title: ".kbl.json keyboard layout, version 0.12",
     description:
       "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
   });
 
-
-/** The 0.5 schema: 0.4 with targets.windows.indicatorIcon (D303). Frozen once released, like 0.4. */
-export const KblFile05 = KblFile04.extend({
-  $schema: KblFile04.shape.$schema.meta({
-    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
-    examples: [schemaId("0.5")],
-  }),
-  kbl: z.literal("0.5").meta({
-    description: "The format version, \"0.5\".",
-    doc: 'The format version of the file, `"0.5"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.5 is 0.4 with `targets.windows.indicatorIcon`: a 0.4 file becomes a 0.5 file by changing `kbl` to `"0.5"` and `$schema` to the 0.5 `$id`, and means what it meant. A file that uses no 0.5 member may stay a 0.4 file (SPEC §1.1).',
-    examples: ["0.5"],
-    invalidExamples: [
-      { json: "0.4", error: "the 0.5 schema reads only 0.5 files; a 0.4 file is checked against the 0.4 schema" },
-      { json: 0.5, error: "kbl is a string" },
-    ],
-    spec: ["SPEC.md §1.1"],
-  }),
-  targets: Targets05.optional(),
-}).meta({
-  $id: schemaId("0.5"),
-  title: ".kbl.json keyboard layout, version 0.5",
-  description:
-    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
-});
-
-
-// ---- 0.6: what it adds ----
-// 0.6 is 0.5 with one more loss kind, klc.importPinsDropped (D308). The onLoss enum is one $defs entry (OnLoss) used
-// by the file and by every target; 0.6 extends each object on a path to it and keeps their $defs names, so the 0.6
-// schema differs from the 0.5 one only in that enum and in `kbl`, `$schema`, `$id` and `title`.
-
-/** The loss kinds of 0.6: those of 0.4 and 0.5, and klc.importPinsDropped (D308). */
-const lossKinds06 = [...lossKinds.slice(0, lossKinds.indexOf("klc.impliedRows") + 1), "klc.importPinsDropped", ...lossKinds.slice(lossKinds.indexOf("klc.impliedRows") + 1)] as const;
-
-const onLossKinds04 = OnLoss.shape.kinds.unwrap();
-const OnLoss06 = OnLoss.extend({
-  kinds: z
-    .partialRecord(z.enum(lossKinds06).meta({ ...onLossKinds04.keyType.meta() }), Policy)
-    .meta({ ...onLossKinds04.meta() })
-    .optional(),
-}).meta({ ...OnLoss.meta() });
-
-/** The use of OnLoss06 in place of an object's own onLoss, with that use's metadata. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const onLoss06 = (s: any) => OnLoss06.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const withOnLoss06 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss06(s) }).meta({ ...s.meta() });
-/** A member of Targets with a new inner object, keeping the member's own (optional wrapper) metadata. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const member06 = (orig: any, inner: z.ZodType) => {
-  const m = orig.meta();
-  return m ? inner.optional().meta({ ...m }) : inner.optional();
-};
-
-const Targets06 = Targets05.extend({
-  windows: member06(Targets05.shape.windows, withOnLoss06(TargetsWindows05)),
-  macos: member06(Targets05.shape.macos, withOnLoss06(TargetsMacos)),
-  xkb: member06(Targets05.shape.xkb, withOnLoss06(TargetsXkb)),
-  android: member06(Targets05.shape.android, withOnLoss06(TargetsAndroid)),
-  androidime: member06(Targets05.shape.androidime, withOnLoss06(TargetsAndroidime)),
-  ios: member06(Targets05.shape.ios, withOnLoss06(TargetsIos)),
-  chromeos: member06(Targets05.shape.chromeos, withOnLoss06(TargetsChromeos)),
-  keyman: member06(Targets05.shape.keyman, withOnLoss06(TargetsKeyman)),
-  klc: member06(Targets05.shape.klc, withOnLoss06(Targets05.shape.klc.unwrap())),
-  cldr: member06(Targets05.shape.cldr, withOnLoss06(Targets05.shape.cldr.unwrap())),
-}).meta({ ...Targets05.meta() });
-
-/** The 0.6 schema: 0.5 with the loss kind klc.importPinsDropped (D308). Frozen once released, like 0.4 and 0.5. */
-export const KblFile06 = KblFile05.extend({
-  $schema: KblFile04.shape.$schema.meta({
-    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
-    examples: [schemaId("0.6")],
-  }),
-  kbl: z.literal("0.6").meta({
-    description: "The format version, \"0.6\".",
-    doc: 'The format version of the file, `"0.6"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.6 is 0.5 with the loss kind `klc.importPinsDropped`: a 0.4 or 0.5 file becomes a 0.6 file by changing `kbl` to `"0.6"` and `$schema` to the 0.6 `$id`, and means what it meant. A file that does not name `klc.importPinsDropped` in an `onLoss` may stay a 0.5 (or 0.4) file (SPEC §1.1).',
-    examples: ["0.6"],
-    invalidExamples: [
-      { json: "0.5", error: "the 0.6 schema reads only 0.6 files; a 0.5 file is checked against the 0.5 schema" },
-      { json: 0.6, error: "kbl is a string" },
-    ],
-    spec: ["SPEC.md §1.1"],
-  }),
-  targets: Targets06.optional(),
-  onLoss: onLoss06(KblFile05),
-}).meta({
-  $id: schemaId("0.6"),
-  title: ".kbl.json keyboard layout, version 0.6",
-  description:
-    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
-});
-
-// ---- 0.7: what it adds ----
-// 0.7 is 0.6 with eight more loss kinds (windows.keyNameShared, windows.stringKeyDuplicate, androidime.nameInvalid;
-// D315; cldr.controlKeyLeftOut, D317; cldr.layerSetDropped, cldr.idShortened, cldr.valueDropped, kbdgen.entrySkipped,
-// D320), the default rule keymanDefault.touchFromHardware (D312) and a maximum for six integers (D319). As for 0.6,
-// each object on a path to onLoss or to one of those integers is extended and keeps its $defs name, so the 0.7 schema
-// differs from the 0.6 one only in that enum, those maxima, the description of `extensions` and in `kbl`, `$schema`,
-// `$id` and `title`.
-
-/** `list` with `add` inserted after the last kind of its family that sorts before it. */
-const insertKind = (list: readonly string[], add: string): string[] => {
-  const family = add.slice(0, add.indexOf(".") + 1);
-  let at = -1;
-  list.forEach((k, i) => {
-    if (k.startsWith(family) && k <= add) at = i;
-  });
-  if (at < 0) throw new Error(`no family for ${add}`);
-  return [...list.slice(0, at + 1), add, ...list.slice(at + 1)];
-};
-
-/** The loss kinds of 0.7: those of 0.6 and the nine of D312, D315, D317 and D320. */
-const lossKinds07 = [
-  "windows.keyNameShared",
-  "windows.stringKeyDuplicate",
-  "androidime.nameInvalid",
-  "cldr.controlKeyLeftOut",
-  "cldr.layerSetDropped",
-  "cldr.idShortened",
-  "cldr.valueDropped",
-  "kbdgen.entrySkipped",
-  "keymanDefault.touchFromHardware",
-].reduce((l, k) => insertKind(l, k), [...lossKinds06] as string[]) as unknown as readonly [string, ...string[]];
-
-const OnLoss07 = OnLoss.extend({
-  kinds: z
-    .partialRecord(z.enum(lossKinds07).meta({ ...onLossKinds04.keyType.meta() }), Policy)
-    .meta({ ...onLossKinds04.meta() })
-    .optional(),
-}).meta({ ...OnLoss.meta() });
-
-/** The use of OnLoss07 in place of an object's own onLoss, with that use's metadata. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const onLoss07 = (s: any) => OnLoss07.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const withOnLoss07 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss07(s) }).meta({ ...s.meta() });
-
-// 0.7 also gives the six integers that had only a minimum a maximum (D319), so that a reader refuses a value too
-// large for it as a schema error. Each object on a path to one of them is extended and keeps its $defs name.
-
-/** `s` (an object, refined or not) with the members `add` in place of its own, keeping its metadata. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const with07 = (s: any, add: Record<string, z.ZodType>) => s.safeExtend(add).meta({ ...s.meta() });
-/** An integer member (optional or not) with the maximum `max`, its description saying so. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const capped07 = (member: any, max: number, description: string) => {
-  const optional = member instanceof z.ZodOptional;
-  const inner = optional ? member.unwrap() : member;
-  const m = inner.meta() ?? {};
-  const invalidExamples = [...(m.invalidExamples ?? []), { json: max + 1, error: `at most ${max} (0.7)` }];
-  const out = inner.max(max).meta({ ...m, description, invalidExamples });
-  return optional ? out.optional() : out;
-};
-
-const Provenance07 = with07(MetadataProvenance, {
-  cldrConformsTo: capped07(
-    MetadataProvenance.shape.cldrConformsTo,
-    999,
-    "The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999.",
-  ),
-});
-const Metadata07 = with07(Metadata, { provenance: Provenance07.optional() });
-
-const KeyPress07 = with07(KeyPress, {
-  longPress: capped07(KeyPress.shape.longPress, 999, "Long-press the key and choose this item, 0 to 999; 0 = the default choice."),
-  tapCount: capped07(KeyPress.shape.tapCount, 999, "Tap the key this many times quickly, 2 to 999."),
-});
-const KeystrokeStep07 = with07(KeystrokeStep, {
-  keystroke: z.xor([KeyPress07, PositionPress]).meta({ ...KeystrokeStep.shape.keystroke.meta() }),
-});
-const testSteps04 = Test.shape.steps;
-const testStep04 = testSteps04.element;
-const Test07 = with07(Test, {
-  steps: z
-    .array(z.xor([KeystrokeStep07, ...testStep04.options.slice(1)]).meta({ ...testStep04.meta() }))
-    .meta({ ...testSteps04.meta() }),
-});
-const suiteTests04 = TestSuite.shape.tests;
-const TestSuite07 = with07(TestSuite, { tests: z.array(Test07).min(1).meta({ ...suiteTests04.meta() }) });
-const suites04 = Tests.shape.suites.unwrap();
-const Tests07 = with07(Tests, { suites: z.array(TestSuite07).meta({ ...suites04.meta() }).optional() });
-const fileTests04 = KblFile04.shape.tests.unwrap();
-
-const dispatcherTables04 = TargetsWindowsDispatcher.shape.tables.unwrap();
-const dispatcherTable04 = dispatcherTables04.element;
-const TargetsWindowsDispatcher07 = with07(TargetsWindowsDispatcher, {
-  tables: z
-    .array(
-      with07(dispatcherTable04, {
-        type: capped07(dispatcherTable04.shape.type, 4294967295, "dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.type)."),
-        subType: capped07(
-          dispatcherTable04.shape.subType,
-          4294967295,
-          "dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType).",
-        ),
-      }),
-    )
-    .max(8)
-    .meta({ ...dispatcherTables04.meta() })
-    .optional(),
-});
-const TargetsWindows07 = with07(TargetsWindows05, { dispatcher: TargetsWindowsDispatcher07.optional() });
-
-const targetsCldr04 = Targets05.shape.cldr.unwrap();
-const TargetsCldr07 = with07(targetsCldr04, {
-  conformsTo: capped07(
-    targetsCldr04.shape.conformsTo,
-    999,
-    "The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data.",
-  ),
-});
-
-const Targets07 = Targets05.extend({
-  windows: member06(Targets05.shape.windows, withOnLoss07(TargetsWindows07)),
-  macos: member06(Targets05.shape.macos, withOnLoss07(TargetsMacos)),
-  xkb: member06(Targets05.shape.xkb, withOnLoss07(TargetsXkb)),
-  android: member06(Targets05.shape.android, withOnLoss07(TargetsAndroid)),
-  androidime: member06(Targets05.shape.androidime, withOnLoss07(TargetsAndroidime)),
-  ios: member06(Targets05.shape.ios, withOnLoss07(TargetsIos)),
-  chromeos: member06(Targets05.shape.chromeos, withOnLoss07(TargetsChromeos)),
-  keyman: member06(Targets05.shape.keyman, withOnLoss07(TargetsKeyman)),
-  klc: member06(Targets05.shape.klc, withOnLoss07(Targets05.shape.klc.unwrap())),
-  cldr: member06(Targets05.shape.cldr, withOnLoss07(TargetsCldr07)),
-}).meta({ ...Targets05.meta() });
-
-const extensions04 = KblFile04.shape.extensions.unwrap();
-
-/** The 0.7 schema: 0.6 with the kinds of D312, D315, D317 and D320 and the maxima of D319. Frozen once released, like 0.4 to 0.6. */
-export const KblFile07 = KblFile06.extend({
-  $schema: KblFile04.shape.$schema.meta({
-    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
-    examples: [schemaId("0.7")],
-  }),
-  kbl: z.literal("0.7").meta({
-    description: "The format version, \"0.7\".",
-    doc: 'The format version of the file, `"0.7"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.7 is 0.6 with the loss kinds `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid`, `cldr.controlKeyLeftOut`, `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and `kbdgen.entrySkipped`, the default rule `keymanDefault.touchFromHardware` and a maximum for six integers that had none (D319: 999 for the CLDR versions, `longPress` and `tapCount`, 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`): a 0.4, 0.5 or 0.6 file within those maxima becomes a 0.7 file by changing `kbl` to `"0.7"` and `$schema` to the 0.7 `$id`, and means what it meant. A file that names none of the new kinds in an `onLoss` may stay a 0.6 (or earlier) file (SPEC §1.1).',
-    examples: ["0.7"],
-    invalidExamples: [
-      { json: "0.6", error: "the 0.7 schema reads only 0.7 files; a 0.6 file is checked against the 0.6 schema" },
-      { json: 0.7, error: "kbl is a string" },
-    ],
-    spec: ["SPEC.md §1.1"],
-  }),
-  extensions: extensions04
-    .meta({
-      ...extensions04.meta(),
-      description: "Members this specification does not define, each named by an absolute URI or a reverse-DNS name (SPEC §18).",
-    })
-    .optional(),
-  metadata: Metadata07,
-  tests: z.array(Tests07).meta({ ...fileTests04.meta() }).optional(),
-  targets: Targets07.optional(),
-  onLoss: onLoss07(KblFile06),
-}).meta({
-  $id: schemaId("0.7"),
-  title: ".kbl.json keyboard layout, version 0.7",
-  description:
-    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
-});
-
-// ---- 0.8: what it adds ----
-// 0.8 is 0.7 with new members of `targets` and their loss kinds (D322): the host table `hostLayout` (D323), the
-// programmable-keyboard target `qmk` with its QMK keymap.json, VIA and Vial outputs (D324) and the Kanata target
-// `kanata` (D325). As for 0.7, each object on a path to onLoss is extended and keeps its $defs name; the new kinds go
-// into lossKinds08, the new members into Targets08. `metadata.provenance.format` gains `qmk` (D326).
-
-/** The QMK target and its VIA and Vial outputs (targets/qmk.md). */
-const lossKindsQmk = [
-  "qmk.*",
-  "qmk.boardMissing",
-  "qmk.characterNotTypable",
-  "qmk.deadKeyNotCompiled",
-  "qmk.hostLayoutMissing",
-  "qmk.keycodeMissing",
-  "qmk.keycodeNotImported",
-  "qmk.layerKeyBound",
-  "qmk.layerNotImported",
-  "qmk.malformed",
-  "qmk.matrixMissing",
-  "qmk.noHardwareLayers",
-  "qmk.outputNotOneCharacter",
-  "qmk.positionWithoutBoardKey",
-  "qmk.stateFromHost",
-  "qmk.tooManyLayers",
-  "qmk.transformNotCompiled",
-  "qmk.viaIdMissing",
-  "qmkDefault.*",
-  "qmkDefault.keycode",
-  "qmkDefault.keymap",
-  "qmkDefault.layerCount",
-  "qmkDefault.layers",
-  "qmkDefault.matrix",
-  "qmkDefault.positions",
-  "qmkDefault.viaName",
-  "qmkDefault.vialLayoutOptions",
-  "qmkDefault.vialUid",
-] as const;
-
-/** The Kanata target (targets/kanata.md). */
-const lossKindsKanata = [
-  "kanata.*",
-  "kanata.characterNotTypable",
-  "kanata.deadKeyNotCompiled",
-  "kanata.hostLayoutMissing",
-  "kanata.keyNameDuplicate",
-  "kanata.keyNameMissing",
-  "kanata.layerKeyBound",
-  "kanata.noHardwareLayers",
-  "kanata.outputNotOneCharacter",
-  "kanata.stateFromHost",
-  "kanata.transformNotCompiled",
-  "kanataDefault.*",
-  "kanataDefault.keyName",
-  "kanataDefault.layers",
-] as const;
-
-/** The loss kinds of 0.8: those of 0.7, then the families 0.8 adds, each a list of its own. */
-// ---- 0.8: dof and akl.gg (D327, D328) ----
-// The conversion formats dof and akl (targets.dof, targets.akl, their loss kinds and default rules), and the members
-// they need outside targets: positions.<p>.finger, metadata.year, metadata.url and the provenance formats dof and akl.
-
-const lossKindsDof = [
-  "dof.*",
-  "dof.comboDropped",
-  "dof.deadKeyDropped",
-  "dof.layerDropped",
-  "dof.layerKeyDropped",
-  "dof.layerNotExpressible",
-  "dof.malformed",
-  "dof.memberDropped",
-  "dof.outputNotExpressible",
-  "dof.positionNotExpressible",
-  "dof.specialKeyDropped",
-  "dof.transformNotExpressible",
-  "dofDefault.*",
-  "dofDefault.board",
-  "dofDefault.cells",
-  "dofDefault.finger",
-  "dofDefault.layerNames",
-] as const;
-
-const lossKindsAkl = [
-  "akl.*",
-  "akl.comboDropped",
-  "akl.deadKeyDropped",
-  "akl.duplicateOutput",
-  "akl.layerDropped",
-  "akl.layersDropped",
-  "akl.malformed",
-  "akl.memberDropped",
-  "akl.outputNotExpressible",
-  "akl.positionNotExpressible",
-  "akl.ruleDropped",
-  "akl.tokenDropped",
-  "akl.transformNotExpressible",
-  "aklDefault.*",
-  "aklDefault.board",
-  "aklDefault.cells",
-  "aklDefault.finger",
-] as const;
-
-const fingers = ["LP", "LR", "LM", "LI", "LT", "RT", "RI", "RM", "RR", "RP"] as const;
-
-const Position08 = with07(PositionsEntry, {
-  finger: z
-    .enum(fingers)
-    .meta({
-      description: "The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb (since 0.8).",
-      doc: [
-        "The finger that presses the key, as the `.dof` and akl.gg fingerings give it: `L` or `R` for the hand, then `P` (pinky), `R` (ring), `M` (middle), `I` (index) or `T` (thumb). In the order `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` they are the digits `0` to `9` of those formats.",
-        "",
-        "- Informative: no build changes what a key types because of it. The `dof` and `akl` conversions write and read it (`targets/dof.md` §3, `targets/akl.md` §3).",
-        "- Without it those conversions use the `finger` column of their position table (rule `finger`).",
-      ].join("\n"),
-      examples: ["LI", "RP", "LT"],
-      invalidExamples: [
-        { json: "3", error: "a finger is a name such as LI; the digits are those of the dof and akl.gg files" },
-        { json: "LX", error: "the second letter is P, R, M, I or T" },
-      ],
-      spec: ["SPEC.md §6.1", "targets/dof.md §3", "targets/akl.md §3"],
-      since: "0.8",
-    })
-    .optional(),
-});
-const Positions08 = z.record(PositionId, Position08).meta({ ...Positions.meta() });
-
-const lossKinds08 = [...lossKinds07, ...lossKindsQmk, ...lossKindsKanata, ...lossKindsDof, ...lossKindsAkl] as unknown as readonly [string, ...string[]];
-
-const OnLoss08 = OnLoss.extend({
-  kinds: z
-    .partialRecord(z.enum(lossKinds08).meta({ ...onLossKinds04.keyType.meta() }), Policy)
-    .meta({ ...onLossKinds04.meta() })
-    .optional(),
-}).meta({ ...OnLoss.meta() });
-
-/** The use of OnLoss08 in place of an object's own onLoss, with that use's metadata. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const onLoss08 = (s: any) => OnLoss08.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const withOnLoss08 = <T extends z.ZodObject<any>>(s: T) => s.extend({ onLoss: onLoss08(s) }).meta({ ...s.meta() });
-
-/** The modifiers of a host stroke. */
-const hostModifiers = ["shift", "ctrl", "alt", "altR", "gui"] as const;
-
-/** One key press on the host's own keyboard layout: a host key and the modifiers held with it (SPEC §16.12). */
-const HostStroke = z
-  .strictObject({
-    position: z
-      .string()
-      .regex(/^[A-Za-z][A-Za-z0-9_]{0,63}$/u)
-      .meta({
-        description: "The host key, by its W3C code value (as a position name); a key of the host, not a position of this file.",
-        doc: [
-          "The key of the host keyboard that types the character, named as positions are named (SPEC §6.1): the W3C `KeyboardEvent.code` value of the key (`KeyA`, `Digit5`, `IntlBackslash`). It names a key of the host's layout, not a position of this file, so it needs no entry in `positions` (SPEC §19 item 1 does not apply).",
-          "",
-          "- A build sends the key of the target's position table for this name (`targets/qmk-default-keycode.tsv`, `targets/kanata-default-keyname.tsv`); a name without a row there makes the character not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).",
-        ].join("\n"),
-        examples: ["KeyA", "Digit5", "IntlBackslash"],
-        invalidExamples: [
-          { json: "1Key", error: "a host key name starts with a letter" },
-          { json: "Key A", error: "a host key name has letters, digits and _ only" },
-        ],
-        spec: ["SPEC.md §16.12"],
-      }),
-    modifiers: unique(z.array(z.enum(hostModifiers).meta({ description: "A host modifier: shift, ctrl, alt, altR (AltGr) or gui." })))
-      .refine((m) => !(m.includes("alt") && m.includes("altR")), { error: "alt and altR exclude each other" })
-      .meta({
-        description: "The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none.",
-        doc: [
-          "The modifiers the host must see held while the key is pressed. **Default**: none.",
-          "",
-          "- `shift`: Shift; `ctrl`: Control; `alt`: left Alt (Option on macOS); `altR`: right Alt, which is AltGr where the host layout has one; `gui`: the Windows, Command or Super key.",
-          "- Each at most once; `alt` and `altR` exclude each other.",
-        ].join("\n"),
-        examples: [["shift"], ["altR"], ["shift", "altR"]],
-        invalidExamples: [
-          { json: ["shift", "shift"], error: "a modifier appears once" },
-          { json: ["alt", "altR"], error: "alt and altR exclude each other" },
-          { json: ["altGr"], error: "AltGr is altR" },
-        ],
-        spec: ["SPEC.md §16.12"],
-        not: { allOf: [{ contains: { const: "alt" } }, { contains: { const: "altR" } }] },
-      })
-      .optional(),
-  })
-  .meta({
-    id: "HostStroke",
-    description: "One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12).",
-    doc: "One key press on the host: the host key `position` and the `modifiers` held with it. The character it types is the key of `targets.hostLayout.characters` that holds it.",
-    examples: [{ position: "KeyA" }, { position: "KeyE", modifiers: ["altR"] }, { position: "Digit2", modifiers: ["shift"] }],
-    invalidExamples: [
-      { json: { modifiers: ["shift"] }, error: "a host stroke needs position" },
-      { json: { position: "KeyA", modifiers: ["alt", "altR"] }, error: "alt and altR exclude each other" },
-    ],
-    spec: ["SPEC.md §16.12"],
-  });
-
-/** The host table (SPEC §16.12, D323). */
-const TargetsHostLayout = z
-  .strictObject({
-    name: z
-      .string()
-      .regex(/^[^\x00-\x1f\x7f]{1,128}$/u)
-      .meta({
-        description: "The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative.",
-        doc: "The name of the keyboard layout the host must have selected, as its source names it (`US`, `Danish`, `German (Switzerland)`). Informative: no build reads it; the Kanata output names it in its first comment line. No default: without it no name is written.",
-        examples: ["US", "Danish", "German (Switzerland)"],
-        invalidExamples: [
-          { json: "", error: "a host layout name has at least one character" },
-          { json: "US\nIntl", error: "a host layout name has no control character" },
-        ],
-        spec: ["SPEC.md §16.12"],
-      })
-      .optional(),
-    characters: z
-      .record(
-        z
-          .string()
-          .regex(/^[\s\S]$/u)
-          .meta({ description: "One character (one Unicode scalar value).", examples: ["a", "€", "\r"] }),
-        HostStroke,
-      )
-      .meta({
-        description: "Per character: the host key press that types it under the host layout.",
-        doc: [
-          "A map from one character (one Unicode scalar value, control characters included) to the key press that types it on the host. A build looks every character a binding types up here (SPEC §16.13, §16.14); a character without an entry is not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).",
-          "",
-          "- One press per character: a character the host types only with a dead key or several keys has no entry.",
-          "- Control characters type with the keys that send them: `\\r` with `Enter`, `\\t` with `Tab`, `\\b` (the backspace action) with `Backspace`, `\\u001b` with `Escape`.",
-          "- Several characters may name one press: the table is read from character to press only.",
-        ].join("\n"),
-        examples: [
-          { a: { position: "KeyA" }, A: { position: "KeyA", modifiers: ["shift"] }, "€": { position: "Digit5", modifiers: ["altR"] } },
-          { "\r": { position: "Enter" }, " ": { position: "Space" } },
-        ],
-        invalidExamples: [
-          { json: { ab: { position: "KeyA" } }, error: "a key of characters is one character" },
-          { json: { a: "KeyA" }, error: "each character maps to a host stroke object" },
-        ],
-        spec: ["SPEC.md §16.12"],
-      }),
-  })
-  .meta({
-    id: "TargetsHostLayout",
-    description: "The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout.",
-    doc: "The keyboard layout of the computer a programmable keyboard is plugged into (QMK, VIA, Vial; `targets.qmk`) or that runs Kanata (`targets.kanata`): for each character, the host key and modifiers that type it. Such a keyboard sends keys, not characters, so these builds type a character by sending the press this table gives (D323). The table is held in the file (SPEC §1, self-contained); a tool fills it from a layout file of the host (a `.klc`, a layout DLL, a `.keylayout` or an XKB symbols file). The builds type correctly only while the host has this layout selected.",
-    examples: [
-      {
-        name: "US",
-        characters: { a: { position: "KeyA" }, A: { position: "KeyA", modifiers: ["shift"] }, "1": { position: "Digit1" }, "!": { position: "Digit1", modifiers: ["shift"] } },
-      },
-    ],
-    invalidExamples: [{ json: { name: "US" }, error: "a host layout needs characters" }],
-    spec: ["SPEC.md §16.12"],
-  });
-
-/** A firmware or Kanata layer built for one modifier state of the hardware layers (SPEC §16.13, §16.14). */
-const RemapLayer = z
-  .strictObject({
-    modifiers: ModifierSet.meta({
-      description: "The modifier state whose bindings this layer types (SPEC §7.3).",
-      doc: "The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). With `[]` the layer types the bindings of the base layer.",
-      examples: [["shift"], ["altR"], ["shift", "altR"]],
-      spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
-    }),
-    keys: unique(z.array(PositionId).min(1)).meta({
-      description: "The positions whose key turns the layer on while held; at least one, each once.",
-      doc: "The positions whose key turns this layer on while it is held, in place of what it does in the base layer (`qmk.layerKeyBound`, `kanata.layerKeyBound` when it has a binding there). Such a key no longer sends its own key to the host: a Shift key that is a layer key sends no Shift. Each must be a position of the file (SPEC §19 item 1).",
-      examples: [["ShiftLeft", "ShiftRight"], ["AltRight"]],
-      invalidExamples: [
-        { json: [], error: "a layer has at least one key" },
-        { json: ["AltRight", "AltRight"], error: "a key appears once" },
-      ],
-      spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
-    }),
-  })
-  .meta({
-    id: "RemapLayer",
-    description: "A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3).",
-    doc: "A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. A position the base layer binds and that state does not types nothing; the other positions fall through to the base layer.",
-    examples: [
-      { modifiers: ["altR"], keys: ["AltRight"] },
-      { modifiers: ["shift"], keys: ["ShiftLeft", "ShiftRight"] },
-    ],
-    invalidExamples: [{ json: { modifiers: ["altR"] }, error: "a layer needs keys" }],
-    spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
-  });
-
-const remapLayers = (target: "qmk" | "kanata") =>
-  z
-    .array(RemapLayer)
-    .max(15)
-    .meta({
-      description: `The layers built above the base layer, at most 15 (rule layers: none). Layer n of the ${target === "qmk" ? "firmware" : "Kanata file"} is entry n-1.`,
-      doc: [
-        `The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (\`RemapLayer\`).`,
-        "",
-        `- **Default** (rule \`layers\`, \`${target}Default.layers\`): none. Every modifier key stays the host's own key, and every modifier state other than the base state types what the host layout gives for the held modifiers and the base layer's press (\`${target}.stateFromHost\`, one entry per state not built).`,
-        `- A state built here types its own bindings, and its keys send no modifier to the host.`,
-        target === "qmk"
-          ? "- At most 15: layer numbers 0–15, the layers QMK's `LT` and `LM` reach; VIA and Vial hold at most `layerCount` layers in all (`qmk.tooManyLayers`)."
-          : "- At most 15, as for `targets.qmk.layers`.",
-      ].join("\n"),
-      examples: [[{ modifiers: ["altR"], keys: ["AltRight"] }], []],
-      invalidExamples: [{ json: { modifiers: ["altR"], keys: ["AltRight"] }, error: "layers is an array" }],
-      spec: [target === "qmk" ? "targets/qmk.md §4" : "targets/kanata.md §3"],
-      since: "0.8",
-    });
-
-/** QMK keycode text as keymap.json holds it: a name, or a name with arguments such as LSFT(KC_A) or MO(1). */
-const QmkKeycode = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$/u);
-
-/** The largest unsigned 64-bit integer, for the Vial uid. */
-const decimalAtMost = (max: string) => {
-  const alts = ["0", `[1-9][0-9]{0,${max.length - 2}}`];
-  for (let i = 0; i < max.length; i++) {
-    const d = Number(max[i]);
-    const low = i === 0 ? 1 : 0;
-    if (d > low) alts.push(`${max.slice(0, i)}[${low}-${d - 1}][0-9]{${max.length - i - 1}}`);
-  }
-  alts.push(max);
-  return new RegExp(`^(${alts.join("|")})$`, "u");
-};
-
-const TargetsQmk = z
-  .strictObject({
-    keyboard: z
-      .string()
-      .regex(/^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$/u)
-      .meta({
-        description: "The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard).",
-        doc: [
-          "The keyboard's name in QMK, its folder under `keyboards/` of `qmk_firmware` (`planck/rev6`, `crkbd/rev1`), written as `keyboard` of `keymap.json`.",
-          "",
-          "- No default: a `keymap.json` build without it is `qmk.boardMissing` (fatal). A tool fills it from the board's `info.json` or `keyboard.json`.",
-          "- 1 to 250 characters: ASCII letters, digits, `_`, `.`, `/`, `+` and `-`.",
-        ].join("\n"),
-        examples: ["planck/rev6", "crkbd/rev1"],
-        invalidExamples: [
-          { json: "planck rev6", error: "a QMK keyboard name has no spaces" },
-          { json: "", error: "a QMK keyboard name has at least one character" },
-        ],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §3", "coverage/qmk.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    layout: z
-      .string()
-      .regex(/^LAYOUT(_[0-9A-Za-z_]{1,240})?$/u)
-      .meta({
-        description: "The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout).",
-        doc: [
-          "The layout macro of the board that `keys` follows, written as `layout` of `keymap.json`: `LAYOUT` or `LAYOUT_` and a name, one of the `layouts` of the board's `info.json`.",
-          "",
-          "- No default: a `keymap.json` build without it is `qmk.boardMissing` (fatal).",
-        ].join("\n"),
-        examples: ["LAYOUT_ortho_4x12", "LAYOUT_60_ansi", "LAYOUT"],
-        invalidExamples: [{ json: "layout_60_ansi", error: "a layout macro starts with LAYOUT" }],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §3", "coverage/qmk.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    keymap: z
-      .string()
-      .regex(/^[A-Za-z0-9_-]{1,64}$/u)
-      .meta({
-        description: "The keymap name written as keymap.json keymap (rule keymap: yakbd).",
-        doc: "The keymap's name, written as `keymap` of `keymap.json`; QMK's tools name the keymap's folder after it.\n\n- **Default** (rule `keymap`, `qmkDefault.keymap`): `yakbd`.\n- 1 to 64 ASCII letters, digits, `_` and `-`.",
-        examples: ["yakbd", "fo_fo"],
-        invalidExamples: [{ json: "my keymap", error: "a keymap name has no spaces" }],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §1", "coverage/qmk.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    keys: z
-      .array(
-        z
-          .strictObject({
-            position: PositionId.meta({
-              description: "The position of the file this board key is; absent: the board key has none.",
-              doc: "The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys); each types it. A position of the file (SPEC §19 item 1).",
-              examples: ["KeyQ", "Space"],
-            }).optional(),
-            matrix: z
-              .array(z.int().min(0).max(255).meta({ description: "A row or column number, 0 to 255." }))
-              .length(2)
-              .meta({
-                description: "The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it.",
-                doc: "The key's place in the switch matrix of the board, `[row, column]` as the `matrix` of its `info.json` layout entry gives it. The VIA and Vial outputs hold one keycode per matrix place and need it on every key (`qmk.matrixMissing`); `keymap.json` does not read it.",
-                examples: [[0, 0], [3, 11]],
-                invalidExamples: [
-                  { json: [0], error: "a matrix place is [row, column]" },
-                  { json: [0, 256], error: "a row or column is at most 255" },
-                ],
-              })
-              .optional(),
-            keycode: QmkKeycode.meta({
-              description: "A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode.",
-              doc: "A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands; the build does not check it.",
-              examples: ["KC_MUTE", "KC_F13", "LT(1,KC_SPC)"],
-              invalidExamples: [{ json: "KC MUTE", error: "a keycode has no spaces" }],
-            }).optional(),
-          })
-          .meta({ description: "One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode." }),
-      )
-      .min(1)
-      .max(1024)
-      .meta({
-        description: "The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode.",
-        doc: [
-          "The keys of the layout macro `layout`, in the order of its key list in the board's `info.json` (the order of every layer of `keymap.json`). Each says which position of this file it is.",
-          "",
-          "- No default in a build: without it a build is `qmk.boardMissing` (fatal).",
-          "- A tool that fills it from an `info.json` assigns positions by rule `positions` (`targets/qmk.md` §3), knowingly wrong for many boards; such keys say so in `qmkDefault.positions`.",
-          "- A position bound in a built layer that no key names is left out (`qmk.positionWithoutBoardKey`).",
-        ].join("\n"),
-        examples: [
-          [
-            { position: "KeyQ", matrix: [0, 0] },
-            { position: "KeyW", matrix: [0, 1] },
-            { matrix: [0, 2], keycode: "KC_MUTE" },
-          ],
-        ],
-        invalidExamples: [
-          { json: [], error: "a board has at least one key" },
-          { json: [{ position: "KeyQ", row: 0 }], error: "a board key has position, matrix and keycode only" },
-        ],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §3", "coverage/qmk.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    matrix: z
-      .strictObject({
-        rows: z.int().min(1).max(256).meta({ description: "The number of matrix rows, 1 to 256.", doc: "The number of rows of the switch matrix, 1 to 256.", examples: [4], invalidExamples: [{ json: 0, error: "a matrix has at least one row" }] }),
-        cols: z.int().min(1).max(256).meta({ description: "The number of matrix columns, 1 to 256.", doc: "The number of columns of the switch matrix, 1 to 256.", examples: [12], invalidExamples: [{ json: 257, error: "a matrix has at most 256 columns" }] }),
-      })
-      .meta({
-        description: "The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys).",
-        doc: "The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.\n\n- **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.\n- Places no key uses hold `KC_NO` in the VIA and Vial outputs.",
-        examples: [{ rows: 4, cols: 12 }],
-        invalidExamples: [{ json: { rows: 0, cols: 12 }, error: "a matrix has at least one row" }],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §6", "coverage/qmk.md §3"],
-        since: "0.8",
-      })
-      .optional(),
-    layers: remapLayers("qmk").optional(),
-    layerCount: z
-      .int()
-      .min(1)
-      .max(32)
-      .meta({
-        description: "The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4).",
-        doc: "The number of keymap layers the board's VIA or Vial firmware holds (QMK's `DYNAMIC_KEYMAP_LAYER_COUNT`). The VIA and Vial outputs write the built layers only; more built layers than this are `qmk.tooManyLayers`.\n\n- **Default** (rule `layerCount`, `qmkDefault.layerCount`): 4, QMK's default.",
-        examples: [4, 8],
-        invalidExamples: [{ json: 0, error: "a board holds at least one layer" }],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §6"],
-        since: "0.8",
-      })
-      .optional(),
-    via: z
-      .strictObject({
-        name: z
-          .string()
-          .regex(/^[^\x00-\x1f\x7f]{1,250}$/u)
-          .meta({
-            description: "The name the VIA file carries (rule viaName: metadata.name).",
-            doc: "The `name` of the VIA file. VIA shows it when the file belongs to another keyboard.\n\n- **Default** (rule `viaName`, `qmkDefault.viaName`): `metadata.name`, cut to 250 characters.",
-            examples: ["Planck rev6"],
-            invalidExamples: [{ json: "", error: "a VIA name has at least one character" }],
-          })
-          .optional(),
-        vendorId: z
-          .string()
-          .regex(/^0x[0-9A-Fa-f]{4}$/u)
-          .meta({
-            description: "The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid).",
-            doc: "The board's USB vendor id as its `info.json` gives it (`usb.vid`): `0x` and four hexadecimal digits. VIA loads a file only on the board with this vendor and product id.",
-            examples: ["0x03A8"],
-            invalidExamples: [{ json: "03A8", error: "a vendor id starts with 0x" }],
-          }),
-        productId: z
-          .string()
-          .regex(/^0x[0-9A-Fa-f]{4}$/u)
-          .meta({
-            description: "The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid).",
-            doc: "The board's USB product id as its `info.json` gives it (`usb.pid`): `0x` and four hexadecimal digits.",
-            examples: ["0xA4F9"],
-            invalidExamples: [{ json: "0xA4F", error: "a product id has four hexadecimal digits" }],
-          }),
-      })
-      .meta({
-        description: "The VIA output: the board's USB vendor and product id and the file's name.",
-        doc: "What the VIA `.layout.json` output needs besides `keys` and `matrix`: the board's USB ids, which VIA checks before it loads the file. Without `via` a VIA output is `qmk.viaIdMissing` (fatal).",
-        examples: [{ vendorId: "0x03A8", productId: "0xA4F9" }],
-        invalidExamples: [{ json: { vendorId: "0x03A8" }, error: "via needs productId" }],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §6", "coverage/qmk.md §3"],
-        since: "0.8",
-      })
-      .optional(),
-    vial: z
-      .strictObject({
-        uid: z
-          .string()
-          .regex(decimalAtMost("18446744073709551615"))
-          .meta({
-            description: "The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0).",
-            doc: "The board's Vial keyboard id (`VIAL_KEYBOARD_UID`), the unsigned 64-bit number `uid` of a `.vil` file, held as a decimal string because it can exceed the integers JSON readers hold exactly; the output writes it as a JSON number. Vial asks before it loads a file whose `uid` is not the board's.\n\n- **Default** (rule `vialUid`, `qmkDefault.vialUid`): `0`.",
-            examples: ["0", "12345678901234567890"],
-            invalidExamples: [
-              { json: "18446744073709551616", error: "a Vial uid is at most 18446744073709551615" },
-              { json: "0x10", error: "a Vial uid is decimal" },
-            ],
-          })
-          .optional(),
-        layoutOptions: z
-          .int()
-          .min(0)
-          .max(4294967295)
-          .meta({
-            description: "The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0).",
-            doc: "The `layout_options` value of the `.vil` file: Vial sets the board's layout options (the choices of its VIA definition, such as a split Backspace) to it when it loads the file.\n\n- **Default** (rule `vialLayoutOptions`, `qmkDefault.vialLayoutOptions`): `0`, every option at its first choice.",
-            examples: [0, 3],
-            invalidExamples: [{ json: -1, error: "layout options are at least 0" }],
-          })
-          .optional(),
-      })
-      .meta({
-        description: "The Vial output: the board's keyboard id and layout options.",
-        doc: "What the Vial `.vil` output takes besides `keys`, `matrix` and `layerCount`. Every member has a default rule.",
-        examples: [{ uid: "12345678901234567890", layoutOptions: 0 }],
-        invalidExamples: [{ json: { uid: 5 }, error: "a Vial uid is a string" }],
-        spec: ["SPEC.md §16.13", "targets/qmk.md §6", "coverage/qmk.md §4"],
-        since: "0.8",
-      })
-      .optional(),
-    onLoss: OnLoss08.meta({
-      description: "Loss policy for the QMK, VIA and Vial outputs: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
-      doc: [
-        "The loss policy of the `keymap.json`, VIA and Vial outputs and of the `keymap.json` import (SPEC §17.2), for their `qmk.*` losses, their defaulted choices `qmkDefault.*` and the `general.*` losses they report.",
-        "",
-        "- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default; `\"qmkDefault.*\": \"error\"` makes the build fail unless every choice is pinned.",
-        "- Kinds of the target with their default policies (SPEC §17.3): `qmk.boardMissing`, `qmk.matrixMissing`, `qmk.viaIdMissing` and `qmk.malformed` (fatal); `qmk.noHardwareLayers`, `qmk.hostLayoutMissing`, `qmk.characterNotTypable`, `qmk.outputNotOneCharacter` and `qmk.tooManyLayers` (errors); `qmk.positionWithoutBoardKey`, `qmk.keycodeMissing`, `qmk.deadKeyNotCompiled`, `qmk.stateFromHost`, `qmk.layerKeyBound`, `qmk.transformNotCompiled`, `qmk.keycodeNotImported` and `qmk.layerNotImported` (warnings).",
-      ].join("\n"),
-      examples: [
-        { kinds: { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } },
-        { default: "warning", kinds: { "qmkDefault.*": "error" } },
-      ],
-      invalidExamples: [{ json: { kinds: { "qmk.noSuchKind": "error" } }, error: "qmk.noSuchKind is not a loss kind" }],
-      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/qmk.md §0"],
-    }).optional(),
-  })
-  .meta({
-    id: "TargetsQmk",
-    description: "Programmable keyboards (SPEC §16.13, targets/qmk.md): the board, the layers built and the VIA and Vial outputs; characters come from targets.hostLayout.",
-    doc: "The choices of the QMK target, which writes a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board. The firmware sends keys, not characters: each character a binding types is sent as the host press `targets.hostLayout` gives (D323, D324). The board (`keyboard`, `layout`, `keys`) has no default; a tool fills it from the board's `info.json`. Every other member is optional; where one is absent its rule in `targets/qmk.md` §1 decides and the build reports `qmkDefault.<rule>`.",
-    examples: [
-      {
-        keyboard: "planck/rev6",
-        layout: "LAYOUT_ortho_4x12",
-        keys: [
-          { position: "KeyQ", matrix: [0, 0] },
-          { position: "KeyW", matrix: [0, 1] },
-        ],
-        layers: [{ modifiers: ["altR"], keys: ["AltRight"] }],
-        via: { vendorId: "0x03A8", productId: "0xA4F9" },
-      },
-    ],
-    spec: ["SPEC.md §16.13", "targets/qmk.md §1", "coverage/qmk.md §2"],
-  });
-
-const TargetsKanata = z
-  .strictObject({
-    keys: z
-      .record(
-        PositionId,
-        z
-          .strictObject({
-            name: z
-              .string()
-              .regex(/^[!#-'*-:<-~]{1,32}$/u)
-              .meta({
-                description: "The Kanata key name of this position's key (rule keyName).",
-                doc: "The name Kanata knows the position's key by, written in `defsrc` and wherever the key is sent.\n\n- **Default** (rule `keyName`, `kanataDefault.keyName`): the name of the position in `targets/kanata-default-keyname.tsv`.\n- 1 to 32 printable ASCII characters other than space, `\"`, `(`, `)` and `;`.",
-                examples: ["a", "grv", "102d"],
-                invalidExamples: [
-                  { json: "(a)", error: "a Kanata key name has no parentheses" },
-                  { json: "", error: "a Kanata key name has at least one character" },
-                ],
-              }),
-          })
-          .meta({ description: "The Kanata key of one position." }),
-      )
-      .meta({
-        description: "Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv).",
-        doc: [
-          "A map from position id to the Kanata name of its key. A pin overrides the position table for that position only.",
-          "",
-          "- **Default** (rule `keyName`, `kanataDefault.keyName`): for a position not in the map, its name in `targets/kanata-default-keyname.tsv`.",
-          "- A position the build needs without a name is `kanata.keyNameMissing`; two with one name, `kanata.keyNameDuplicate`. Every key of the map names a position of the file (SPEC §19 item 1).",
-        ].join("\n"),
-        examples: [{ IntlBackslash: { name: "102d" } }],
-        invalidExamples: [{ json: { KeyA: "a" }, error: "each entry is an object with a name" }],
-        spec: ["SPEC.md §16.14", "targets/kanata.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    layers: remapLayers("kanata").optional(),
-    onLoss: OnLoss08.meta({
-      description: "Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
-      doc: [
-        "The loss policy of the Kanata build (SPEC §17.2), for its `kanata.*` losses, its defaulted choices `kanataDefault.*` and the `general.*` losses it reports.",
-        "",
-        "- Kinds of the target with their default policies (SPEC §17.3): `kanata.noHardwareLayers`, `kanata.hostLayoutMissing`, `kanata.characterNotTypable`, `kanata.outputNotOneCharacter`, `kanata.keyNameMissing` and `kanata.keyNameDuplicate` (errors); `kanata.deadKeyNotCompiled`, `kanata.stateFromHost`, `kanata.layerKeyBound` and `kanata.transformNotCompiled` (warnings).",
-      ].join("\n"),
-      examples: [{ kinds: { "kanata.characterNotTypable": "accept" } }],
-      invalidExamples: [{ json: { kinds: { "kanata.noSuchKind": "error" } }, error: "kanata.noSuchKind is not a loss kind" }],
-      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/kanata.md §0"],
-    }).optional(),
-  })
-  .meta({
-    id: "TargetsKanata",
-    description: "Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from targets.hostLayout.",
-    doc: "The choices of the Kanata target, which writes one Kanata configuration file (`.kbd`): `defsrc` with the keys it remaps and one `deflayer` per built layer. Kanata sends keys, not characters: each character a binding types is sent as the host press `targets.hostLayout` gives (D323, D325). Every member is optional; where one is absent its rule in `targets/kanata.md` §1 decides and the build reports `kanataDefault.<rule>`.",
-    examples: [{ keys: { IntlBackslash: { name: "102d" } }, layers: [{ modifiers: ["altR"], keys: ["AltRight"] }] }],
-    spec: ["SPEC.md §16.14", "targets/kanata.md §1"],
-  });
-
-// dof and akl.gg (D327): the two targets objects; their onLoss is OnLoss08.
-const cellIndex = (description: string, doc: string) =>
-  z.int().min(0).max(255).meta({ description, doc, examples: [0, 3], invalidExamples: [{ json: -1, error: "a cell index is 0 or more" }] });
-
-const TargetsDof = z
-  .strictObject({
-    board: z
-      .xor([
-        z.string().min(1).meta({ description: "A named board: ansi, iso, ortho, colstag or another name.", examples: ["ansi", "colstag"] }),
-        z
-          .array(z.string().meta({ description: "One row of a relative board: keys k or <width>k and gaps <width>.", examples: ["k k k 2k"] }))
-          .min(1)
-          .meta({ description: "A relative board: one string per row.", examples: [["k k k k k  k k k k k"]] }),
-      ])
-      .meta({
-        description: "The .dof board when it is a name (ansi, iso, ortho, colstag, …) or a relative board, one string per row (rule board).",
-        doc: [
-          "The `.dof` member `board` when the file gives a named board (`ansi`, `iso`, `ortho`, `colstag`, or another name) or a relative board (one string per row, `\"k 2k 1.5k\"`: keys of width 1 or the given width, a bare number a gap). A board given key by key is `boardKeys`.",
-          "",
-          "- **Default** (rule `board`, `dofDefault.board`): `ansi`, when neither `board` nor `boardKeys` is given.",
-          "- It chooses the position table (`targets/dof.md` §2): `ansi` and `iso` their own, every other board the ortho table.",
-          "- Not together with `boardKeys`.",
-        ].join("\n"),
-        examples: ["ansi", "colstag", ["k k k k k  k k k k k", "k k k k k  k k k k k"]],
-        invalidExamples: [{ json: "", error: "a board name is not empty" }, { json: [["0 0"]], error: "a board given key by key is boardKeys" }],
-        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    boardKeys: z
-      .array(
-        z
-          .array(z.string().meta({ description: "One key of the board: x y, optionally width and height.", examples: ["0 0", "1.25 0 1.5 1"] }))
-          .meta({ description: "One row of the board: its keys.", examples: [["0 0", "1 0"]] }),
-      )
-      .min(1)
-      .meta({
-        description: "The .dof board when it is given key by key: rows of keys, each \"x y\" with an optional width and height.",
-        doc: [
-          "The `.dof` member `board` when the file gives the board key by key: rows of keys, each `\"x y\"` with an optional width and height (`\"1.25 0 1.5 1\"`). Kept as the file gives it; written back as `board`.",
-          "",
-          "- The positions use the ortho table (`targets/dof.md` §2).",
-          "- Not together with `board`.",
-        ].join("\n"),
-        examples: [[["0 0", "1 0", "2 0"], ["0 1", "1 1", "2 1"]]],
-        invalidExamples: [{ json: ["k k k"], error: "a relative board is board" }],
-        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    anchor: z
-      .tuple([
-        z.int().min(0).max(255).meta({ description: "The column (x) of the board where the layers' first column sits." }),
-        z.int().min(0).max(255).meta({ description: "The row (y) of the board where the layers' first row sits." }),
-      ])
-      .meta({
-        description: "The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own.",
-        doc: "The `.dof` member `anchor`, `[x, y]`: the column and row of the board where the top left cell of the layers sits. Without it the board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for the others (`targets/dof.md` §2).",
-        examples: [[1, 1], [0, 0]],
-        invalidExamples: [{ json: [1], error: "an anchor is two integers" }],
-        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    fingering: z
-      .string()
-      .min(1)
-      .meta({
-        description: "A named fingering (traditional, standard, angle, …), written in place of the positions' fingers.",
-        doc: "A named fingering of the `.dof` format (`traditional`, `standard`, `angle`, or another name), written as the `.dof` `fingering` in place of a fingering cell by cell. An import keeps the name here; without it the fingers come from `positions.<p>.finger` (`targets/dof.md` §3).",
-        examples: ["angle", "traditional"],
-        invalidExamples: [{ json: "", error: "a fingering name is not empty" }],
-        spec: ["SPEC.md §16.15", "targets/dof.md §3"],
-        since: "0.8",
-      })
-      .optional(),
-    languages: z
-      .record(
-        z.string().min(1).meta({ description: "A language name.", examples: ["english"] }),
-        z.int().min(0).max(4294967295).meta({ description: "The weight of the language.", examples: [100] }),
-      )
-      .meta({
-        description: "The .dof languages: language names and their weights.",
-        doc: "The `.dof` member `languages`: the languages the layout is made for, each with a weight (`{\"english\": 70, \"german\": 30}`). Kept as the file gives it; no build reads it.",
-        examples: [{ english: 100 }, { english: 70, german: 30 }],
-        invalidExamples: [{ json: { english: "100" }, error: "a weight is an integer" }],
-        spec: ["SPEC.md §16.15", "coverage/dof.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    keys: z
-      .record(
-        PositionId,
-        z
-          .strictObject({
-            row: cellIndex("The row of the cell in the .dof layers, from 0 at the top.", "The row of the cell in the layers of the `.dof` file, counted from 0 at the top."),
-            column: cellIndex("The column of the cell in its row, from 0 at the left.", "The column of the cell in its row of the `.dof` layers, counted from 0 at the left."),
-          })
-          .meta({ description: "The cell of one position in the .dof layers." }),
-      )
-      .meta({
-        description: "Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells).",
-        doc: [
-          "A map from position id to the cell of that position in the layers of the `.dof` file (row and column, after the anchor). A pin overrides the position table for that position only.",
-          "",
-          "- **Default** (rule `cells`, `dofDefault.cells`): the cell of the board's position table minus the anchor (`targets/dof.md` §2).",
-          "- An import writes a pin for every cell it gives a position of its own (`DofR<r>C<c>`).",
-          "- Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
-        ].join("\n"),
-        examples: [{ ThumbLeft2: { row: 3, column: 2 } }, { DofR0C11: { row: 0, column: 11 } }],
-        invalidExamples: [{ json: { KeyQ: [0, 0] }, error: "a cell is an object with row and column" }],
-        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    onLoss: OnLoss08.meta({
-      description: "Loss policy for dof conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
-      doc: "The policies of the entries a dof conversion reports: its own kinds `dof.*` (SPEC §17.3), `dofDefault.<rule>` (the rules of `targets/dof.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).",
-      examples: [{ kinds: { "dofDefault.*": "error" } }, { kinds: { "dof.outputNotExpressible": "error" } }],
-      spec: ["SPEC.md §17.2", "SPEC.md §16.15"],
-      since: "0.8",
-    }).optional(),
-  })
-  .refine((o) => o.board === undefined || o.boardKeys === undefined, { message: "board and boardKeys exclude each other" })
-  .meta({
-    id: "TargetsDof",
-    not: { required: ["board", "boardKeys"] },
-    description: "The dof layout file (since 0.8): board, anchor, named fingering, languages and the cell of each position.",
-    doc: "What a `.dof` file holds that has no other home in `.kbl.json` (the board, the anchor, a named fingering, the languages) and the cell of each position. Every member is optional; the default rules of `targets/dof.md` fill the gaps, and an import fills the members from the file it reads.",
-    examples: [{ board: "ansi" }, { board: "colstag", fingering: "traditional", languages: { english: 100 } }],
-    invalidExamples: [
-      { json: { link: "https://example.com" }, error: "the link is metadata.url" },
-      { json: { board: "ansi", boardKeys: [["0 0"]] }, error: "board and boardKeys exclude each other" },
-    ],
-    spec: ["SPEC.md §16.15"],
-    since: "0.8",
-  });
-
-const aklRows = ["number", "top", "home", "bottom", "leftThumb", "rightThumb"] as const;
-
-const TargetsAkl = z
-  .strictObject({
-    board: z
-      .strictObject({
-        alphaTopRow: z.number().meta({ description: "The akl.gg board member alphaTopRow.", doc: "The `.jsonc` `board.alphaTopRow`, kept as it is.", examples: [0] }).optional(),
-        isRowStaggered: z
-          .boolean()
-          .meta({ description: "true: the rows are staggered; false: the columns are.", doc: "The `.jsonc` `board.isRowStaggered`: `true` for a row-staggered board, `false` for a column-staggered one.", examples: [true] })
-          .optional(),
-        mirrorLeftRowStagger: z
-          .boolean()
-          .meta({ description: "The akl.gg board member mirrorLeftRowStagger.", doc: "The `.jsonc` `board.mirrorLeftRowStagger`, kept as it is.", examples: [false] })
-          .optional(),
-        rowOrColumnStagger: z
-          .array(z.number().meta({ description: "The stagger of one row or column, in key units.", examples: [0.25] }))
-          .meta({ description: "The stagger of each row (or column), in key units.", doc: "The `.jsonc` `board.rowOrColumnStagger`: the offset of each row (or column) in key units.", examples: [[0, 0.25, 0.75]] })
-          .optional(),
-        splitAngle: z.number().meta({ description: "The angle of a split board.", doc: "The `.jsonc` `board.splitAngle`, kept as it is.", examples: [0] }).optional(),
-      })
-      .meta({
-        description: "The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board).",
-        doc: [
-          "The `.jsonc` member `board`, its five members kept as the file gives them. It describes the physical board for akl.gg's analysis and moves no key: positions come from rows and columns (`targets/akl.md` §2).",
-          "",
-          "- **Default** (rule `board`, `aklDefault.board`): a row-staggered PC keyboard, `{\"alphaTopRow\": 0, \"isRowStaggered\": true, \"mirrorLeftRowStagger\": false, \"rowOrColumnStagger\": [0, 0.25, 0.75], \"splitAngle\": 0}`.",
-        ].join("\n"),
-        examples: [{ alphaTopRow: 0, isRowStaggered: true, mirrorLeftRowStagger: false, rowOrColumnStagger: [0, 0.25, 0.75], splitAngle: 0 }, { isRowStaggered: false }],
-        invalidExamples: [{ json: { stagger: 0.25 }, error: "board has only the five members akl.gg writes" }],
-        spec: ["SPEC.md §16.16", "targets/akl.md §3"],
-        since: "0.8",
-      })
-      .optional(),
-    keys: z
-      .record(
-        PositionId,
-        z
-          .strictObject({
-            row: z.enum(aklRows).meta({
-              description: "The row of the cell: number, top, home, bottom, leftThumb or rightThumb.",
-              doc: "The row of the cell: `number`, `top`, `home` or `bottom` (rows of `layout.fingers`), or `leftThumb` / `rightThumb` (the strings of `layout.thumbs`).",
-              examples: ["home", "leftThumb"],
-            }),
-            column: cellIndex("The column of the cell in its row, from 0 at the left.", "The column of the cell in its row (for a thumb, its place in the thumb's string), counted from 0."),
-          })
-          .meta({ description: "The cell of one position in the akl.gg layout." }),
-      )
-      .meta({
-        description: "Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells).",
-        doc: [
-          "A map from position id to the cell of that position in the `.jsonc` layout. A pin overrides the position table for that position only.",
-          "",
-          "- **Default** (rule `cells`, `aklDefault.cells`): the cell of `targets/akl-default-cell.tsv`, and `leftThumb n` / `rightThumb n` for `ThumbLeft<n+1>` / `ThumbRight<n+1>` (`targets/akl.md` §2).",
-          "- Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
-        ].join("\n"),
-        examples: [{ Space: { row: "leftThumb", column: 0 } }, { AklTop13: { row: "top", column: 13 } }],
-        invalidExamples: [{ json: { KeyQ: { row: "upper", column: 0 } }, error: "the row is number, top, home, bottom, leftThumb or rightThumb" }],
-        spec: ["SPEC.md §16.16", "targets/akl.md §2"],
-        since: "0.8",
-      })
-      .optional(),
-    onLoss: OnLoss08.meta({
-      description: "Loss policy for akl.gg conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
-      doc: "The policies of the entries a akl.gg conversion reports: its own kinds `akl.*` (SPEC §17.3), `aklDefault.<rule>` (the rules of `targets/akl.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).",
-      examples: [{ kinds: { "aklDefault.*": "error" } }, { kinds: { "akl.outputNotExpressible": "error" } }],
-      spec: ["SPEC.md §17.2", "SPEC.md §16.16"],
-      since: "0.8",
-    }).optional(),
-  })
-  .meta({
-    id: "TargetsAkl",
-    description: "The akl.gg layout .jsonc (since 0.8): its board and the cell of each position.",
-    doc: "What an akl.gg layout `.jsonc` holds that has no other home in `.kbl.json` (its `board`) and the cell of each position. Every member is optional; the default rules of `targets/akl.md` fill the gaps.",
-    examples: [{ board: { isRowStaggered: true, rowOrColumnStagger: [0, 0.25, 0.75] } }, {}],
-    invalidExamples: [{ json: { fingermap: ["0 1 2 3 3 6 6 7 8 9"] }, error: "fingers are positions.<p>.finger" }],
-    spec: ["SPEC.md §16.16"],
-    since: "0.8",
-  });
-
-const Targets08 = Targets07.extend({
-  windows: member06(Targets05.shape.windows, withOnLoss08(TargetsWindows07)),
-  macos: member06(Targets05.shape.macos, withOnLoss08(TargetsMacos)),
-  xkb: member06(Targets05.shape.xkb, withOnLoss08(TargetsXkb)),
-  android: member06(Targets05.shape.android, withOnLoss08(TargetsAndroid)),
-  androidime: member06(Targets05.shape.androidime, withOnLoss08(TargetsAndroidime)),
-  ios: member06(Targets05.shape.ios, withOnLoss08(TargetsIos)),
-  chromeos: member06(Targets05.shape.chromeos, withOnLoss08(TargetsChromeos)),
-  keyman: member06(Targets05.shape.keyman, withOnLoss08(TargetsKeyman)),
-  klc: member06(Targets05.shape.klc, withOnLoss08(Targets05.shape.klc.unwrap())),
-  cldr: member06(Targets05.shape.cldr, withOnLoss08(TargetsCldr07)),
-  hostLayout: TargetsHostLayout.optional().meta({
-    doc: "The host table: per character, the host key and modifiers that type it under a named host layout. The `qmk` and `kanata` targets read it (SPEC §16.12, D323).",
-    examples: [{ name: "US", characters: { a: { position: "KeyA" }, A: { position: "KeyA", modifiers: ["shift"] } } }],
-    spec: ["SPEC.md §16.12"],
-    since: "0.8",
-  }),
-  qmk: TargetsQmk.optional().meta({
-    doc: "Programmable keyboards: a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board. Every member but the board overrides one default rule of `targets/qmk.md`; each default used is reported as `qmkDefault.<rule>`.",
-    examples: [{ keyboard: "planck/rev6", layout: "LAYOUT_ortho_4x12", keys: [{ position: "KeyQ" }, { position: "KeyW" }] }],
-    spec: ["SPEC.md §16.13", "targets/qmk.md §1"],
-    since: "0.8",
-  }),
-  kanata: TargetsKanata.optional().meta({
-    doc: "Kanata: one `.kbd` configuration file. Every member overrides one default rule of `targets/kanata.md`; each default used is reported as `kanataDefault.<rule>`.",
-    examples: [{ layers: [{ modifiers: ["altR"], keys: ["AltRight"] }] }],
-    spec: ["SPEC.md §16.14", "targets/kanata.md §1"],
-    since: "0.8",
-  }),
-  dof: TargetsDof.optional(),
-  akl: TargetsAkl.optional(),
-}).meta({ ...Targets05.meta() });
-
-/** The provenance formats of 0.8: those of 0.4, `qmk` (D326), `dof` and `akl` (D328), `other` last. */
-const formats08 = [...formats.slice(0, -1), "qmk", "dof", "akl", "other"] as unknown as readonly [string, ...string[]];
-const provenanceFormat04 = MetadataProvenance.shape.format.unwrap();
-const Provenance08 = with07(Provenance07, {
-  format: z
-    .enum(formats08)
-    .meta({
-      ...provenanceFormat04.meta(),
-      description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other.",
-      doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `dof`, `akl` (akl.gg layout `.jsonc`; both 0.8) or `other`. Informative only.",
-      examples: ["cldr", "qmk", "dof", "akl", "other"],
-    })
-    .optional(),
-});
-const Metadata08 = with07(Metadata07, {
-  provenance: Provenance08.optional(),
-  year: z
-    .int()
-    .min(0)
-    .max(9999)
-    .meta({
-      description: "The year the layout was made, 0 to 9999 (.dof year; since 0.8).",
-      doc: "The year the layout was made (`.dof` `year`). Informative. Outputs without a field for it report `general.metadataDropped`.",
-      examples: [1936, 2024],
-      invalidExamples: [{ json: "2024", error: "the year is an integer" }],
-      spec: ["SPEC.md §4", "coverage/dof.md §2"],
-      since: "0.8",
-    })
-    .optional(),
-  url: z
-    .string()
-    .min(1)
-    .meta({
-      description: "A web page about the layout (.dof link; since 0.8).",
-      doc: "A web page with more about the layout (`.dof` `link`). Informative. Outputs without a field for it report `general.metadataDropped`.",
-      examples: ["https://example.com/layouts/sample"],
-      invalidExamples: [{ json: "", error: "a URL is not empty" }],
-      spec: ["SPEC.md §4", "coverage/dof.md §2"],
-      since: "0.8",
-    })
-    .optional(),
-});
-
-/** The 0.8 schema: 0.7 with the members and kinds of D322 to D326, D327 and D328. Frozen once released, like 0.4 to 0.7. */
-export const KblFile08 = KblFile07.extend({
-  $schema: KblFile04.shape.$schema.meta({
-    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.8 `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`, for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
-    examples: [schemaId("0.8")],
-  }),
-  kbl: z.literal("0.8").meta({
-    description: "The format version, \"0.8\".",
-    doc: 'The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with the members `targets.hostLayout`, `targets.qmk` and `targets.kanata`, their loss kinds and default rules, the provenance formats `qmk`, `dof` and `akl`, the members `targets.dof`, `targets.akl`, `positions.<p>.finger`, `metadata.year` and `metadata.url` and their loss kinds and default rules (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).',
-    examples: ["0.8"],
-    invalidExamples: [
-      { json: "0.7", error: "the 0.8 schema reads only 0.8 files; a 0.7 file is checked against the 0.7 schema" },
-      { json: 0.8, error: "kbl is a string" },
-    ],
-    spec: ["SPEC.md §1.1"],
-  }),
-  metadata: Metadata08,
-  positions: Positions08.optional(),
-  targets: Targets08.optional(),
-  onLoss: onLoss08(KblFile07),
-}).meta({
-  $id: schemaId("0.8"),
-  title: ".kbl.json keyboard layout, version 0.8",
-  description:
-    "A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).",
-});
-
-/** The schema of each version. */
-export const schemas = { "0.4": KblFile04, "0.5": KblFile05, "0.6": KblFile06, "0.7": KblFile07, "0.8": KblFile08 } as const;
-
-/** The newest version's schema. */
-export const KblFile = KblFile08;
+/** The schema of the one version. */
+export const schemas = { "0.12": KblFile } as const;

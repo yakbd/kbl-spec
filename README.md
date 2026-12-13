@@ -1,12 +1,14 @@
 # kbl-spec
 
-**The `.kbl.json` keyboard-layout format.** One open JSON file describes a keyboard layout and every choice its
-builds need; the [YAKBD](https://yakbd.github.io/) tools turn it into installable layouts and convert it to and from
-other keyboard formats. The format is a superset of Unicode CLDR Keyboard 3.0.
+**The `.kbl.json` keyboard-layout format.** A JSON file with one core that defines a keyboard layout: its keys,
+layers, dead keys, touch layouts and tests. The core can hold every piece of data a Unicode CLDR Keyboard 3.0
+keyboard holds. Each output the file adds under `targets` is a translation of that core into one native format: it
+loses what that format cannot express, reports each loss, and has settings of its own. The
+[YAKBD](https://yakbd.github.io/) tools build those outputs and convert other keyboard formats to and from the file.
 
-Version **0.8** (0.7 with QMK, VIA, Vial, Kanata, `.dof` and akl.gg: five members of `targets`, 50 loss kinds, 18 default rules, and a finger per position, `metadata.year` and `metadata.url`; 0.7 is 0.6 with eight more loss kinds, one more default rule and six integer maxima; 0.6 is 0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
+Version **0.12**, a reset: the versions 0.4 to 0.8 are withdrawn ([compatibility](COMPATIBILITY.md)). Its outputs:
 
-- Windows (layout DLL with its installer and taskbar icon, `.klc`)
+- Windows (layout DLL with its installer and taskbar icon) and `.klc`
 - macOS (`.keylayout` bundle)
 - Linux (XKB and Compose, Wayland and X11)
 - Android (physical keyboards; on-screen keyboard)
@@ -14,11 +16,9 @@ Version **0.8** (0.7 with QMK, VIA, Vial, Kanata, `.dof` and akl.gg: five member
 - ChromeOS (input-method extension)
 - Keyman (`.kmp` package; `.kmn` and touch layouts)
 - Programmable keyboards (QMK `keymap.json`, VIA, Vial) and Kanata, through a host-layout table
-- `.dof` and akl.gg layout files (read and written)
+- CLDR Keyboard 3.0 XML, `.dof`, akl.gg and kbdgen files
 
-It also holds touch layers (rows, key sizes, long-press, multi-tap, flicks) and reads `.kcm`, `.kmn`, Keyman touch
-layouts and kbdgen bundles. A 0.4 to 0.7 file stays valid as it is and becomes a 0.8 file by changing `"kbl"` and `"$schema"`; so does a file of
-the withdrawn previews 0.1–0.3 become a 0.4 file ([compatibility](COMPATIBILITY.md)).
+It also reads Windows layout DLLs, `.kcm`, `.kmn`, Keyman touch layouts and packages, and kbdgen bundles.
 
 ## Documentation
 
@@ -30,7 +30,8 @@ The documentation is on the website:
   [Linux (XKB)](https://yakbd.github.io/spec/xkb), [Android](https://yakbd.github.io/spec/android),
   [Android on-screen](https://yakbd.github.io/spec/androidime), [iOS](https://yakbd.github.io/spec/ios),
   [ChromeOS](https://yakbd.github.io/spec/chromeos), [Keyman](https://yakbd.github.io/spec/keyman),
-  [QMK, VIA and Vial](https://yakbd.github.io/spec/qmk), [Kanata](https://yakbd.github.io/spec/kanata)
+  [QMK, VIA and Vial](https://yakbd.github.io/spec/qmk), [Kanata](https://yakbd.github.io/spec/kanata),
+  [`.dof`](https://yakbd.github.io/spec/dof), [akl.gg](https://yakbd.github.io/spec/akl)
 - [Compatibility and versions](https://yakbd.github.io/spec/compatibility) ·
   [status and changelog](https://yakbd.github.io/spec/status)
 - [Design decisions](https://yakbd.github.io/spec/decisions)
@@ -39,7 +40,7 @@ The documentation is on the website:
   (its schema: [kbl-docs.schema.json](https://yakbd.github.io/spec/kbl-docs.schema.json)); in this repository under [`llm/`](llm/)
 
 The JSON Schema is in [`schema/`](schema/), published at
-`https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`, `.../schema/0.7/kbl.schema.json`, `.../schema/0.6/kbl.schema.json`, `.../schema/0.5/kbl.schema.json` and `.../schema/0.4/kbl.schema.json` (the newest version also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
+`https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json` (also at `.../schema/latest/`), and [`examples/`](examples/) holds sample layouts.
 
 ## Contributing
 

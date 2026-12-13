@@ -1,6 +1,6 @@
 # `targets.ios` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.8 targets.ios](../SPEC.md#168-targetsios)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.8 targets.ios](../SPEC.md#168-targetsios)) is the normative text: where the two differ, the specification wins.
 
 The iOS on-screen keyboard build options of a layout. The target's build rules: [targets/ios.md](../targets/ios.md).
 
@@ -10,8 +10,8 @@ The iOS on-screen keyboard build options of a layout. The target's build rules: 
 
 ```json {503-537}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "sv-t-k0-kbliosref",
     "name": "Swedish reference (example)",

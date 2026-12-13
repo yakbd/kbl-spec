@@ -28,16 +28,17 @@ A bundle is a folder `<name>.kbdgen` with `project.yaml`, `targets/<target>.yaml
 | `project.yaml` `copyright` | `metadata.copyright` | — |
 | `project.yaml` `organisation` | `metadata.organization` | — |
 | `project.yaml` `dependencies` (other bundles) | none | `kbdgen.bundleDataDropped` |
-| `targets/android.yaml` `packageId` | `targets.androidime.packageName` (kbdgen's Android build is an on-screen keyboard), when it is a package the sources can use (no segment a Java or Kotlin keyword); else none | — (else `kbdgen.bundleDataDropped`) |
+| `targets/android.yaml` `packageId` | `targets.kbdgen.android.packageId`, when it is a package name of the shape of `targets.androidime.packageName`; else none | — (else `kbdgen.bundleDataDropped`) |
 | `targets/android.yaml` `version`, `build` | none: the version is the developer's app's (D277) | `kbdgen.bundleDataDropped` |
 | `targets/android.yaml` store and signing data (`keyStore`, `keyAlias`, `storePassword`, `keyPassword`, `playStoreAccount`, `playStoreP12`) | none; never copied | `kbdgen.bundleDataDropped` |
 | `targets/ios.yaml` `packageId`, `bundleName`, `version`, `build`, `codeSignId`, `teamId`, `provisioningProfileId`, `sentryDsn`, `appStoreKeyJson`, `match*`, `fastlane*` | none; the app, its ids and its signing are the developer's (D204, D277) | `kbdgen.bundleDataDropped` |
-| `targets/macos.yaml` `packageId`, `bundleName`, `version` | `targets.macos.bundleId`, `bundleName`, `bundleVersion` | — |
+| `targets/macos.yaml` `packageId`, `bundleName`, `version` | `targets.kbdgen.macos.packageId`, `bundleName`, `version`, each when it has the shape of `targets.macos.bundleId`, `bundleName` and `bundleVersion`; else none | — (else `kbdgen.bundleDataDropped`) |
 | `targets/macos.yaml` `codeSignId`, `build` | none | `kbdgen.bundleDataDropped` |
 | `targets/windows.yaml`, `targets/chrome.yaml` (`appName`, `version`, `url`, `uuid`, `build`, `appId`) | none (installer data of kbdgen's own builds) | `kbdgen.bundleDataDropped` |
 | `resources/` (icons, readme, background) | none | `kbdgen.bundleDataDropped` |
 
-Bundle-level data is copied into every layout's file where it has a home, and reported in every layout's report
+The import adds `targets.kbdgen` and no other output (SPEC §16, D338); bundle data for another platform goes into
+`targets.kbdgen`, never into that platform's member. Bundle-level data is copied into every layout's file where it has a home, and reported in every layout's report
 where it has none (`kbdgen.bundleDataDropped`, `detail` naming the file and member, never the value).
 
 ## 3. Layout files
@@ -150,9 +151,10 @@ key and the keys typing its text become dead keys.
 
 ## 5. Writing a bundle
 
-`convert -to kbdgen` writes `<id>.kbdgen/` with `project.yaml` (from `metadata`), `targets/*.yaml` for the targets
-whose fields exist (`android` from `targets.androidime.packageName`, with `version` `1.0.0` and `build` 1; `macos` from
-`targets.macos`; no `ios`, whose app data `.kbl.json` does not hold, D277), and
+`convert -to kbdgen` (for a file that adds `targets.kbdgen`, SPEC §16) writes `<id>.kbdgen/` with `project.yaml`
+(from `metadata`), `targets/*.yaml` for the members of `targets.kbdgen` that are given (`android` from
+`targets.kbdgen.android.packageId`, with `version` `1.0.0` and `build` 1; `macos` from `targets.kbdgen.macos`; no
+`ios`, whose app data `.kbl.json` does not hold, D277), and
 one `layouts/<tag>.yaml`. Adding it to an existing multi-layout bundle is the author's step.
 
 | `.kbl.json` | bundle | loss |

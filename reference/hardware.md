@@ -1,6 +1,6 @@
 # `hardware` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.1 hardware](../SPEC.md#91-hardware)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §9.1 hardware](../SPEC.md#91-hardware)) is the normative text: where the two differ, the specification wins.
 
 The layers of the physical keyboard and what each position does in them.
 
@@ -10,8 +10,8 @@ The layers of the physical keyboard and what each position does in them.
 
 ```json {43-112}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "de-t-k0-kblhw",
     "name": "Hardware layers (example)",
@@ -190,8 +190,8 @@ The layers of the physical keyboard and what each position does in them.
 
 ```json {24-136}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-kblaltgr",
     "name": "AltGr letters (example)",

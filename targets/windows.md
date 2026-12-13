@@ -48,7 +48,7 @@ No rule exists for `registration.langId` (Q2, D284: an installer built without i
 `targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
-`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (0.5, §2.2): without it the layout has no icon;
+`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (§2.2): without it the layout has no icon;
 its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
 
 ## 2. Files and strings
@@ -117,9 +117,9 @@ and the pointer width differ (dll §1, §2).
   ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`); its installer then
   refuses to install on ARM64 Windows (`targets/windows-install.md` §3). There is no separate switch (D45).
 
-### 2.2 Indicator icon (0.5)
+### 2.2 Indicator icon
 
-`targets.windows.indicatorIcon` (a 0.5 member, SPEC §1.1, D304) gives the layout an icon in the taskbar's input
+`targets.windows.indicatorIcon` (D304) gives the layout an icon in the taskbar's input
 indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation (§2.3).
 Windows reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md`
 §7.2); Microsoft does not document that registration, so the icon is best effort. What the build does:
@@ -133,7 +133,7 @@ Windows reads it from a registration in each user's registry that the installer 
   at index 0, and it still loaded and typed, in a running process and in a new one.
 - **`placement` `"file"`**: the DLLs are built without icon resources; the installer carries the `.ico` and writes it
   as a file of its own (`targets/windows-install.md` §7.2).
-- **A file without `indicatorIcon`** builds the same DLL as before, whether it says 0.4 or 0.5. A bare DLL build
+- **A file without `indicatorIcon`** builds a DLL without icon resources. A bare DLL build
   (`yakbd compile`) registers nothing: the icon shows only once an installer, or a person, registers it.
 
 **What Windows draws** (VM-N2, VM-N3, VM-N6 **[VM]**). A square of the small-icon size: 16, 20, 24, 28, 32 and 40 pixels at
@@ -159,8 +159,8 @@ would take instead of 56, 64 and 80 and shrink by a factor of 6 or more.
 | `icon.notSquare` | warning | a frame is not square; Windows squeezes it into the square |
 
 **yakbd's converter** (informative, D307). `yakbd icon <image> [-o <file.ico>]` writes a `.ico`, and
-`yakbd icon <image> -into <layout.kbl.json> [-placement dll|file]` puts it into `targets.windows.indicatorIcon` and
-raises the file to 0.5 when it says 0.4. It reads only `.png` and `.ico`. A PNG (any colour type and bit depth,
+`yakbd icon <image> -into <layout.kbl.json> [-placement dll|file]` puts it into `targets.windows.indicatorIcon`. It
+reads only `.png` and `.ico`. A PNG (any colour type and bit depth,
 with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
 frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
 smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
@@ -428,7 +428,7 @@ no entry yet, the entry (c → c); reported as `windows.deadKeyNoMatchExpanded` 
 tables, such as Ctrl+letter, still give both). `emitSpacing`, `emitNothing`: `windows.deadKeyNoMatchNotExpressible`.
 
 **Names**: `pKeyNamesDead` holds `deadKeys.<id>.name` for every dead key that has one (with its dead character).
-`pKeyNames` and `pKeyNamesExt` hold `positions.<p>.name` at the entry of the scan code Windows reports for the key
+`pKeyNames` and `pKeyNamesExt` hold `targets.windows.keys.<p>.name` at the entry of the scan code Windows reports for the key
 (`coverage/windows.md` §2): the position's own `scanCode`, except that the Num Lock key (`45`) is `pKeyNamesExt` 45
 and the Pause key (`E11D`) is `pKeyNames` 45 (D291). A position `E045` with a name and a named `45` would fill the
 same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only; accepted, the name of

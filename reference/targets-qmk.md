@@ -1,23 +1,23 @@
-# `targets.hostLayout` and `targets.qmk` reference
+# `hostLayout`, `targets.qmk`, `targets.via` and `targets.vial` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout), [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout), [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [SPEC §16.17 targets.via](../SPEC.md#1617-targetsvia), [SPEC §16.18 targets.vial](../SPEC.md#1618-targetsvial)) is the normative text: where the two differ, the specification wins.
 
-The host table, and the QMK keymap.json, VIA and Vial build options of a layout. The target's build rules: [targets/qmk.md](../targets/qmk.md).
+The host table, the QMK keymap.json output with its board, and the VIA and Vial outputs, which read that board. The rules: [targets/qmk.md](../targets/qmk.md).
 
 ## Example
 
-[`examples/reference/targets-qmk.kbl.json`](../examples/reference/targets-qmk.kbl.json) is a complete, valid file; the lines of `targets.hostLayout` and `targets.qmk` are marked. Reference example for targets.hostLayout and targets.qmk: a board of four keys, one layer for AltGr, every member of targets.qmk given.
+[`examples/reference/targets-qmk.kbl.json`](../examples/reference/targets-qmk.kbl.json) is a complete, valid file; the lines of `hostLayout` and `targets.qmk` and `targets.via` and `targets.vial` are marked. Reference example for hostLayout, targets.qmk, targets.via and targets.vial: a board of four keys, one layer for AltGr, every member of targets.qmk, targets.via and targets.vial given.
 
-```json {49-68,69-132}
+```json {46-65,67-121,122-126,127-130}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblqmk",
     "name": "Three keys and AltGr for QMK (example)",
     "version": "1.0.0",
     "license": "MIT-0",
-    "description": "Reference example for targets.hostLayout and targets.qmk: a board of four keys, one layer for AltGr, every member of targets.qmk given.",
+    "description": "Reference example for hostLayout, targets.qmk, targets.via and targets.vial: a board of four keys, one layer for AltGr, every member of targets.qmk, targets.via and targets.vial given.",
     "authors": [
       {
         "name": "The YAKBD contributors"
@@ -28,9 +28,7 @@ The host table, and the QMK keymap.json, VIA and Vial build options of a layout.
     "KeyQ": {},
     "KeyW": {},
     "KeyE": {},
-    "AltRight": {
-      "name": "AltGr"
-    }
+    "AltRight": {}
   },
   "hardware": {
     "layers": [
@@ -56,27 +54,27 @@ The host table, and the QMK keymap.json, VIA and Vial build options of a layout.
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US International",
-      "characters": {
-        "q": {
-          "position": "KeyQ"
-        },
-        "w": {
-          "position": "KeyW"
-        },
-        "e": {
-          "position": "KeyE"
-        },
-        "€": {
-          "position": "Digit5",
-          "modifiers": [
-            "altR"
-          ]
-        }
+  "hostLayout": {
+    "name": "US International",
+    "characters": {
+      "q": {
+        "position": "KeyQ"
+      },
+      "w": {
+        "position": "KeyW"
+      },
+      "e": {
+        "position": "KeyE"
+      },
+      "€": {
+        "position": "Digit5",
+        "modifiers": [
+          "altR"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "qmk": {
       "keyboard": "example/four_keys",
       "layout": "LAYOUT",
@@ -126,20 +124,20 @@ The host table, and the QMK keymap.json, VIA and Vial build options of a layout.
         }
       ],
       "layerCount": 4,
-      "via": {
-        "name": "Four keys",
-        "vendorId": "0xFEED",
-        "productId": "0x0004"
-      },
-      "vial": {
-        "uid": "12345678901234567890",
-        "layoutOptions": 0
-      },
       "onLoss": {
         "kinds": {
           "qmkDefault.*": "error"
         }
       }
+    },
+    "via": {
+      "name": "Four keys",
+      "vendorId": "0xFEED",
+      "productId": "0x0004"
+    },
+    "vial": {
+      "uid": "12345678901234567890",
+      "layoutOptions": 0
     }
   }
 }
@@ -147,12 +145,12 @@ The host table, and the QMK keymap.json, VIA and Vial build options of a layout.
 
 ## Contents
 
-- [`targets.hostLayout`](#targetshostlayout)
-  - [`targets.hostLayout.name`](#targetshostlayoutname)
-  - [`targets.hostLayout.characters`](#targetshostlayoutcharacters)
-    - [`targets.hostLayout.characters.*`](#targetshostlayoutcharacters-each-value)
-      - [`targets.hostLayout.characters.*.position`](#targetshostlayoutcharactersposition)
-      - [`targets.hostLayout.characters.*.modifiers`](#targetshostlayoutcharactersmodifiers)
+- [`hostLayout`](#hostlayout)
+  - [`hostLayout.name`](#hostlayoutname)
+  - [`hostLayout.characters`](#hostlayoutcharacters)
+    - [`hostLayout.characters.*`](#hostlayoutcharacters-each-value)
+      - [`hostLayout.characters.*.position`](#hostlayoutcharactersposition)
+      - [`hostLayout.characters.*.modifiers`](#hostlayoutcharactersmodifiers)
 - [`targets.qmk`](#targetsqmk)
   - [`targets.qmk.keyboard`](#targetsqmkkeyboard)
   - [`targets.qmk.layout`](#targetsqmklayout)
@@ -167,28 +165,29 @@ The host table, and the QMK keymap.json, VIA and Vial build options of a layout.
     - [`targets.qmk.matrix.cols`](#targetsqmkmatrixcols)
   - [`targets.qmk.layers`](#targetsqmklayers)
   - [`targets.qmk.layerCount`](#targetsqmklayercount)
-  - [`targets.qmk.via`](#targetsqmkvia)
-    - [`targets.qmk.via.name`](#targetsqmkvianame)
-    - [`targets.qmk.via.vendorId`](#targetsqmkviavendorid)
-    - [`targets.qmk.via.productId`](#targetsqmkviaproductid)
-  - [`targets.qmk.vial`](#targetsqmkvial)
-    - [`targets.qmk.vial.uid`](#targetsqmkvialuid)
-    - [`targets.qmk.vial.layoutOptions`](#targetsqmkviallayoutoptions)
   - [`targets.qmk.onLoss`](#targetsqmkonloss)
+- [`targets.via`](#targetsvia)
+  - [`targets.via.name`](#targetsvianame)
+  - [`targets.via.vendorId`](#targetsviavendorid)
+  - [`targets.via.productId`](#targetsviaproductid)
+  - [`targets.via.onLoss`](#targetsviaonloss)
+- [`targets.vial`](#targetsvial)
+  - [`targets.vial.uid`](#targetsvialuid)
+  - [`targets.vial.layoutOptions`](#targetsviallayoutoptions)
+  - [`targets.vial.onLoss`](#targetsvialonloss)
 
 ## Fields
 
-### `targets.hostLayout`
+### `hostLayout`
 
 The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout.
 
 - **Type:** object with `name`, `characters`
 - **Required:** no
-- **Members:** [`name`](#targetshostlayoutname), [`characters`](#targetshostlayoutcharacters)
-- **Since:** 0.8
-- **Specification:** [SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout)
+- **Members:** [`name`](#hostlayoutname), [`characters`](#hostlayoutcharacters)
+- **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
-The host table: per character, the host key and modifiers that type it under a named host layout. The `qmk` and `kanata` targets read it (SPEC §16.12, D323).
+The host table: per character, the host key and modifiers that type it under a named host layout. It is shared data, not an output: the `qmk`, `via`, `vial` and `kanata` outputs read it (SPEC §16.12, D323).
 
 **Examples**
 
@@ -219,14 +218,14 @@ Rejected: a host layout needs characters.
 { "name": "US" }
 ```
 
-### `targets.hostLayout.name`
+### `hostLayout.name`
 
 The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative.
 
 - **Type:** string
 - **Rules:** matches `^[^\x00-\x1f\x7f]{1,128}$`
 - **Required:** no
-- **Specification:** [SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout)
+- **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
 The name of the keyboard layout the host must have selected, as its source names it (`US`, `Danish`, `German (Switzerland)`). Informative: no build reads it; the Kanata output names it in its first comment line. No default: without it no name is written.
 
@@ -258,15 +257,15 @@ Rejected: a host layout name has no control character.
 "US\nIntl"
 ```
 
-### `targets.hostLayout.characters`
+### `hostLayout.characters`
 
 Per character: the host key press that types it under the host layout.
 
 - **Type:** map from string to object with `position`, `modifiers`
 - **Rules:** names match `^[\s\S]$`
 - **Required:** yes
-- **Each value:** [`*`](#targetshostlayoutcharacters-each-value)
-- **Specification:** [SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout)
+- **Each value:** [`*`](#hostlayoutcharacters-each-value)
+- **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
 A map from one character (one Unicode scalar value, control characters included) to the key press that types it on the host. A build looks every character a binding types up here (SPEC §16.13, §16.14); a character without an entry is not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
 
@@ -316,15 +315,15 @@ Rejected: each character maps to a host stroke object.
 "\r"
 ```
 
-### `targets.hostLayout.characters.*` (each value)
+### `hostLayout.characters.*` (each value)
 
 One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12).
 
 - **Type:** object with `position`, `modifiers`
-- **Members:** [`position`](#targetshostlayoutcharactersposition), [`modifiers`](#targetshostlayoutcharactersmodifiers)
-- **Specification:** [SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout)
+- **Members:** [`position`](#hostlayoutcharactersposition), [`modifiers`](#hostlayoutcharactersmodifiers)
+- **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
-One key press on the host: the host key `position` and the `modifiers` held with it. The character it types is the key of `targets.hostLayout.characters` that holds it.
+One key press on the host: the host key `position` and the `modifiers` held with it. The character it types is the key of `hostLayout.characters` that holds it.
 
 **Examples**
 
@@ -354,14 +353,14 @@ Rejected: alt and altR exclude each other.
 { "position": "KeyA", "modifiers": ["alt", "altR"] }
 ```
 
-### `targets.hostLayout.characters.*.position`
+### `hostLayout.characters.*.position`
 
 The host key, by its W3C code value (as a position name); a key of the host, not a position of this file.
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`
 - **Required:** yes
-- **Specification:** [SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout)
+- **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
 The key of the host keyboard that types the character, named as positions are named (SPEC §6.1): the W3C `KeyboardEvent.code` value of the key (`KeyA`, `Digit5`, `IntlBackslash`). It names a key of the host's layout, not a position of this file, so it needs no entry in `positions` (SPEC §19 item 1 does not apply).
 
@@ -395,7 +394,7 @@ Rejected: a host key name has letters, digits and _ only.
 "Key A"
 ```
 
-### `targets.hostLayout.characters.*.modifiers`
+### `hostLayout.characters.*.modifiers`
 
 The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none.
 
@@ -403,7 +402,7 @@ The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) 
 - **Rules:** no item twice
 - **Required:** no
 - **Items:** string, one of `"shift"`, `"ctrl"`, `"alt"`, `"altR"`, `"gui"` — A host modifier: shift, ctrl, alt, altR (AltGr) or gui.
-- **Specification:** [SPEC §16.12 targets.hostLayout](../SPEC.md#1612-targetshostlayout)
+- **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
 The modifiers the host must see held while the key is pressed. **Default**: none.
 
@@ -446,15 +445,14 @@ Rejected: AltGr is altR.
 
 ### `targets.qmk`
 
-Programmable keyboards (SPEC §16.13, targets/qmk.md): the board, the layers built and the VIA and Vial outputs; characters come from targets.hostLayout.
+Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read; characters come from hostLayout.
 
 - **Type:** object
 - **Required:** no
-- **Members:** [`keyboard`](#targetsqmkkeyboard), [`layout`](#targetsqmklayout), [`keymap`](#targetsqmkkeymap), [`keys`](#targetsqmkkeys), [`matrix`](#targetsqmkmatrix), [`layers`](#targetsqmklayers), [`layerCount`](#targetsqmklayercount), [`via`](#targetsqmkvia), [`vial`](#targetsqmkvial), [`onLoss`](#targetsqmkonloss)
-- **Since:** 0.8
+- **Members:** [`keyboard`](#targetsqmkkeyboard), [`layout`](#targetsqmklayout), [`keymap`](#targetsqmkkeymap), [`keys`](#targetsqmkkeys), [`matrix`](#targetsqmkmatrix), [`layers`](#targetsqmklayers), [`layerCount`](#targetsqmklayercount), [`onLoss`](#targetsqmkonloss)
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §1 Rule index](../targets/qmk.md#1-rule-index)
 
-Programmable keyboards: a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board. Every member but the board overrides one default rule of `targets/qmk.md`; each default used is reported as `qmkDefault.<rule>`.
+Programmable keyboards: a QMK `keymap.json` for one board, whose board and layers the VIA and Vial outputs also read. Every member but the board overrides one default rule of `targets/qmk.md`; each default used is reported as `qmkDefault.<rule>`.
 
 **Examples**
 
@@ -471,8 +469,7 @@ Programmable keyboards: a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vi
   "keyboard": "planck/rev6",
   "layout": "LAYOUT_ortho_4x12",
   "keys": [{ "position": "KeyQ", "matrix": [0, 0] }, { "position": "KeyW", "matrix": [0, 1] }],
-  "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }],
-  "via": { "vendorId": "0x03A8", "productId": "0xA4F9" }
+  "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }]
 }
 ```
 
@@ -483,7 +480,6 @@ The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json
 - **Type:** string
 - **Rules:** matches `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$`
 - **Required:** no
-- **Since:** 0.8
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §3 The board](../targets/qmk.md#3-the-board), [coverage/qmk §2 keymap.json](../coverage/qmk.md#2-keymapjson)
 
 The keyboard's name in QMK, its folder under `keyboards/` of `qmk_firmware` (`planck/rev6`, `crkbd/rev1`), written as `keyboard` of `keymap.json`.
@@ -522,7 +518,6 @@ The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (
 - **Type:** string
 - **Rules:** matches `^LAYOUT(_[0-9A-Za-z_]{1,240})?$`
 - **Required:** no
-- **Since:** 0.8
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §3 The board](../targets/qmk.md#3-the-board), [coverage/qmk §2 keymap.json](../coverage/qmk.md#2-keymapjson)
 
 The layout macro of the board that `keys` follows, written as `layout` of `keymap.json`: `LAYOUT` or `LAYOUT_` and a name, one of the `layouts` of the board's `info.json`.
@@ -558,7 +553,6 @@ The keymap name written as keymap.json keymap (rule keymap: yakbd).
 - **Type:** string
 - **Rules:** matches `^[A-Za-z0-9_-]{1,64}$`
 - **Required:** no
-- **Since:** 0.8
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §1 Rule index](../targets/qmk.md#1-rule-index), [coverage/qmk §2 keymap.json](../coverage/qmk.md#2-keymapjson)
 
 The keymap's name, written as `keymap` of `keymap.json`; QMK's tools name the keymap's folder after it.
@@ -592,7 +586,6 @@ The keys of the board's layout macro in its order: per key the position of this 
 - **Rules:** at least 1 item; at most 1024 items
 - **Required:** no
 - **Each item:** [`[]`](#targetsqmkkeys-each-item)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §3 The board](../targets/qmk.md#3-the-board), [coverage/qmk §2 keymap.json](../coverage/qmk.md#2-keymapjson)
 
 The keys of the layout macro `layout`, in the order of its key list in the board's `info.json` (the order of every layer of `keymap.json`). Each says which position of this file it is.
@@ -725,7 +718,6 @@ The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix
 - **Type:** object with `rows`, `cols`
 - **Required:** no
 - **Members:** [`rows`](#targetsqmkmatrixrows), [`cols`](#targetsqmkmatrixcols)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs), [coverage/qmk §3 VIA .layout.json](../coverage/qmk.md#3-via-layoutjson)
 
 The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.
@@ -803,7 +795,6 @@ The layers built above the base layer, at most 15 (rule layers: none). Layer n o
 - **Rules:** at most 15 items
 - **Required:** no
 - **Items:** [`RemapLayer`](types.md#remaplayer-type)
-- **Since:** 0.8
 - **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers)
 
 The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
@@ -837,7 +828,6 @@ The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule 
 - **Type:** integer
 - **Rules:** from 1 to 32
 - **Required:** no
-- **Since:** 0.8
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs)
 
 The number of keymap layers the board's VIA or Vial firmware holds (QMK's `DYNAMIC_KEYMAP_LAYER_COUNT`). The VIA and Vial outputs write the built layers only; more built layers than this are `qmk.tooManyLayers`.
@@ -862,33 +852,71 @@ Rejected: a board holds at least one layer.
 0
 ```
 
-### `targets.qmk.via`
+### `targets.qmk.onLoss`
 
-The VIA output: the board's USB vendor and product id and the file's name.
+Loss policy for the QMK keymap.json output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).
 
-- **Type:** object with `name`, `vendorId`, `productId`
+- **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
-- **Members:** [`name`](#targetsqmkvianame), [`vendorId`](#targetsqmkviavendorid), [`productId`](#targetsqmkviaproductid)
-- **Since:** 0.8
-- **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs), [coverage/qmk §3 VIA .layout.json](../coverage/qmk.md#3-via-layoutjson)
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds), [targets/qmk §0 Principles](../targets/qmk.md#0-principles)
 
-What the VIA `.layout.json` output needs besides `keys` and `matrix`: the board's USB ids, which VIA checks before it loads the file. Without `via` a VIA output is `qmk.viaIdMissing` (fatal).
+The loss policy of the `keymap.json` output and import (SPEC §17.2; the VIA and Vial outputs have their own, `targets.via.onLoss` and `targets.vial.onLoss`), for its `qmk.*` losses, its defaulted choices `qmkDefault.*` and the `general.*` losses it reports.
 
-**Example**
+- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default; `"qmkDefault.*": "error"` makes the build fail unless every choice is pinned.
+- Kinds of the target with their default policies (SPEC §17.3): `qmk.boardMissing`, `qmk.matrixMissing`, `qmk.viaIdMissing` and `qmk.malformed` (fatal); `qmk.noHardwareLayers`, `qmk.hostLayoutMissing`, `qmk.characterNotTypable`, `qmk.outputNotOneCharacter` and `qmk.tooManyLayers` (errors); `qmk.positionWithoutBoardKey`, `qmk.keycodeMissing`, `qmk.deadKeyNotCompiled`, `qmk.stateFromHost`, `qmk.layerKeyBound`, `qmk.transformNotCompiled`, `qmk.keycodeNotImported` and `qmk.layerNotImported` (warnings).
+
+**Examples**
+
+```json
+{ "kinds": { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } }
+```
+
+```json
+{ "default": "warning", "kinds": { "qmkDefault.*": "error" } }
+```
+
+**Invalid example**
+
+Rejected: qmk.noSuchKind is not a loss kind.
+
+```json
+{ "kinds": { "qmk.noSuchKind": "error" } }
+```
+
+### `targets.via`
+
+The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name; the board comes from targets.qmk.
+
+- **Type:** object
+- **Required:** no
+- **Members:** [`name`](#targetsvianame), [`vendorId`](#targetsviavendorid), [`productId`](#targetsviaproductid), [`onLoss`](#targetsviaonloss)
+- **Specification:** [SPEC §16.17 targets.via](../SPEC.md#1617-targetsvia), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs), [coverage/qmk §3 VIA .layout.json](../coverage/qmk.md#3-via-layoutjson)
+
+What the VIA `.layout.json` output needs besides the board of `targets.qmk` (`keyboard`, `layout`, `keys` with their `matrix`, `matrix`, `layerCount`, `layers`): the board's USB ids, which VIA checks before it loads the file. A VIA output without both ids is `qmk.viaIdMissing` (fatal; the way through is to give `vendorId` and `productId` here). `{}` adds the output with its default rules.
+
+**Examples**
 
 ```json
 { "vendorId": "0x03A8", "productId": "0xA4F9" }
 ```
 
-**Invalid example**
-
-Rejected: via needs productId.
-
 ```json
-{ "vendorId": "0x03A8" }
+{ "name": "Planck rev6", "vendorId": "0x03A8", "productId": "0xA4F9" }
 ```
 
-### `targets.qmk.via.name`
+```json
+{}
+```
+
+**Invalid example**
+
+Rejected: a vendor id starts with 0x.
+
+```json
+{ "vendorId": "03A8" }
+```
+
+### `targets.via.name`
 
 The name the VIA file carries (rule viaName: metadata.name).
 
@@ -914,13 +942,13 @@ Rejected: a VIA name has at least one character.
 ""
 ```
 
-### `targets.qmk.via.vendorId`
+### `targets.via.vendorId`
 
 The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid).
 
 - **Type:** string
 - **Rules:** matches `^0x[0-9A-Fa-f]{4}$`
-- **Required:** yes
+- **Required:** no
 
 The board's USB vendor id as its `info.json` gives it (`usb.vid`): `0x` and four hexadecimal digits. VIA loads a file only on the board with this vendor and product id.
 
@@ -938,13 +966,13 @@ Rejected: a vendor id starts with 0x.
 "03A8"
 ```
 
-### `targets.qmk.via.productId`
+### `targets.via.productId`
 
 The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid).
 
 - **Type:** string
 - **Rules:** matches `^0x[0-9A-Fa-f]{4}$`
-- **Required:** yes
+- **Required:** no
 
 The board's USB product id as its `info.json` gives it (`usb.pid`): `0x` and four hexadecimal digits.
 
@@ -962,22 +990,49 @@ Rejected: a product id has four hexadecimal digits.
 "0xA4F"
 ```
 
-### `targets.qmk.vial`
+### `targets.via.onLoss`
 
-The Vial output: the board's keyboard id and layout options.
+Loss policy for the VIA .layout.json output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).
 
-- **Type:** object with `uid`, `layoutOptions`
+- **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
-- **Members:** [`uid`](#targetsqmkvialuid), [`layoutOptions`](#targetsqmkviallayoutoptions)
-- **Since:** 0.8
-- **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs), [coverage/qmk §4 Vial .vil](../coverage/qmk.md#4-vial-vil)
+- **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds), [targets/qmk §0 Principles](../targets/qmk.md#0-principles)
 
-What the Vial `.vil` output takes besides `keys`, `matrix` and `layerCount`. Every member has a default rule.
+The loss policy of the VIA `.layout.json` output (SPEC §17.2), for the `qmk.*` losses and `qmkDefault.*` choices it reports (`targets/qmk.md`) and the `general.*` losses. Looked up before the file-wide `onLoss`.
 
 **Example**
 
 ```json
+{ "kinds": { "qmk.characterNotTypable": "accept" } }
+```
+
+**Invalid example**
+
+Rejected: via.noSuchKind is not a loss kind.
+
+```json
+{ "kinds": { "via.noSuchKind": "error" } }
+```
+
+### `targets.vial`
+
+The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options; the board comes from targets.qmk.
+
+- **Type:** object with `uid`, `layoutOptions`, `onLoss`
+- **Required:** no
+- **Members:** [`uid`](#targetsvialuid), [`layoutOptions`](#targetsviallayoutoptions), [`onLoss`](#targetsvialonloss)
+- **Specification:** [SPEC §16.18 targets.vial](../SPEC.md#1618-targetsvial), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs), [coverage/qmk §4 Vial .vil](../coverage/qmk.md#4-vial-vil)
+
+What the Vial `.vil` output takes besides the board of `targets.qmk` (`keys` with their `matrix`, `matrix`, `layerCount`, `layers`). Every member has a default rule; `{}` adds the output with them.
+
+**Examples**
+
+```json
 { "uid": "12345678901234567890", "layoutOptions": 0 }
+```
+
+```json
+{}
 ```
 
 **Invalid example**
@@ -988,7 +1043,7 @@ Rejected: a Vial uid is a string.
 { "uid": 5 }
 ```
 
-### `targets.qmk.vial.uid`
+### `targets.vial.uid`
 
 The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0).
 
@@ -1024,7 +1079,7 @@ Rejected: a Vial uid is decimal.
 "0x10"
 ```
 
-### `targets.qmk.vial.layoutOptions`
+### `targets.vial.layoutOptions`
 
 The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0).
 
@@ -1054,33 +1109,26 @@ Rejected: layout options are at least 0.
 -1
 ```
 
-### `targets.qmk.onLoss`
+### `targets.vial.onLoss`
 
-Loss policy for the QMK, VIA and Vial outputs: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).
+Loss policy for the Vial .vil output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).
 
 - **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
 - **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds), [targets/qmk §0 Principles](../targets/qmk.md#0-principles)
 
-The loss policy of the `keymap.json`, VIA and Vial outputs and of the `keymap.json` import (SPEC §17.2), for their `qmk.*` losses, their defaulted choices `qmkDefault.*` and the `general.*` losses they report.
+The loss policy of the Vial `.vil` output (SPEC §17.2), for the `qmk.*` losses and `qmkDefault.*` choices it reports (`targets/qmk.md`) and the `general.*` losses. Looked up before the file-wide `onLoss`.
 
-- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default; `"qmkDefault.*": "error"` makes the build fail unless every choice is pinned.
-- Kinds of the target with their default policies (SPEC §17.3): `qmk.boardMissing`, `qmk.matrixMissing`, `qmk.viaIdMissing` and `qmk.malformed` (fatal); `qmk.noHardwareLayers`, `qmk.hostLayoutMissing`, `qmk.characterNotTypable`, `qmk.outputNotOneCharacter` and `qmk.tooManyLayers` (errors); `qmk.positionWithoutBoardKey`, `qmk.keycodeMissing`, `qmk.deadKeyNotCompiled`, `qmk.stateFromHost`, `qmk.layerKeyBound`, `qmk.transformNotCompiled`, `qmk.keycodeNotImported` and `qmk.layerNotImported` (warnings).
-
-**Examples**
+**Example**
 
 ```json
-{ "kinds": { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } }
-```
-
-```json
-{ "default": "warning", "kinds": { "qmkDefault.*": "error" } }
+{ "kinds": { "qmk.characterNotTypable": "accept" } }
 ```
 
 **Invalid example**
 
-Rejected: qmk.noSuchKind is not a loss kind.
+Rejected: vial.noSuchKind is not a loss kind.
 
 ```json
-{ "kinds": { "qmk.noSuchKind": "error" } }
+{ "kinds": { "vial.noSuchKind": "error" } }
 ```

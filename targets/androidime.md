@@ -222,7 +222,8 @@ the presses a and U+0301.
 
 `yakbd pin -target androidime` writes into `targets.androidime` the value of every rule that has a field:
 `packageName`, `language`, `systemRow`, `returnKeyLabels`, `popupColumns`,
-`physicalKeys`; the `keyCode` rule pins into `targets.android.keys`; rule `touchFromHardware` pins by writing the
+`physicalKeys`; the `keyCode` rule pins into `targets.android.keys` when the file adds `android` (a pin never adds
+an output, SPEC §16), and stays a rule otherwise; rule `touchFromHardware` pins by writing the
 derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`,
 `hw.backspace`; §2.2).
 

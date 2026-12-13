@@ -1,6 +1,6 @@
 # `deadKeys` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §10 deadKeys](../SPEC.md#10-deadkeys)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §10 deadKeys](../SPEC.md#10-deadkeys)) is the normative text: where the two differ, the specification wins.
 
 Dead keys and their tables.
 
@@ -10,8 +10,8 @@ Dead keys and their tables.
 
 ```json {33-99}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fr-t-k0-kbldead",
     "name": "Dead keys (example)",
@@ -230,8 +230,8 @@ Dead keys and their tables.
 
 ```json {33-90}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblfrac",
     "name": "Fraction dead keys (example)",

@@ -14,7 +14,7 @@ source, recorded in `CLEAN-ROOM.md`, "QMK, VIA, Vial and Kanata"; no code or tab
 3. **Every use of a rule is reported** as `kanataDefault.<rule>` (SPEC §17.1) with what it decided in `detail.value`;
    policy `accept` by default, `"kanataDefault.*": "error"` makes a file fully explicit.
 4. **Kanata sends keys, never characters** (D323). A character is typed by sending the host press that
-   `targets.hostLayout` gives for it (SPEC §16.12), as in the QMK target (`targets/qmk.md` §5): the output types the
+   `hostLayout` gives for it (SPEC §16.12), as in the QMK target (`targets/qmk.md` §5): the output types the
    file's layout only while the host has that layout selected.
 
 ## 1. Rule index
@@ -33,7 +33,7 @@ in Kanata depends on the host system (`PrintScreen`, `KanaMode`, `Lang1`, `Lang2
 - **`keyName`**: a position's key name is `keys.<p>.name`; otherwise the table's name; otherwise it has none, and a
   position the build remaps without one is left out (`kanata.keyNameMissing`). Two positions with one name report
   `kanata.keyNameDuplicate`.
-- The host keys of `targets.hostLayout` are sent by the table's names; a character whose host key has no row is not
+- The host keys of `hostLayout` are sent by the table's names; a character whose host key has no row is not
   typable (`kanata.characterNotTypable`).
 
 ## 3. Layers and modifiers
@@ -58,7 +58,7 @@ As in the QMK target (`targets/qmk.md` §4), with Kanata's actions:
 ## 4. Characters: the host press
 
 A binding that types exactly one character *c* (as `targets/qmk.md` §5) is sent as the chord of
-`targets.hostLayout.characters[c]` **[KAN]**: the prefixes `C-` (`ctrl`), `A-` (`alt`) or `RA-` (`altR`), `S-` (`shift`)
+`hostLayout.characters[c]` **[KAN]**: the prefixes `C-` (`ctrl`), `A-` (`alt`) or `RA-` (`altR`), `S-` (`shift`)
 and `M-` (`gui`), in that order, then the Kanata name of the host key: `"€": { "position": "KeyE", "modifiers":
 ["altR"] }` is `RA-e`. What is left out, and how, is as in the QMK target with the Kanata kinds:
 `kanata.deadKeyNotCompiled`, `kanata.outputNotOneCharacter`, `kanata.characterNotTypable`,
@@ -70,7 +70,7 @@ and `M-` (`gui`), in that order, then the Kanata name of the host key: `"€": {
 One text file, UTF-8, LF line ends **[KAN]**:
 
 ```
-;; <metadata.name>, for the host layout <targets.hostLayout.name>
+;; <metadata.name>, for the host layout <hostLayout.name>
 (defsrc <key names, separated by spaces>)
 (deflayer base <one action per key of defsrc>)
 (deflayer layer1 <…>)
@@ -78,7 +78,7 @@ One text file, UTF-8, LF line ends **[KAN]**:
 
 `defsrc` holds, by their key names, every position that a hardware layer binds and every key of `layers`, in the
 order of the position table's rows, then the other positions in code-point order of their ids (fixed, not a rule:
-the order changes nothing Kanata does). The first line is a comment (`;;`); without `targets.hostLayout.name` it ends after the layout's name. Keys outside
+the order changes nothing Kanata does). The first line is a comment (`;;`); without `hostLayout.name` it ends after the layout's name. Keys outside
 `defsrc` are not touched by Kanata. No `defcfg` is written. The user starts Kanata with the file; installing Kanata and
 its permissions on the host are the user's.
 

@@ -1,6 +1,6 @@
 # `targets.chromeos` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.9 targets.chromeos](../SPEC.md#169-targetschromeos)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.9 targets.chromeos](../SPEC.md#169-targetschromeos)) is the normative text: where the two differ, the specification wins.
 
 The ChromeOS input method build options of a layout. The target's build rules: [targets/chromeos.md](../targets/chromeos.md).
 
@@ -8,10 +8,10 @@ The ChromeOS input method build options of a layout. The target's build rules: [
 
 [`examples/reference/targets-chromeos.kbl.json`](../examples/reference/targets-chromeos.kbl.json) is a complete, valid file; the lines of `targets.chromeos` are marked. Reference example for targets.chromeos: a small Latin layout with an AltGr layer and an acute dead key, every member of targets.chromeos pinned.
 
-```json {129-170}
+```json {127-168}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblcros",
     "name": "Latin AltGr for ChromeOS (example)",
@@ -47,12 +47,10 @@ The ChromeOS input method build options of a layout. The target's build rules: [
       "scanCode": "28"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "AltGr"
+      "scanCode": "E038"
     }
   },
   "deadKeys": {

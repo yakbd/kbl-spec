@@ -2117,3 +2117,54 @@ then `ThumbRight1` to `ThumbRight3`; in an akl.gg file, `leftThumb` from column 
 `Space`, so `dof` -> `.kbl.json` -> `akl` and the reverse keep the space with no pins. Reported in
 `dofDefault.cells` / `aklDefault.cells`; a pin or a table cell (`ansi`, `iso`) still wins. Changes D330 before 0.8
 is released; schema and examples unchanged.
+
+**D334 (2026-12-13). 0.12 is a reset; 0.4 to 0.8 are withdrawn.** D335 changes what every existing file means: a
+0.8 file builds for every target, a 0.12 file only for the outputs it adds. A file cannot mean both, so 0.12 is not
+a minor version on top of 0.8 but a reset, as 0.4 was (D281): a reader of 0.12 does not read 0.4 to 0.8, there is no
+conversion tool, and the schemas, tags and releases of 0.4 to 0.8 are removed once 0.12 is released (a file is
+brought over by hand, `RECIPES.md`). The number 0.12 is that of the tools that read it, so the format, the tool and
+the editor share one number; 0.9 to 0.11 are not used as format versions. `src/schema.ts` writes one version,
+`schema/0.12/` is the only schema path, and the promises of `COMPATIBILITY.md` start again from 0.12; those about
+1.0 are unchanged.
+
+**D335 (2026-12-13). An output is built only when the file adds it.** The core (§4 to §15) defines a layout; each
+member of `targets` is an output, a translation of that core into one format, with what it loses reported (§17).
+A file says which translations it is for by adding their members; `{}` adds one with its default rules. A build, a
+conversion that writes a format, a check for one target and a pin for an output whose member is absent are refused
+with the new fatal kind `target.notAdded` (family `target`), whose message names the member to add (`detail.member`);
+no `onLoss` lowers it, as the way through is in the file. A build or check that names no target uses the file's only
+added build target; with none it is `target.notAdded`, with several the target must be named. Before, every target
+could be built from every file, and a person could not tell from a file which builds its author meant or checked.
+
+**D336 (2026-12-13). One member per output; `targets` holds outputs only.** The members of `targets` are `windows`,
+`klc`, `cldr`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `via`, `vial`, `kanata`,
+`dof`, `akl` and `kbdgen`, one per output (D335 needs a member to add):
+- `targets.qmk.via` and `targets.qmk.vial` become `targets.via` and `targets.vial`; their members are unchanged, the
+  VIA ids optional in the schema (a VIA output without both is `qmk.viaIdMissing`, fatal, as before). The board and
+  the layers stay in `targets.qmk`, which the VIA and Vial outputs read: they are one board's data, and writing them
+  three times would let them differ. VIA and Vial report the families `qmk` and `qmkDefault`, so no kind changes.
+- `targets.kbdgen` is new: `android.packageId`, `macos.packageId`, `macos.bundleName`, `macos.version`, `onLoss`,
+  the bundle data that `coverage/kbdgen.md` §5 left without a home in the file. It has no default rules.
+- `targets.hostLayout` becomes the top-level `hostLayout` (`$defs` `HostLayout`): it is no output but data that the
+  `qmk`, `via`, `vial` and `kanata` outputs read, and a member of `targets` would be one.
+Each output's section (SPEC §16) names the other sections it reads when present.
+
+**D337 (2026-12-13). Data that only one output reads is in that output's member.** Checked for every member of the
+core (§4 to §15):
+- Moved: `positions.<p>.name` to `targets.windows.keys.<p>.name` (only the Windows key-name tables and `.klc`
+  `KEYNAME` read it, D291); `metadata.year` and `metadata.url` to `targets.dof.year` and `targets.dof.link` (only
+  `.dof` reads them, D328).
+- Kept, each read by more than one output: `positions.<p>.scanCode` (Windows, `.klc`, CLDR forms, Keyman LDML);
+  `positions.<p>.finger` (`.dof` and akl.gg); `metadata.localizedNames` (`.klc`, macOS, kbdgen); `metadata.copyright`
+  (Windows, Keyman, `.kmn`, kbdgen); `metadata.organization` (Windows, kbdgen); `settings.deviceClass` (kbdgen,
+  Keyman); `forms` and `hardware.formId` (CLDR, Keyman LDML, the editor's drawing); the core's text rules (CodeUnits,
+  `capsLockOffBy`, `bidiMarks`, §14), which define what the layout types and so every output; `metadata.description`
+  and `metadata.provenance`, which describe the file; `cldrSpecial` and `extensions` (§18), which are not outputs.
+- Kept in an output that others read: the board of `targets.qmk` (D336).
+
+**D338 (2026-12-13). An import adds the member of its source format.** A conversion that writes `.kbl.json` adds
+the member of the format it read and no other (SPEC §16, the last column of its table): `dll` adds `windows`; `klc`
+adds `windows` and `klc`; `cldr`, `keylayout`, `xkb`, `kcm`, `kbdgen`, `qmk`, `dof` and `akl` add `cldr`, `macos`,
+`xkb`, `android`, `kbdgen`, `qmk`, `dof` and `akl`; `kmn`, `keymantouch` and `kps` add `keyman`. The imported file
+then builds or writes the format it came from, and any other output is added by the person (D335). What the source
+holds for that format goes into that member, the rest into the core or into the report.

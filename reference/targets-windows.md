@@ -1,6 +1,6 @@
 # `targets.windows` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows)) is the normative text: where the two differ, the specification wins.
 
 The Windows (layout DLL and installer) build options of a layout. The target's build rules: [targets/windows.md](../targets/windows.md) and [targets/windows-install.md](../targets/windows-install.md).
 
@@ -8,10 +8,10 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
 
 [`examples/reference/targets-windows.kbl.json`](../examples/reference/targets-windows.kbl.json) is a complete, valid file; the lines of `targets.windows` are marked. Reference example for targets.windows: a small QWERTY fragment with an AltGr layer, Caps Lock layers, a grave dead key and a comma on the number-pad decimal key (an extra row), whose Windows choices are pinned. Not a usable layout.
 
-```json {203-385}
+```json {194-385}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-winref",
     "name": "Windows reference example",
@@ -28,19 +28,16 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Digit1": {
       "scanCode": "02"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "KeyE": {
       "scanCode": "12"
@@ -49,8 +46,7 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
       "scanCode": "18"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "KeyA": {
       "scanCode": "1E"
@@ -59,24 +55,19 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
       "scanCode": "29"
     },
     "ShiftLeft": {
-      "scanCode": "2A",
-      "name": "Shift"
+      "scanCode": "2A"
     },
     "ShiftRight": {
-      "scanCode": "36",
-      "name": "Right Shift"
+      "scanCode": "36"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "CapsLock": {
-      "scanCode": "3A",
-      "name": "Caps Lock"
+      "scanCode": "3A"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "Right Alt"
+      "scanCode": "E038"
     }
   },
   "hardware": {
@@ -261,16 +252,19 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
       },
       "keys": {
         "Escape": {
-          "vk": "ESCAPE"
+          "vk": "ESCAPE",
+          "name": "Esc"
         },
         "Digit1": {
           "vk": "1"
         },
         "Backspace": {
-          "vk": "BACK"
+          "vk": "BACK",
+          "name": "Backspace"
         },
         "Tab": {
-          "vk": "TAB"
+          "vk": "TAB",
+          "name": "Tab"
         },
         "KeyE": {
           "vk": "E",
@@ -285,7 +279,8 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
           ]
         },
         "Enter": {
-          "vk": "RETURN"
+          "vk": "RETURN",
+          "name": "Enter"
         },
         "KeyA": {
           "vk": "A",
@@ -297,25 +292,30 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
           "vk": "OEM_3"
         },
         "ShiftLeft": {
-          "vk": "LSHIFT"
+          "vk": "LSHIFT",
+          "name": "Shift"
         },
         "ShiftRight": {
           "vk": "RSHIFT",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Shift"
         },
         "Space": {
-          "vk": "SPACE"
+          "vk": "SPACE",
+          "name": "Space"
         },
         "CapsLock": {
-          "vk": "CAPITAL"
+          "vk": "CAPITAL",
+          "name": "Caps Lock"
         },
         "AltRight": {
           "vk": "RMENU",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Alt"
         }
       },
       "scanCodeTableSize": 127,
@@ -400,10 +400,10 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
 
 [`examples/reference/targets-windows-install.kbl.json`](../examples/reference/targets-windows-install.kbl.json) is a complete, valid file; the lines of `targets.windows` are marked. Example for the reference page of targets.windows.registration and targets.windows.install: a layout of a language Windows has no LCID for (LANGID 0C00), with a fixed KLID and Layout Id, the custom-language registry values, a pinned product code and every installer choice.
 
-```json {127-148}
+```json {121-162}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "qaa-Latn-t-k0-kbldoc",
     "name": "Sample language (example)",
@@ -419,24 +419,19 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "NumpadEnter": {
-      "scanCode": "E01C",
-      "name": "Num Enter"
+      "scanCode": "E01C"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -454,8 +449,7 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
       "scanCode": "28"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     }
   },
   "hardware": {
@@ -547,6 +541,26 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
         "productName": "Sample language keyboard (example)",
         "productVersion": "1.2.0",
         "publisher": "Example Keyboards"
+      },
+      "keys": {
+        "Escape": {
+          "name": "Esc"
+        },
+        "Backspace": {
+          "name": "Backspace"
+        },
+        "Tab": {
+          "name": "Tab"
+        },
+        "Enter": {
+          "name": "Enter"
+        },
+        "NumpadEnter": {
+          "name": "Num Enter"
+        },
+        "Space": {
+          "name": "Space"
+        }
       }
     }
   }
@@ -580,6 +594,7 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
       - [`targets.windows.keys.*.vk`](#targetswindowskeysvk)
       - [`targets.windows.keys.*.scanCodeFlags`](#targetswindowskeysscancodeflags)
       - [`targets.windows.keys.*.attributes`](#targetswindowskeysattributes)
+      - [`targets.windows.keys.*.name`](#targetswindowskeysname)
   - [`targets.windows.scanCodeTableSize`](#targetswindowsscancodetablesize)
   - [`targets.windows.tables`](#targetswindowstables)
     - [`targets.windows.tables[]`](#targetswindowstables-each-item)
@@ -1371,7 +1386,7 @@ Rejected: a component name has only letters and digits.
 
 Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes.
 
-- **Type:** map from [`PositionId`](types.md#positionid-type) to object with `vk`, `scanCodeFlags`, `attributes`
+- **Type:** map from [`PositionId`](types.md#positionid-type) to object
 - **Required:** no
 - **Each value:** [`*`](#targetswindowskeys-each-value)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](../coverage/windows.md#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
@@ -1407,13 +1422,13 @@ Rejected: each entry is an object with vk, scanCodeFlags or attributes.
 
 ### `targets.windows.keys.*` (each value)
 
-The Windows data of one position: its virtual key, scan-code flags and row attributes.
+The Windows data of one position: its virtual key, scan-code flags, row attributes and key name.
 
-- **Type:** object with `vk`, `scanCodeFlags`, `attributes`
-- **Members:** [`vk`](#targetswindowskeysvk), [`scanCodeFlags`](#targetswindowskeysscancodeflags), [`attributes`](#targetswindowskeysattributes)
+- **Type:** object
+- **Members:** [`vk`](#targetswindowskeysvk), [`scanCodeFlags`](#targetswindowskeysscancodeflags), [`attributes`](#targetswindowskeysattributes), [`name`](#targetswindowskeysname)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [targets/windows §6 Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)](../targets/windows.md#6-cells-and-caps-lock-dll-42-47-wb-5-9)
 
-Each member pins one rule for this position (`vk`, `scanCodeFlags`, `attributes`); absent members come from those rules. The position's scan code is `positions.<p>.scanCode`.
+Each of `vk`, `scanCodeFlags` and `attributes` pins one rule for this position; absent ones come from those rules. `name` is the key's name in the key-name tables. The position's scan code is `positions.<p>.scanCode`.
 
 **Examples**
 
@@ -1427,6 +1442,10 @@ Each member pins one rule for this position (`vk`, `scanCodeFlags`, `attributes`
 
 ```json
 { "vk": "_none_", "scanCodeFlags": ["ext"] }
+```
+
+```json
+{ "name": "Esc" }
 ```
 
 **Invalid example**
@@ -1587,6 +1606,30 @@ Rejected: unknown row attribute.
 
 ```json
 ["ALTGR"]
+```
+
+### `targets.windows.keys.*.name`
+
+The key's name as Windows shows it, such as Esc or Num Enter: the key-name tables of the DLL, .klc KEYNAME.
+
+- **Type:** [`Text`](types.md#text-type)
+- **Required:** no
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §2 KBDTABLES (dll §3)](../coverage/windows.md#2-kbdtables-dll-3)
+
+The key's name as a Windows user interface shows it (`Esc`, `Num Enter`): the key-name tables `pKeyNames` / `pKeyNamesExt` of the layout DLL, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2). No default: a position without it has no key name. It names the physical key; what the key types is in the layers.
+
+**Examples**
+
+```json
+"Esc"
+```
+
+```json
+"Num Enter"
+```
+
+```json
+"Backspace"
 ```
 
 ### `targets.windows.scanCodeTableSize`
@@ -3594,7 +3637,7 @@ Rejected: dwType is an integer.
 1.5
 ```
 
-Rejected: at most 4294967295 (0.7).
+Rejected: at most 4294967295.
 
 ```json
 4294967296
@@ -3625,7 +3668,7 @@ Rejected: dwSubType is a number.
 "0"
 ```
 
-Rejected: at most 4294967295 (0.7).
+Rejected: at most 4294967295.
 
 ```json
 4294967296
@@ -3704,18 +3747,16 @@ Rejected: policies per kind go under kinds.
 
 ### `targets.windows.indicatorIcon`
 
-The layout's icon in the taskbar's input indicator and the Windows key + Space list (0.5); without it Windows shows the language's abbreviation.
+The layout's icon in the taskbar's input indicator and the Windows key + Space list; without it Windows shows the language's abbreviation.
 
 - **Type:** object with `ico`, `placement`
 - **Required:** no
 - **Members:** [`ico`](#targetswindowsindicatoriconico), [`placement`](#targetswindowsindicatoriconplacement)
-- **Since:** 0.5
-- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon (0.5)](../targets/windows.md#22-indicator-icon-05), [targets/windows-install §7.2 Indicator icon (indicatorIcon, 0.5)](../targets/windows-install.md#72-indicator-icon-indicatoricon-05)
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon](../targets/windows.md#22-indicator-icon), [targets/windows-install §7.2 Indicator icon (indicatorIcon)](../targets/windows-install.md#72-indicator-icon-indicatoricon)
 
 The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.
 
 - `ico` is required; `placement` defaults to `"dll"`.
-- New in 0.5: a file with an indicator icon says `"kbl": "0.5"`. In a 0.4 file it is an unknown member.
 
 **Examples**
 
@@ -3755,8 +3796,7 @@ The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's ic
 - **Type:** string
 - **Rules:** matches `^[A-Za-z0-9+/]+={0,2}$`
 - **Required:** yes
-- **Since:** 0.5
-- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon (0.5)](../targets/windows.md#22-indicator-icon-05)
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon](../targets/windows.md#22-indicator-icon)
 
 The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).
 
@@ -3792,8 +3832,7 @@ Where the installed icon lives: dll (default) = an icon resource of the layout D
 
 - **Type:** string, one of `"dll"`, `"file"`
 - **Required:** no
-- **Since:** 0.5
-- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon (0.5)](../targets/windows.md#22-indicator-icon-05), [targets/windows-install §7.2 Indicator icon (indicatorIcon, 0.5)](../targets/windows-install.md#72-indicator-icon-indicatoricon-05)
+- **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon](../targets/windows.md#22-indicator-icon), [targets/windows-install §7.2 Indicator icon (indicatorIcon)](../targets/windows-install.md#72-indicator-icon-indicatoricon)
 
 Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).
 

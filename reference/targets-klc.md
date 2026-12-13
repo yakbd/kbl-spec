@@ -1,6 +1,6 @@
 # `targets.klc` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc)) is the normative text: where the two differ, the specification wins.
 
 The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value comes from [`targets.windows`](targets-windows.md) and the Windows default rules.
 
@@ -8,10 +8,10 @@ The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value co
 
 [`examples/reference/targets-klc.kbl.json`](../examples/reference/targets-klc.kbl.json) is a complete, valid file; the lines of `targets.klc` are marked. Example for the reference page of targets.klc: a small layout whose .klc export keeps to what the MSKLC editor keeps, with the VERSION line read from a .klc file and a loss policy for the klc kinds.
 
-```json {133-142}
+```json {147-156}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-kbldoc",
     "name": "Faroese sample (example)",
@@ -27,24 +27,19 @@ The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value co
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "NumpadEnter": {
-      "scanCode": "E01C",
-      "name": "Num Enter"
+      "scanCode": "E01C"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -62,8 +57,7 @@ The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value co
       "scanCode": "28"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     }
   },
   "hardware": {
@@ -139,6 +133,26 @@ The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value co
       "dllName": "kbldoc",
       "registration": {
         "langId": "0438"
+      },
+      "keys": {
+        "Escape": {
+          "name": "Esc"
+        },
+        "Backspace": {
+          "name": "Backspace"
+        },
+        "Tab": {
+          "name": "Tab"
+        },
+        "Enter": {
+          "name": "Enter"
+        },
+        "NumpadEnter": {
+          "name": "Num Enter"
+        },
+        "Space": {
+          "name": "Space"
+        }
       }
     },
     "klc": {
@@ -257,7 +271,7 @@ Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file
 - **Required:** no
 - **Specification:** [SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
 
-Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning; the second named here from 0.6, D308), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.
+Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.
 
 **Examples**
 

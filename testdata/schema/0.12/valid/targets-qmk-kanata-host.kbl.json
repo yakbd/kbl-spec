@@ -1,0 +1,138 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
+  "metadata": {
+    "id": "en-t-k0-case",
+    "name": "Schema test case"
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    }
+  },
+  "keys": {
+    "a": {
+      "output": "a"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": {
+            "key": "a"
+          },
+          "KeyB": "b"
+        }
+      }
+    ]
+  },
+  "hostLayout": {
+    "name": "US",
+    "characters": {
+      "a": {
+        "position": "KeyA"
+      },
+      "b": {
+        "position": "KeyB"
+      },
+      "€": {
+        "position": "Digit5",
+        "modifiers": [
+          "altR"
+        ]
+      }
+    }
+  },
+  "targets": {
+    "qmk": {
+      "keyboard": "example/two_keys",
+      "layout": "LAYOUT",
+      "keymap": "yakbd",
+      "keys": [
+        {
+          "position": "KeyA",
+          "matrix": [
+            0,
+            0
+          ]
+        },
+        {
+          "position": "KeyB",
+          "matrix": [
+            0,
+            1
+          ]
+        },
+        {
+          "matrix": [
+            0,
+            2
+          ],
+          "keycode": "LT(1,KC_SPC)"
+        }
+      ],
+      "matrix": {
+        "rows": 1,
+        "cols": 3
+      },
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "KeyB"
+          ]
+        }
+      ],
+      "layerCount": 4,
+      "onLoss": {
+        "kinds": {
+          "qmk.characterNotTypable": "accept",
+          "qmkDefault.*": "error"
+        }
+      }
+    },
+    "kanata": {
+      "keys": {
+        "KeyA": {
+          "name": "a"
+        },
+        "KeyB": {
+          "name": "b"
+        }
+      },
+      "layers": [
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyB"
+          ]
+        }
+      ],
+      "onLoss": {
+        "kinds": {
+          "kanata.stateFromHost": "accept"
+        }
+      }
+    },
+    "via": {
+      "name": "Two keys",
+      "vendorId": "0xFEED",
+      "productId": "0x0002"
+    },
+    "vial": {
+      "uid": "18446744073709551615",
+      "layoutOptions": 4294967295
+    }
+  }
+}

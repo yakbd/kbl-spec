@@ -1,6 +1,6 @@
 # Releases of the specification
 
-Every version tag from `v0.4.0` on (`v0.4.0`, then `v0.4.1`, `v0.5.0`, …; `COMPATIBILITY.md`) has a GitHub release,
+Every version tag from `v0.12.0` on (`v0.12.0`, then `v0.12.1`, …; `COMPATIBILITY.md`) has a GitHub release,
 for people who want to self-host the schema or pin its bytes.
 
 ## What a release holds
@@ -9,7 +9,7 @@ for people who want to self-host the schema or pin its bytes.
 |---|---|
 | `kbl.schema.json` | `schema/<version>/kbl.schema.json` at the tag, byte for byte, and the same bytes its `$id` URL served when the release was made |
 | `kbl-docs.json`, `kbl-docs.schema.json`, `llms-full.txt`, `llms-small.txt` | `llm/` at the tag, byte for byte: the documentation of that version for language models and tools (generated, committed, checked fresh by `npm test`) |
-| `kbl.known-values.json` | `schema/<version>/kbl.known-values.json` at the tag (from `v0.4.1`): the lists of known values (D285), generated and checked fresh by `npm test`; not hash-pinned |
+| `kbl.known-values.json` | `schema/<version>/kbl.known-values.json` at the tag: the lists of known values (D285), generated and checked fresh by `npm test`; not hash-pinned |
 | `SHA256SUMS` | the SHA-256 of every other file, in the format of `sha256sum` |
 
 The notes are a few lines: the canonical `$id` URL, the `"$schema"` line to put in a layout file, a link to
@@ -18,10 +18,11 @@ validator that resolves `$schema` by `$id` finds the same schema). Only the rele
 latest. There is no build workflow and no attestation: the files are committed, the schema's hash is pinned by
 `tools/check` (`frozen`), and every hash is listed in `SHA256SUMS`.
 
-**From `v0.4.0` on, the specification's tags and releases are never moved or deleted** (unlike the releases of the
+**From `v0.12.0` on, the specification's tags and releases are never moved or deleted** (unlike the releases of the
 tool and the editor, which replace each other). A layout file names its schema version for good, so the file of
 every version stays downloadable from its release as well as from its `$id`. The previews before 0.4 were withdrawn
-with their tags and releases (D281).
+with their tags and releases (D281), and so are the versions 0.4 to 0.8 with 0.12 (D334): their tags, releases and
+schema paths are removed after `v0.12.0` is released.
 
 ## Making the next one
 

@@ -11,7 +11,7 @@ other majors).
 
     npm ci                           # exact pins from package-lock.json
     npm test                         # tsc + schema freshness + tools/check + docs freshness; this is what CI runs
-    npm run gen                      # after editing src/schema.ts: rewrite schema/<version>/kbl.schema.json (0.4 to 0.8)
+    npm run gen                      # after editing src/schema.ts: rewrite schema/0.12/kbl.schema.json
     npm run check                    # checker only (examples, schema cases, cross-document checks)
     npm run docs                     # rewrite the generated reference/ and llm/ (after any doc, schema or SPEC edit)
     npx tsx tools/gen-schema.ts --check   # schema freshness only
@@ -31,12 +31,10 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D281, D303, D308, D311, D322): the source writes **0.4** (tag `v0.4.0`), **0.8** (0.7 plus
-  `targets.hostLayout`, `targets.qmk`, `targets.kanata` and their loss kinds, D322 to D326), **0.7** (0.6 plus eight loss
-  kinds, a default rule and six integer maxima, D311, D319, D320), **0.6** (0.5 plus the loss kind `klc.importPinsDropped`) and **0.5** (0.4 plus
-  `targets.windows.indicatorIcon`); the previews 0.1–0.3 were withdrawn. A released version is frozen: the checker
-  pins the hash of its schema file (`frozen`, set at release). Pages publishes `main`, and `schema/latest/` is the
-  newest `schema/<version>/` there, so a next minor version goes to `main` only when the owner says so (0.5 did, D303; 0.6, D308; 0.7, D311; 0.8, D322).
+- Versions (SPEC §1.1, D334): the source writes **0.12** only (tag `v0.12.0`), a reset; 0.4 to 0.8 and the previews
+  0.1–0.3 were withdrawn (D281, D334). A released version is frozen: the checker pins the hash of its schema file
+  (`frozen`, set at release). Pages publishes `main`, and `schema/latest/` is the newest `schema/<version>/` there,
+  so a next minor version goes to `main` only when the owner says so.
 - Record every format design decision as the next numbered entry of `DECISIONS.md`, with its reason; a later
   entry that changes an earlier one says so. Entries are never renumbered. Questions for the owner go to
   `OPEN-QUESTIONS.md`, each with a recommendation.
@@ -70,9 +68,9 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema `$id`s (`https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json`) serve the copies that
   `.github/workflows/pages.yml` last published; it publishes only `schema/` plus a generated `schema/latest/` (D106),
   so never commit `schema/latest/`. Validate against the local files. Keep the `$id`s as they are (D100).
-- Examples are 0.4 files (a 0.5 example only to show a 0.5 member); the tool repository copies them. The schema's
+- Examples are 0.12 files and add under `targets` only the outputs they show; the tool repository copies them. The schema's
   shapes are also tested by `testdata/schema/<version>/`.
-- A change that would make a valid file of a released version (0.4, then 0.5) invalid or change its meaning is not a change of that version:
+- A change that would make a valid file of a released version (0.12) invalid or change its meaning is not a change of that version:
   it waits for a new minor version with its own schema path (`COMPATIBILITY.md`). This includes the default rules
   and the position tables. Bug fixes (a schema that follows SPEC, a rule that follows its text) are the exception.
 
@@ -97,9 +95,9 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 ## Repository rules
 
 - No Python, anywhere. Tooling is TypeScript here and Go in the tool repository.
-- Visibility and GitHub Pages are the owner's: never change them. From `v0.4.0` on, the specification's tags and
+- Visibility and GitHub Pages are the owner's: never change them. From `v0.12.0` on, the specification's tags and
   releases are never moved or deleted; the release agent tags a version and makes its release as `RELEASES.md` says
-  (the previews before 0.4 were withdrawn with their tags and releases, D281).
+  (the previews before 0.4 were withdrawn with their tags and releases, D281; 0.4 to 0.8 with 0.12, D334).
 - Licence MIT-0 (`LICENSE`). Third-party material keeps its licence and gets an entry in `NOTICE`; CLDR fixtures
   stay unmodified in `testdata/third_party/` with the Unicode License v3 text.
 - Windows tests run on disposable VMs outside this repository; their results are recorded in

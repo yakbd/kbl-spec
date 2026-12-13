@@ -12,9 +12,8 @@ summarises what an edit needs from them ([layers in brief](#layers-in-brief), [W
 open them at the section a build's diagnostic names.
 
 1. This page.
-2. [Compatibility](COMPATIBILITY.md): which version a file is, and how a file from before 0.4 becomes a 0.4 file.
-   Skip when the file says `"kbl": "0.4"`, `"0.5"` or `"0.6"` (0.5 is 0.4 with a taskbar icon for Windows; 0.6 is 0.5
-   with the loss kind `klc.importPinsDropped`).
+2. [Compatibility](COMPATIBILITY.md): which version a file is, and what 0.12 promises. Skip when the file says
+   `"kbl": "0.12"`.
 3. [`metadata`](reference/metadata.md): `id`, `name`, authors, `attribution`, `copyright`. Skip when steps 6 and 8
    of the next recipe answer what you change.
 4. [`hardware`](reference/hardware.md): layers, modifier sets, Caps Lock layers and bindings.
@@ -34,12 +33,14 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 
 ## Edit an existing layout
 
-1. **Look at `kbl`.** A file whose `kbl` is `"0.1"`, `"0.2"` or `"0.3"` is upgraded first (next recipe); tools for
-   0.4 do not read it. Keep a `"0.4"` file at 0.4 unless you add a 0.5 member (the taskbar icon, below), and a file at its
-   version unless its `onLoss` names a kind of a later one (`klc.importPinsDropped` needs 0.6).
+1. **Look at `kbl`.** A file whose `kbl` is not `"0.12"` is not a 0.12 file and tools for 0.12 do not read it
+   ([Compatibility](COMPATIBILITY.md)); see [Files from before 0.12](#files-from-before-012).
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
-   Run `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the
-   file had before your change. A file imported from a Windows DLL can already fail on macOS or Linux.
+   A file builds only the outputs its `targets` adds ([SPEC §16](SPEC.md#16-targets)): add a missing one as `{}`
+   (`"targets": {"macos": {}}`); without it a build is refused with `target.notAdded`. Run
+   `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the file had
+   before your change. A file imported from a Windows DLL adds `targets.windows` only, and can fail on macOS or Linux
+   once you add those.
 3. **Do not move what the layout already types without asking.** If the request needs a key that already types
    something (on many layouts AltGr+2 types `@`), tell the person what would be lost and offer another place
    (another modifier, Shift+AltGr) before you change it. Keep every other key as it was.
@@ -78,7 +79,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    `yakbd pin -target windows` on a copy and compare it with the file: it writes what the build does, so its `modNumber`, `attributes` and `tables` show any key that changed besides yours.
 6. **`metadata.id`** is a real BCP 47 tag: the layout's language, `-t-k0-` and a name of at most 8 letters or digits
    (`fo-t-k0-extended`). Importers write `und` (undetermined) when the source names no language; replace it, because
-   the id becomes the language and the names of the built files on every target
+   the id becomes the language and the names of the built files of every output
    ([`metadata.id`](reference/metadata.md#metadataid)). Ask the person which language the layout is for when you
    cannot tell.
 7. **`targets.windows.registration.langId`** (Windows only) is never invented. Take it from the
@@ -155,17 +156,18 @@ where a rule comes from.
   a one-unit base cannot be compiled (`windows.deadKeyResultUnencodable`): Windows types the dead key's character
   and the key. A key with no entry types both (`noMatch` `emitBoth`, what Windows does).
 
-## Upgrade a file from 0.1, 0.2 or 0.3
+## Files from before 0.12
 
-0.4 replaced the withdrawn previews and has their shapes, so the upgrade is two strings:
+The versions 0.4 to 0.8 and the previews before them are withdrawn; 0.12 does not read them and there is no
+conversion tool ([Compatibility](COMPATIBILITY.md)). To bring such a file to 0.12 by hand:
 
-- `"kbl": "0.4"`;
-- `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json"`.
+- `"kbl": "0.12"` and `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`;
+- add under `targets` a member for each output the person builds or writes (`{}` when it has no settings);
+- move `targets.hostLayout` to the top-level `hostLayout`, `targets.qmk.via` and `targets.qmk.vial` to `targets.via`
+  and `targets.vial`, each `positions.<p>.name` to `targets.windows.keys.<p>.name`, and `metadata.year` and
+  `metadata.url` to `targets.dof.year` and `targets.dof.link`.
 
-Then run `yakbd validate`. It reports the few values that 0.4 checks more strictly than the previews did (for
-example a VK name written with a `VK_` prefix, or a part of a Windows version above 65535); the list is in
-[Compatibility](COMPATIBILITY.md) (D282). Fix those values and nothing else. There is no conversion tool. Files from the
-YAKBD Editor and yakbd before 0.4 often say `"kbl": "0.1"`.
+Then run `yakbd validate` and fix what it reports.
 
 ## Rename a Windows layout
 
@@ -186,15 +188,14 @@ is string 1000 of the layout DLL: `targets.windows.strings.layoutName`, by defau
 
 The input indicator in the Windows taskbar shows the language's abbreviation (`ENG`) for a layout. The second line
 that stock layouts get there (`ENG` over `US`) comes from a fixed Windows table and cannot be set for a layout of
-your own, and `metadata.indicator` is not used. An icon can replace the abbreviation (`targets.windows.indicatorIcon`,
-new in 0.5; [Windows builds](targets/windows.md) §2.2, §2.3).
+your own, and `metadata.indicator` is not used. An icon can replace the abbreviation (`targets.windows.indicatorIcon`;
+[Windows builds](targets/windows.md) §2.2, §2.3).
 
 1. **Ask the person for the image**: a square `.png` of at least 80 pixels, or a `.ico`. Do not draw one yourself
    unless asked. Windows shows it as a small square (16 pixels at 100 % scaling, up to 40) on light and dark
    taskbars without recolouring it, so dark letters on a light plate read well on both.
 2. **Run `yakbd icon <image> -into <layout.kbl.json>`.** It converts a PNG into the frames Windows uses (a `.ico` is
-   kept as it is), writes `targets.windows.indicatorIcon`, and changes `kbl` to `"0.5"` and `$schema` to the 0.5
-   address if the file said 0.4. Never write the base64 text by hand. Report its warnings (`icon.notSquare`,
+   kept as it is) and writes `targets.windows.indicatorIcon`. Never write the base64 text by hand. Report its warnings (`icon.notSquare`,
    `icon.small`, `icon.sizesMissing`) to the person.
 3. Leave `placement` out (`"dll"`: the icon goes into the layout DLL) unless the person wants to replace the icon
    later without restarting Windows: then `-placement file`.

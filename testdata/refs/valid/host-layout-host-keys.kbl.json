@@ -1,6 +1,6 @@
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-case",
     "name": "Schema test case"
@@ -33,24 +33,24 @@
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US",
-      "characters": {
-        "a": {
-          "position": "KeyA"
-        },
-        "b": {
-          "position": "KeyB"
-        },
-        "€": {
-          "position": "Digit5",
-          "modifiers": [
-            "altR"
-          ]
-        }
+  "hostLayout": {
+    "name": "US",
+    "characters": {
+      "a": {
+        "position": "KeyA"
+      },
+      "b": {
+        "position": "KeyB"
+      },
+      "€": {
+        "position": "Digit5",
+        "modifiers": [
+          "altR"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "qmk": {
       "keys": [
         {

@@ -1,0 +1,109 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
+  "metadata": {
+    "id": "en-t-k0-case",
+    "name": "Schema test case",
+    "provenance": {
+      "source": "case.dof",
+      "format": "dof"
+    }
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E",
+      "finger": "LP"
+    },
+    "KeyB": {
+      "scanCode": "30",
+      "finger": "LI"
+    }
+  },
+  "keys": {
+    "a": {
+      "output": "a"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": {
+            "key": "a"
+          },
+          "KeyB": "b"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "dof": {
+      "board": [
+        "k k k 2k",
+        "k k k k"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "fingering": "standard",
+      "languages": {
+        "english": 70,
+        "german": 30
+      },
+      "keys": {
+        "KeyA": {
+          "row": 0,
+          "column": 0
+        },
+        "KeyB": {
+          "row": 0,
+          "column": 1
+        }
+      },
+      "onLoss": {
+        "kinds": {
+          "dofDefault.*": "error",
+          "dof.comboDropped": "accept"
+        }
+      },
+      "year": 2026,
+      "link": "https://example.com/layouts/case"
+    },
+    "akl": {
+      "board": {
+        "alphaTopRow": 0,
+        "isRowStaggered": true,
+        "mirrorLeftRowStagger": false,
+        "rowOrColumnStagger": [
+          0,
+          0.25,
+          0.75
+        ],
+        "splitAngle": 0
+      },
+      "keys": {
+        "KeyA": {
+          "row": "home",
+          "column": 0
+        },
+        "KeyB": {
+          "row": "leftThumb",
+          "column": 0
+        }
+      },
+      "onLoss": {
+        "default": "warning"
+      }
+    }
+  },
+  "onLoss": {
+    "kinds": {
+      "akl.duplicateOutput": "error",
+      "aklDefault.finger": "warning"
+    }
+  }
+}

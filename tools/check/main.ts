@@ -1,6 +1,6 @@
 // The repository checks of the .kbl.json specification. Run from the repository root: `npm run check`
 // (`npm test` also type-checks and checks that the generated schemas are fresh). For every version V of
-// src/schema.ts (0.4 and 0.5, D281, D303) it checks that
+// src/schema.ts (0.12 only, D334) it checks that
 //
 //  1. schema/V/kbl.schema.json compiles as a JSON Schema draft 2020-12 schema (meta-schema validation included),
 //     has the $id of V, and, once V is released, still has the pinned SHA-256 (`frozen`; COMPATIBILITY.md);
@@ -45,13 +45,7 @@ import { schemaId, schemaPath, schemas, versions, type Version } from "../../src
 
 /** SHA-256 of the frozen schema files as published. A version gets its pin when it is released (RELEASES.md); change
  * one only for a recorded bug fix of that version, or a new loss kind COMPATIBILITY.md allows within it. */
-const frozen: Partial<Record<Version, string>> = {
-  "0.4": "68c13613a96435a85757c0cbca2257f906c47218ae9c0ed703e423d73a0f4a56",
-  "0.5": "97edb8cf0d1b5afa2bfcf705a6dfab37d98fea8fd7823c2ef6ee1f7c9694e734",
-  "0.6": "09ca3d680f2b327af17a4a62455c6276ce16189d859fb9daaa8efcab181a7cc9",
-  "0.7": "1a8e9c61fafa48b1b6a6505be31aed0c2bdbe2a0a8ef8d5cbaa2528d19267f5f",
-  "0.8": "ed369e1f27b100b926c2993ba64521729a114fdddbfcbcb133fb3439cf902616",
-};
+const frozen: Partial<Record<Version, string>> = {};
 
 /** The build targets: the files of their rule indexes and their position tables (SPEC §16; `tables` for a target with
  * one table per board). A new target adds a line here. Its position table may be missing until the target writes it. */
@@ -298,7 +292,7 @@ function refs(
   for (const p of sorted(obj(android.keys))) posOK(p, "targets.android.keys");
   for (const d of sorted(obj(android.deadKeys))) dkOK(d, "targets.android.deadKeys");
   for (const p of sorted(obj(obj(obj(doc.targets).chromeos).keys))) posOK(p, "targets.chromeos.keys");
-  // 0.8: the board keys and layer keys of qmk and kanata are positions of the file; targets.hostLayout names host
+  // The board keys and layer keys of qmk and kanata are positions of the file; hostLayout names host
   // keys, which are not.
   const qmk = obj(obj(doc.targets).qmk);
   arr(qmk.keys).forEach((k, i) => {

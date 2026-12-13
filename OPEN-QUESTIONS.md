@@ -43,7 +43,7 @@ keys first (dll §4.2, wb §14). Rule `tables` orders by width and scan code onl
 for a digit. *Recommendation*: accept (D16); a file that cares pins `tables`.
 *Closed 2026-11-22 (D31)*: accepted as recommended.
 
-**Q7. Localised key names.** Windows key-name tables hold one language; `positions.<p>.name` is one Text.
+**Q7. Localised key names.** Windows key-name tables hold one language; `targets.windows.keys.<p>.name` is one Text.
 *Recommendation*: keep one name in 0.1; add `localizedNames` per position only when a target can use them.
 *Closed 2026-11-22 (D31)*: accepted as recommended.
 

@@ -1,6 +1,6 @@
 # `targets.kanata` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata)) is the normative text: where the two differ, the specification wins.
 
 The Kanata configuration build options of a layout. The target's build rules: [targets/kanata.md](../targets/kanata.md).
 
@@ -8,10 +8,10 @@ The Kanata configuration build options of a layout. The target's build rules: [t
 
 [`examples/reference/targets-kanata.kbl.json`](../examples/reference/targets-kanata.kbl.json) is a complete, valid file; the lines of `targets.kanata` are marked. Reference example for targets.kanata: three keys and an AltGr layer, typed on a host set to US International.
 
-```json {69-99}
+```json {67-97}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblkan",
     "name": "Three keys and AltGr for Kanata (example)",
@@ -28,9 +28,7 @@ The Kanata configuration build options of a layout. The target's build rules: [t
     "KeyQ": {},
     "KeyW": {},
     "KeyE": {},
-    "AltRight": {
-      "name": "AltGr"
-    }
+    "AltRight": {}
   },
   "hardware": {
     "layers": [
@@ -56,27 +54,27 @@ The Kanata configuration build options of a layout. The target's build rules: [t
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US International",
-      "characters": {
-        "q": {
-          "position": "KeyQ"
-        },
-        "w": {
-          "position": "KeyW"
-        },
-        "e": {
-          "position": "KeyE"
-        },
-        "€": {
-          "position": "Digit5",
-          "modifiers": [
-            "altR"
-          ]
-        }
+  "hostLayout": {
+    "name": "US International",
+    "characters": {
+      "q": {
+        "position": "KeyQ"
+      },
+      "w": {
+        "position": "KeyW"
+      },
+      "e": {
+        "position": "KeyE"
+      },
+      "€": {
+        "position": "Digit5",
+        "modifiers": [
+          "altR"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "kanata": {
       "keys": {
         "KeyQ": {
@@ -125,12 +123,11 @@ The Kanata configuration build options of a layout. The target's build rules: [t
 
 ### `targets.kanata`
 
-Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from targets.hostLayout.
+Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from hostLayout.
 
 - **Type:** object with `keys`, `layers`, `onLoss`
 - **Required:** no
 - **Members:** [`keys`](#targetskanatakeys), [`layers`](#targetskanatalayers), [`onLoss`](#targetskanataonloss)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata), [targets/kanata §1 Rule index](../targets/kanata.md#1-rule-index)
 
 Kanata: one `.kbd` configuration file. Every member overrides one default rule of `targets/kanata.md`; each default used is reported as `kanataDefault.<rule>`.
@@ -155,7 +152,6 @@ Per position: its Kanata key name; positions left out take the table's name (rul
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object with `name`
 - **Required:** no
 - **Each value:** [`*`](#targetskanatakeys-each-value)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata), [targets/kanata §2 Position table](../targets/kanata.md#2-position-table)
 
 A map from position id to the Kanata name of its key. A pin overrides the position table for that position only.
@@ -233,7 +229,6 @@ The layers built above the base layer, at most 15 (rule layers: none). Layer n o
 - **Rules:** at most 15 items
 - **Required:** no
 - **Items:** [`RemapLayer`](types.md#remaplayer-type)
-- **Since:** 0.8
 - **Specification:** [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
 
 The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).

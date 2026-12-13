@@ -1,19 +1,28 @@
-# The `.kbl.json` keyboard-layout format, version 0.7
+# The `.kbl.json` keyboard-layout format, version 0.12
 
-Status: **0.7** (tag `v0.7.0`), which is **0.6** (tag `v0.6.0`) with four more loss kinds and one more default rule, 0.6 is **0.5** (tag `v0.5.0`) with one more loss kind, and 0.5 is **0.4** (tag `v0.4.0`) with one more member (§1.1). What stays stable in 0.x is in `COMPATIBILITY.md`. Normative unless a section
-says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119. Decisions
-behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the owner are in
-`OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.7/kbl.schema.json`, `schema/0.6/kbl.schema.json`, `schema/0.5/kbl.schema.json` and `schema/0.4/kbl.schema.json` check the structure of a file (§1.1);
-this document also states the rules a schema cannot check (§17). When this document and the schema accept different files, this document wins
-(D101).
+Status: **0.12** (tag `v0.12.0`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). What stays stable in
+0.x is in `COMPATIBILITY.md`. Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD,
+SHOULD NOT and MAY are used as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" =
+decision 7); questions put to the owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schema
+`schema/0.12/kbl.schema.json` checks the structure of a file (§1.1); this document also states the rules a schema
+cannot check (§17). When this document and the schema accept different files, this document wins (D101).
 
-A `.kbl.json` file holds one keyboard layout: a platform-neutral part that can hold every piece of data a CLDR
-Keyboard 3.0 keyboard holds, and one section per target in `targets` (§16) with the choices only that target's
-build needs. This version defines eight build targets, Windows (`targets.windows`, `targets/windows.md`), macOS
-(`targets.macos`, `targets/macos.md`), Linux XKB (`targets.xkb`, `targets/xkb.md`), Android physical keyboards
-(`targets.android`), Android on-screen keyboards (`targets.androidime`), iOS (`targets.ios`), ChromeOS
-(`targets.chromeos`) and Keyman (`targets.keyman`), plus the conversion sections `klc` and `cldr` (§16).
-Further formats and targets come with later minor versions (D107).
+A `.kbl.json` file holds one keyboard layout in two parts (D335, D336):
+
+- **The core** defines the layout: its physical keys, modifiers, keys, layers, touch layouts, dead keys, gestures,
+  displays, variables, transforms and tests (§4 to §15), with what they mean while a person types (§14). It can hold
+  every piece of data a CLDR Keyboard 3.0 keyboard holds.
+- **The outputs** are the members of `targets` (§16). Each adds one build target or file format to the file. An
+  output is a translation of the core into its native format: it loses what that format cannot express, reports each
+  loss (§17), and has settings of its own that only it reads. Only an output the file adds is built or written; a
+  file without `targets` holds the core only.
+
+This version defines ten build targets, Windows (`targets.windows`, `targets/windows.md`), macOS
+(`targets.macos`), Linux XKB (`targets.xkb`), Android physical keyboards (`targets.android`), Android on-screen
+keyboards (`targets.androidime`), iOS (`targets.ios`), ChromeOS (`targets.chromeos`), Keyman (`targets.keyman`),
+QMK (`targets.qmk`) and Kanata (`targets.kanata`), and seven file formats, `.klc` (`targets.klc`), CLDR XML
+(`targets.cldr`), VIA (`targets.via`), Vial (`targets.vial`), `.dof` (`targets.dof`), akl.gg (`targets.akl`) and
+kbdgen (`targets.kbdgen`) (§16). Further formats and targets come with later minor versions (D107).
 
 Contents: 1 File · 2 Text values · 3 Top level · 4 `metadata` · 5 `settings` · 6 `positions` and `forms` ·
 7 Modifiers · 8 `keys` · 9 Layers and bindings · 10 `deadKeys` · 11 Gestures · 12 `displays` · 13 `variables` and
@@ -34,65 +43,24 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.8"`, `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.12"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
-`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101, D281). This document defines
-five versions (D303, D308, D311, D322):
+`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101). This document defines one
+version (D334):
 
-- **0.8**: `kbl` `"0.8"`, schema `schema/0.8/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`;
-- **0.7**: `kbl` `"0.7"`, schema `schema/0.7/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`;
-- **0.6**: `kbl` `"0.6"`, schema `schema/0.6/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`;
-- **0.5**: `kbl` `"0.5"`, schema `schema/0.5/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`;
-- **0.4**: `kbl` `"0.4"`, schema `schema/0.4/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.
-
-**0.5 is 0.4 with one more member**, `targets.windows.indicatorIcon` (§16.1, D304). **0.6 is 0.5 with one more loss
-kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file may name. **0.7 is 0.6 with eight more loss kinds, one more default rule and six maxima**
-(D311): `windows.keyNameShared`, `windows.stringKeyDuplicate`, `androidime.nameInvalid` (§17.3, D315),
-`cldr.controlKeyLeftOut` (§17.3, D317), `cldr.layerSetDropped`, `cldr.idShortened`, `cldr.valueDropped` and
-`kbdgen.entrySkipped` (§17.3, D320), and `keymanDefault.touchFromHardware` (`targets/keyman.md`, D312), which an
-`onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
-`metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
-4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
-`targets` and their loss kinds** (§16, D322): `targets.hostLayout` (§16.12, D323), `targets.qmk` (§16.13, D324)
-and `targets.kanata` (§16.14, D325), the kinds of the families `qmk` and `kanata` with their default rules
-(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326); `targets.dof`
-(§16.15) and `targets.akl` (§16.16) with the families `dof` and `akl` and their default rules (`targets/dof.md`,
-`targets/akl.md`, D327), the members `positions.<p>.finger` (§6.1), `metadata.year` and `metadata.url` (§4) and the
-provenance formats `dof` and `akl` (D328), which only a 0.8 file may use or name. Everything
-else, the default rules and position tables included, is the same in all five, and means the same. What a tool
-reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
-this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
-`default`.
+- **0.12**: `kbl` `"0.12"`, schema `schema/0.12/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
 - **Reading.** A reader MUST reject a file whose `kbl` names a version it does not implement; it never guesses (D3).
-- **Earlier versions.** 0.4 is a reset (D281): the previews 0.1, 0.2 and 0.3 are withdrawn, and a reader of 0.4 does
-  not read them. 0.4 has the shapes of 0.3, so a 0.1, 0.2 or 0.3 file becomes a 0.4 file by changing `"kbl"`
-  to `"0.4"` and `"$schema"` to the 0.4 `$id` above, and it then means what it meant before (exceptions: seven checks
-  that follow this text more strictly, D282, and two rules for 0.1 and 0.2 files, in `COMPATIBILITY.md`).
-- **0.4 and 0.5.** A file that uses a member new in 0.5 MUST say `"kbl": "0.5"`; in a 0.4 file such a member is an
-  unknown member, and the file is invalid (§1; yakbd reports it as its schema error and suggests `kbl` `"0.5"`). A file
-  that uses none MAY stay a 0.4 file. A 0.4 file becomes a 0.5 file by changing `"kbl"` to `"0.5"` and `"$schema"` to
-  the 0.5 `$id`, and it then means what it meant before. A reader of 0.5 SHOULD read 0.4 files too (yakbd reads and
-  writes both). A writer keeps the version of the file it changes, and raises it to 0.5 only when it adds a 0.5 member.
-- **0.5 and 0.6.** A file whose `onLoss` (the file's or a target's) names `klc.importPinsDropped` MUST say
-  `"kbl": "0.6"`; in a 0.5 or 0.4 file that key fails the schema. A file that does not name it MAY stay a 0.5 or 0.4
-  file, and becomes a 0.6 file by changing `"kbl"` and `"$schema"`. A reader of 0.6 SHOULD read 0.4 and 0.5 files
-  too (yakbd reads and writes all three). A writer keeps the version of the file it changes.
-- **0.6 and 0.7.** A file whose `onLoss` names one of the kinds or the default rule new in 0.7 MUST say `"kbl": "0.7"`;
-  in an earlier file that key fails the schema. A file that names none MAY stay a 0.6 (or earlier) file, and becomes
-  a 0.7 file by changing `"kbl"` and `"$schema"` when its values are within the six maxima of 0.7 (D319). A reader of 0.7 SHOULD read 0.4, 0.5 and 0.6 files too. A writer keeps
-  the version of the file it changes.
-- **0.7 and 0.8.** A file that uses a member new in 0.8, or whose `onLoss` names a kind new in 0.8, MUST say
-  `"kbl": "0.8"`; in an earlier file such a member is an unknown member and such a key fails the schema. A file
-  that uses none MAY stay a 0.7 (or earlier) file, and becomes a 0.8 file by changing `"kbl"` and `"$schema"` when
-  its values are within the six maxima of 0.7. A reader of 0.8 SHOULD read 0.4 to 0.7 files too. A writer keeps the
-  version of the file it changes, and raises it to 0.8 only when it adds a 0.8 member or kind.
-- What a 0.4, 0.5, 0.6, 0.7 or 0.8 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **Earlier versions.** 0.12 is a reset (D334), as 0.4 was (D281): the versions 0.4 to 0.8 are withdrawn, and a reader
+  of 0.12 does not read them. A file of an earlier version is not a 0.12 file: in 0.12 an output is built only when
+  the file adds it (§16, D335), and members moved between the core and the outputs (D336, D337). The version numbers
+  0.9 to 0.11 are not used.
+- What a 0.12 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -151,7 +119,7 @@ Reference: [the whole file](reference/index.md#the-whole-file).
 | property | type | req. | meaning |
 |---|---|---|---|
 | `$schema` | string | no | the schema URL; informative |
-| `kbl` | `"0.7"`, `"0.6"`, `"0.5"` or `"0.4"` | **yes** | format version (§1.1) |
+| `kbl` | `"0.12"` | **yes** | format version (§1.1) |
 | `metadata` | object | **yes** | §4 |
 | `settings` | object | no | §5 |
 | `positions` | object PositionId → Position | no | §6.1, the physical keys |
@@ -166,7 +134,8 @@ Reference: [the whole file](reference/index.md#the-whole-file).
 | `variables` | array of Variable | no | §13.1 |
 | `transforms` | object | no | §13.2 |
 | `tests` | array of TestFile | no | §15 |
-| `targets` | object | no | §16: `windows`, `macos`, `xkb`, `klc`, `cldr` |
+| `hostLayout` | object | no | §16.12, the host table the `qmk`, `via`, `vial` and `kanata` outputs read |
+| `targets` | object | no | §16, the outputs added to the file: `windows`, `klc`, `cldr`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl`, `kbdgen` |
 | `onLoss` | object | no | §17.2 |
 | `extensions` | object | no | §18 |
 | `cldrSpecial` | array of string | no | §18 |
@@ -182,7 +151,7 @@ Reference: [`metadata`](reference/metadata.md#metadata).
 |---|---|---|---|
 | `id` | string | **yes** | BCP 47 language tag identifying this keyboard, as CLDR's `keyboard3/@locale`, for example `fr-t-k0-azerty`, `pt-t-k0-abnt2`. Its language part is the primary locale |
 | `locales` | array of string | no | further BCP 47 tags of languages this keyboard intentionally supports (CLDR `locales/locale/@id`); in order |
-| `name` | Text | **yes** | the keyboard's name (CLDR `info/@name`); the default display name everywhere |
+| `name` | Text | **yes** | the keyboard's name (CLDR `info/@name`); the default display name of every output |
 | `localizedNames` | object BCP 47 → Text | no | the name in further languages (Windows: one string 1000 per language, `.klc` `DESCRIPTIONS`) |
 | `description` | Text | no | free text |
 | `authors` | array of Author | no | `{ "name": Text, "email"?: string, "url"?: string }`; CLDR `info/@author` is one string |
@@ -190,13 +159,11 @@ Reference: [`metadata`](reference/metadata.md#metadata).
 | `layoutPattern` | string | no | the layout pattern, such as `QWERTY`, `AZERTY`, `INSCRIPT` (CLDR `info/@layout`); not localised |
 | `indicator` | string | no | short identifier for a layout switcher, such as `FR` (CLDR `info/@indicator`) |
 | `version` | string | no | version of the layout data; SHOULD be a Semantic Versioning 2.0.0 string (CLDR `version/@number`) |
-| `year` | integer 0–9999 | no | the year the layout was made (`.dof` `year`); since 0.8 |
-| `url` | string | no | a web page about the layout (`.dof` `link`); since 0.8 |
 | `license` | string | no | SPDX licence expression for the layout data, for example `CC0-1.0`, `MIT`, `Unicode-3.0` |
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `dof`, `akl` (akl.gg layout `.jsonc`; both 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`), `dof`, `akl` (akl.gg layout `.jsonc`), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -221,14 +188,14 @@ output with gestures that rows place on positions (D8).
 | property | type | req. | meaning |
 |---|---|---|---|
 | `scanCode` | string | no | PC scan code (set 1 make code) as 2 hex digits (`"1E"`), or 4 with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`). Upper- or lower-case. Unique among positions |
-| `name` | Text | no | the key's name as a user interface shows it (`Esc`, `Num Enter`); Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2: the Num Lock key `45` is `KEYNAME_EXT` 45, the Pause key `E11D` is `KEYNAME` 45; D291) |
 | `numLock` | boolean | no | `true`: the key is a number-pad key subject to Num Lock (§14.1). Default `false` |
-| `finger` | `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` | no | the finger that presses the key: left or right hand, pinky, ring, middle, index or thumb (`.dof` and akl.gg fingering; digits `0`–`9` in that order). Informative for every build; since 0.8 |
+| `finger` | `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` | no | the finger that presses the key: left or right hand, pinky, ring, middle, index or thumb (`.dof` and akl.gg fingering; digits `0`–`9` in that order). Read by the `dof` and `akl` outputs; no other output reads it |
 | `description` | Text | no | free text |
 
 Positions SHOULD be named with the `code` values of the W3C "UI Events KeyboardEvent code Values" specification;
 Appendix A lists them with their scan codes. A file MAY use other ids. A position with no binding anywhere is
-still meaningful: it can carry a scan code, a name and target data (for example Escape or F1 on Windows).
+still meaningful: it can carry a scan code and the data of an output (for example the key name of Escape or F1 in
+`targets.windows.keys`).
 
 ### 6.2 `forms`
 
@@ -657,27 +624,50 @@ that validates is not a tested file until a tool has run its tests.
 
 ## 16. `targets`
 
-`targets` holds, per target or format, the explicit choices for a build or conversion. Every property of a target is
-optional; where it is silent the target's default rules apply. **Pinning** means writing the defaults into the file
-so that the build no longer depends on those rules (`targets/windows.md` §10).
+`targets` holds the **outputs** added to the file, one member per build target or file format (D335, D336). An
+output is a translation of the core (§4 to §15) into its native format: it loses what that format cannot express and
+reports each loss and each choice its default rules make (§17). Its member holds the settings that only it reads.
 
-| property | defined in |
-|---|---|
-| `windows` | §16.1 (fields) and `targets/windows.md` (default rules) |
-| `klc` | §16.2 |
-| `cldr` | §16.3 |
-| `macos` | §16.4 (fields) and `targets/macos.md` (default rules) |
-| `xkb` | §16.5 (fields) and `targets/xkb.md` (default rules) |
-| `android` | §16.6 (fields) and `targets/android.md` (default rules) |
-| `androidime` | §16.7 (fields) and `targets/androidime.md` (default rules) |
-| `ios` | §16.8 (fields) and `targets/ios.md` (default rules) |
-| `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules) |
-| `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules) |
-| `hostLayout` | §16.12 (0.8): the host table the `qmk` and `kanata` targets read |
-| `qmk` | §16.13 (fields, 0.8) and `targets/qmk.md` (default rules) |
-| `kanata` | §16.14 (fields, 0.8) and `targets/kanata.md` (default rules) |
-| `dof` | §16.15 (fields, 0.8) and `targets/dof.md` (default rules) |
-| `akl` | §16.16 (fields, 0.8) and `targets/akl.md` (default rules) |
+- **An output is added when its member is present.** `{}` adds it with its default rules. A file without
+  `targets`, or with `"targets": {}`, adds none and holds the core only.
+- **Only an added output is built or written.** A build, a conversion that writes the output's format, a check for
+  one target (yakbd's `validate -target`) and a pin for an output whose member the file lacks are refused with the
+  fatal kind `target.notAdded` (§17.3) and write nothing. The way through is in the file: add the member
+  (`"targets": {"macos": {}}`); the message names it, and `detail.member` holds it. No `onLoss` lowers the kind.
+- **The target of a build.** A build or check that names no target uses the file's only added build target (a
+  member whose kind below is "build target"). A file that adds none gets `target.notAdded`; one that adds several needs
+  the target named, and a tool's message lists the added ones.
+- **Every property of an output is optional.** Where it is silent the output's default rules apply, each use
+  reported as `<target>Default.<rule>` (§17.1). **Pinning** means writing the defaults into the file so that the
+  build no longer depends on those rules (`targets/windows.md` §10).
+- **Other sections.** An output reads its own member, the core, and the sections the table names when they are
+  present; they give it more settings and never add it. `hostLayout` (§16.12) is data of the core that the `qmk`,
+  `via`, `vial` and `kanata` outputs read; it adds no output.
+- **Imports** (D338). A conversion that writes `.kbl.json` (§17.1) adds the member of its source format, as the last
+  column says, and no other. What the source holds for that format goes into that member; the rest goes into the
+  core or is reported as lost (§17.3).
+
+| member | output | kind | defined in | also reads, when present | import that adds it |
+|---|---|---|---|---|---|
+| `windows` | Windows layout DLLs and installers | build target | §16.1, `targets/windows.md`, `targets/windows-install.md` | — | `dll`; `klc` (with `klc`) |
+| `klc` | MSKLC source `.klc` | format | §16.2 | `windows` | `klc` (with `windows`) |
+| `cldr` | CLDR Keyboard 3.0 XML | format | §16.3 | — | `cldr` |
+| `macos` | macOS `.keylayout` in a `.bundle` (format `keylayout`) | build target | §16.4, `targets/macos.md` | — | `keylayout` |
+| `xkb` | XKB symbols file with Compose (format `xkb`) | build target | §16.5, `targets/xkb.md` | — | `xkb` |
+| `android` | Android `.kcm` and its resources (format `kcm`) | build target | §16.6, `targets/android.md` | — | `kcm` |
+| `androidime` | Android input method sources | build target | §16.7, `targets/androidime.md` | `android` (`keys`, in physical-key mode) | — |
+| `ios` | iOS keyboard extension sources | build target | §16.8, `targets/ios.md` | — | — |
+| `chromeos` | ChromeOS input method extension | build target | §16.9, `targets/chromeos.md` | — | — |
+| `keyman` | Keyman package (formats `kmn` and `keymantouch`) | build target | §16.10, `targets/keyman.md` | — | `kmn`, `keymantouch`, `kps` |
+| `qmk` | QMK `keymap.json` (format `qmk`) | build target | §16.13, `targets/qmk.md` | `hostLayout` | `qmk` |
+| `via` | VIA `.layout.json` | format | §16.17, `targets/qmk.md` | `qmk` (the board and layers), `hostLayout` | — |
+| `vial` | Vial `.vil` | format | §16.18, `targets/qmk.md` | `qmk` (the board and layers), `hostLayout` | — |
+| `kanata` | Kanata `.kbd` (format `kanata`) | build target | §16.14, `targets/kanata.md` | `hostLayout` | — |
+| `dof` | `.dof` of libdof | format | §16.15, `targets/dof.md` | — | `dof` |
+| `akl` | akl.gg layout `.jsonc` | format | §16.16, `targets/akl.md` | — | `akl` |
+| `kbdgen` | kbdgen bundle | format | §16.19, `coverage/kbdgen.md` | — | `kbdgen` |
+
+The format names in the table are those of §16.11. A `.kbl.json` file read or written as such (`kbl`) adds nothing.
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -740,7 +730,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `kbdVersion` | integer 0–65535 | high word of `fLocaleFlags` (rule `kbdVersion`) |
 | `keyboardType` | `{ "type": integer, "subType": integer }` | `dwType`, `dwSubType` (rule `keyboardType`) |
 | `modifiers` | object | `bits` (array of `{ "vk": VK, "bit": integer, "component": string }`), `modNumber` (array of integer 0–14 or null, index = bit combination), `kanaLockComponent` (string) (rules `modifierBits`, `modNumber`) |
-| `keys` | object PositionId → WindowsKey | per position: `vk` (VK), `scanCodeFlags` (array of `ext`, `multiVk`, `special`, `numpad`, `unicode`, `injectedVk`, `mappedVk`, `break`), `attributes` (array of `CAPLOK`, `SGCAPS`, `CAPLOKALTGR`, `KANALOK`, `GRPSELTAP`) (rules `vk`, `scanCodeFlags`, `attributes`) |
+| `keys` | object PositionId → WindowsKey | per position: `vk` (VK), `scanCodeFlags` (array of `ext`, `multiVk`, `special`, `numpad`, `unicode`, `injectedVk`, `mappedVk`, `break`), `attributes` (array of `CAPLOK`, `SGCAPS`, `CAPLOKALTGR`, `KANALOK`, `GRPSELTAP`) (rules `vk`, `scanCodeFlags`, `attributes`), and `name`, the key's name as Windows shows it (`Esc`, `Num Enter`): the key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2: the Num Lock key `45` is `KEYNAME_EXT` 45, the Pause key `E11D` is `KEYNAME` 45; D291, D337); no default: without it the key has no name |
 | `scanCodeTableSize` | integer 1–255 | `bMaxVSCtoVK` (rule `scanCodeTableSize`) |
 | `tables` | array of `{ "width": integer 1–15, "rows": [PositionId or {"vk": VK}] }` | the character tables and their row order (rule `tables`) |
 | `extraRows` | array of `{ "vk": VK, "attributes"?: [...], "cells": [Cell] }` | character rows for a virtual key that no position produces (no default: none). Cell = Text, CodeUnits, `{"deadKey": id}` or null |
@@ -752,7 +742,7 @@ by the field it names. Every build lists each choice that came from a default ru
 | `nls` | object | **carried, not compiled**: the `KbdNlsLayerDescriptor` table: `oemIdentifier`, `layoutInformation`, `vkToF` (array of `{ "vk", "procType", "procCurrent", "procSwitch", "proc": [8 × {"index","param"}], "procAlt": [8 × …] }`), `mouseVKeys` (array of `{ "vk", "flags"? }`) |
 | `dispatcher` | object | **carried, not compiled**: multi-table data of a dispatcher DLL: `tables` (array of `{ "dllName", "type", "subType" }`), `realDllFile` (string) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
-| `indicatorIcon` (0.5) | `{ "ico": base64, "placement"?: "dll" or "file" }` | the layout's icon in the taskbar's input indicator and the Windows key + Space list, instead of the language's abbreviation; `ico` is the bytes of a `.ico` file (held in the file, §1); `placement` `"dll"` (default) builds it into every DLL, `"file"` makes the installer write it as a file of its own. No default rule: without it there is no icon. Build: `targets/windows.md` §2.2; registration (undocumented by Microsoft, best effort): `targets/windows-install.md` §7.2 (D304, D305) |
+| `indicatorIcon` | `{ "ico": base64, "placement"?: "dll" or "file" }` | the layout's icon in the taskbar's input indicator and the Windows key + Space list, instead of the language's abbreviation; `ico` is the bytes of a `.ico` file (held in the file, §1); `placement` `"dll"` (default) builds it into every DLL, `"file"` makes the installer write it as a file of its own. No default rule: without it there is no icon. Build: `targets/windows.md` §2.2; registration (undocumented by Microsoft, best effort): `targets/windows-install.md` §7.2 (D304, D305) |
 
 VK is a virtual-key name of `targets/windows-vk-names.tsv` (a copy of the reference specification's table,
 generated from windows-sys; without `VK_`, any case, at most 32 characters, D96; `0`–`9`, `A`–`Z`) or `0xNN`.
@@ -929,37 +919,42 @@ The formats a tool converts from and to have fixed names, used by tools on the c
 `metadata.provenance.format` (§4; `dll` is written `windowsDll` there). A tool's reports may spell them its own way. Each has a coverage page (every element with its home or loss kind) and, where it
 loses data, a loss-kind family of its own (§17.3).
 
-| name | format | coverage | loss family |
-|---|---|---|---|
-| `kbl` | `.kbl.json` (this document) | — | — |
-| `cldr` | CLDR keyboard 3.0 XML | `coverage/cldr-keyboard3.md` | `cldr` |
-| `klc` | MSKLC source `.klc` | `coverage/windows.md` | `klc` |
-| `dll` | Windows layout DLL (`windowsDll` in `provenance.format`) | `coverage/windows.md` | `dll` |
-| `keylayout` | macOS `.keylayout` | `coverage/macos.md` | `macos` |
-| `xkb` | XKB symbols file with Compose | `coverage/xkb.md` | `xkb` |
-| `kcm` | Android key character map `.kcm` | `coverage/kcm.md` | `android` |
-| `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` |
-| `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` |
-| `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` |
-| `qmk` | QMK `keymap.json` (written and read; the board and host table from `targets.qmk` and `targets.hostLayout`, 0.8) | `coverage/qmk.md` | `qmk` |
-| `via` | VIA `.layout.json` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
-| `vial` | Vial `.vil` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
-| `kanata` | Kanata configuration `.kbd` (written only, 0.8) | `coverage/kanata.md` | `kanata` |
-| `dof` | `.dof` layout file of libdof (written and read, 0.8) | `coverage/dof.md` | `dof` |
-| `akl` | layout `.jsonc` of akl.gg (written and read, 0.8) | `coverage/akl.md` | `akl` |
+| name | format | member (§16) | coverage | loss family |
+|---|---|---|---|---|
+| `kbl` | `.kbl.json` (this document) | — | — | — |
+| `cldr` | CLDR keyboard 3.0 XML | `cldr` | `coverage/cldr-keyboard3.md` | `cldr` |
+| `klc` | MSKLC source `.klc` | `klc` | `coverage/windows.md` | `klc` |
+| `dll` | Windows layout DLL (read only; `windowsDll` in `provenance.format`) | `windows` | `coverage/windows.md` | `dll` |
+| `keylayout` | macOS `.keylayout` | `macos` | `coverage/macos.md` | `macos` |
+| `xkb` | XKB symbols file with Compose | `xkb` | `coverage/xkb.md` | `xkb` |
+| `kcm` | Android key character map `.kcm` | `android` | `coverage/kcm.md` | `android` |
+| `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `kbdgen` | `coverage/kbdgen.md` | `kbdgen` |
+| `kmn` | Keyman keyboard source `.kmn` | `keyman` | `coverage/kmn.md` | `kmn` |
+| `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `keyman` | `coverage/keymantouch.md` | `keymantouch` |
+| `kps` | Keyman package source `.kps` (read only) | `keyman` | `coverage/kmn.md` | `kmn` |
+| `qmk` | QMK `keymap.json` (written and read; the board from `targets.qmk`, the host table from `hostLayout`) | `qmk` | `coverage/qmk.md` | `qmk` |
+| `via` | VIA `.layout.json` (written only) | `via` | `coverage/qmk.md` | `qmk` |
+| `vial` | Vial `.vil` (written only) | `vial` | `coverage/qmk.md` | `qmk` |
+| `kanata` | Kanata configuration `.kbd` (written only) | `kanata` | `coverage/kanata.md` | `kanata` |
+| `dof` | `.dof` layout file of libdof (written and read) | `dof` | `coverage/dof.md` | `dof` |
+| `akl` | layout `.jsonc` of akl.gg (written and read) | `akl` | `coverage/akl.md` | `akl` |
+
+A format is written only when the file adds its member (§16); a format that is read adds its member to the file it
+writes, as the table of §16 says (D338).
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
 
-### 16.12 `targets.hostLayout`
+### 16.12 `hostLayout`
 
-Reference: [`targets.hostLayout`](reference/targets-qmk.md#targetshostlayout).
+Reference: [`hostLayout`](reference/targets-qmk.md#hostlayout).
 
-The **host table** (D323): the keyboard layout of the computer a programmable keyboard is plugged into or that runs
-Kanata, as a map from character to the key press that types it there. A QMK, VIA, Vial or Kanata build sends keys,
-not characters; it types a character by sending the press this table gives, so its output types the file's layout
-only while the host has this layout selected. The table is held in the file (§1); a tool fills it from a layout file
-of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file). The `qmk` and `kanata` targets read it.
+The **host table** (D323), a top-level member of the file (D336): the keyboard layout of the computer a programmable
+keyboard is plugged into or that runs Kanata, as a map from character to the key press that types it there. A QMK,
+VIA, Vial or Kanata output sends keys, not characters; it types a character by sending the press this table gives,
+so its output types the file's layout only while the host has this layout selected. The table is held in the file
+(§1); a tool fills it from a layout file of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file).
+The `qmk`, `via`, `vial` and `kanata` outputs read it. It is not an output, so it adds none (§16).
 
 | property | type | meaning |
 |---|---|---|
@@ -975,9 +970,9 @@ Command or Super key. A character the host types only with a dead key or several
 
 Reference: [`targets.qmk`](reference/targets-qmk.md#targetsqmk).
 
-Programmable keyboards (D324): a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board, built from
-the hardware layers (`targets/qmk.md`, `coverage/qmk.md`). Each character a binding types is sent as the press that
-`targets.hostLayout` gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every
+Programmable keyboards (D324): a QMK `keymap.json` for one board, built from the hardware layers (`targets/qmk.md`,
+`coverage/qmk.md`). The board and the layers of this member are also what the VIA and Vial outputs read (§16.17,
+§16.18, D336). Each character a binding types is sent as the press that `hostLayout` gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every
 one can be overridden by the field it names, and every use is reported as `qmkDefault.<rule>`; the board (`keyboard`,
 `layout`, `keys`) has no default. The firmware itself, and building it, are the user's: these outputs are data files.
 
@@ -990,20 +985,19 @@ one can be overridden by the field it names, and every use is reported as `qmkDe
 | `matrix` | `{ "rows": 1–256, "cols": 1–256 }` | the size of the switch matrix, for VIA and Vial (rule `matrix`) |
 | `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, each `{ "modifiers": ModifierSet, "keys": [PositionId, …] }`: the modifier state it types and the positions that turn it on while held (rule `layers`) |
 | `layerCount` | integer 1–32 | the layers the board's firmware holds for VIA and Vial (rule `layerCount`) |
-| `via` | `{ "name"?: string, "vendorId": "0xHHHH", "productId": "0xHHHH" }` | the VIA output: the board's USB ids and the file's name (rule `viaName`) |
-| `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
-| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+| `onLoss` | OnLoss | loss policy for the `keymap.json` output and import (§17.2) |
 
 A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); several board keys may
-have one position. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+have one position. The `keymap.json` import (§16.11) reads the board from these members and the host table from
+`hostLayout`.
 
 ### 16.14 `targets.kanata`
 
 Reference: [`targets.kanata`](reference/targets-kanata.md#targetskanata).
 
 Kanata (D325): one configuration file (`.kbd`) that remaps the keys of a keyboard on the host, built from the
-hardware layers (`targets/kanata.md`). Each character a binding types is sent as the press that `targets.hostLayout`
-gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden
+hardware layers (`targets/kanata.md`). Each character a binding types is sent as the press that `hostLayout` gives
+for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden
 by the field it names, and every use is reported as `kanataDefault.<rule>`.
 
 | property | type | meaning (default rule in `targets/kanata.md`) |
@@ -1016,7 +1010,7 @@ by the field it names, and every use is reported as `kanataDefault.<rule>`.
 
 Reference: [`targets.dof`](reference/targets-dof.md#targetsdof).
 
-The `.dof` layout file of libdof (`coverage/dof.md`), written and read as a file (since 0.8). The default rules are
+The `.dof` layout file of libdof (`coverage/dof.md`), written and read as a file. The default rules are
 in `targets/dof.md`; every use is reported as `dofDefault.<rule>`. An import fills these members from the file it
 reads, so writing the file back gives the same `.dof`.
 
@@ -1028,19 +1022,67 @@ reads, so writing the file back gives the same `.dof`.
 | `fingering` | string | a named fingering (`traditional`, `standard`, `angle`, …) written in place of the positions' fingers (`targets/dof.md` §3) |
 | `languages` | object string → integer 0–4294967295 | the `.dof` `languages`: language names and their weights |
 | `keys` | object PositionId → `{ "row": integer, "column": integer }` | the layer cell of each position, both 0–255 (rule `cells`); every key names a position of the file (§19 item 1) |
+| `year` | integer 0–9999 | the `.dof` `year`, the year the layout was made; no default (D337) |
+| `link` | string, at least one character | the `.dof` `link`, a web page about the layout; no default (D337) |
 | `onLoss` | OnLoss | loss policy for this format (§17.2) |
 
 ### 16.16 `targets.akl`
 
 Reference: [`targets.akl`](reference/targets-akl.md#targetsakl).
 
-The layout `.jsonc` file of akl.gg (`coverage/akl.md`), written and read as a file (since 0.8). The default rules are
+The layout `.jsonc` file of akl.gg (`coverage/akl.md`), written and read as a file. The default rules are
 in `targets/akl.md`; every use is reported as `aklDefault.<rule>`.
 
 | property | type | meaning (default rule in `targets/akl.md`) |
 |---|---|---|
 | `board` | object | the `.jsonc` `board`: `alphaTopRow` (number), `isRowStaggered` (boolean), `mirrorLeftRowStagger` (boolean), `rowOrColumnStagger` (array of number), `splitAngle` (number), each optional; it moves no key (rule `board`) |
 | `keys` | object PositionId → `{ "row": "number" \| "top" \| "home" \| "bottom" \| "leftThumb" \| "rightThumb", "column": integer 0–255 }` | the cell of each position (rule `cells`); every key names a position of the file (§19 item 1) |
+| `onLoss` | OnLoss | loss policy for this format (§17.2) |
+
+### 16.17 `targets.via`
+
+Reference: [`targets.via`](reference/targets-qmk.md#targetsvia).
+
+The VIA `.layout.json` output (D324, D336): the keymap of one board as VIA loads it, built from the hardware layers
+(`targets/qmk.md` §6, `coverage/qmk.md`). It reads the board and the layers from `targets.qmk` (`keyboard`,
+`layout`, `keys` with their `matrix`, `matrix`, `layerCount`, `layers`) and the host table from `hostLayout`;
+without the board it is `qmk.boardMissing`, as the `keymap.json` output is. It reports the kinds of the family `qmk`
+and the defaults `qmkDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/qmk.md`) |
+|---|---|---|
+| `name` | string, 1–250 characters, no control character | the VIA file's `name` (rule `viaName`) |
+| `vendorId` | string `^0x[0-9A-Fa-f]{4}$` | the board's USB vendor id (`info.json` `usb.vid`); no default |
+| `productId` | string `^0x[0-9A-Fa-f]{4}$` | the board's USB product id (`info.json` `usb.pid`); no default |
+| `onLoss` | OnLoss | loss policy for this output (§17.2) |
+
+A VIA output without both ids is `qmk.viaIdMissing` (fatal): VIA loads a file only on the board with these ids.
+
+### 16.18 `targets.vial`
+
+Reference: [`targets.vial`](reference/targets-qmk.md#targetsvial).
+
+The Vial `.vil` output (D324, D336), built from the hardware layers (`targets/qmk.md` §6, `coverage/qmk.md`). It reads
+the board and the layers from `targets.qmk` and the host table from `hostLayout`, as the VIA output does, and reports
+the family `qmk` and `qmkDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/qmk.md`) |
+|---|---|---|
+| `uid` | decimal string, 0 to 18446744073709551615 | the board's Vial keyboard id (rule `vialUid`) |
+| `layoutOptions` | integer 0–4294967295 | the layout options the file sets (rule `vialLayoutOptions`) |
+| `onLoss` | OnLoss | loss policy for this output (§17.2) |
+
+### 16.19 `targets.kbdgen`
+
+Reference: [`targets.kbdgen`](reference/targets-kbdgen.md#targetskbdgen).
+
+A kbdgen bundle (`.kbdgen` folder) with one layout, written and read (`coverage/kbdgen.md`, D336). The bundle is
+written from the core; this member holds the bundle data that has a home in the file. It has no default rules.
+
+| property | type | meaning |
+|---|---|---|
+| `android` | `{ "packageId"?: Android package name, as `targets.androidime.packageName` }` | the bundle's `targets/android.yaml` `packageId`; the writer writes that file only when it is given |
+| `macos` | `{ "packageId"?: reverse-DNS string, "bundleName"?: string, "version"?: "a", "a.b" or "a.b.c" }` | the bundle's `targets/macos.yaml`; the writer writes that file only when a member is given |
 | `onLoss` | OnLoss | loss policy for this format (§17.2) |
 
 ## 17. Losses
@@ -1114,7 +1156,8 @@ Reference: [`onLoss`](reference/on-loss.md#onloss).
 OnLoss: `{ "default"?: policy, "kinds"?: { <kind or prefix.*>: policy } }`, policy = `error`, `warning`, `accept`.
 `accept` still lists the entry in the report, with severity `accept`; it never hides it.
 
-The policy of a loss of kind K in target T is the first that applies:
+The policy of a loss of kind K in output T (the member of `targets` that adds it, §16; for a VIA output `via`,
+for a `.klc` file `klc`) is the first that applies:
 
 1. `targets.T.onLoss.kinds[K]`
 2. `onLoss.kinds[K]`
@@ -1161,6 +1204,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `general.displayDropped` | accept | `displays` not part of the output |
 | `general.testsDropped` | accept | `tests` not part of the output |
 | `general.extensionDropped` | accept | `extensions` or `cldrSpecial` not part of the output |
+| `target.notAdded` | **fatal** | a build, a conversion that writes a format, a check for one target or a pin, for an output whose member `targets` lacks (§16, D335); also a build that names no target in a file that adds no build target. In the file: add the member, `"targets": {"<member>": {}}` (the message names it; `detail.member`) |
 | `windows.vkMissing` | error | a position needs a virtual key and has none (no pin, no default). In the file: pin `targets.windows.keys.<p>.vk`. Accepted: the position is left out of the DLL |
 | `windows.noHardwareLayers` | error | the file has no hardware layers (a touch-only keyboard): the DLL would hold only Table A's default rows (D89). In the file: hardware layers. Accepted: the DLL is written with those rows |
 | `windows.vkDuplicate` | error | two positions get the same virtual key, except where Table A gives both positions that VK and both keep it (D38), between a position of the file and a Table A row added for a scan code no position uses (D86), in a file with `useTableA: false`, and for `_none_` (D59). In the file: pin another `targets.windows.keys.<p>.vk` for one of them. Accepted: they share the VK's row, the first row wins (`windows.sharedVkRowConflict`) |
@@ -1203,14 +1247,14 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `windows.wow64Missing` | warning | `builds` has `x64` or `arm64x` without `wow64`: 32-bit programs on 64-bit Windows cannot load the layout (reference `installation` §2.1) |
 | `windows.pinOverridesModel` | warning | a pinned value makes the Windows layout behave differently from the general data (for example pinned `attributes` that contradict the Caps Lock layers); the pin wins. A pinned `modNumber` that does not list a state and a pinned table narrower than a row it lists are not this: the build adds the column or moves the row (D299) |
 | `windows.langIdMissing` | warning | no `registration.langId`, which a DLL needs for its strings and none can be derived (Q2, D284): `validate` for target `windows` reports it (`targets/windows.md` §9, D318, D321; an installer chooses the LANGID at install time). A DLL build takes it as `error` when no `onLoss` policy applies to it (step 5 of §17.2 gives `error` there, D321). In the file: `targets.windows.registration.langId`; `error` in `onLoss` makes `validate` fail without it. Accepted (a DLL build): the strings are written under `0000` |
-| `windows.keyNameShared` | error | two named positions whose names would fill one key-name entry: scan codes `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291; 0.7 names it, §1.1, D315). In the file: put Num Lock's name on the position with scan code `45` only (yakbd's report holds the repair in `detail.fix`). Accepted: the name of the position with scan code `45` is written |
-| `windows.stringKeyDuplicate` | error | two keys of a `targets.windows.strings` member name one LANGID in different case (`0c09` and `0C09`; 0.7 names it, §1.1, D315). In the file: remove one of them. Accepted: the key first in code-point order (upper-case letters sort first) is written |
+| `windows.keyNameShared` | error | two positions whose `targets.windows.keys.<p>.name` would fill one key-name entry: scan codes `45` (Num Lock) and `E045` (`coverage/windows.md` §2, D291, D315). In the file: give the name only to the position with scan code `45` (yakbd's report holds the repair in `detail.fix`). Accepted: the name of the position with scan code `45` is written |
+| `windows.stringKeyDuplicate` | error | two keys of a `targets.windows.strings` member name one LANGID in different case (`0c09` and `0C09`; D315). In the file: remove one of them. Accepted: the key first in code-point order (upper-case letters sort first) is written |
 | `windows.stringLanguageUnmapped` | warning | a localised name whose language has no LANGID |
 | `windows.versionUnrepresentable` | warning | `metadata.version` does not fit four 16-bit numbers |
 | `windows.sizeLimit` | **fatal** | the DLL would exceed 262,144 bytes |
 | `klc.nameTooLong` | error | DLL name or description beyond the `.klc` limits (8 / 255). In the file: a shorter `targets.windows.dllName` or `metadata.name`. Accepted: the `.klc` holds the value as it is |
 | `klc.notRepresentable` | error | a Windows table feature a `.klc` cannot write (scan-code flags other than the defaults, `modNumber` with several states in one column, `extraRows`, keyboard type, version word, ligature beyond 5 units, a one-unit output that is a lone surrogate half (D79), a Ctrl+Alt column without `localeFlags.altGr`, which MSKLC always gives `KLLF_ALTGR`, D93). Before D308 also the two cases of `klc.importPinsDropped`. In the file: remove the feature from `targets.windows`. Accepted: the `.klc` is written without it |
-| `klc.importPinsDropped` | warning | pins of a Windows build that a `.klc` file cannot hold and that MSKLC replaces by its own (D308; 0.6 names it, §1.1): `useTableA: false` when it changes the scan-code tables (MSKLC adds its default keys, so the built layout has more keys than the source), and the pinned order of the character tables (`tables`; MSKLC orders them itself). The keys of the source type as before; a DLL import pins both. The file is written. `onLoss` (`klc.importPinsDropped`, `klc.*`) or a tool's per-run acceptance makes it `accept` or `error` |
+| `klc.importPinsDropped` | warning | pins of a Windows build that a `.klc` file cannot hold and that MSKLC replaces by its own (D308): `useTableA: false` when it changes the scan-code tables (MSKLC adds its default keys, so the built layout has more keys than the source), and the pinned order of the character tables (`tables`; MSKLC orders them itself). The keys of the source type as before; a DLL import pins both. The file is written. `onLoss` (`klc.importPinsDropped`, `klc.*`) or a tool's per-run acceptance makes it `accept` or `error` |
 | `klc.editorDropped` | warning | with `msklcEditorCompatible`: something the MSKLC editor would drop or refuse (chained dead keys, E0 scan codes, 5-unit ligatures, keywords in texts) |
 | `klc.impliedRows` | accept | the `.klc` importer wrote the rows MSKLC adds to every layout (D36), or the exporter left them out because they equal those rows, or the exported file gains them: a cell the source leaves empty in a state the `.klc` declares (states 0, 1 and 2 always, D78) is one MSKLC fills, so the `.klc` types more than the source (one entry per export, the cells in `detail`) |
 | `dll.malformed` | **fatal** | the input is not a readable layout DLL: not a PE file, no `KbdLayerDescriptor`, a descriptor function of no shape of reference `dll-format` §1.4, a pointer, count or size outside the file or beyond the limits of `dll-format` §1.2 and §4, a loop, a dead-key cell without its following row (`coverage/windows.md` §11) |
@@ -1333,7 +1377,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `androidime.modifierUnmapped` | warning | physical-key mode: a hardware layer needs a custom component (§7.2); Android key events give Shift, Caps Lock, Control and left and right Alt only, so the layer is not compiled |
 | `androidime.sideModifierWidened` | warning | physical-key mode: a layer for `ctrlL` or `ctrlR` is built for either Control |
 | `androidime.settingNotCompiled` | warning | physical-key mode: `capsLockOffBy` `shift` or `bidiMarksOnShiftBackspace`; Android keeps its own Caps Lock and Backspace |
-| `androidime.nameInvalid` | error | a pinned `packageName` the sources cannot use: a segment that is a Java or Kotlin keyword (`targets/androidime.md` §1; 0.7 names it, §1.1, D315). In the file: change the pin. Accepted: the value of rule `packageName` is used |
+| `androidime.nameInvalid` | error | a pinned `packageName` the sources cannot use: a segment that is a Java or Kotlin keyword (`targets/androidime.md` §1; D315). In the file: change the pin. Accepted: the value of rule `packageName` is used |
 | `ios.noTouchLayout` | **fatal** | as `androidime.noTouchLayout` |
 | `ios.layerNotDerived` | warning | as `androidime.layerNotDerived` (iOS has no physical-key mode, so those layers are lost) |
 | `ios.hardwareDropped` | accept | the file has touch layer sets and hardware layers; an iOS keyboard extension cannot serve a physical keyboard, so the hardware layers are not part of the build |
@@ -1407,11 +1451,11 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `keymantouch.flickPathDropped` | warning | export: a flick of more than one direction |
 | `qmk.boardMissing` | **fatal** | a `keymap.json`, VIA or Vial output, or a `keymap.json` import, without `targets.qmk.keyboard`, `layout` or `keys`: nothing says which key of the board is which position. In the file: give the three members (a tool fills them from the board's `info.json`, rule `positions`) |
 | `qmk.matrixMissing` | **fatal** | a VIA or Vial output with a `targets.qmk.keys` entry without `matrix`, or with a `matrix` place outside a given `targets.qmk.matrix`: the file has no place for its keycode. In the file: give every key its `matrix` place from the board's `info.json`, and `matrix` the board's size |
-| `qmk.viaIdMissing` | **fatal** | a VIA output without `targets.qmk.via`: VIA loads a file only on the board with its USB ids. In the file: give `targets.qmk.via.vendorId` and `productId` from the board's `info.json` |
+| `qmk.viaIdMissing` | **fatal** | a VIA output without `targets.via.vendorId` or `productId`: VIA loads a file only on the board with its USB ids. In the file: give `targets.via.vendorId` and `productId` from the board's `info.json` |
 | `qmk.malformed` | **fatal** | the `keymap.json` to import is not a JSON object with `layers` as an array of arrays of strings, or a layer does not have one keycode per entry of `targets.qmk.keys` |
 | `qmk.noHardwareLayers` | error | the file has no hardware layers: a programmable keyboard types the hardware layers. In the file: hardware layers. Accepted: the base layer holds the keycode of rule `keycode` for every key, as if nothing were bound |
-| `qmk.hostLayoutMissing` | error | a binding types a character and the file has no `targets.hostLayout`: the build cannot know which key types it on the host. In the file: `targets.hostLayout` (a tool fills it from the host's layout file). Accepted: every binding that types a character is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
-| `qmk.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no row in `targets/qmk-default-keycode.tsv`; one entry per position and layer. In the file: add the character to the host table, or a host layout that has it. Accepted: the binding is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
+| `qmk.hostLayoutMissing` | error | a binding types a character and the file has no `hostLayout`: the build cannot know which key types it on the host. In the file: `hostLayout` (a tool fills it from the host's layout file). Accepted: every binding that types a character is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
+| `qmk.characterNotTypable` | error | a binding types one character that `hostLayout.characters` lacks, or whose host key has no row in `targets/qmk-default-keycode.tsv`; one entry per position and layer. In the file: add the character to the host table, or a host layout that has it. Accepted: the binding is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
 | `qmk.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker): a key sends one press. In the file: bind one character, or pin `targets.qmk.keys[].keycode` for the key. Accepted: the binding is left out, as for `qmk.characterNotTypable` |
 | `qmk.tooManyLayers` | error | a VIA or Vial output with more built layers (the base layer and `targets.qmk.layers`) than `targets.qmk.layerCount`. In the file: fewer `layers`, or the board's real `layerCount`. Accepted: the layers past `layerCount` are left out, and the keys that turn them on hold `KC_NO` |
 | `qmk.positionWithoutBoardKey` | warning | a position bound in a built layer that no `targets.qmk.keys` entry names: the board has no key for it; its bindings are left out |
@@ -1420,11 +1464,11 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `qmk.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.qmk.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/qmk.md` §4) |
 | `qmk.layerKeyBound` | warning | a position in the `keys` of a `targets.qmk.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
 | `qmk.transformNotCompiled` | warning | transforms and reorders (§13): the firmware sends each key's own press; they are left out |
-| `qmk.keycodeNotImported` | warning | import: a base-layer keycode that is neither a host press of `targets.hostLayout` nor the keycode of rule `keycode` of its key (layer keys, mod-taps, macros, keycodes of other features); the key gets no binding |
+| `qmk.keycodeNotImported` | warning | import: a base-layer keycode that is neither a host press of `hostLayout` nor the keycode of rule `keycode` of its key (layer keys, mod-taps, macros, keycodes of other features); the key gets no binding |
 | `qmk.layerNotImported` | warning | import: a layer of `keymap.json` other than layer 0; it is left out (one entry per layer) |
 | `kanata.noHardwareLayers` | error | the file has no hardware layers. In the file: hardware layers. Accepted: `defsrc` lists every row of `targets/kanata-default-keyname.tsv` and the base layer sends each key itself |
-| `kanata.hostLayoutMissing` | error | a binding types a character and the file has no `targets.hostLayout`. In the file: `targets.hostLayout`. Accepted: every binding that types a character is left out (`XX` in the base layer, `_` in the others) |
-| `kanata.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no Kanata name; one entry per position and layer. In the file: add the character to the host table. Accepted: the binding is left out (`XX` in the base layer, `_` in the others) |
+| `kanata.hostLayoutMissing` | error | a binding types a character and the file has no `hostLayout`. In the file: `hostLayout`. Accepted: every binding that types a character is left out (`XX` in the base layer, `_` in the others) |
+| `kanata.characterNotTypable` | error | a binding types one character that `hostLayout.characters` lacks, or whose host key has no Kanata name; one entry per position and layer. In the file: add the character to the host table. Accepted: the binding is left out (`XX` in the base layer, `_` in the others) |
 | `kanata.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker). In the file: bind one character. Accepted: the binding is left out, as for `kanata.characterNotTypable` |
 | `kanata.keyNameMissing` | error | a position the build remaps has no Kanata key name (no pin, no row of `targets/kanata-default-keyname.tsv`). In the file: pin `targets.kanata.keys.<p>.name`. Accepted: the position is left out |
 | `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the later position in `defsrc` order is left out |
@@ -1459,8 +1503,8 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
 an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
 `macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn`,
-`keymantouch`, `qmk` and `kanata` (with their `<target>Default` kinds), one block per family, each written by the work on that target
-or format; `onLoss` accepts the wildcard `<family>.*` of every family.
+`keymantouch`, `qmk` (also reported by the `via` and `vial` outputs), `kanata`, `dof` and `akl` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+or format; `onLoss` accepts the wildcard `<family>.*` of every family, `target.*` included.
 
 ## 18. Extensions and CLDR `special`
 
@@ -1483,7 +1527,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys`, `targets.dof.keys` and `targets.akl.keys` keys (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys`, `targets.dof.keys` and `targets.akl.keys` keys (not `hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),

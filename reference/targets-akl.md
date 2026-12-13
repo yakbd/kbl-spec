@@ -1,6 +1,6 @@
 # `targets.akl` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)) is the normative text: where the two differ, the specification wins.
 
 The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targets/akl.md](../targets/akl.md); what each member becomes: [coverage/akl.md](../coverage/akl.md).
 
@@ -10,8 +10,8 @@ The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targe
 
 ```json {66-85}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-x-kvist",
     "name": "Kvist (example)",
@@ -118,12 +118,11 @@ The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targe
 
 ### `targets.akl`
 
-The akl.gg layout .jsonc (since 0.8): its board and the cell of each position.
+The akl.gg layout .jsonc: its board and the cell of each position.
 
 - **Type:** object with `board`, `keys`, `onLoss`
 - **Required:** no
 - **Members:** [`board`](#targetsaklboard), [`keys`](#targetsaklkeys), [`onLoss`](#targetsaklonloss)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)
 
 What an akl.gg layout `.jsonc` holds that has no other home in `.kbl.json` (its `board`) and the cell of each position. Every member is optional; the default rules of `targets/akl.md` fill the gaps.
@@ -153,7 +152,6 @@ The akl.gg board: stagger and split of the physical board, for analysis; it move
 - **Type:** object
 - **Required:** no
 - **Members:** [`alphaTopRow`](#targetsaklboardalphatoprow), [`isRowStaggered`](#targetsaklboardisrowstaggered), [`mirrorLeftRowStagger`](#targetsaklboardmirrorleftrowstagger), [`rowOrColumnStagger`](#targetsaklboardroworcolumnstagger), [`splitAngle`](#targetsaklboardsplitangle)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl), [targets/akl §3 Board and fingers](../targets/akl.md#3-board-and-fingers)
 
 The `.jsonc` member `board`, its five members kept as the file gives them. It describes the physical board for akl.gg's analysis and moves no key: positions come from rows and columns (`targets/akl.md` §2).
@@ -279,7 +277,6 @@ Per position: its cell in the akl.gg layout; positions left out take targets/akl
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object with `row`, `column`
 - **Required:** no
 - **Each value:** [`*`](#targetsaklkeys-each-value)
-- **Since:** 0.8
 - **Specification:** [SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl), [targets/akl §2 Position table](../targets/akl.md#2-position-table)
 
 A map from position id to the cell of that position in the `.jsonc` layout. A pin overrides the position table for that position only.
@@ -365,7 +362,6 @@ Loss policy for akl.gg conversions, consulted before the file's onLoss at each s
 
 - **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
-- **Since:** 0.8
 - **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)
 
 The policies of the entries a akl.gg conversion reports: its own kinds `akl.*` (SPEC §17.3), `aklDefault.<rule>` (the rules of `targets/akl.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).

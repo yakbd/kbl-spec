@@ -58,7 +58,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `install.productName` | display name of the uninstall entry | rule `uninstallEntry`: `metadata.name` |
 | `install.productVersion` | version of the uninstall entry (free text) | rule `uninstallEntry`: the resolved `versionInfo.productVersion` (`targets/windows.md` §2) |
 | `install.publisher` | publisher of the uninstall entry | rule `uninstallEntry`: `metadata.organization`; absent when that is absent (never another vendor's name) |
-| `indicatorIcon` (0.5) | the layout's icon in the input indicator, registered for every account the installer adds the layout to (§7.2) | no icon, and no registration: Windows shows the language's abbreviation. No default rule; `placement` defaults to `"dll"` |
+| `indicatorIcon` | the layout's icon in the input indicator, registered for every account the installer adds the layout to (§7.2) | no icon, and no registration: Windows shows the language's abbreviation. No default rule; `placement` defaults to `"dll"` |
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
 (REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
@@ -411,7 +411,7 @@ a second run adds nothing; repair, override and uninstall (also after Windows' o
 measured**: the missing-language shape written by the installer (only Windows' copy of it, VM-19); what Windows keeps in
 `S-1-5-19` and `S-1-5-20` after a restart; Windows 10; a new account's first sign-in after an uninstall (VM-20 incomplete).
 
-### 7.2 Indicator icon (`indicatorIcon`, 0.5)
+### 7.2 Indicator icon (`indicatorIcon`)
 
 A file with `targets.windows.indicatorIcon` (`targets/windows.md` §2.2, D304) makes the installer register the icon
 wherever it adds the layout to an account's list. **Microsoft does not document this registration** (no page of its

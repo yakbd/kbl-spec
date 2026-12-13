@@ -12,19 +12,14 @@
   JSON Schema agree on it.
 - `z.int()` bounds of ±(2⁵³−1) are dropped from the JSON Schema by `tools/schema-json.ts`; zod alone keeps them.
   Any other difference between the two is a bug.
-- Five versions come from this file (D281, D303, D308, D311, D322): 0.4 (`KblFile04`), 0.5 (`KblFile05`), 0.6 (`KblFile06`), 0.7 (`KblFile07`) and 0.8 (`KblFile08`). `versions`, `schemas` and
-  `schemaPath`/`schemaId` are keyed by version. 0.5 `.extend()`s the 0.4 objects on the path to its new member
-  (`TargetsWindows05`, `Targets05`) and copies their `.meta()`, so their `$defs` names stay; 0.6 does the same for
-  every object with an `onLoss` (`OnLoss06` with the kind list `lossKinds06`, `withOnLoss06`, `Targets06`), and 0.7 again (`lossKinds07` built with `insertKind`, `OnLoss07`, `Targets07`, and the
-  published description of `extensions`), and 0.8 again (`lossKinds08`, `OnLoss08`, `withOnLoss08`, `Targets08`, which
-  also holds the new `targets` members; new families are appended as lists of their own, as `insertKind` only adds to an
-  existing family); everything else is
-  shared. A shared schema edited changes both files: only documentation keys may change in a shared part, and a new
-  member of a later version goes into an extended copy, never into the 0.4 object. A released version is frozen: an edit that changes its schema file fails
-  `npm test` (pinned hash). Give a new member `since: "<version>"`.
+- One version comes from this file, 0.12 (`KblFile`, D334); `versions`, `schemas` and `schemaPath`/`schemaId` are
+  keyed by version. A released version is frozen: an edit that changes its schema file fails `npm test` (pinned
+  hash). A later minor version extends copies of the objects on the path to its new members and gives each
+  `since: "<version>"`; the 0.12 objects stay as they are.
 - Each platform target edits only its own object (`TargetsWindows`, `TargetsMacos`, `TargetsXkb`,
-  `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`, and in the 0.8 section
-  `TargetsQmk`, `TargetsKanata`, `TargetsDof`, `TargetsAkl`, with `TargetsHostLayout` and `RemapLayer` shared by both) and its own kind
+  `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`, `TargetsQmk`, `TargetsVia`,
+  `TargetsVial`, `TargetsKanata`, `TargetsDof`, `TargetsAkl`, `TargetsKbdgen`, with `HostLayout` and `RemapLayer` shared
+  by the QMK family and Kanata) and its own kind
   list (`lossKinds<Name>`), so two targets never edit the same lines. The touch core (keys, touch layers,
   `lossKindsTouch`) belongs to the spec core; a target that needs a change there asks for it.
 ## Documentation keys
@@ -40,7 +35,7 @@ it and freeze with the version.
 | `examples` | values valid at this position: whole values of this schema, never fragments | each accepted by the node's zod schema and by the published JSON Schema at the node's pointer |
 | `invalidExamples` | `{ json, error }`: a value a writer might try and the rule it breaks (`error`, one short sentence) | each rejected by both |
 | `spec` | sections that define the field: `"SPEC.md §8"`, `"targets/windows.md §1"`, `"coverage/kmn.md §3"` | the file has that numbered heading |
-| `since` | the version that added the field; absent = `"0.4"` | a version of `versions` |
+| `since` | the version that added the field; absent = `"0.12"` | a version of `versions` |
 | `knownValues` | the id of a list of known values (labels for editors and messages; D285, `tools/known-values.ts`); the schema still decides what is valid | the id names a list, and every value of it is accepted at this node by zod and the JSON Schema |
 | `deprecated` | still accepted, not to be written; a JSON Schema keyword, so it **stays** in the published schema | — |
 

@@ -1,6 +1,6 @@
 # `positions` and `forms` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
@@ -8,22 +8,21 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
 
 ## Example
 
-[`examples/reference/positions-forms.kbl.json`](../examples/reference/positions-forms.kbl.json) is a complete, valid file; the lines of `positions` and `forms` are marked. Reference example for positions and forms: positions with scan codes, names, a Num Lock key and a description; a custom form; a position (Escape) with no binding that still carries its scan code and name.
+[`examples/reference/positions-forms.kbl.json`](../examples/reference/positions-forms.kbl.json) is a complete, valid file; the lines of `positions` and `forms` are marked. Reference example for positions and forms: positions with scan codes, a Num Lock key, fingers and a description; a custom form; a position (Escape) with no binding that still carries its scan code.
 
-```json {10-44,45-62}
+```json {10-42,43-60}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblpos",
     "name": "Positions and forms (example)",
     "license": "MIT-0",
-    "description": "Reference example for positions and forms: positions with scan codes, names, a Num Lock key and a description; a custom form; a position (Escape) with no binding that still carries its scan code and name."
+    "description": "Reference example for positions and forms: positions with scan codes, a Num Lock key, fingers and a description; a custom form; a position (Escape) with no binding that still carries its scan code."
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -32,10 +31,12 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
       "scanCode": "11"
     },
     "KeyA": {
-      "scanCode": "1E"
+      "scanCode": "1E",
+      "finger": "LP"
     },
     "KeyS": {
-      "scanCode": "1F"
+      "scanCode": "1F",
+      "finger": "LR"
     },
     "IntlBackslash": {
       "scanCode": "56",
@@ -43,16 +44,13 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
     },
     "Numpad7": {
       "scanCode": "47",
-      "name": "Num 7",
       "numLock": true
     },
     "NumpadEnter": {
-      "scanCode": "E01C",
-      "name": "Num Enter"
+      "scanCode": "E01C"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     }
   },
   "forms": {
@@ -92,7 +90,8 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
         }
       }
     ]
-  }
+  },
+  "targets": {}
 }
 ```
 
@@ -101,7 +100,6 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
 - [`positions`](#positions)
   - [`positions.*`](#positions-each-value)
     - [`positions.*.scanCode`](#positionsscancode)
-    - [`positions.*.name`](#positionsname)
     - [`positions.*.numLock`](#positionsnumlock)
     - [`positions.*.description`](#positionsdescription)
     - [`positions.*.finger`](#positionsfinger)
@@ -131,7 +129,7 @@ The physical keys of the hardware keyboard, an object from PositionId to Positio
 {
   "KeyA": { "scanCode": "1E" },
   "IntlBackslash": { "scanCode": "56" },
-  "Escape": { "scanCode": "01", "name": "Esc" }
+  "Escape": { "scanCode": "01" }
 }
 ```
 
@@ -145,10 +143,10 @@ Rejected: a position id starts with a letter.
 
 ### `positions.*` (each value)
 
-A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour.
+A physical key (SPEC §6.1): its scan code, Num Lock behaviour and finger.
 
 - **Type:** object
-- **Members:** [`scanCode`](#positionsscancode), [`name`](#positionsname), [`numLock`](#positionsnumlock), [`description`](#positionsdescription), [`finger`](#positionsfinger)
+- **Members:** [`scanCode`](#positionsscancode), [`numLock`](#positionsnumlock), [`description`](#positionsdescription), [`finger`](#positionsfinger)
 - **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
 
 One physical key of a hardware keyboard, which is not the same as a CLDR key (SPEC §8): the layers bind positions to outputs. Every member is optional. A position with no binding anywhere still means something: it can carry a scan code, a name and target data (Escape or F1 on Windows).
@@ -160,11 +158,15 @@ One physical key of a hardware keyboard, which is not the same as a CLDR key (SP
 ```
 
 ```json
-{ "scanCode": "01", "name": "Esc" }
+{ "scanCode": "01" }
 ```
 
 ```json
 { "scanCode": "47", "numLock": true }
+```
+
+```json
+{ "scanCode": "1E", "finger": "LP" }
 ```
 
 ```json
@@ -228,30 +230,6 @@ Rejected: a scan code is a string of hex digits.
 30
 ```
 
-### `positions.*.name`
-
-The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME).
-
-- **Type:** [`Text`](types.md#text-type)
-- **Required:** no
-- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
-
-The key's name as a user interface shows it (`Esc`, `Num Enter`): the Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`. It names the physical key; what the key types is in the layers.
-
-**Examples**
-
-```json
-"Esc"
-```
-
-```json
-"Num Enter"
-```
-
-```json
-"Backspace"
-```
-
 ### `positions.*.numLock`
 
 true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false.
@@ -294,11 +272,10 @@ Free text about the physical key, for people reading the file.
 
 ### `positions.*.finger`
 
-The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb (since 0.8).
+The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb.
 
 - **Type:** string, one of `"LP"`, `"LR"`, `"LM"`, `"LI"`, `"LT"`, `"RT"`, `"RI"`, `"RM"`, `"RR"`, `"RP"`
 - **Required:** no
-- **Since:** 0.8
 - **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions), [targets/dof §3 Fingering](../targets/dof.md#3-fingering), [targets/akl §3 Board and fingers](../targets/akl.md#3-board-and-fingers)
 
 The finger that presses the key, as the `.dof` and akl.gg fingerings give it: `L` or `R` for the hand, then `P` (pinky), `R` (ring), `M` (middle), `I` (index) or `T` (thumb). In the order `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` they are the digits `0` to `9` of those formats.

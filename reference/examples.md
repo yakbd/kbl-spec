@@ -1,6 +1,6 @@
 # Example files
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, [SPEC.md](../SPEC.md), is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification, [SPEC.md](../SPEC.md), is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 
@@ -10,8 +10,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-x-lyng",
     "name": "lyng",
@@ -282,8 +282,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "pt-t-k0-abnt2",
     "locales": [
@@ -1148,8 +1148,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und",
     "name": "DLL import shape (example)",
@@ -1162,64 +1162,290 @@ The complete sample layouts of the specification, each one valid.
     }
   },
   "positions": {
-    "ShiftLeft": { "scanCode": "2A" },
-    "KeyA": { "scanCode": "1E", "name": "A" },
-    "KeyB": { "scanCode": "30" },
-    "sc59": { "scanCode": "59" },
-    "sc5A": { "scanCode": "5A" },
-    "KanaMode": { "scanCode": "70" }
+    "ShiftLeft": {
+      "scanCode": "2A"
+    },
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    },
+    "sc59": {
+      "scanCode": "59"
+    },
+    "sc5A": {
+      "scanCode": "5A"
+    },
+    "KanaMode": {
+      "scanCode": "70"
+    }
   },
   "customModifiers": {
-    "bit40": { "kind": "held", "positions": ["sc5A"] },
-    "kana": { "kind": "held", "positions": ["KanaMode"] },
-    "kanaLock": { "kind": "lock", "positions": ["KanaMode"] }
+    "bit40": {
+      "kind": "held",
+      "positions": [
+        "sc5A"
+      ]
+    },
+    "kana": {
+      "kind": "held",
+      "positions": [
+        "KanaMode"
+      ]
+    },
+    "kanaLock": {
+      "kind": "lock",
+      "positions": [
+        "KanaMode"
+      ]
+    }
   },
   "hardware": {
     "layers": [
-      { "id": "s0", "modifiers": [[]], "bindings": { "KeyA": "a", "KeyB": "b" } },
-      { "id": "s1", "modifiers": [["shift"]], "bindings": { "KeyA": "A", "KeyB": "B" } },
-      { "id": "s64", "modifiers": [["bit40"]], "bindings": { "KeyA": "æ" } },
-      { "id": "s8", "modifiers": [["kana"]], "bindings": { "KeyB": "コ" } },
-      { "id": "kanaLock", "modifiers": [["kanaLock"]], "bindings": { "KeyB": "コ" } }
+      {
+        "id": "s0",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": "a",
+          "KeyB": "b"
+        }
+      },
+      {
+        "id": "s1",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "A",
+          "KeyB": "B"
+        }
+      },
+      {
+        "id": "s64",
+        "modifiers": [
+          [
+            "bit40"
+          ]
+        ],
+        "bindings": {
+          "KeyA": "æ"
+        }
+      },
+      {
+        "id": "s8",
+        "modifiers": [
+          [
+            "kana"
+          ]
+        ],
+        "bindings": {
+          "KeyB": "コ"
+        }
+      },
+      {
+        "id": "kanaLock",
+        "modifiers": [
+          [
+            "kanaLock"
+          ]
+        ],
+        "bindings": {
+          "KeyB": "コ"
+        }
+      }
     ]
   },
   "targets": {
     "windows": {
       "dllName": "kbdshape",
       "useTableA": false,
-      "localeFlags": { "altGr": false, "shiftLock": false, "lrmRlm": false },
+      "localeFlags": {
+        "altGr": false,
+        "shiftLock": false,
+        "lrmRlm": false
+      },
       "kbdVersion": 1,
       "modifiers": {
         "bits": [
-          { "vk": "SHIFT", "bit": 1, "component": "shift" },
-          { "vk": "KANA", "bit": 8, "component": "kana" },
-          { "vk": "OEM_8", "bit": 64, "component": "bit40" }
+          {
+            "vk": "SHIFT",
+            "bit": 1,
+            "component": "shift"
+          },
+          {
+            "vk": "KANA",
+            "bit": 8,
+            "component": "kana"
+          },
+          {
+            "vk": "OEM_8",
+            "bit": 64,
+            "component": "bit40"
+          }
         ],
-        "modNumber": [0, 1, null, null, null, null, null, null, 3, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2],
+        "modNumber": [
+          0,
+          1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          3,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          2
+        ],
         "kanaLockComponent": "kanaLock"
       },
       "keys": {
-        "ShiftLeft": { "vk": "LSHIFT", "scanCodeFlags": [] },
-        "KeyA": { "vk": "A", "scanCodeFlags": [], "attributes": ["CAPLOK"] },
-        "KeyB": { "vk": "B", "scanCodeFlags": [], "attributes": ["KANALOK"] },
-        "sc59": { "vk": "_none_", "scanCodeFlags": ["ext"] },
-        "sc5A": { "vk": "OEM_8", "scanCodeFlags": [] },
-        "KanaMode": { "vk": "KANA", "scanCodeFlags": [] }
+        "ShiftLeft": {
+          "vk": "LSHIFT",
+          "scanCodeFlags": []
+        },
+        "KeyA": {
+          "vk": "A",
+          "scanCodeFlags": [],
+          "attributes": [
+            "CAPLOK"
+          ],
+          "name": "A"
+        },
+        "KeyB": {
+          "vk": "B",
+          "scanCodeFlags": [],
+          "attributes": [
+            "KANALOK"
+          ]
+        },
+        "sc59": {
+          "vk": "_none_",
+          "scanCodeFlags": [
+            "ext"
+          ]
+        },
+        "sc5A": {
+          "vk": "OEM_8",
+          "scanCodeFlags": []
+        },
+        "KanaMode": {
+          "vk": "KANA",
+          "scanCodeFlags": []
+        }
       },
       "scanCodeTableSize": 127,
       "tables": [
-        { "width": 4, "rows": ["KeyB"] },
-        { "width": 2, "rows": [{ "vk": "OEM_1" }] },
-        { "width": 2, "rows": [{ "vk": "OEM_2" }] },
-        { "width": 3, "rows": ["KeyA"] }
+        {
+          "width": 4,
+          "rows": [
+            "KeyB"
+          ]
+        },
+        {
+          "width": 2,
+          "rows": [
+            {
+              "vk": "OEM_1"
+            }
+          ]
+        },
+        {
+          "width": 2,
+          "rows": [
+            {
+              "vk": "OEM_2"
+            }
+          ]
+        },
+        {
+          "width": 3,
+          "rows": [
+            "KeyA"
+          ]
+        }
       ],
       "extraRows": [
-        { "vk": "OEM_1", "cells": [null, null] },
-        { "vk": "OEM_2", "cells": ["/", "?"] }
+        {
+          "vk": "OEM_1",
+          "cells": [
+            null,
+            null
+          ]
+        },
+        {
+          "vk": "OEM_2",
+          "cells": [
+            "/",
+            "?"
+          ]
+        }
       ],
       "strings": {
-        "layoutName": { "0409": "DLL import shape (example)" },
-        "languageName": { "0409": "English" },
+        "layoutName": {
+          "0409": "DLL import shape (example)"
+        },
+        "languageName": {
+          "0409": "English"
+        },
         "localeName": "en-US"
       },
       "versionInfo": {
@@ -1228,7 +1454,9 @@ The complete sample layouts of the specification, each one valid.
         "legalCopyright": "(c) 2026 The YAKBD contributors",
         "fileDescription": "DLL import shape (example)"
       },
-      "registration": { "langId": "0409" }
+      "registration": {
+        "langId": "0409"
+      }
     }
   }
 }
@@ -1240,8 +1468,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-x-lyng",
     "name": "Lyng",
@@ -1251,8 +1479,6 @@ The complete sample layouts of the specification, each one valid.
         "name": "The YAKBD contributors"
       }
     ],
-    "year": 2026,
-    "url": "https://yakbd.github.io/",
     "provenance": {
       "source": "lyng.dof",
       "format": "dof"
@@ -1605,7 +1831,9 @@ The complete sample layouts of the specification, each one valid.
           "row": 3,
           "column": 2
         }
-      }
+      },
+      "year": 2026,
+      "link": "https://yakbd.github.io/"
     }
   }
 }
@@ -1617,8 +1845,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-Latn-t-k0-kbldemo",
     "locales": [
@@ -1640,8 +1868,7 @@ The complete sample layouts of the specification, each one valid.
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Digit1": {
       "scanCode": "02"
@@ -1674,12 +1901,10 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "0B"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -1712,8 +1937,7 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "19"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "KeyA": {
       "scanCode": "1E"
@@ -1764,8 +1988,7 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "32"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "Minus": {
       "scanCode": "0C"
@@ -1798,20 +2021,16 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "35"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "Right Alt"
+      "scanCode": "E038"
     },
     "ShiftLeft": {
-      "scanCode": "2A",
-      "name": "Shift"
+      "scanCode": "2A"
     },
     "ShiftRight": {
-      "scanCode": "36",
-      "name": "Right Shift"
+      "scanCode": "36"
     },
     "CapsLock": {
-      "scanCode": "3A",
-      "name": "Caps Lock"
+      "scanCode": "3A"
     },
     "Backslash": {
       "scanCode": "2B"
@@ -2479,6 +2698,35 @@ The complete sample layouts of the specification, each one valid.
       "dllName": "kbldemo",
       "registration": {
         "langId": "0409"
+      },
+      "keys": {
+        "Escape": {
+          "name": "Esc"
+        },
+        "Backspace": {
+          "name": "Backspace"
+        },
+        "Tab": {
+          "name": "Tab"
+        },
+        "Enter": {
+          "name": "Enter"
+        },
+        "Space": {
+          "name": "Space"
+        },
+        "AltRight": {
+          "name": "Right Alt"
+        },
+        "ShiftLeft": {
+          "name": "Shift"
+        },
+        "ShiftRight": {
+          "name": "Right Shift"
+        },
+        "CapsLock": {
+          "name": "Caps Lock"
+        }
       }
     }
   }
@@ -2491,8 +2739,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "und-Latn-t-k0-macdemo",
     "name": "macOS demo (example)",
@@ -2827,18 +3075,18 @@ The complete sample layouts of the specification, each one valid.
 
 ## `minimal-qwerty.kbl.json`
 
-**Minimal QWERTY (example).** Example (a): a minimal US-QWERTY-like layout. Caps Lock changes only the letters (settings.capsLockFallback). Everything not given comes from the Windows default rules, except the LANGID, which has no default (D30).
+**Minimal QWERTY (example).** Example (a): a minimal US-QWERTY-like layout with one output, Windows. Caps Lock changes only the letters (settings.capsLockFallback). Everything targets.windows does not give comes from the Windows default rules, except the LANGID, which has no default (D30).
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kblmin",
     "name": "Minimal QWERTY (example)",
     "version": "0.1.0",
     "license": "MIT-0",
-    "description": "Example (a): a minimal US-QWERTY-like layout. Caps Lock changes only the letters (settings.capsLockFallback). Everything not given comes from the Windows default rules, except the LANGID, which has no default (D30).",
+    "description": "Example (a): a minimal US-QWERTY-like layout with one output, Windows. Caps Lock changes only the letters (settings.capsLockFallback). Everything targets.windows does not give comes from the Windows default rules, except the LANGID, which has no default (D30).",
     "authors": [
       {
         "name": "The YAKBD contributors"
@@ -2847,8 +3095,7 @@ The complete sample layouts of the specification, each one valid.
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Digit1": {
       "scanCode": "02"
@@ -2881,12 +3128,10 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "0B"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -2919,8 +3164,7 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "19"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "KeyA": {
       "scanCode": "1E"
@@ -2971,8 +3215,7 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "32"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     }
   },
   "hardware": {
@@ -3156,6 +3399,23 @@ The complete sample layouts of the specification, each one valid.
     "windows": {
       "registration": {
         "langId": "0409"
+      },
+      "keys": {
+        "Escape": {
+          "name": "Esc"
+        },
+        "Backspace": {
+          "name": "Backspace"
+        },
+        "Tab": {
+          "name": "Tab"
+        },
+        "Enter": {
+          "name": "Enter"
+        },
+        "Space": {
+          "name": "Space"
+        }
       }
     }
   }
@@ -3164,18 +3424,18 @@ The complete sample layouts of the specification, each one valid.
 
 ## `qmk-ansi-colemak.kbl.json`
 
-**Colemak on a 60 % board (example).** A 60 % ANSI board typing Colemak on a host set to US: the base layer is remapped, Shift and the other modifiers stay the host's.
+**Colemak on a 60 % board (example).** A 60 % ANSI board typing Colemak on a host set to US, as a QMK keymap.json and a VIA file: the base layer is remapped, Shift and the other modifiers stay the host's.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-colemak",
     "name": "Colemak on a 60 % board (example)",
     "version": "1.0.0",
     "license": "MIT-0",
-    "description": "A 60 % ANSI board typing Colemak on a host set to US: the base layer is remapped, Shift and the other modifiers stay the host's.",
+    "description": "A 60 % ANSI board typing Colemak on a host set to US, as a QMK keymap.json and a VIA file: the base layer is remapped, Shift and the other modifiers stay the host's.",
     "authors": [
       {
         "name": "The YAKBD contributors"
@@ -3353,450 +3613,450 @@ The complete sample layouts of the specification, each one valid.
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US",
-      "characters": {
-        "0": {
-          "position": "Digit0"
-        },
-        "1": {
-          "position": "Digit1"
-        },
-        "2": {
-          "position": "Digit2"
-        },
-        "3": {
-          "position": "Digit3"
-        },
-        "4": {
-          "position": "Digit4"
-        },
-        "5": {
-          "position": "Digit5"
-        },
-        "6": {
-          "position": "Digit6"
-        },
-        "7": {
-          "position": "Digit7"
-        },
-        "8": {
-          "position": "Digit8"
-        },
-        "9": {
-          "position": "Digit9"
-        },
-        "\b": {
-          "position": "Backspace"
-        },
-        "\t": {
-          "position": "Tab"
-        },
-        "\r": {
-          "position": "Enter"
-        },
-        "\u001b": {
-          "position": "Escape"
-        },
-        " ": {
-          "position": "Space"
-        },
-        "!": {
-          "position": "Digit1",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "\"": {
-          "position": "Quote",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "#": {
-          "position": "Digit3",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "$": {
-          "position": "Digit4",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "%": {
-          "position": "Digit5",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "&": {
-          "position": "Digit7",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "'": {
-          "position": "Quote"
-        },
-        "(": {
-          "position": "Digit9",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        ")": {
-          "position": "Digit0",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "*": {
-          "position": "Digit8",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "+": {
-          "position": "Equal",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        ",": {
-          "position": "Comma"
-        },
-        "-": {
-          "position": "Minus"
-        },
-        ".": {
-          "position": "Period"
-        },
-        "/": {
-          "position": "Slash"
-        },
-        ":": {
-          "position": "Semicolon",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        ";": {
-          "position": "Semicolon"
-        },
-        "<": {
-          "position": "Comma",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "=": {
-          "position": "Equal"
-        },
-        ">": {
-          "position": "Period",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "?": {
-          "position": "Slash",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "@": {
-          "position": "Digit2",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "A": {
-          "position": "KeyA",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "B": {
-          "position": "KeyB",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "C": {
-          "position": "KeyC",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "D": {
-          "position": "KeyD",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "E": {
-          "position": "KeyE",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "F": {
-          "position": "KeyF",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "G": {
-          "position": "KeyG",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "H": {
-          "position": "KeyH",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "I": {
-          "position": "KeyI",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "J": {
-          "position": "KeyJ",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "K": {
-          "position": "KeyK",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "L": {
-          "position": "KeyL",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "M": {
-          "position": "KeyM",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "N": {
-          "position": "KeyN",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "O": {
-          "position": "KeyO",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "P": {
-          "position": "KeyP",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "Q": {
-          "position": "KeyQ",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "R": {
-          "position": "KeyR",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "S": {
-          "position": "KeyS",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "T": {
-          "position": "KeyT",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "U": {
-          "position": "KeyU",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "V": {
-          "position": "KeyV",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "W": {
-          "position": "KeyW",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "X": {
-          "position": "KeyX",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "Y": {
-          "position": "KeyY",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "Z": {
-          "position": "KeyZ",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "[": {
-          "position": "BracketLeft"
-        },
-        "\\": {
-          "position": "Backslash"
-        },
-        "]": {
-          "position": "BracketRight"
-        },
-        "^": {
-          "position": "Digit6",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "_": {
-          "position": "Minus",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "`": {
-          "position": "Backquote"
-        },
-        "a": {
-          "position": "KeyA"
-        },
-        "b": {
-          "position": "KeyB"
-        },
-        "c": {
-          "position": "KeyC"
-        },
-        "d": {
-          "position": "KeyD"
-        },
-        "e": {
-          "position": "KeyE"
-        },
-        "f": {
-          "position": "KeyF"
-        },
-        "g": {
-          "position": "KeyG"
-        },
-        "h": {
-          "position": "KeyH"
-        },
-        "i": {
-          "position": "KeyI"
-        },
-        "j": {
-          "position": "KeyJ"
-        },
-        "k": {
-          "position": "KeyK"
-        },
-        "l": {
-          "position": "KeyL"
-        },
-        "m": {
-          "position": "KeyM"
-        },
-        "n": {
-          "position": "KeyN"
-        },
-        "o": {
-          "position": "KeyO"
-        },
-        "p": {
-          "position": "KeyP"
-        },
-        "q": {
-          "position": "KeyQ"
-        },
-        "r": {
-          "position": "KeyR"
-        },
-        "s": {
-          "position": "KeyS"
-        },
-        "t": {
-          "position": "KeyT"
-        },
-        "u": {
-          "position": "KeyU"
-        },
-        "v": {
-          "position": "KeyV"
-        },
-        "w": {
-          "position": "KeyW"
-        },
-        "x": {
-          "position": "KeyX"
-        },
-        "y": {
-          "position": "KeyY"
-        },
-        "z": {
-          "position": "KeyZ"
-        },
-        "{": {
-          "position": "BracketLeft",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "|": {
-          "position": "Backslash",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "}": {
-          "position": "BracketRight",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "~": {
-          "position": "Backquote",
-          "modifiers": [
-            "shift"
-          ]
-        }
+  "hostLayout": {
+    "name": "US",
+    "characters": {
+      "0": {
+        "position": "Digit0"
+      },
+      "1": {
+        "position": "Digit1"
+      },
+      "2": {
+        "position": "Digit2"
+      },
+      "3": {
+        "position": "Digit3"
+      },
+      "4": {
+        "position": "Digit4"
+      },
+      "5": {
+        "position": "Digit5"
+      },
+      "6": {
+        "position": "Digit6"
+      },
+      "7": {
+        "position": "Digit7"
+      },
+      "8": {
+        "position": "Digit8"
+      },
+      "9": {
+        "position": "Digit9"
+      },
+      "\b": {
+        "position": "Backspace"
+      },
+      "\t": {
+        "position": "Tab"
+      },
+      "\r": {
+        "position": "Enter"
+      },
+      "\u001b": {
+        "position": "Escape"
+      },
+      " ": {
+        "position": "Space"
+      },
+      "!": {
+        "position": "Digit1",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "\"": {
+        "position": "Quote",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "#": {
+        "position": "Digit3",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "$": {
+        "position": "Digit4",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "%": {
+        "position": "Digit5",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "&": {
+        "position": "Digit7",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "'": {
+        "position": "Quote"
+      },
+      "(": {
+        "position": "Digit9",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      ")": {
+        "position": "Digit0",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "*": {
+        "position": "Digit8",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "+": {
+        "position": "Equal",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      ",": {
+        "position": "Comma"
+      },
+      "-": {
+        "position": "Minus"
+      },
+      ".": {
+        "position": "Period"
+      },
+      "/": {
+        "position": "Slash"
+      },
+      ":": {
+        "position": "Semicolon",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      ";": {
+        "position": "Semicolon"
+      },
+      "<": {
+        "position": "Comma",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "=": {
+        "position": "Equal"
+      },
+      ">": {
+        "position": "Period",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "?": {
+        "position": "Slash",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "@": {
+        "position": "Digit2",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "A": {
+        "position": "KeyA",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "B": {
+        "position": "KeyB",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "C": {
+        "position": "KeyC",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "D": {
+        "position": "KeyD",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "E": {
+        "position": "KeyE",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "F": {
+        "position": "KeyF",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "G": {
+        "position": "KeyG",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "H": {
+        "position": "KeyH",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "I": {
+        "position": "KeyI",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "J": {
+        "position": "KeyJ",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "K": {
+        "position": "KeyK",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "L": {
+        "position": "KeyL",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "M": {
+        "position": "KeyM",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "N": {
+        "position": "KeyN",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "O": {
+        "position": "KeyO",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "P": {
+        "position": "KeyP",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "Q": {
+        "position": "KeyQ",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "R": {
+        "position": "KeyR",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "S": {
+        "position": "KeyS",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "T": {
+        "position": "KeyT",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "U": {
+        "position": "KeyU",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "V": {
+        "position": "KeyV",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "W": {
+        "position": "KeyW",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "X": {
+        "position": "KeyX",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "Y": {
+        "position": "KeyY",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "Z": {
+        "position": "KeyZ",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "[": {
+        "position": "BracketLeft"
+      },
+      "\\": {
+        "position": "Backslash"
+      },
+      "]": {
+        "position": "BracketRight"
+      },
+      "^": {
+        "position": "Digit6",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "_": {
+        "position": "Minus",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "`": {
+        "position": "Backquote"
+      },
+      "a": {
+        "position": "KeyA"
+      },
+      "b": {
+        "position": "KeyB"
+      },
+      "c": {
+        "position": "KeyC"
+      },
+      "d": {
+        "position": "KeyD"
+      },
+      "e": {
+        "position": "KeyE"
+      },
+      "f": {
+        "position": "KeyF"
+      },
+      "g": {
+        "position": "KeyG"
+      },
+      "h": {
+        "position": "KeyH"
+      },
+      "i": {
+        "position": "KeyI"
+      },
+      "j": {
+        "position": "KeyJ"
+      },
+      "k": {
+        "position": "KeyK"
+      },
+      "l": {
+        "position": "KeyL"
+      },
+      "m": {
+        "position": "KeyM"
+      },
+      "n": {
+        "position": "KeyN"
+      },
+      "o": {
+        "position": "KeyO"
+      },
+      "p": {
+        "position": "KeyP"
+      },
+      "q": {
+        "position": "KeyQ"
+      },
+      "r": {
+        "position": "KeyR"
+      },
+      "s": {
+        "position": "KeyS"
+      },
+      "t": {
+        "position": "KeyT"
+      },
+      "u": {
+        "position": "KeyU"
+      },
+      "v": {
+        "position": "KeyV"
+      },
+      "w": {
+        "position": "KeyW"
+      },
+      "x": {
+        "position": "KeyX"
+      },
+      "y": {
+        "position": "KeyY"
+      },
+      "z": {
+        "position": "KeyZ"
+      },
+      "{": {
+        "position": "BracketLeft",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "|": {
+        "position": "Backslash",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "}": {
+        "position": "BracketRight",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "~": {
+        "position": "Backquote",
+        "modifiers": [
+          "shift"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "qmk": {
       "keyboard": "example/ansi60",
       "layout": "LAYOUT_60_ansi",
@@ -4228,13 +4488,12 @@ The complete sample layouts of the specification, each one valid.
             7
           ]
         }
-      ],
-      "via": {
-        "vendorId": "0xFEED",
-        "productId": "0x6060"
-      }
+      ]
     },
-    "kanata": {}
+    "via": {
+      "vendorId": "0xFEED",
+      "productId": "0x6060"
+    }
   }
 }
 ```
@@ -4245,8 +4504,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
-  "kbl": "0.8",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-ortho",
     "name": "QWERTY with a symbol layer on a 4 x 12 board (example)",
@@ -4426,450 +4685,450 @@ The complete sample layouts of the specification, each one valid.
       }
     ]
   },
-  "targets": {
-    "hostLayout": {
-      "name": "US",
-      "characters": {
-        "0": {
-          "position": "Digit0"
-        },
-        "1": {
-          "position": "Digit1"
-        },
-        "2": {
-          "position": "Digit2"
-        },
-        "3": {
-          "position": "Digit3"
-        },
-        "4": {
-          "position": "Digit4"
-        },
-        "5": {
-          "position": "Digit5"
-        },
-        "6": {
-          "position": "Digit6"
-        },
-        "7": {
-          "position": "Digit7"
-        },
-        "8": {
-          "position": "Digit8"
-        },
-        "9": {
-          "position": "Digit9"
-        },
-        "\b": {
-          "position": "Backspace"
-        },
-        "\t": {
-          "position": "Tab"
-        },
-        "\r": {
-          "position": "Enter"
-        },
-        "\u001b": {
-          "position": "Escape"
-        },
-        " ": {
-          "position": "Space"
-        },
-        "!": {
-          "position": "Digit1",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "\"": {
-          "position": "Quote",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "#": {
-          "position": "Digit3",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "$": {
-          "position": "Digit4",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "%": {
-          "position": "Digit5",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "&": {
-          "position": "Digit7",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "'": {
-          "position": "Quote"
-        },
-        "(": {
-          "position": "Digit9",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        ")": {
-          "position": "Digit0",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "*": {
-          "position": "Digit8",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "+": {
-          "position": "Equal",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        ",": {
-          "position": "Comma"
-        },
-        "-": {
-          "position": "Minus"
-        },
-        ".": {
-          "position": "Period"
-        },
-        "/": {
-          "position": "Slash"
-        },
-        ":": {
-          "position": "Semicolon",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        ";": {
-          "position": "Semicolon"
-        },
-        "<": {
-          "position": "Comma",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "=": {
-          "position": "Equal"
-        },
-        ">": {
-          "position": "Period",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "?": {
-          "position": "Slash",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "@": {
-          "position": "Digit2",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "A": {
-          "position": "KeyA",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "B": {
-          "position": "KeyB",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "C": {
-          "position": "KeyC",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "D": {
-          "position": "KeyD",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "E": {
-          "position": "KeyE",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "F": {
-          "position": "KeyF",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "G": {
-          "position": "KeyG",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "H": {
-          "position": "KeyH",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "I": {
-          "position": "KeyI",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "J": {
-          "position": "KeyJ",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "K": {
-          "position": "KeyK",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "L": {
-          "position": "KeyL",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "M": {
-          "position": "KeyM",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "N": {
-          "position": "KeyN",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "O": {
-          "position": "KeyO",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "P": {
-          "position": "KeyP",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "Q": {
-          "position": "KeyQ",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "R": {
-          "position": "KeyR",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "S": {
-          "position": "KeyS",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "T": {
-          "position": "KeyT",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "U": {
-          "position": "KeyU",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "V": {
-          "position": "KeyV",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "W": {
-          "position": "KeyW",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "X": {
-          "position": "KeyX",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "Y": {
-          "position": "KeyY",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "Z": {
-          "position": "KeyZ",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "[": {
-          "position": "BracketLeft"
-        },
-        "\\": {
-          "position": "Backslash"
-        },
-        "]": {
-          "position": "BracketRight"
-        },
-        "^": {
-          "position": "Digit6",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "_": {
-          "position": "Minus",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "`": {
-          "position": "Backquote"
-        },
-        "a": {
-          "position": "KeyA"
-        },
-        "b": {
-          "position": "KeyB"
-        },
-        "c": {
-          "position": "KeyC"
-        },
-        "d": {
-          "position": "KeyD"
-        },
-        "e": {
-          "position": "KeyE"
-        },
-        "f": {
-          "position": "KeyF"
-        },
-        "g": {
-          "position": "KeyG"
-        },
-        "h": {
-          "position": "KeyH"
-        },
-        "i": {
-          "position": "KeyI"
-        },
-        "j": {
-          "position": "KeyJ"
-        },
-        "k": {
-          "position": "KeyK"
-        },
-        "l": {
-          "position": "KeyL"
-        },
-        "m": {
-          "position": "KeyM"
-        },
-        "n": {
-          "position": "KeyN"
-        },
-        "o": {
-          "position": "KeyO"
-        },
-        "p": {
-          "position": "KeyP"
-        },
-        "q": {
-          "position": "KeyQ"
-        },
-        "r": {
-          "position": "KeyR"
-        },
-        "s": {
-          "position": "KeyS"
-        },
-        "t": {
-          "position": "KeyT"
-        },
-        "u": {
-          "position": "KeyU"
-        },
-        "v": {
-          "position": "KeyV"
-        },
-        "w": {
-          "position": "KeyW"
-        },
-        "x": {
-          "position": "KeyX"
-        },
-        "y": {
-          "position": "KeyY"
-        },
-        "z": {
-          "position": "KeyZ"
-        },
-        "{": {
-          "position": "BracketLeft",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "|": {
-          "position": "Backslash",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "}": {
-          "position": "BracketRight",
-          "modifiers": [
-            "shift"
-          ]
-        },
-        "~": {
-          "position": "Backquote",
-          "modifiers": [
-            "shift"
-          ]
-        }
+  "hostLayout": {
+    "name": "US",
+    "characters": {
+      "0": {
+        "position": "Digit0"
+      },
+      "1": {
+        "position": "Digit1"
+      },
+      "2": {
+        "position": "Digit2"
+      },
+      "3": {
+        "position": "Digit3"
+      },
+      "4": {
+        "position": "Digit4"
+      },
+      "5": {
+        "position": "Digit5"
+      },
+      "6": {
+        "position": "Digit6"
+      },
+      "7": {
+        "position": "Digit7"
+      },
+      "8": {
+        "position": "Digit8"
+      },
+      "9": {
+        "position": "Digit9"
+      },
+      "\b": {
+        "position": "Backspace"
+      },
+      "\t": {
+        "position": "Tab"
+      },
+      "\r": {
+        "position": "Enter"
+      },
+      "\u001b": {
+        "position": "Escape"
+      },
+      " ": {
+        "position": "Space"
+      },
+      "!": {
+        "position": "Digit1",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "\"": {
+        "position": "Quote",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "#": {
+        "position": "Digit3",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "$": {
+        "position": "Digit4",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "%": {
+        "position": "Digit5",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "&": {
+        "position": "Digit7",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "'": {
+        "position": "Quote"
+      },
+      "(": {
+        "position": "Digit9",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      ")": {
+        "position": "Digit0",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "*": {
+        "position": "Digit8",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "+": {
+        "position": "Equal",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      ",": {
+        "position": "Comma"
+      },
+      "-": {
+        "position": "Minus"
+      },
+      ".": {
+        "position": "Period"
+      },
+      "/": {
+        "position": "Slash"
+      },
+      ":": {
+        "position": "Semicolon",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      ";": {
+        "position": "Semicolon"
+      },
+      "<": {
+        "position": "Comma",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "=": {
+        "position": "Equal"
+      },
+      ">": {
+        "position": "Period",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "?": {
+        "position": "Slash",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "@": {
+        "position": "Digit2",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "A": {
+        "position": "KeyA",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "B": {
+        "position": "KeyB",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "C": {
+        "position": "KeyC",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "D": {
+        "position": "KeyD",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "E": {
+        "position": "KeyE",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "F": {
+        "position": "KeyF",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "G": {
+        "position": "KeyG",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "H": {
+        "position": "KeyH",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "I": {
+        "position": "KeyI",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "J": {
+        "position": "KeyJ",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "K": {
+        "position": "KeyK",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "L": {
+        "position": "KeyL",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "M": {
+        "position": "KeyM",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "N": {
+        "position": "KeyN",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "O": {
+        "position": "KeyO",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "P": {
+        "position": "KeyP",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "Q": {
+        "position": "KeyQ",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "R": {
+        "position": "KeyR",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "S": {
+        "position": "KeyS",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "T": {
+        "position": "KeyT",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "U": {
+        "position": "KeyU",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "V": {
+        "position": "KeyV",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "W": {
+        "position": "KeyW",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "X": {
+        "position": "KeyX",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "Y": {
+        "position": "KeyY",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "Z": {
+        "position": "KeyZ",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "[": {
+        "position": "BracketLeft"
+      },
+      "\\": {
+        "position": "Backslash"
+      },
+      "]": {
+        "position": "BracketRight"
+      },
+      "^": {
+        "position": "Digit6",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "_": {
+        "position": "Minus",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "`": {
+        "position": "Backquote"
+      },
+      "a": {
+        "position": "KeyA"
+      },
+      "b": {
+        "position": "KeyB"
+      },
+      "c": {
+        "position": "KeyC"
+      },
+      "d": {
+        "position": "KeyD"
+      },
+      "e": {
+        "position": "KeyE"
+      },
+      "f": {
+        "position": "KeyF"
+      },
+      "g": {
+        "position": "KeyG"
+      },
+      "h": {
+        "position": "KeyH"
+      },
+      "i": {
+        "position": "KeyI"
+      },
+      "j": {
+        "position": "KeyJ"
+      },
+      "k": {
+        "position": "KeyK"
+      },
+      "l": {
+        "position": "KeyL"
+      },
+      "m": {
+        "position": "KeyM"
+      },
+      "n": {
+        "position": "KeyN"
+      },
+      "o": {
+        "position": "KeyO"
+      },
+      "p": {
+        "position": "KeyP"
+      },
+      "q": {
+        "position": "KeyQ"
+      },
+      "r": {
+        "position": "KeyR"
+      },
+      "s": {
+        "position": "KeyS"
+      },
+      "t": {
+        "position": "KeyT"
+      },
+      "u": {
+        "position": "KeyU"
+      },
+      "v": {
+        "position": "KeyV"
+      },
+      "w": {
+        "position": "KeyW"
+      },
+      "x": {
+        "position": "KeyX"
+      },
+      "y": {
+        "position": "KeyY"
+      },
+      "z": {
+        "position": "KeyZ"
+      },
+      "{": {
+        "position": "BracketLeft",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "|": {
+        "position": "Backslash",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "}": {
+        "position": "BracketRight",
+        "modifiers": [
+          "shift"
+        ]
+      },
+      "~": {
+        "position": "Backquote",
+        "modifiers": [
+          "shift"
+        ]
       }
-    },
+    }
+  },
+  "targets": {
     "qmk": {
       "keyboard": "example/ortho4x12",
       "layout": "LAYOUT_ortho_4x12",
@@ -5220,13 +5479,6 @@ The complete sample layouts of the specification, each one valid.
           ]
         }
       ],
-      "via": {
-        "vendorId": "0xFEED",
-        "productId": "0x0412"
-      },
-      "vial": {
-        "uid": "0"
-      },
       "onLoss": {
         "kinds": {
           "qmk.stateFromHost": "accept"
@@ -5260,8 +5512,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "da-t-k0-kbltouch",
     "name": "Danish touch (example)",
@@ -5849,8 +6101,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "en-t-k0-kbltouch",
     "name": "Touch QWERTY (example)",
@@ -6373,8 +6625,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-kblwin",
     "locales": [
@@ -6407,8 +6659,7 @@ The complete sample layouts of the specification, each one valid.
   },
   "positions": {
     "Escape": {
-      "scanCode": "01",
-      "name": "Esc"
+      "scanCode": "01"
     },
     "Digit1": {
       "scanCode": "02"
@@ -6417,12 +6668,10 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "03"
     },
     "Backspace": {
-      "scanCode": "0E",
-      "name": "Backspace"
+      "scanCode": "0E"
     },
     "Tab": {
-      "scanCode": "0F",
-      "name": "Tab"
+      "scanCode": "0F"
     },
     "KeyQ": {
       "scanCode": "10"
@@ -6446,59 +6695,46 @@ The complete sample layouts of the specification, each one valid.
       "scanCode": "26"
     },
     "Enter": {
-      "scanCode": "1C",
-      "name": "Enter"
+      "scanCode": "1C"
     },
     "ControlLeft": {
-      "scanCode": "1D",
-      "name": "Ctrl"
+      "scanCode": "1D"
     },
     "KeyA": {
       "scanCode": "1E"
     },
     "ShiftLeft": {
-      "scanCode": "2A",
-      "name": "Shift"
+      "scanCode": "2A"
     },
     "ShiftRight": {
-      "scanCode": "36",
-      "name": "Right Shift"
+      "scanCode": "36"
     },
     "AltLeft": {
-      "scanCode": "38",
-      "name": "Alt"
+      "scanCode": "38"
     },
     "Space": {
-      "scanCode": "39",
-      "name": "Space"
+      "scanCode": "39"
     },
     "CapsLock": {
-      "scanCode": "3A",
-      "name": "Caps Lock"
+      "scanCode": "3A"
     },
     "KanaMode": {
-      "scanCode": "70",
-      "name": "Kana"
+      "scanCode": "70"
     },
     "NumpadEnter": {
-      "scanCode": "E01C",
-      "name": "Num Enter"
+      "scanCode": "E01C"
     },
     "ControlRight": {
-      "scanCode": "E01D",
-      "name": "Right Ctrl"
+      "scanCode": "E01D"
     },
     "AltRight": {
-      "scanCode": "E038",
-      "name": "Right Alt"
+      "scanCode": "E038"
     },
     "Pause": {
-      "scanCode": "E11D",
-      "name": "Pause"
+      "scanCode": "E11D"
     },
     "Numpad7": {
       "scanCode": "47",
-      "name": "Num 7",
       "numLock": true
     }
   },
@@ -6987,7 +7223,8 @@ The complete sample layouts of the specification, each one valid.
       },
       "keys": {
         "Escape": {
-          "vk": "ESCAPE"
+          "vk": "ESCAPE",
+          "name": "Esc"
         },
         "Digit1": {
           "vk": "1"
@@ -6996,10 +7233,12 @@ The complete sample layouts of the specification, each one valid.
           "vk": "2"
         },
         "Backspace": {
-          "vk": "BACK"
+          "vk": "BACK",
+          "name": "Backspace"
         },
         "Tab": {
-          "vk": "TAB"
+          "vk": "TAB",
+          "name": "Tab"
         },
         "KeyQ": {
           "vk": "Q",
@@ -7047,10 +7286,12 @@ The complete sample layouts of the specification, each one valid.
           ]
         },
         "Enter": {
-          "vk": "RETURN"
+          "vk": "RETURN",
+          "name": "Enter"
         },
         "ControlLeft": {
-          "vk": "LCONTROL"
+          "vk": "LCONTROL",
+          "name": "Ctrl"
         },
         "KeyA": {
           "vk": "A",
@@ -7059,53 +7300,64 @@ The complete sample layouts of the specification, each one valid.
           ]
         },
         "ShiftLeft": {
-          "vk": "LSHIFT"
+          "vk": "LSHIFT",
+          "name": "Shift"
         },
         "ShiftRight": {
           "vk": "RSHIFT",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Shift"
         },
         "AltLeft": {
-          "vk": "LMENU"
+          "vk": "LMENU",
+          "name": "Alt"
         },
         "Space": {
-          "vk": "SPACE"
+          "vk": "SPACE",
+          "name": "Space"
         },
         "CapsLock": {
-          "vk": "CAPITAL"
+          "vk": "CAPITAL",
+          "name": "Caps Lock"
         },
         "KanaMode": {
-          "vk": "KANA"
+          "vk": "KANA",
+          "name": "Kana"
         },
         "NumpadEnter": {
           "vk": "RETURN",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Num Enter"
         },
         "ControlRight": {
           "vk": "OEM_8",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Ctrl"
         },
         "AltRight": {
           "vk": "RMENU",
           "scanCodeFlags": [
             "ext"
-          ]
+          ],
+          "name": "Right Alt"
         },
         "Pause": {
-          "vk": "PAUSE"
+          "vk": "PAUSE",
+          "name": "Pause"
         },
         "Numpad7": {
           "vk": "HOME",
           "scanCodeFlags": [
             "numpad",
             "special"
-          ]
+          ],
+          "name": "Num 7"
         }
       },
       "scanCodeTableSize": 127,
@@ -7286,13 +7538,6 @@ The complete sample layouts of the specification, each one valid.
           "windowsDefault.*": "warning"
         }
       }
-    },
-    "klc": {
-      "versionLine": "1.0",
-      "msklcEditorCompatible": false
-    },
-    "cldr": {
-      "carryInSpecial": true
     }
   },
   "onLoss": {
@@ -7315,8 +7560,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-xkbdemo",
     "name": "XKB demo (example)",
@@ -7520,9 +7765,10 @@ The complete sample layouts of the specification, each one valid.
 - [`examples/reference/targets-ios.kbl.json`](../examples/reference/targets-ios.kbl.json): [`targets.ios`](targets-ios.md#example)
 - [`examples/reference/targets-chromeos.kbl.json`](../examples/reference/targets-chromeos.kbl.json): [`targets.chromeos`](targets-chromeos.md#example)
 - [`examples/reference/targets-keyman.kbl.json`](../examples/reference/targets-keyman.kbl.json): [`targets.keyman`](targets-keyman.md#example)
-- [`examples/reference/targets-qmk.kbl.json`](../examples/reference/targets-qmk.kbl.json): [`targets.hostLayout` and `targets.qmk`](targets-qmk.md#example)
+- [`examples/reference/targets-qmk.kbl.json`](../examples/reference/targets-qmk.kbl.json): [`hostLayout`, `targets.qmk`, `targets.via` and `targets.vial`](targets-qmk.md#example)
 - [`examples/reference/targets-kanata.kbl.json`](../examples/reference/targets-kanata.kbl.json): [`targets.kanata`](targets-kanata.md#example)
 - [`examples/reference/targets-dof.kbl.json`](../examples/reference/targets-dof.kbl.json): [`targets.dof`](targets-dof.md#example)
 - [`examples/reference/targets-akl.kbl.json`](../examples/reference/targets-akl.kbl.json): [`targets.akl`](targets-akl.md#example)
+- [`examples/reference/targets-kbdgen.kbl.json`](../examples/reference/targets-kbdgen.kbl.json): [`targets.kbdgen`](targets-kbdgen.md#example)
 - [`examples/reference/on-loss.kbl.json`](../examples/reference/on-loss.kbl.json): [`onLoss` and loss kinds](on-loss.md#example)
 - [`examples/reference/extensions.kbl.json`](../examples/reference/extensions.kbl.json): [`extensions` and `cldrSpecial`](extensions.md#example)

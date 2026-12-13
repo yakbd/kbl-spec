@@ -3,6 +3,8 @@ name: pages
 # Publishes only schema/ at https://yakbd.github.io/kbl-spec/ (D106): every schema/<version>/ folder as committed,
 # plus schema/latest/kbl.schema.json, a byte-identical copy of the newest version's schema made here.
 # The repository's other files are not published.
+# Until the withdrawn versions 0.4 to 0.8 are removed after 0.12 is released (D334), their schema folders are
+# published as they are at the tag v0.8.0; that step goes when they are removed.
 
 on:
   push:
@@ -31,14 +33,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Site = schema/ plus schema/latest/
         run: |
-          set -eu
+          set -euo pipefail
           test ! -e schema/latest || { echo "schema/latest is made here and must not be committed"; exit 1; }
           newest=$(find schema -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -E '^[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           test -n "$newest"
           mkdir -p _site/schema/latest
           cp -R schema/. _site/schema/
+          git archive v0.8.0 schema/0.4 schema/0.5 schema/0.6 schema/0.7 schema/0.8 | tar -x -C _site
+          for v in 0.4 0.5 0.6 0.7 0.8; do test -s "_site/schema/$v/kbl.schema.json"; done
           cp "schema/$newest/kbl.schema.json" _site/schema/latest/kbl.schema.json
           cmp "schema/$newest/kbl.schema.json" _site/schema/latest/kbl.schema.json
           echo "latest = $newest"

@@ -179,7 +179,7 @@ function entryBody(e: Entry, a: Anchors | undefined, model: Model): string {
     const closed = Array.isArray(e.node.enum) || "const" in e.node;
     facts.push(`- **${label}:** [${l.title}](${rel(e.page, "known-values", listAnchor(l))}) (\`${l.id}\`, ${l.values.length} values with labels; ${closed ? "the schema lists the valid values" : "other valid values are allowed"})`);
   }
-  if (e.since !== "0.4") facts.push(`- **Since:** ${e.since}`);
+  if (e.since !== versions[0]) facts.push(`- **Since:** ${e.since}`);
   if (e.deprecated) facts.push(`- **Deprecated:** still accepted; do not write it.`);
   if (e.spec.length) facts.push(`- **Specification:** ${e.spec.map((s) => specLink(s)).join(", ")}`);
   out.push(facts.join("\n"));

@@ -1,6 +1,6 @@
 # `targets.macos` reference
 
-> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.4 targets.macos](../SPEC.md#164-targetsmacos)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.4 targets.macos](../SPEC.md#164-targetsmacos)) is the normative text: where the two differ, the specification wins.
 
 The macOS (`.keylayout` bundle) build options of a layout. The target's build rules: [targets/macos.md](../targets/macos.md).
 
@@ -10,8 +10,8 @@ The macOS (`.keylayout` bundle) build options of a layout. The target's build ru
 
 ```json {219-295}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json",
-  "kbl": "0.4",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
+  "kbl": "0.12",
   "metadata": {
     "id": "fo-t-k0-macref",
     "name": "Nordic reference (example)",

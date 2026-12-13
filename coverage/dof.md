@@ -17,9 +17,9 @@ the README leaves open (`CLEAN-ROOM.md`, "dof"). A `.dof` file is JSON; the impo
 |---|---|---|
 | `name` | `metadata.name`; `metadata.id` is `und-x-` + its slug (lower case, each run of characters other than `a`–`z` and `0`–`9` one `-`, subtags cut to 8 characters, `und-x-dof` when nothing is left); `metadata.provenance.format` `dof` | — |
 | `authors[]` | `metadata.authors[].name`, in order | — |
-| `year` | `metadata.year` (a year above 9999 is left out) | `dof.memberDropped` for a year above 9999 |
+| `year` | `targets.dof.year` (a year above 9999 is left out) | `dof.memberDropped` for a year above 9999 |
 | `description` | `metadata.description` | — |
-| `link` | `metadata.url` | — |
+| `link` | `targets.dof.link` | — |
 | `languages` (language name → weight) | `targets.dof.languages` | — |
 | `board` (a name, or rows of strings) | `targets.dof.board`, as it is | — |
 | `board` (rows of keys, `"x y w h"`) | `targets.dof.boardKeys`, as it is | — |
