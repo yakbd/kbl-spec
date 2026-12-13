@@ -24,7 +24,7 @@
   `npm test` (pinned hash). Give a new member `since: "<version>"`.
 - Each platform target edits only its own object (`TargetsWindows`, `TargetsMacos`, `TargetsXkb`,
   `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`, and in the 0.8 section
-  `TargetsQmk`, `TargetsKanata`, with `TargetsHostLayout` and `RemapLayer` shared by both) and its own kind
+  `TargetsQmk`, `TargetsKanata`, `TargetsDof`, `TargetsAkl`, with `TargetsHostLayout` and `RemapLayer` shared by both) and its own kind
   list (`lossKinds<Name>`), so two targets never edit the same lines. The touch core (keys, touch layers,
   `lossKindsTouch`) belongs to the spec core; a target that needs a change there asks for it.
 ## Documentation keys

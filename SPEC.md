@@ -58,8 +58,10 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
 `targets` and their loss kinds** (§16, D322): `targets.hostLayout` (§16.12, D323), `targets.qmk` (§16.13, D324)
 and `targets.kanata` (§16.14, D325), the kinds of the families `qmk` and `kanata` with their default rules
-(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326), which only a
-0.8 file may use or name. Everything
+(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326); `targets.dof`
+(§16.15) and `targets.akl` (§16.16) with the families `dof` and `akl` and their default rules (`targets/dof.md`,
+`targets/akl.md`, D327), the members `positions.<p>.finger` (§6.1), `metadata.year` and `metadata.url` (§4) and the
+provenance formats `dof` and `akl` (D328), which only a 0.8 file may use or name. Everything
 else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -188,11 +190,13 @@ Reference: [`metadata`](reference/metadata.md#metadata).
 | `layoutPattern` | string | no | the layout pattern, such as `QWERTY`, `AZERTY`, `INSCRIPT` (CLDR `info/@layout`); not localised |
 | `indicator` | string | no | short identifier for a layout switcher, such as `FR` (CLDR `info/@indicator`) |
 | `version` | string | no | version of the layout data; SHOULD be a Semantic Versioning 2.0.0 string (CLDR `version/@number`) |
+| `year` | integer 0–9999 | no | the year the layout was made (`.dof` `year`); since 0.8 |
+| `url` | string | no | a web page about the layout (`.dof` `link`); since 0.8 |
 | `license` | string | no | SPDX licence expression for the layout data, for example `CC0-1.0`, `MIT`, `Unicode-3.0` |
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `dof`, `akl` (akl.gg layout `.jsonc`; both 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -219,6 +223,7 @@ output with gestures that rows place on positions (D8).
 | `scanCode` | string | no | PC scan code (set 1 make code) as 2 hex digits (`"1E"`), or 4 with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`). Upper- or lower-case. Unique among positions |
 | `name` | Text | no | the key's name as a user interface shows it (`Esc`, `Num Enter`); Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2: the Num Lock key `45` is `KEYNAME_EXT` 45, the Pause key `E11D` is `KEYNAME` 45; D291) |
 | `numLock` | boolean | no | `true`: the key is a number-pad key subject to Num Lock (§14.1). Default `false` |
+| `finger` | `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` | no | the finger that presses the key: left or right hand, pinky, ring, middle, index or thumb (`.dof` and akl.gg fingering; digits `0`–`9` in that order). Informative for every build; since 0.8 |
 | `description` | Text | no | free text |
 
 Positions SHOULD be named with the `code` values of the W3C "UI Events KeyboardEvent code Values" specification;
@@ -671,6 +676,8 @@ so that the build no longer depends on those rules (`targets/windows.md` §10).
 | `hostLayout` | §16.12 (0.8): the host table the `qmk` and `kanata` targets read |
 | `qmk` | §16.13 (fields, 0.8) and `targets/qmk.md` (default rules) |
 | `kanata` | §16.14 (fields, 0.8) and `targets/kanata.md` (default rules) |
+| `dof` | §16.15 (fields, 0.8) and `targets/dof.md` (default rules) |
+| `akl` | §16.16 (fields, 0.8) and `targets/akl.md` (default rules) |
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -694,6 +701,8 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
 | `qmk` | `targets/qmk-default-keycode.tsv` | QMK keycode (and the VIA and Vial spelling) |
 | `kanata` | `targets/kanata-default-keyname.tsv` | Kanata key name |
+| `dof` | `targets/dof-ansi-cell.tsv`, `targets/dof-iso-cell.tsv`, `targets/dof-ortho-cell.tsv` (one per board, `targets/dof.md` §2) | cell of the board |
+| `akl` | `targets/akl-default-cell.tsv` | cell of `layout.fingers` |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
 
 **Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
@@ -936,6 +945,8 @@ loses data, a loss-kind family of its own (§17.3).
 | `via` | VIA `.layout.json` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
 | `vial` | Vial `.vil` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
 | `kanata` | Kanata configuration `.kbd` (written only, 0.8) | `coverage/kanata.md` | `kanata` |
+| `dof` | `.dof` layout file of libdof (written and read, 0.8) | `coverage/dof.md` | `dof` |
+| `akl` | layout `.jsonc` of akl.gg (written and read, 0.8) | `coverage/akl.md` | `akl` |
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
@@ -1001,6 +1012,37 @@ by the field it names, and every use is reported as `kanataDefault.<rule>`.
 | `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, as `targets.qmk.layers` (rule `layers`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
+### 16.15 `targets.dof`
+
+Reference: [`targets.dof`](reference/targets-dof.md#targetsdof).
+
+The `.dof` layout file of libdof (`coverage/dof.md`), written and read as a file (since 0.8). The default rules are
+in `targets/dof.md`; every use is reported as `dofDefault.<rule>`. An import fills these members from the file it
+reads, so writing the file back gives the same `.dof`.
+
+| property | type | meaning (default rule in `targets/dof.md`) |
+|---|---|---|
+| `board` | string, or array of string | the `.dof` `board` when it is a named board (`ansi`, `iso`, `ortho`, `colstag`, or another name) or a relative board (one string per row, `"k 2k 1.5k"`); it chooses the position table (`targets/dof.md` §2) (rule `board`) |
+| `boardKeys` | array of array of string | the `.dof` `board` when it is given key by key (each row an array of `"x y w h"` strings); not together with `board` |
+| `anchor` | array of two integers 0–255 | the `.dof` `anchor`, `[x, y]`: where the top left cell of the layers sits on the board (column, row); default the board's own |
+| `fingering` | string | a named fingering (`traditional`, `standard`, `angle`, …) written in place of the positions' fingers (`targets/dof.md` §3) |
+| `languages` | object string → integer 0–4294967295 | the `.dof` `languages`: language names and their weights |
+| `keys` | object PositionId → `{ "row": integer, "column": integer }` | the layer cell of each position, both 0–255 (rule `cells`); every key names a position of the file (§19 item 1) |
+| `onLoss` | OnLoss | loss policy for this format (§17.2) |
+
+### 16.16 `targets.akl`
+
+Reference: [`targets.akl`](reference/targets-akl.md#targetsakl).
+
+The layout `.jsonc` file of akl.gg (`coverage/akl.md`), written and read as a file (since 0.8). The default rules are
+in `targets/akl.md`; every use is reported as `aklDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/akl.md`) |
+|---|---|---|
+| `board` | object | the `.jsonc` `board`: `alphaTopRow` (number), `isRowStaggered` (boolean), `mirrorLeftRowStagger` (boolean), `rowOrColumnStagger` (array of number), `splitAngle` (number), each optional; it moves no key (rule `board`) |
+| `keys` | object PositionId → `{ "row": "number" \| "top" \| "home" \| "bottom" \| "leftThumb" \| "rightThumb", "column": integer 0–255 }` | the cell of each position (rule `cells`); every key names a position of the file (§19 item 1) |
+| `onLoss` | OnLoss | loss policy for this format (§17.2) |
+
 ## 17. Losses
 
 ### 17.1 Loss reports
@@ -1015,8 +1057,8 @@ Every conversion and build returns a **loss report**: a list of entries
 Besides losses, a build reports every **defaulted choice**: an entry whose kind is `<target>Default.<rule>`
 (for Windows `windowsDefault.dllName`, …, the rule names of `targets/windows.md`; for macOS `macosDefault.<rule>` and
 for XKB `xkbDefault.<rule>`, the rule indexes of `targets/macos.md` and `targets/xkb.md`; for the other targets
-`androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>` and
-`keymanDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
+`androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`,
+`keymanDefault.<rule>`, `dofDefault.<rule>` and `aklDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
 `detail.value`. Defaulted entries follow the same policy mechanism; their default policy is `accept`, so a file
 can turn them into warnings or errors (`"windowsDefault.*": "error"`).
 
@@ -1096,7 +1138,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `windowsDefault.<rule>` | accept | a Windows build used the default rule `<rule>` of `targets/windows.md` (one entry per rule, the affected items in `detail`) |
 | `macosDefault.<rule>` | accept | a macOS build used the default rule `<rule>` of `targets/macos.md` (as for Windows) |
 | `xkbDefault.<rule>` | accept | an XKB build used the default rule `<rule>` of `targets/xkb.md` (as for Windows) |
-| `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`, `keymanDefault.<rule>`, `qmkDefault.<rule>`, `kanataDefault.<rule>` | accept | a build of that target used the default rule `<rule>` of its `targets/<target>.md` (as for Windows) |
+| `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`, `keymanDefault.<rule>`, `qmkDefault.<rule>`, `kanataDefault.<rule>`, `dofDefault.<rule>`, `aklDefault.<rule>` | accept | a build of that target used the default rule `<rule>` of its `targets/<target>.md` (as for Windows) |
 | `general.noLayers` | warning | the file has neither `hardware` nor `touch` |
 | `general.layerOverlap` | **fatal** | two layers of one set match the same state (§7.3) |
 | `general.unresolvedReference` | **fatal** | a KeyId, DeadKeyId, FlickId, FormId, PositionId, VariableId or component is used but not defined (and not implied) |
@@ -1390,6 +1432,29 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `kanata.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.kanata.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/kanata.md` §3) |
 | `kanata.layerKeyBound` | warning | a position in the `keys` of a `targets.kanata.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
 | `kanata.transformNotCompiled` | warning | transforms and reorders (§13): Kanata sends each key's own press; they are left out |
+| `dof.malformed` | **fatal** | the input is not a `.dof` file: not JSON, not an object, no `layers.main`, or a layer row that is not a string |
+| `dof.memberDropped` | warning | import: a member `coverage/dof.md` §2 does not list |
+| `dof.comboDropped` | warning | import: `combos` (keys pressed together) |
+| `dof.specialKeyDropped` | warning | import: a modifier, `menu`, `fn` or `del` key on a position that is not that key (`coverage/dof.md` §3); left out |
+| `dof.layerKeyDropped` | warning | import: a layer key `@X` that is not in `main` and not in `shift` on a position whose `main` key is a layer key, a magic key whose label is not a marker id or is `repeat`, or a binding on a position that operates a layer's component; left out |
+| `dof.layerDropped` | warning | import: a layer whose name is not a modifier component name or is a built-in one, or that no layer key reaches; left out |
+| `dof.positionNotExpressible` | warning | export: a bound position without a cell in the grid (`targets/dof.md` §2), or with the cell of a position before it in code-point order; left out |
+| `dof.layerNotExpressible` | warning | export: a modifier set other than `[]`, `["shift"]`, one `altR` or custom component, or `shift` and one of those (`targets/dof.md` §4); left out |
+| `dof.outputNotExpressible` | warning | export: a binding with variables or markers other than those of the magic group, or CodeUnits; written as `~` |
+| `dof.deadKeyDropped` | warning | export: a dead key, written as `~`, and `deadKeys` |
+| `dof.transformNotExpressible` | warning | export: transform and reorder groups other than the magic group of `coverage/dof.md` §4 |
+| `akl.malformed` | **fatal** | the input is not a layout `.jsonc`: not JSON with comments, no `layout.fingers` array of strings, or a number of rows other than one to four or six |
+| `akl.memberDropped` | warning | import: a member `coverage/akl.md` §2 does not list, a member of `board` other than its five, a non-empty `magic.magicKeys` |
+| `akl.tokenDropped` | warning | import: a token of `layout.fingers` or `layout.thumbs` that is not one character, `space`, `␣` or `skip` |
+| `akl.layersDropped` | warning | import: the member `layers` (other layers) |
+| `akl.comboDropped` | warning | import: `combos` (keys pressed together) |
+| `akl.ruleDropped` | warning | import: a magic rule whose `inputs` or `output` is not a non-empty string |
+| `akl.positionNotExpressible` | warning | export: a bound position without a cell (`targets/akl.md` §2), or with the cell of a position before it in code-point order; left out |
+| `akl.layerDropped` | warning | export: a hardware layer other than `[]`, and a `["shift"]` layer that differs from the implied one (`coverage/akl.md` §3) |
+| `akl.outputNotExpressible` | warning | export: a binding that is not one character: several characters, variables, markers, CodeUnits; written as `skip` |
+| `akl.deadKeyDropped` | warning | export: a dead key, written as `skip`, and `deadKeys` |
+| `akl.duplicateOutput` | warning | export: a character two positions type; the position whose id is later in code-point order is written as `skip` |
+| `akl.transformNotExpressible` | warning | export: a transform whose `from` or `to` is not literal text, and reorders |
 
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
 an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
@@ -1418,7 +1483,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys` (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys`, `targets.dof.keys` and `targets.akl.keys` keys (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),

@@ -52,9 +52,9 @@ const frozen: Partial<Record<Version, string>> = {
   "0.7": "1a8e9c61fafa48b1b6a6505be31aed0c2bdbe2a0a8ef8d5cbaa2528d19267f5f",
 };
 
-/** The build targets: the files of their rule indexes and their position tables (SPEC §16). A new target adds a
- * line here. Its position table may be missing until the target writes it. */
-const targets = [
+/** The build targets: the files of their rule indexes and their position tables (SPEC §16; `tables` for a target with
+ * one table per board). A new target adds a line here. Its position table may be missing until the target writes it. */
+const targets: { name: string; ruleFiles: string[]; table?: string; tables?: string[] }[] = [
   { name: "windows", ruleFiles: ["targets/windows.md", "targets/windows-install.md"] },
   { name: "macos", ruleFiles: ["targets/macos.md"], table: "targets/macos-default-keycode.tsv" },
   { name: "xkb", ruleFiles: ["targets/xkb.md"], table: "targets/xkb-default-keyname.tsv" },
@@ -65,6 +65,12 @@ const targets = [
   { name: "keyman", ruleFiles: ["targets/keyman.md"] },
   { name: "qmk", ruleFiles: ["targets/qmk.md"], table: "targets/qmk-default-keycode.tsv" },
   { name: "kanata", ruleFiles: ["targets/kanata.md"], table: "targets/kanata-default-keyname.tsv" },
+  {
+    name: "dof",
+    ruleFiles: ["targets/dof.md"],
+    tables: ["targets/dof-ansi-cell.tsv", "targets/dof-iso-cell.tsv", "targets/dof-ortho-cell.tsv"],
+  },
+  { name: "akl", ruleFiles: ["targets/akl.md"], table: "targets/akl-default-cell.tsv" },
 ];
 
 
@@ -304,6 +310,8 @@ function refs(
       for (const p of arr(obj(l).keys)) posOK(str(p), `targets.${t}.layers[${i}].keys`);
     });
   }
+  for (const p of sorted(obj(obj(obj(doc.targets).dof).keys))) posOK(p, "targets.dof.keys");
+  for (const p of sorted(obj(obj(obj(doc.targets).akl).keys))) posOK(p, "targets.akl.keys");
   const mac = obj(obj(doc.targets).macos);
   for (const p of sorted(obj(mac.keys))) posOK(p, "targets.macos.keys");
   for (const d of sorted(obj(mac.deadKeys))) dkOK(d, "targets.macos.deadKeys");
@@ -573,7 +581,7 @@ for (const line of read("targets/windows-vk-names.tsv").split("\n")) {
     vkNames.add(line.split("\t")[0].toUpperCase());
 }
 checkDefaultTable();
-for (const t of targets) if (t.table !== undefined && existsSync(t.table)) checkPositionTable(t.table);
+for (const t of targets) for (const path of [...(t.table === undefined ? [] : [t.table]), ...(t.tables ?? [])]) if (existsSync(path)) checkPositionTable(path);
 
 // 6. examples
 const examples = [...glob("examples", ".kbl.json"), ...glob("examples/reference", ".kbl.json")];

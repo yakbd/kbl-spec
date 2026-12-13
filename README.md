@@ -14,6 +14,7 @@ Version **0.8** (0.7 with QMK, VIA, Vial and Kanata targets: three members of `t
 - ChromeOS (input-method extension)
 - Keyman (`.kmp` package; `.kmn` and touch layouts)
 - Programmable keyboards (QMK `keymap.json`, VIA, Vial) and Kanata, through a host-layout table
+- `.dof` and akl.gg layout files (read and written)
 
 It also holds touch layers (rows, key sizes, long-press, multi-tap, flicks) and reads `.kcm`, `.kmn`, Keyman touch
 layouts and kbdgen bundles. A 0.4 to 0.7 file stays valid as it is and becomes a 0.8 file by changing `"kbl"` and `"$schema"`; so does a file of

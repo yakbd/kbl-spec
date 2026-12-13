@@ -6337,7 +6337,76 @@ const lossKindsKanata = [
 ] as const;
 
 /** The loss kinds of 0.8: those of 0.7, then the families 0.8 adds, each a list of its own. */
-const lossKinds08 = [...lossKinds07, ...lossKindsQmk, ...lossKindsKanata] as unknown as readonly [string, ...string[]];
+// ---- 0.8: dof and akl.gg (D327, D328) ----
+// The conversion formats dof and akl (targets.dof, targets.akl, their loss kinds and default rules), and the members
+// they need outside targets: positions.<p>.finger, metadata.year, metadata.url and the provenance formats dof and akl.
+
+const lossKindsDof = [
+  "dof.*",
+  "dof.comboDropped",
+  "dof.deadKeyDropped",
+  "dof.layerDropped",
+  "dof.layerKeyDropped",
+  "dof.layerNotExpressible",
+  "dof.malformed",
+  "dof.memberDropped",
+  "dof.outputNotExpressible",
+  "dof.positionNotExpressible",
+  "dof.specialKeyDropped",
+  "dof.transformNotExpressible",
+  "dofDefault.*",
+  "dofDefault.board",
+  "dofDefault.cells",
+  "dofDefault.finger",
+  "dofDefault.layerNames",
+] as const;
+
+const lossKindsAkl = [
+  "akl.*",
+  "akl.comboDropped",
+  "akl.deadKeyDropped",
+  "akl.duplicateOutput",
+  "akl.layerDropped",
+  "akl.layersDropped",
+  "akl.malformed",
+  "akl.memberDropped",
+  "akl.outputNotExpressible",
+  "akl.positionNotExpressible",
+  "akl.ruleDropped",
+  "akl.tokenDropped",
+  "akl.transformNotExpressible",
+  "aklDefault.*",
+  "aklDefault.board",
+  "aklDefault.cells",
+  "aklDefault.finger",
+] as const;
+
+const fingers = ["LP", "LR", "LM", "LI", "LT", "RT", "RI", "RM", "RR", "RP"] as const;
+
+const Position08 = with07(PositionsEntry, {
+  finger: z
+    .enum(fingers)
+    .meta({
+      description: "The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb (since 0.8).",
+      doc: [
+        "The finger that presses the key, as the `.dof` and akl.gg fingerings give it: `L` or `R` for the hand, then `P` (pinky), `R` (ring), `M` (middle), `I` (index) or `T` (thumb). In the order `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` they are the digits `0` to `9` of those formats.",
+        "",
+        "- Informative: no build changes what a key types because of it. The `dof` and `akl` conversions write and read it (`targets/dof.md` §3, `targets/akl.md` §3).",
+        "- Without it those conversions use the `finger` column of their position table (rule `finger`).",
+      ].join("\n"),
+      examples: ["LI", "RP", "LT"],
+      invalidExamples: [
+        { json: "3", error: "a finger is a name such as LI; the digits are those of the dof and akl.gg files" },
+        { json: "LX", error: "the second letter is P, R, M, I or T" },
+      ],
+      spec: ["SPEC.md §6.1", "targets/dof.md §3", "targets/akl.md §3"],
+      since: "0.8",
+    })
+    .optional(),
+});
+const Positions08 = z.record(PositionId, Position08).meta({ ...Positions.meta() });
+
+const lossKinds08 = [...lossKinds07, ...lossKindsQmk, ...lossKindsKanata, ...lossKindsDof, ...lossKindsAkl] as unknown as readonly [string, ...string[]];
 
 const OnLoss08 = OnLoss.extend({
   kinds: z
@@ -6838,6 +6907,224 @@ const TargetsKanata = z
     spec: ["SPEC.md §16.14", "targets/kanata.md §1"],
   });
 
+// dof and akl.gg (D327): the two targets objects; their onLoss is OnLoss08.
+const cellIndex = (description: string, doc: string) =>
+  z.int().min(0).max(255).meta({ description, doc, examples: [0, 3], invalidExamples: [{ json: -1, error: "a cell index is 0 or more" }] });
+
+const TargetsDof = z
+  .strictObject({
+    board: z
+      .xor([
+        z.string().min(1).meta({ description: "A named board: ansi, iso, ortho, colstag or another name.", examples: ["ansi", "colstag"] }),
+        z
+          .array(z.string().meta({ description: "One row of a relative board: keys k or <width>k and gaps <width>.", examples: ["k k k 2k"] }))
+          .min(1)
+          .meta({ description: "A relative board: one string per row.", examples: [["k k k k k  k k k k k"]] }),
+      ])
+      .meta({
+        description: "The .dof board when it is a name (ansi, iso, ortho, colstag, …) or a relative board, one string per row (rule board).",
+        doc: [
+          "The `.dof` member `board` when the file gives a named board (`ansi`, `iso`, `ortho`, `colstag`, or another name) or a relative board (one string per row, `\"k 2k 1.5k\"`: keys of width 1 or the given width, a bare number a gap). A board given key by key is `boardKeys`.",
+          "",
+          "- **Default** (rule `board`, `dofDefault.board`): `ansi`, when neither `board` nor `boardKeys` is given.",
+          "- It chooses the position table (`targets/dof.md` §2): `ansi` and `iso` their own, every other board the ortho table.",
+          "- Not together with `boardKeys`.",
+        ].join("\n"),
+        examples: ["ansi", "colstag", ["k k k k k  k k k k k", "k k k k k  k k k k k"]],
+        invalidExamples: [{ json: "", error: "a board name is not empty" }, { json: [["0 0"]], error: "a board given key by key is boardKeys" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+        since: "0.8",
+      })
+      .optional(),
+    boardKeys: z
+      .array(
+        z
+          .array(z.string().meta({ description: "One key of the board: x y, optionally width and height.", examples: ["0 0", "1.25 0 1.5 1"] }))
+          .meta({ description: "One row of the board: its keys.", examples: [["0 0", "1 0"]] }),
+      )
+      .min(1)
+      .meta({
+        description: "The .dof board when it is given key by key: rows of keys, each \"x y\" with an optional width and height.",
+        doc: [
+          "The `.dof` member `board` when the file gives the board key by key: rows of keys, each `\"x y\"` with an optional width and height (`\"1.25 0 1.5 1\"`). Kept as the file gives it; written back as `board`.",
+          "",
+          "- The positions use the ortho table (`targets/dof.md` §2).",
+          "- Not together with `board`.",
+        ].join("\n"),
+        examples: [[["0 0", "1 0", "2 0"], ["0 1", "1 1", "2 1"]]],
+        invalidExamples: [{ json: ["k k k"], error: "a relative board is board" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+        since: "0.8",
+      })
+      .optional(),
+    anchor: z
+      .tuple([
+        z.int().min(0).max(255).meta({ description: "The column (x) of the board where the layers' first column sits." }),
+        z.int().min(0).max(255).meta({ description: "The row (y) of the board where the layers' first row sits." }),
+      ])
+      .meta({
+        description: "The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own.",
+        doc: "The `.dof` member `anchor`, `[x, y]`: the column and row of the board where the top left cell of the layers sits. Without it the board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for the others (`targets/dof.md` §2).",
+        examples: [[1, 1], [0, 0]],
+        invalidExamples: [{ json: [1], error: "an anchor is two integers" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+        since: "0.8",
+      })
+      .optional(),
+    fingering: z
+      .string()
+      .min(1)
+      .meta({
+        description: "A named fingering (traditional, standard, angle, …), written in place of the positions' fingers.",
+        doc: "A named fingering of the `.dof` format (`traditional`, `standard`, `angle`, or another name), written as the `.dof` `fingering` in place of a fingering cell by cell. An import keeps the name here; without it the fingers come from `positions.<p>.finger` (`targets/dof.md` §3).",
+        examples: ["angle", "traditional"],
+        invalidExamples: [{ json: "", error: "a fingering name is not empty" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §3"],
+        since: "0.8",
+      })
+      .optional(),
+    languages: z
+      .record(
+        z.string().min(1).meta({ description: "A language name.", examples: ["english"] }),
+        z.int().min(0).max(4294967295).meta({ description: "The weight of the language.", examples: [100] }),
+      )
+      .meta({
+        description: "The .dof languages: language names and their weights.",
+        doc: "The `.dof` member `languages`: the languages the layout is made for, each with a weight (`{\"english\": 70, \"german\": 30}`). Kept as the file gives it; no build reads it.",
+        examples: [{ english: 100 }, { english: 70, german: 30 }],
+        invalidExamples: [{ json: { english: "100" }, error: "a weight is an integer" }],
+        spec: ["SPEC.md §16.15", "coverage/dof.md §2"],
+        since: "0.8",
+      })
+      .optional(),
+    keys: z
+      .record(
+        PositionId,
+        z
+          .strictObject({
+            row: cellIndex("The row of the cell in the .dof layers, from 0 at the top.", "The row of the cell in the layers of the `.dof` file, counted from 0 at the top."),
+            column: cellIndex("The column of the cell in its row, from 0 at the left.", "The column of the cell in its row of the `.dof` layers, counted from 0 at the left."),
+          })
+          .meta({ description: "The cell of one position in the .dof layers." }),
+      )
+      .meta({
+        description: "Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells).",
+        doc: [
+          "A map from position id to the cell of that position in the layers of the `.dof` file (row and column, after the anchor). A pin overrides the position table for that position only.",
+          "",
+          "- **Default** (rule `cells`, `dofDefault.cells`): the cell of the board's position table minus the anchor (`targets/dof.md` §2).",
+          "- An import writes a pin for every cell it gives a position of its own (`DofR<r>C<c>`).",
+          "- Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
+        ].join("\n"),
+        examples: [{ ThumbLeft2: { row: 3, column: 2 } }, { DofR0C11: { row: 0, column: 11 } }],
+        invalidExamples: [{ json: { KeyQ: [0, 0] }, error: "a cell is an object with row and column" }],
+        spec: ["SPEC.md §16.15", "targets/dof.md §2"],
+        since: "0.8",
+      })
+      .optional(),
+    onLoss: OnLoss08.meta({
+      description: "Loss policy for dof conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+      doc: "The policies of the entries a dof conversion reports: its own kinds `dof.*` (SPEC §17.3), `dofDefault.<rule>` (the rules of `targets/dof.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).",
+      examples: [{ kinds: { "dofDefault.*": "error" } }, { kinds: { "dof.outputNotExpressible": "error" } }],
+      spec: ["SPEC.md §17.2", "SPEC.md §16.15"],
+      since: "0.8",
+    }).optional(),
+  })
+  .refine((o) => o.board === undefined || o.boardKeys === undefined, { message: "board and boardKeys exclude each other" })
+  .meta({
+    id: "TargetsDof",
+    not: { required: ["board", "boardKeys"] },
+    description: "The dof layout file (since 0.8): board, anchor, named fingering, languages and the cell of each position.",
+    doc: "What a `.dof` file holds that has no other home in `.kbl.json` (the board, the anchor, a named fingering, the languages) and the cell of each position. Every member is optional; the default rules of `targets/dof.md` fill the gaps, and an import fills the members from the file it reads.",
+    examples: [{ board: "ansi" }, { board: "colstag", fingering: "traditional", languages: { english: 100 } }],
+    invalidExamples: [
+      { json: { link: "https://example.com" }, error: "the link is metadata.url" },
+      { json: { board: "ansi", boardKeys: [["0 0"]] }, error: "board and boardKeys exclude each other" },
+    ],
+    spec: ["SPEC.md §16.15"],
+    since: "0.8",
+  });
+
+const aklRows = ["number", "top", "home", "bottom", "leftThumb", "rightThumb"] as const;
+
+const TargetsAkl = z
+  .strictObject({
+    board: z
+      .strictObject({
+        alphaTopRow: z.number().meta({ description: "The akl.gg board member alphaTopRow.", doc: "The `.jsonc` `board.alphaTopRow`, kept as it is.", examples: [0] }).optional(),
+        isRowStaggered: z
+          .boolean()
+          .meta({ description: "true: the rows are staggered; false: the columns are.", doc: "The `.jsonc` `board.isRowStaggered`: `true` for a row-staggered board, `false` for a column-staggered one.", examples: [true] })
+          .optional(),
+        mirrorLeftRowStagger: z
+          .boolean()
+          .meta({ description: "The akl.gg board member mirrorLeftRowStagger.", doc: "The `.jsonc` `board.mirrorLeftRowStagger`, kept as it is.", examples: [false] })
+          .optional(),
+        rowOrColumnStagger: z
+          .array(z.number().meta({ description: "The stagger of one row or column, in key units.", examples: [0.25] }))
+          .meta({ description: "The stagger of each row (or column), in key units.", doc: "The `.jsonc` `board.rowOrColumnStagger`: the offset of each row (or column) in key units.", examples: [[0, 0.25, 0.75]] })
+          .optional(),
+        splitAngle: z.number().meta({ description: "The angle of a split board.", doc: "The `.jsonc` `board.splitAngle`, kept as it is.", examples: [0] }).optional(),
+      })
+      .meta({
+        description: "The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board).",
+        doc: [
+          "The `.jsonc` member `board`, its five members kept as the file gives them. It describes the physical board for akl.gg's analysis and moves no key: positions come from rows and columns (`targets/akl.md` §2).",
+          "",
+          "- **Default** (rule `board`, `aklDefault.board`): a row-staggered PC keyboard, `{\"alphaTopRow\": 0, \"isRowStaggered\": true, \"mirrorLeftRowStagger\": false, \"rowOrColumnStagger\": [0, 0.25, 0.75], \"splitAngle\": 0}`.",
+        ].join("\n"),
+        examples: [{ alphaTopRow: 0, isRowStaggered: true, mirrorLeftRowStagger: false, rowOrColumnStagger: [0, 0.25, 0.75], splitAngle: 0 }, { isRowStaggered: false }],
+        invalidExamples: [{ json: { stagger: 0.25 }, error: "board has only the five members akl.gg writes" }],
+        spec: ["SPEC.md §16.16", "targets/akl.md §3"],
+        since: "0.8",
+      })
+      .optional(),
+    keys: z
+      .record(
+        PositionId,
+        z
+          .strictObject({
+            row: z.enum(aklRows).meta({
+              description: "The row of the cell: number, top, home, bottom, leftThumb or rightThumb.",
+              doc: "The row of the cell: `number`, `top`, `home` or `bottom` (rows of `layout.fingers`), or `leftThumb` / `rightThumb` (the strings of `layout.thumbs`).",
+              examples: ["home", "leftThumb"],
+            }),
+            column: cellIndex("The column of the cell in its row, from 0 at the left.", "The column of the cell in its row (for a thumb, its place in the thumb's string), counted from 0."),
+          })
+          .meta({ description: "The cell of one position in the akl.gg layout." }),
+      )
+      .meta({
+        description: "Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells).",
+        doc: [
+          "A map from position id to the cell of that position in the `.jsonc` layout. A pin overrides the position table for that position only.",
+          "",
+          "- **Default** (rule `cells`, `aklDefault.cells`): the cell of `targets/akl-default-cell.tsv`, and `leftThumb n` / `rightThumb n` for `ThumbLeft<n+1>` / `ThumbRight<n+1>` (`targets/akl.md` §2).",
+          "- Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).",
+        ].join("\n"),
+        examples: [{ Space: { row: "leftThumb", column: 0 } }, { AklTop13: { row: "top", column: 13 } }],
+        invalidExamples: [{ json: { KeyQ: { row: "upper", column: 0 } }, error: "the row is number, top, home, bottom, leftThumb or rightThumb" }],
+        spec: ["SPEC.md §16.16", "targets/akl.md §2"],
+        since: "0.8",
+      })
+      .optional(),
+    onLoss: OnLoss08.meta({
+      description: "Loss policy for akl.gg conversions, consulted before the file's onLoss at each step of SPEC §17.2.",
+      doc: "The policies of the entries a akl.gg conversion reports: its own kinds `akl.*` (SPEC §17.3), `aklDefault.<rule>` (the rules of `targets/akl.md` §1, default `accept`) and the `general.*` kinds it reports. For a kind K the first that applies wins: `kinds[K]` here, `kinds[K]` of the file's `onLoss`, the prefix wildcard here then there, `default` here then there, then K's own default (SPEC §17.2).",
+      examples: [{ kinds: { "aklDefault.*": "error" } }, { kinds: { "akl.outputNotExpressible": "error" } }],
+      spec: ["SPEC.md §17.2", "SPEC.md §16.16"],
+      since: "0.8",
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsAkl",
+    description: "The akl.gg layout .jsonc (since 0.8): its board and the cell of each position.",
+    doc: "What an akl.gg layout `.jsonc` holds that has no other home in `.kbl.json` (its `board`) and the cell of each position. Every member is optional; the default rules of `targets/akl.md` fill the gaps.",
+    examples: [{ board: { isRowStaggered: true, rowOrColumnStagger: [0, 0.25, 0.75] } }, {}],
+    invalidExamples: [{ json: { fingermap: ["0 1 2 3 3 6 6 7 8 9"] }, error: "fingers are positions.<p>.finger" }],
+    spec: ["SPEC.md §16.16"],
+    since: "0.8",
+  });
+
 const Targets08 = Targets07.extend({
   windows: member06(Targets05.shape.windows, withOnLoss08(TargetsWindows07)),
   macos: member06(Targets05.shape.macos, withOnLoss08(TargetsMacos)),
@@ -6867,25 +7154,54 @@ const Targets08 = Targets07.extend({
     spec: ["SPEC.md §16.14", "targets/kanata.md §1"],
     since: "0.8",
   }),
+  dof: TargetsDof.optional(),
+  akl: TargetsAkl.optional(),
 }).meta({ ...Targets05.meta() });
 
-/** The provenance formats of 0.8: those of 0.4 and `qmk` (D326), `other` last. */
-const formats08 = [...formats.slice(0, -1), "qmk", "other"] as unknown as readonly [string, ...string[]];
+/** The provenance formats of 0.8: those of 0.4, `qmk` (D326), `dof` and `akl` (D328), `other` last. */
+const formats08 = [...formats.slice(0, -1), "qmk", "dof", "akl", "other"] as unknown as readonly [string, ...string[]];
 const provenanceFormat04 = MetadataProvenance.shape.format.unwrap();
 const Provenance08 = with07(Provenance07, {
   format: z
     .enum(formats08)
     .meta({
       ...provenanceFormat04.meta(),
-      description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other.",
-      doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8) or `other`. Informative only.",
-      examples: ["cldr", "qmk", "other"],
+      description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other.",
+      doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `dof`, `akl` (akl.gg layout `.jsonc`; both 0.8) or `other`. Informative only.",
+      examples: ["cldr", "qmk", "dof", "akl", "other"],
     })
     .optional(),
 });
-const Metadata08 = with07(Metadata07, { provenance: Provenance08.optional() });
+const Metadata08 = with07(Metadata07, {
+  provenance: Provenance08.optional(),
+  year: z
+    .int()
+    .min(0)
+    .max(9999)
+    .meta({
+      description: "The year the layout was made, 0 to 9999 (.dof year; since 0.8).",
+      doc: "The year the layout was made (`.dof` `year`). Informative. Outputs without a field for it report `general.metadataDropped`.",
+      examples: [1936, 2024],
+      invalidExamples: [{ json: "2024", error: "the year is an integer" }],
+      spec: ["SPEC.md §4", "coverage/dof.md §2"],
+      since: "0.8",
+    })
+    .optional(),
+  url: z
+    .string()
+    .min(1)
+    .meta({
+      description: "A web page about the layout (.dof link; since 0.8).",
+      doc: "A web page with more about the layout (`.dof` `link`). Informative. Outputs without a field for it report `general.metadataDropped`.",
+      examples: ["https://example.com/layouts/sample"],
+      invalidExamples: [{ json: "", error: "a URL is not empty" }],
+      spec: ["SPEC.md §4", "coverage/dof.md §2"],
+      since: "0.8",
+    })
+    .optional(),
+});
 
-/** The 0.8 schema: 0.7 with the members and kinds of D322 to D326. Frozen once released, like 0.4 to 0.7. */
+/** The 0.8 schema: 0.7 with the members and kinds of D322 to D326, D327 and D328. Frozen once released, like 0.4 to 0.7. */
 export const KblFile08 = KblFile07.extend({
   $schema: KblFile04.shape.$schema.meta({
     doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.8 `https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json`, for 0.7 `https://yakbd.github.io/kbl-spec/schema/0.7/kbl.schema.json`, for 0.6 `https://yakbd.github.io/kbl-spec/schema/0.6/kbl.schema.json`, for 0.5 `https://yakbd.github.io/kbl-spec/schema/0.5/kbl.schema.json`, for 0.4 `https://yakbd.github.io/kbl-spec/schema/0.4/kbl.schema.json`.",
@@ -6893,7 +7209,7 @@ export const KblFile08 = KblFile07.extend({
   }),
   kbl: z.literal("0.8").meta({
     description: "The format version, \"0.8\".",
-    doc: 'The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with the members `targets.hostLayout`, `targets.qmk` and `targets.kanata`, their loss kinds and default rules, and the provenance format `qmk` (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).',
+    doc: 'The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with the members `targets.hostLayout`, `targets.qmk` and `targets.kanata`, their loss kinds and default rules, the provenance formats `qmk`, `dof` and `akl`, the members `targets.dof`, `targets.akl`, `positions.<p>.finger`, `metadata.year` and `metadata.url` and their loss kinds and default rules (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).',
     examples: ["0.8"],
     invalidExamples: [
       { json: "0.7", error: "the 0.8 schema reads only 0.8 files; a 0.7 file is checked against the 0.7 schema" },
@@ -6902,6 +7218,7 @@ export const KblFile08 = KblFile07.extend({
     spec: ["SPEC.md §1.1"],
   }),
   metadata: Metadata08,
+  positions: Positions08.optional(),
   targets: Targets08.optional(),
   onLoss: onLoss08(KblFile07),
 }).meta({

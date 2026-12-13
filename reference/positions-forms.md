@@ -104,6 +104,7 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
     - [`positions.*.name`](#positionsname)
     - [`positions.*.numLock`](#positionsnumlock)
     - [`positions.*.description`](#positionsdescription)
+    - [`positions.*.finger`](#positionsfinger)
 - [`forms`](#forms)
   - [`forms.*`](#forms-each-value)
     - [`forms.*.rows`](#formsrows)
@@ -147,7 +148,7 @@ Rejected: a position id starts with a letter.
 A physical key (SPEC §6.1): its scan code, name and Num Lock behaviour.
 
 - **Type:** object
-- **Members:** [`scanCode`](#positionsscancode), [`name`](#positionsname), [`numLock`](#positionsnumlock), [`description`](#positionsdescription)
+- **Members:** [`scanCode`](#positionsscancode), [`name`](#positionsname), [`numLock`](#positionsnumlock), [`description`](#positionsdescription), [`finger`](#positionsfinger)
 - **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
 
 One physical key of a hardware keyboard, which is not the same as a CLDR key (SPEC §8): the layers bind positions to outputs. Every member is optional. A position with no binding anywhere still means something: it can carry a scan code, a name and target data (Escape or F1 on Windows).
@@ -289,6 +290,48 @@ Free text about the physical key, for people reading the file.
 
 ```json
 "The extra key left of Z on ISO keyboards."
+```
+
+### `positions.*.finger`
+
+The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb (since 0.8).
+
+- **Type:** string, one of `"LP"`, `"LR"`, `"LM"`, `"LI"`, `"LT"`, `"RT"`, `"RI"`, `"RM"`, `"RR"`, `"RP"`
+- **Required:** no
+- **Since:** 0.8
+- **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions), [targets/dof §3 Fingering](../targets/dof.md#3-fingering), [targets/akl §3 Board and fingers](../targets/akl.md#3-board-and-fingers)
+
+The finger that presses the key, as the `.dof` and akl.gg fingerings give it: `L` or `R` for the hand, then `P` (pinky), `R` (ring), `M` (middle), `I` (index) or `T` (thumb). In the order `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` they are the digits `0` to `9` of those formats.
+
+- Informative: no build changes what a key types because of it. The `dof` and `akl` conversions write and read it (`targets/dof.md` §3, `targets/akl.md` §3).
+- Without it those conversions use the `finger` column of their position table (rule `finger`).
+
+**Examples**
+
+```json
+"LI"
+```
+
+```json
+"RP"
+```
+
+```json
+"LT"
+```
+
+**Invalid examples**
+
+Rejected: a finger is a name such as LI; the digits are those of the dof and akl.gg files.
+
+```json
+"3"
+```
+
+Rejected: the second letter is P, R, M, I or T.
+
+```json
+"LX"
 ```
 
 ### `forms`

@@ -290,8 +290,10 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
 `targets` and their loss kinds** (§16, D322): `targets.hostLayout` (§16.12, D323), `targets.qmk` (§16.13, D324)
 and `targets.kanata` (§16.14, D325), the kinds of the families `qmk` and `kanata` with their default rules
-(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326), which only a
-0.8 file may use or name. Everything
+(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326); `targets.dof`
+(§16.15) and `targets.akl` (§16.16) with the families `dof` and `akl` and their default rules (`targets/dof.md`,
+`targets/akl.md`, D327), the members `positions.<p>.finger` (§6.1), `metadata.year` and `metadata.url` (§4) and the
+provenance formats `dof` and `akl` (D328), which only a 0.8 file may use or name. Everything
 else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -420,11 +422,13 @@ Reference: [`metadata`](https://yakbd.github.io/spec/reference/metadata#metadata
 | `layoutPattern` | string | no | the layout pattern, such as `QWERTY`, `AZERTY`, `INSCRIPT` (CLDR `info/@layout`); not localised |
 | `indicator` | string | no | short identifier for a layout switcher, such as `FR` (CLDR `info/@indicator`) |
 | `version` | string | no | version of the layout data; SHOULD be a Semantic Versioning 2.0.0 string (CLDR `version/@number`) |
+| `year` | integer 0–9999 | no | the year the layout was made (`.dof` `year`); since 0.8 |
+| `url` | string | no | a web page about the layout (`.dof` `link`); since 0.8 |
 | `license` | string | no | SPDX licence expression for the layout data, for example `CC0-1.0`, `MIT`, `Unicode-3.0` |
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `dof`, `akl` (akl.gg layout `.jsonc`; both 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -451,6 +455,7 @@ output with gestures that rows place on positions (D8).
 | `scanCode` | string | no | PC scan code (set 1 make code) as 2 hex digits (`"1E"`), or 4 with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`). Upper- or lower-case. Unique among positions |
 | `name` | Text | no | the key's name as a user interface shows it (`Esc`, `Num Enter`); Windows key-name tables, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2: the Num Lock key `45` is `KEYNAME_EXT` 45, the Pause key `E11D` is `KEYNAME` 45; D291) |
 | `numLock` | boolean | no | `true`: the key is a number-pad key subject to Num Lock (§14.1). Default `false` |
+| `finger` | `LP`, `LR`, `LM`, `LI`, `LT`, `RT`, `RI`, `RM`, `RR`, `RP` | no | the finger that presses the key: left or right hand, pinky, ring, middle, index or thumb (`.dof` and akl.gg fingering; digits `0`–`9` in that order). Informative for every build; since 0.8 |
 | `description` | Text | no | free text |
 
 Positions SHOULD be named with the `code` values of the W3C "UI Events KeyboardEvent code Values" specification;
@@ -903,6 +908,8 @@ so that the build no longer depends on those rules (`targets/windows.md` §10).
 | `hostLayout` | §16.12 (0.8): the host table the `qmk` and `kanata` targets read |
 | `qmk` | §16.13 (fields, 0.8) and `targets/qmk.md` (default rules) |
 | `kanata` | §16.14 (fields, 0.8) and `targets/kanata.md` (default rules) |
+| `dof` | §16.15 (fields, 0.8) and `targets/dof.md` (default rules) |
+| `akl` | §16.16 (fields, 0.8) and `targets/akl.md` (default rules) |
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -926,6 +933,8 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
 | `qmk` | `targets/qmk-default-keycode.tsv` | QMK keycode (and the VIA and Vial spelling) |
 | `kanata` | `targets/kanata-default-keyname.tsv` | Kanata key name |
+| `dof` | `targets/dof-ansi-cell.tsv`, `targets/dof-iso-cell.tsv`, `targets/dof-ortho-cell.tsv` (one per board, `targets/dof.md` §2) | cell of the board |
+| `akl` | `targets/akl-default-cell.tsv` | cell of `layout.fingers` |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
 
 **Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
@@ -1168,6 +1177,8 @@ loses data, a loss-kind family of its own (§17.3).
 | `via` | VIA `.layout.json` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
 | `vial` | Vial `.vil` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
 | `kanata` | Kanata configuration `.kbd` (written only, 0.8) | `coverage/kanata.md` | `kanata` |
+| `dof` | `.dof` layout file of libdof (written and read, 0.8) | `coverage/dof.md` | `dof` |
+| `akl` | layout `.jsonc` of akl.gg (written and read, 0.8) | `coverage/akl.md` | `akl` |
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
@@ -1233,6 +1244,37 @@ by the field it names, and every use is reported as `kanataDefault.<rule>`.
 | `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, as `targets.qmk.layers` (rule `layers`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
+### 16.15 `targets.dof`
+
+Reference: [`targets.dof`](https://yakbd.github.io/spec/reference/targets-dof#targetsdof).
+
+The `.dof` layout file of libdof (`coverage/dof.md`), written and read as a file (since 0.8). The default rules are
+in `targets/dof.md`; every use is reported as `dofDefault.<rule>`. An import fills these members from the file it
+reads, so writing the file back gives the same `.dof`.
+
+| property | type | meaning (default rule in `targets/dof.md`) |
+|---|---|---|
+| `board` | string, or array of string | the `.dof` `board` when it is a named board (`ansi`, `iso`, `ortho`, `colstag`, or another name) or a relative board (one string per row, `"k 2k 1.5k"`); it chooses the position table (`targets/dof.md` §2) (rule `board`) |
+| `boardKeys` | array of array of string | the `.dof` `board` when it is given key by key (each row an array of `"x y w h"` strings); not together with `board` |
+| `anchor` | array of two integers 0–255 | the `.dof` `anchor`, `[x, y]`: where the top left cell of the layers sits on the board (column, row); default the board's own |
+| `fingering` | string | a named fingering (`traditional`, `standard`, `angle`, …) written in place of the positions' fingers (`targets/dof.md` §3) |
+| `languages` | object string → integer 0–4294967295 | the `.dof` `languages`: language names and their weights |
+| `keys` | object PositionId → `{ "row": integer, "column": integer }` | the layer cell of each position, both 0–255 (rule `cells`); every key names a position of the file (§19 item 1) |
+| `onLoss` | OnLoss | loss policy for this format (§17.2) |
+
+### 16.16 `targets.akl`
+
+Reference: [`targets.akl`](https://yakbd.github.io/spec/reference/targets-akl#targetsakl).
+
+The layout `.jsonc` file of akl.gg (`coverage/akl.md`), written and read as a file (since 0.8). The default rules are
+in `targets/akl.md`; every use is reported as `aklDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/akl.md`) |
+|---|---|---|
+| `board` | object | the `.jsonc` `board`: `alphaTopRow` (number), `isRowStaggered` (boolean), `mirrorLeftRowStagger` (boolean), `rowOrColumnStagger` (array of number), `splitAngle` (number), each optional; it moves no key (rule `board`) |
+| `keys` | object PositionId → `{ "row": "number" \| "top" \| "home" \| "bottom" \| "leftThumb" \| "rightThumb", "column": integer 0–255 }` | the cell of each position (rule `cells`); every key names a position of the file (§19 item 1) |
+| `onLoss` | OnLoss | loss policy for this format (§17.2) |
+
 ## 17. Losses
 
 ### 17.1 Loss reports
@@ -1247,8 +1289,8 @@ Every conversion and build returns a **loss report**: a list of entries
 Besides losses, a build reports every **defaulted choice**: an entry whose kind is `<target>Default.<rule>`
 (for Windows `windowsDefault.dllName`, …, the rule names of `targets/windows.md`; for macOS `macosDefault.<rule>` and
 for XKB `xkbDefault.<rule>`, the rule indexes of `targets/macos.md` and `targets/xkb.md`; for the other targets
-`androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>` and
-`keymanDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
+`androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`,
+`keymanDefault.<rule>`, `dofDefault.<rule>` and `aklDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
 `detail.value`. Defaulted entries follow the same policy mechanism; their default policy is `accept`, so a file
 can turn them into warnings or errors (`"windowsDefault.*": "error"`).
 
@@ -1352,7 +1394,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys` (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys`, `targets.dof.keys` and `targets.akl.keys` keys (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),
@@ -1429,11 +1471,13 @@ Source: https://yakbd.github.io/spec/reference/metadata
 - `metadata.draft` (string, one of `"approved"`, `"contributed"`, `"provisional"`, `"unconfirmed"`; optional): CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed. Example: `"contributed"`
 - `metadata.provenance` (object; optional): Informative record of where the data came from; never changes behaviour. Example: `{ "source": "kbdfr.klc", "format": "klc" }`
 - `metadata.provenance.source` (string; optional): The source the data came from, such as a file name. Example: `"kbdfr.klc"`
-- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other. Example: `"cldr"`
+- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"dof"`, `"akl"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other. Example: `"cldr"`
 - `metadata.provenance.cldrConformsTo` (integer; optional; from 45 to 999): The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999. Example: `45`
 - `metadata.provenance.cldrImports` (array of string; optional): CLDR import paths that were inlined (cldr: prefix for base=cldr). Example: `["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]`
 - `metadata.provenance.cldrImports[]` (string): One CLDR import path that was inlined. Example: `"cldr:45/keys-Zyyy-punctuation.xml"`
 - `metadata.provenance.notes` (Text; optional): Free text about where the data came from. Example: `"Imported from a .klc file and checked by hand."`
+- `metadata.year` (integer; optional; from 0 to 9999): The year the layout was made, 0 to 9999 (.dof year; since 0.8). Example: `1936`
+- `metadata.url` (string; optional; at least 1 character): A web page about the layout (.dof link; since 0.8). Example: `"https://example.com/layouts/sample"`
 
 ## Reference: `settings`
 
@@ -1455,6 +1499,7 @@ Source: https://yakbd.github.io/spec/reference/positions-forms
 - `positions.*.name` (Text; optional): The key's name as a user interface shows it, such as Esc or Num Enter (Windows key names, .klc KEYNAME). Example: `"Esc"`
 - `positions.*.numLock` (boolean; optional): true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false. Example: `true`
 - `positions.*.description` (Text; optional): Free text about the position. Example: `"The extra key left of Z on ISO keyboards."`
+- `positions.*.finger` (string, one of `"LP"`, `"LR"`, `"LM"`, `"LI"`, `"LT"`, `"RT"`, `"RI"`, `"RM"`, `"RR"`, `"RP"`; optional): The finger that presses the key: L or R hand, then P pinky, R ring, M middle, I index, T thumb (since 0.8). Example: `"LI"`
 - `forms` (map from Id to object with `rows`, `cldrSpecial`; optional; no name `"touch"`): Hardware forms by FormId (SPEC §6.2). Example: `{ "ergo": { "rows": [["KeyQ", "KeyW", "KeyE"], ["KeyA", "KeyS", "KeyD"]] } }`
 - `forms.*` (object with `rows`, `cldrSpecial`): A hardware form (SPEC §6.2): rows of positions (CLDR form). Example: `{ "rows": [["KeyQ", "KeyW", "KeyE"], ["KeyA", "KeyS", "KeyD"], ["Space"]] }`
 - `forms.*.rows` (array of array of PositionId; required; at least 1 item): Rows top to bottom, each a list of positions left to right; only the non-frame keys. Example: `[["Digit1", "Digit2", "Digit3"], ["KeyQ", "KeyW", "KeyE"], ["Space"]]`
@@ -1974,6 +2019,44 @@ Source: https://yakbd.github.io/spec/reference/targets-kanata
 - `targets.kanata.layers` (array of RemapLayer; optional; at most 15 items): The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1. Example: `[{ "modifiers": ["altR"], "keys": ["AltRight"] }]`
 - `targets.kanata.onLoss` (OnLoss; optional): Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "kanata.characterNotTypable": "accept" } }`
 
+## Reference: `targets.dof`
+
+Source: https://yakbd.github.io/spec/reference/targets-dof
+
+- `targets.dof` (object; optional; never `board` and `boardKeys` together): The dof layout file (since 0.8): board, anchor, named fingering, languages and the cell of each position. Example: `{ "board": "ansi" }`
+- `targets.dof.board` (string or array of string; optional): The .dof board when it is a name (ansi, iso, ortho, colstag, …) or a relative board, one string per row (rule board). Example: `"ansi"`
+- `targets.dof.board[]` (string): One row of a relative board: keys k or <width>k and gaps <width>. Example: `"k k k 2k"`
+- `targets.dof.boardKeys` (array of array of string; optional; at least 1 item): The .dof board when it is given key by key: rows of keys, each "x y" with an optional width and height. Example: `[["0 0", "1 0", "2 0"], ["0 1", "1 1", "2 1"]]`
+- `targets.dof.boardKeys[]` (array of string): One row of the board: its keys. Example: `["0 0", "1 0"]`
+- `targets.dof.boardKeys[][]` (string): One key of the board: x y, optionally width and height. Example: `"0 0"`
+- `targets.dof.anchor` (array; optional; at least 2 items; at most 2 items): The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own. Example: `[1, 1]`
+- `targets.dof.fingering` (string; optional; at least 1 character): A named fingering (traditional, standard, angle, …), written in place of the positions' fingers. Example: `"angle"`
+- `targets.dof.languages` (map from string to integer; optional): The .dof languages: language names and their weights. Example: `{ "english": 100 }`
+- `targets.dof.languages.*` (integer; from 0 to 4294967295): The weight of the language. Example: `100`
+- `targets.dof.keys` (map from PositionId to object with `row`, `column`; optional): Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells). Example: `{ "ThumbLeft2": { "row": 3, "column": 2 } }`
+- `targets.dof.keys.*` (object with `row`, `column`): The cell of one position in the .dof layers.
+- `targets.dof.keys.*.row` (integer; required; from 0 to 255): The row of the cell in the .dof layers, from 0 at the top. Example: `0`
+- `targets.dof.keys.*.column` (integer; required; from 0 to 255): The column of the cell in its row, from 0 at the left. Example: `0`
+- `targets.dof.onLoss` (OnLoss; optional): Loss policy for dof conversions, consulted before the file's onLoss at each step of SPEC §17.2. Example: `{ "kinds": { "dofDefault.*": "error" } }`
+
+## Reference: `targets.akl`
+
+Source: https://yakbd.github.io/spec/reference/targets-akl
+
+- `targets.akl` (object with `board`, `keys`, `onLoss`; optional): The akl.gg layout .jsonc (since 0.8): its board and the cell of each position. Example: `{ "board": { "isRowStaggered": true, "rowOrColumnStagger": [0, 0.25, 0.75] } }`
+- `targets.akl.board` (object; optional): The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board). Example: `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }`
+- `targets.akl.board.alphaTopRow` (number; optional): The akl.gg board member alphaTopRow. Example: `0`
+- `targets.akl.board.isRowStaggered` (boolean; optional): true: the rows are staggered; false: the columns are. Example: `true`
+- `targets.akl.board.mirrorLeftRowStagger` (boolean; optional): The akl.gg board member mirrorLeftRowStagger. Example: `false`
+- `targets.akl.board.rowOrColumnStagger` (array of number; optional): The stagger of each row (or column), in key units. Example: `[0, 0.25, 0.75]`
+- `targets.akl.board.rowOrColumnStagger[]` (number): The stagger of one row or column, in key units. Example: `0.25`
+- `targets.akl.board.splitAngle` (number; optional): The angle of a split board. Example: `0`
+- `targets.akl.keys` (map from PositionId to object with `row`, `column`; optional): Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells). Example: `{ "Space": { "row": "leftThumb", "column": 0 } }`
+- `targets.akl.keys.*` (object with `row`, `column`): The cell of one position in the akl.gg layout.
+- `targets.akl.keys.*.row` (string, one of `"number"`, `"top"`, `"home"`, `"bottom"`, `"leftThumb"`, `"rightThumb"`; required): The row of the cell: number, top, home, bottom, leftThumb or rightThumb. Example: `"home"`
+- `targets.akl.keys.*.column` (integer; required; from 0 to 255): The column of the cell in its row, from 0 at the left. Example: `0`
+- `targets.akl.onLoss` (OnLoss; optional): Loss policy for akl.gg conversions, consulted before the file's onLoss at each step of SPEC §17.2. Example: `{ "kinds": { "aklDefault.*": "error" } }`
+
 ## Reference: `onLoss` and loss kinds
 
 Source: https://yakbd.github.io/spec/reference/on-loss
@@ -1982,7 +2065,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 418 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 418 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 452 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 452 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

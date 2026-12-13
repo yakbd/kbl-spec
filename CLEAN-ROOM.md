@@ -298,3 +298,31 @@ value, from the names those sources document.
 | Vial application (github.com/vial-kb/vial-gui, `main`): `src/main/python/protocol/keyboard_comm.py` (`save_layout`, `restore_layout`, `set_layout_options`), `src/main/python/editor/keymap_editor.py` (`restore_layout`), `src/main/python/main_window.py` (the `.vil` dialogs), `src/main/python/keycodes/keycodes.py` (names only), read 2026-12-13 | the members of `.vil`, `uid` as an unsigned 64-bit number, `-1` for empty matrix places, the uid question on load, layout options (`targets/qmk.md` §6, `coverage/qmk.md` §4) | GPL-2.0; facts and names only, no code copied |
 | Kanata configuration guide (https://jtroo.github.io/config.html), read 2026-12-13 | `defsrc`, `deflayer`, `_` and `XX`, `layer-while-held`, the output chord prefixes `C-` `RC-` `A-` `RA-` `AG-` `S-` `RS-` `M-` `RM-`, `;;` comments, keys outside `defsrc` (`targets/kanata.md`) | LGPL-3.0 documentation; facts only |
 | Kanata `parser/src/keys/mod.rs` (github.com/jtroo/kanata, `main`), `str_to_oscode` and the default mappings, read 2026-12-13 | which key names Kanata accepts and which depend on the host system (`targets/kanata-default-keyname.tsv`) | LGPL-3.0; names only, no code copied |
+## dof and akl.gg layout files (version 0.8)
+
+Two layout-file formats of the alternative-keyboard-layout community, read and written by conversion only (no build,
+no network): `.dof` (D327) and the layout `.jsonc` of akl.gg. Their shapes were learnt from the public sources below;
+nothing was copied, the position tables and the finger column are this repository's own (from W3C code values and
+touch-typing convention), and the fixtures are layouts made up for this repository.
+
+### dof sources
+
+| source | read for | licence |
+|---|---|---|
+| O-X-E-Y/libdof at commit `4868cf550eacc71031bd6e1a860bfa9f3efc3027` (2026-05-14): `README.md`, `crates/libdof-wasm/README.md`, `example_dofs/*.dof` (five files) | the members of a `.dof`, the key syntax of a layer row, named boards, anchors, named fingerings, combos, magic keys (`coverage/dof.md`) | Apache-2.0; nothing copied |
+| the same commit, `src/lib.rs`, `src/keyboard.rs`, `src/dofinitions.rs`, `src/magic.rs`, `src/combos.rs` (read, not copied) | what the README leaves open: `languages` (name → weight, default English 100), `menu`/`mnu`/`mn`, `standard` = `traditional`, the default anchors (`ansi`/`iso` `[1, 1]`, others `[0, 0]`), the rows of the preset boards, the implied `shift` layer, layer shapes, combo key syntax | Apache-2.0; nothing copied |
+| the npm package `libdof` 0.25.0 (libdof's WebAssembly build), run locally outside this repository | that the fixture `testdata/formats/dof/lyng.dof` is a `.dof` libdof reads (layers, implied `shift`, fingering shape) | Apache-2.0; nothing copied |
+
+Differences between the README and the source, recorded in `coverage/dof.md` §5: the README names fingerings
+`traditional`, `standard` and `angle`; the source reads `standard` as `traditional` and keeps any other name as a
+custom name. The README says the implied `shift` layer follows US QWERTY; the source's table gives `*` for `7` and
+nothing for `8` (and `>` for `<`). This format follows the README (D327).
+
+### akl.gg sources
+
+| source | read for | licence |
+|---|---|---|
+| https://akl.gg/ (the page and its script `assets/index.CR5IHc5l.js`), read 2026-12-13 | the layout `.jsonc` akl.gg downloads ("Download the mana2 layout file") and imports ("From a .jsonc", "Import from mana2"): the members it reads (`layout.fingers`, `layout.thumbs`, `fingermap`, `magic.rules`, `combos`, `layers`), its token syntax (`skip`, `space`, `␣`, grouped tokens), the six-row split shape, comment and trailing-comma handling, and what it refuses or drops (`coverage/akl.md`) | no licence found on the site; nothing copied |
+| https://data.akl.gg/ (the catalogue the site loads: `lines/<line>/current.json`, `b/<base>/layouts.json`, `rules.json`, `mana2/defs.json`, `swap/meta.json`), read 2026-12-13 | the catalogue's key model (character, row, column, finger) and magic rules (`after`, `output`, defaults `none` and `repeat_previous`) | no licence found for the layout data in the site's script, on akldb.org or in the data; the CC-BY-4.0 notices on akl.gg are those of its text corpora (Leipzig Corpora Collection); nothing copied, no layout of the catalogue is in this repository |
+| the site's own conversion engine (`swap/engine.wasm` and `swap/engine-glue.js` of the same build, hash as in `swap/meta.json`), run locally once on four catalogue layouts (its output, not files downloaded through the site's page) | the `.jsonc` it writes: `board` (`alphaTopRow`, `isRowStaggered`, `mirrorLeftRowStagger`, `rowOrColumnStagger`, `splitAngle`), `fingermap`, `layers` (`null`), `layout`, `magic`; kept outside this repository | as above; nothing copied |
+| https://akldb.org/ (the page and its script), read 2026-12-13 | a licence for the layout data (none found) | — |

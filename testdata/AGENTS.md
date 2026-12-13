@@ -11,5 +11,8 @@
 - `third_party/cldr-release-49/` holds unmodified CLDR files under the Unicode License v3 (its `LICENSE` and
   `README.md`). Never edit them. New third-party files go in a folder of their own with their licence text and
   an entry in `NOTICE`.
+- `formats/dof/*.dof` and `formats/akl/*.jsonc`: made-up layouts (never a third-party layout) in the `.dof` and akl.gg
+  formats; `examples/dof-<name>.kbl.json` and `examples/akl-<name>.kbl.json` are what their imports write (`coverage/dof.md`,
+  `coverage/akl.md`). The tool repository converts them and compares.
 - `refs/{valid,invalid}/*.kbl.json`: schema-valid files for the reference checks of SPEC §19 item 1 (check 8);
   each invalid case has exactly one unresolved reference.

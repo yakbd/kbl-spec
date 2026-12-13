@@ -32,6 +32,8 @@ A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks struct
 - [`targets.keyman`](targets-keyman.md) — The Keyman package build options of a layout. The target's build rules: [targets/keyman.md](../targets/keyman.md).
 - [`targets.hostLayout` and `targets.qmk`](targets-qmk.md) — The host table, and the QMK keymap.json, VIA and Vial build options of a layout. The target's build rules: [targets/qmk.md](../targets/qmk.md).
 - [`targets.kanata`](targets-kanata.md) — The Kanata configuration build options of a layout. The target's build rules: [targets/kanata.md](../targets/kanata.md).
+- [`targets.dof`](targets-dof.md) — The `.dof` layout file build options of a layout. The format's rules: [targets/dof.md](../targets/dof.md); what each member becomes: [coverage/dof.md](../coverage/dof.md).
+- [`targets.akl`](targets-akl.md) — The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targets/akl.md](../targets/akl.md); what each member becomes: [coverage/akl.md](../coverage/akl.md).
 - [`onLoss` and loss kinds](on-loss.md) — What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 - [`extensions` and `cldrSpecial`](extensions.md) — Members the specification does not define, and CLDR `special` elements kept verbatim.
 - [Shared types](types.md) — The value types used on several pages: text, identifiers, modifier sets, and the like.
@@ -289,6 +291,34 @@ Every member of a file, in the order of the specification. `[]` is an item of an
         - [`targets.kanata.keys.*.name`](targets-kanata.md#targetskanatakeysname)
     - [`targets.kanata.layers`](targets-kanata.md#targetskanatalayers)
     - [`targets.kanata.onLoss`](targets-kanata.md#targetskanataonloss)
+  - [`targets.dof`](targets-dof.md#targetsdof)
+    - [`targets.dof.board`](targets-dof.md#targetsdofboard)
+      - [`targets.dof.board[]`](targets-dof.md#targetsdofboard-each-item)
+    - [`targets.dof.boardKeys`](targets-dof.md#targetsdofboardkeys)
+      - [`targets.dof.boardKeys[]`](targets-dof.md#targetsdofboardkeys-each-item)
+        - [`targets.dof.boardKeys[][]`](targets-dof.md#targetsdofboardkeys-each-item-of-each-item)
+    - [`targets.dof.anchor`](targets-dof.md#targetsdofanchor)
+    - [`targets.dof.fingering`](targets-dof.md#targetsdoffingering)
+    - [`targets.dof.languages`](targets-dof.md#targetsdoflanguages)
+      - [`targets.dof.languages.*`](targets-dof.md#targetsdoflanguages-each-value)
+    - [`targets.dof.keys`](targets-dof.md#targetsdofkeys)
+      - [`targets.dof.keys.*`](targets-dof.md#targetsdofkeys-each-value)
+        - [`targets.dof.keys.*.row`](targets-dof.md#targetsdofkeysrow)
+        - [`targets.dof.keys.*.column`](targets-dof.md#targetsdofkeyscolumn)
+    - [`targets.dof.onLoss`](targets-dof.md#targetsdofonloss)
+  - [`targets.akl`](targets-akl.md#targetsakl)
+    - [`targets.akl.board`](targets-akl.md#targetsaklboard)
+      - [`targets.akl.board.alphaTopRow`](targets-akl.md#targetsaklboardalphatoprow)
+      - [`targets.akl.board.isRowStaggered`](targets-akl.md#targetsaklboardisrowstaggered)
+      - [`targets.akl.board.mirrorLeftRowStagger`](targets-akl.md#targetsaklboardmirrorleftrowstagger)
+      - [`targets.akl.board.rowOrColumnStagger`](targets-akl.md#targetsaklboardroworcolumnstagger)
+        - [`targets.akl.board.rowOrColumnStagger[]`](targets-akl.md#targetsaklboardroworcolumnstagger-each-item)
+      - [`targets.akl.board.splitAngle`](targets-akl.md#targetsaklboardsplitangle)
+    - [`targets.akl.keys`](targets-akl.md#targetsaklkeys)
+      - [`targets.akl.keys.*`](targets-akl.md#targetsaklkeys-each-value)
+        - [`targets.akl.keys.*.row`](targets-akl.md#targetsaklkeysrow)
+        - [`targets.akl.keys.*.column`](targets-akl.md#targetsaklkeyscolumn)
+    - [`targets.akl.onLoss`](targets-akl.md#targetsaklonloss)
 - [`metadata`](metadata.md#metadata)
   - [`metadata.id`](metadata.md#metadataid)
   - [`metadata.locales`](metadata.md#metadatalocales)
@@ -317,6 +347,8 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`metadata.provenance.cldrImports`](metadata.md#metadataprovenancecldrimports)
       - [`metadata.provenance.cldrImports[]`](metadata.md#metadataprovenancecldrimports-each-item)
     - [`metadata.provenance.notes`](metadata.md#metadataprovenancenotes)
+  - [`metadata.year`](metadata.md#metadatayear)
+  - [`metadata.url`](metadata.md#metadataurl)
 - [`settings`](settings.md#settings)
   - [`settings.normalization`](settings.md#settingsnormalization)
   - [`settings.capsLockFallback`](settings.md#settingscapslockfallback)
@@ -328,6 +360,7 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - [`positions.*.name`](positions-forms.md#positionsname)
     - [`positions.*.numLock`](positions-forms.md#positionsnumlock)
     - [`positions.*.description`](positions-forms.md#positionsdescription)
+    - [`positions.*.finger`](positions-forms.md#positionsfinger)
 - [`forms`](positions-forms.md#forms)
   - [`forms.*`](positions-forms.md#forms-each-value)
     - [`forms.*.rows`](positions-forms.md#formsrows)
@@ -554,7 +587,7 @@ The format version, "0.8".
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with the members `targets.hostLayout`, `targets.qmk` and `targets.kanata`, their loss kinds and default rules, and the provenance format `qmk` (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).
+The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with the members `targets.hostLayout`, `targets.qmk` and `targets.kanata`, their loss kinds and default rules, the provenance formats `qmk`, `dof` and `akl`, the members `targets.dof`, `targets.akl`, `positions.<p>.finger`, `metadata.year` and `metadata.url` and their loss kinds and default rules (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).
 
 **Example**
 
@@ -582,7 +615,7 @@ Per-target build and conversion choices (SPEC §16): one optional member per tar
 
 - **Type:** object
 - **Required:** no
-- **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman), [`hostLayout`](targets-qmk.md#targetshostlayout), [`qmk`](targets-qmk.md#targetsqmk), [`kanata`](targets-kanata.md#targetskanata)
+- **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman), [`hostLayout`](targets-qmk.md#targetshostlayout), [`qmk`](targets-qmk.md#targetsqmk), [`kanata`](targets-kanata.md#targetskanata), [`dof`](targets-dof.md#targetsdof), [`akl`](targets-akl.md#targetsakl)
 - **Specification:** [SPEC §16 targets](../SPEC.md#16-targets), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
 
 One member per build target (`windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`) and per conversion format with choices of its own (`klc`, `cldr`). Every property of a target is optional: where it is silent the target's default rules apply, and each use of a default rule is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`) so that a build no longer depends on the rules. A target's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).

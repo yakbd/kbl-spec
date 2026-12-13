@@ -2046,3 +2046,33 @@ base-layer keycode that is a host press becomes a binding of that character, the
 `KC_NO`/`KC_TRNS` no binding, anything else no binding (`qmk.keycodeNotImported`); other layers are left out
 (`qmk.layerNotImported`), as nothing in a keymap says which modifier state a layer serves. `metadata.provenance.format`
 gains the value `qmk` (0.8).
+**D327 (owner, 2026-12-13). `.dof` and the akl.gg layout `.jsonc` are conversion formats with targets of
+their own.** Two layout files of the alternative-layout community are read and written: `.dof` (libdof's JSON:
+layers of characters on a board, fingering, magic keys) and the layout `.jsonc` that akl.gg downloads and imports
+(rows of characters, thumbs, a finger map, magic rules). Files only: no tool talks to akl.gg or akldb.org. Both
+follow the pattern of a target (D16, D109): `targets.dof` and `targets.akl` hold what has no other home (the dof
+board, anchor, named fingering and languages; the akl board) and a pin of each position's cell; `targets/dof.md` and
+`targets/akl.md` hold the default rules (`board`, `cells`, `finger`, and for dof `layerNames`), reported as
+`dofDefault.<rule>` and `aklDefault.<rule>`; position tables map cells to positions (dof: one per board, `ansi`,
+`iso`, and the ortho one for `ortho`, `colstag` and every other board; akl: one for the rows of `layout.fingers`;
+thumbs are `ThumbLeft<n>`/`ThumbRight<n>`, ids of their own), and an import reads cells through the same tables, so
+a file written from an import gives the same cells. The loss kinds `dof.*` and `akl.*` are warnings (imports, D314;
+exports, as kbdgen's), except the fatal `malformed`. A `.dof` file without a `shift` layer gets the one libdof's
+README describes (US QWERTY pairs, letters upper-cased); libdof's code differs for `7`, `8` and `<`, and the README
+wins because it is the format's description. An akl.gg file has no layer but its base; its import writes the same
+implied `shift` layer, so the layout types capitals on every target (a choice of this format: akl.gg analyses lower
+case only), and its export leaves out a `shift` layer equal to it without a report. Magic and repeat keys need no new member: a magic key is a key that
+outputs a marker, and its rules are transforms of one group (`coverage/dof.md` §4), so a CLDR or Keyman build types
+them too; akl.gg's magic rules are plain transforms (its magic key types a character that the rule replaces).
+Combos (keys pressed together) have no home in the format and are reported (`dof.comboDropped`, `akl.comboDropped`).
+The position tables and finger columns are this repository's own; the fixtures (`testdata/formats/`) are made-up
+layouts, since no licence was found for akl.gg's layout data.
+
+**D328 (2026-12-13). Three members outside `targets` in 0.8: `positions.<p>.finger`, `metadata.year`,
+`metadata.url`, and the provenance formats `dof` and `akl`.** The finger of a key is part of both formats and of
+neither alone, so it lives on the position (ten values, `LP` to `RP`, the digits `0` to `9` of both formats), where
+either conversion reads and writes it and an editor can show it; it changes no build. The year and the link of a
+`.dof` are facts about the layout, so they are metadata like `version` and `description`, and outputs without a
+field for them report `general.metadataDropped`. These widen D322 ("new members of `targets`"): 0.8 is 0.7 plus
+those members, these three and the two formats, and a 0.7 file still becomes a 0.8 file by changing `kbl` and
+`$schema`.

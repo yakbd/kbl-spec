@@ -4,6 +4,271 @@
 
 The complete sample layouts of the specification, each one valid.
 
+## `akl-lyng.kbl.json`
+
+**lyng.**
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-lyng",
+    "name": "lyng",
+    "provenance": {
+      "source": "lyng.jsonc",
+      "format": "akl"
+    }
+  },
+  "positions": {
+    "Comma": {
+      "scanCode": "33",
+      "finger": "RM"
+    },
+    "KeyA": {
+      "scanCode": "1E",
+      "finger": "LP"
+    },
+    "KeyB": {
+      "scanCode": "30",
+      "finger": "LI"
+    },
+    "KeyC": {
+      "scanCode": "2E",
+      "finger": "LM"
+    },
+    "KeyD": {
+      "scanCode": "20",
+      "finger": "LM"
+    },
+    "KeyE": {
+      "scanCode": "12",
+      "finger": "LM"
+    },
+    "KeyF": {
+      "scanCode": "21",
+      "finger": "LI"
+    },
+    "KeyG": {
+      "scanCode": "22",
+      "finger": "LI"
+    },
+    "KeyH": {
+      "scanCode": "23",
+      "finger": "RI"
+    },
+    "KeyI": {
+      "scanCode": "17",
+      "finger": "RM"
+    },
+    "KeyJ": {
+      "scanCode": "24",
+      "finger": "RI"
+    },
+    "KeyK": {
+      "scanCode": "25",
+      "finger": "RM"
+    },
+    "KeyL": {
+      "scanCode": "26",
+      "finger": "RR"
+    },
+    "KeyM": {
+      "scanCode": "32",
+      "finger": "RI"
+    },
+    "KeyN": {
+      "scanCode": "31",
+      "finger": "RI"
+    },
+    "KeyO": {
+      "scanCode": "18",
+      "finger": "RR"
+    },
+    "KeyP": {
+      "scanCode": "19",
+      "finger": "RP"
+    },
+    "KeyQ": {
+      "scanCode": "10",
+      "finger": "LP"
+    },
+    "KeyR": {
+      "scanCode": "13",
+      "finger": "LI"
+    },
+    "KeyS": {
+      "scanCode": "1F",
+      "finger": "LR"
+    },
+    "KeyT": {
+      "scanCode": "14",
+      "finger": "LI"
+    },
+    "KeyU": {
+      "scanCode": "16",
+      "finger": "RI"
+    },
+    "KeyV": {
+      "scanCode": "2F",
+      "finger": "LI"
+    },
+    "KeyW": {
+      "scanCode": "11",
+      "finger": "LR"
+    },
+    "KeyX": {
+      "scanCode": "2D",
+      "finger": "LR"
+    },
+    "KeyY": {
+      "scanCode": "15",
+      "finger": "RI"
+    },
+    "KeyZ": {
+      "scanCode": "2C",
+      "finger": "LP"
+    },
+    "Period": {
+      "scanCode": "34",
+      "finger": "RR"
+    },
+    "Quote": {
+      "scanCode": "28",
+      "finger": "RP"
+    },
+    "Semicolon": {
+      "scanCode": "27",
+      "finger": "RP"
+    },
+    "Slash": {
+      "scanCode": "35",
+      "finger": "RP"
+    },
+    "ThumbRight1": {
+      "finger": "RT"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "base",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "l",
+          "KeyE": "d",
+          "KeyR": "w",
+          "KeyT": "z",
+          "KeyY": "j",
+          "KeyU": "f",
+          "KeyI": "o",
+          "KeyO": "u",
+          "KeyP": ",",
+          "KeyA": "n",
+          "KeyS": "r",
+          "KeyD": "t",
+          "KeyF": "s",
+          "KeyG": "g",
+          "KeyH": "y",
+          "KeyJ": "h",
+          "KeyK": "e",
+          "KeyL": "i",
+          "Semicolon": "a",
+          "Quote": "'",
+          "KeyZ": "x",
+          "KeyX": "m",
+          "KeyC": "c",
+          "KeyV": "v",
+          "KeyB": "b",
+          "KeyN": "k",
+          "KeyM": "p",
+          "Comma": "*",
+          "Period": ";",
+          "Slash": ".",
+          "ThumbRight1": " "
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "L",
+          "KeyE": "D",
+          "KeyR": "W",
+          "KeyT": "Z",
+          "KeyY": "J",
+          "KeyU": "F",
+          "KeyI": "O",
+          "KeyO": "U",
+          "KeyP": "<",
+          "KeyA": "N",
+          "KeyS": "R",
+          "KeyD": "T",
+          "KeyF": "S",
+          "KeyG": "G",
+          "KeyH": "Y",
+          "KeyJ": "H",
+          "KeyK": "E",
+          "KeyL": "I",
+          "Semicolon": "A",
+          "Quote": "\"",
+          "KeyZ": "X",
+          "KeyX": "M",
+          "KeyC": "C",
+          "KeyV": "V",
+          "KeyB": "B",
+          "KeyN": "K",
+          "KeyM": "P",
+          "Comma": "*",
+          "Period": ":",
+          "Slash": ">",
+          "ThumbRight1": " "
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "a\\u{2a}",
+            "to": "ao"
+          },
+          {
+            "from": "e\\u{2a}",
+            "to": "ee"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": {
+    "akl": {
+      "board": {
+        "alphaTopRow": 0,
+        "isRowStaggered": true,
+        "mirrorLeftRowStagger": false,
+        "rowOrColumnStagger": [
+          0,
+          0.25,
+          0.75
+        ],
+        "splitAngle": 0
+      }
+    }
+  }
+}
+```
+
 ## `cldr-pt-abnt2.kbl.json`
 
 **Portuguese (Brazil) (ABNT2).** Example (c): CLDR release-49 keyboards/3.0/pt-t-k0-abnt2.xml converted by hand, with its imports keys-Zyyy-punctuation.xml and keys-Zyyy-currency.xml inlined (only the keys are kept; implied keys are not repeated), the implied form abnt2 inlined, and its test file pt-t-k0-abnt2-test.xml converted. The five dead keys are CLDR markers without transforms, as in the source (which has a TODO for them); they are kept as markers, not converted to deadKeys. A Windows build needs targets.windows.registration.langId (D30) and a virtual key for IntlRo, which has no default (D29); the source gives neither. Data under the Unicode License v3 (see NOTICE).
@@ -957,6 +1222,376 @@ The complete sample layouts of the specification, each one valid.
         "fileDescription": "DLL import shape (example)"
       },
       "registration": { "langId": "0409" }
+    }
+  }
+}
+```
+
+## `dof-lyng.kbl.json`
+
+**Lyng.** A made-up layout for the conversion tests of the .kbl.json specification.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "und-x-lyng",
+    "name": "Lyng",
+    "description": "A made-up layout for the conversion tests of the .kbl.json specification.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ],
+    "year": 2026,
+    "url": "https://yakbd.github.io/",
+    "provenance": {
+      "source": "lyng.dof",
+      "format": "dof"
+    }
+  },
+  "positions": {
+    "Comma": {
+      "scanCode": "33",
+      "finger": "RM"
+    },
+    "KeyA": {
+      "scanCode": "1E",
+      "finger": "LP"
+    },
+    "KeyB": {
+      "scanCode": "30",
+      "finger": "LI"
+    },
+    "KeyC": {
+      "scanCode": "2E",
+      "finger": "LM"
+    },
+    "KeyD": {
+      "scanCode": "20",
+      "finger": "LM"
+    },
+    "KeyE": {
+      "scanCode": "12",
+      "finger": "LM"
+    },
+    "KeyF": {
+      "scanCode": "21",
+      "finger": "LI"
+    },
+    "KeyG": {
+      "scanCode": "22",
+      "finger": "LI"
+    },
+    "KeyH": {
+      "scanCode": "23",
+      "finger": "RI"
+    },
+    "KeyI": {
+      "scanCode": "17",
+      "finger": "RM"
+    },
+    "KeyJ": {
+      "scanCode": "24",
+      "finger": "RI"
+    },
+    "KeyK": {
+      "scanCode": "25",
+      "finger": "RM"
+    },
+    "KeyL": {
+      "scanCode": "26",
+      "finger": "RR"
+    },
+    "KeyM": {
+      "scanCode": "32",
+      "finger": "RI"
+    },
+    "KeyN": {
+      "scanCode": "31",
+      "finger": "RI"
+    },
+    "KeyO": {
+      "scanCode": "18",
+      "finger": "RR"
+    },
+    "KeyP": {
+      "scanCode": "19",
+      "finger": "RP"
+    },
+    "KeyQ": {
+      "scanCode": "10",
+      "finger": "LP"
+    },
+    "KeyR": {
+      "scanCode": "13",
+      "finger": "LI"
+    },
+    "KeyS": {
+      "scanCode": "1F",
+      "finger": "LR"
+    },
+    "KeyT": {
+      "scanCode": "14",
+      "finger": "LI"
+    },
+    "KeyU": {
+      "scanCode": "16",
+      "finger": "RI"
+    },
+    "KeyV": {
+      "scanCode": "2F",
+      "finger": "LI"
+    },
+    "KeyW": {
+      "scanCode": "11",
+      "finger": "LR"
+    },
+    "KeyX": {
+      "scanCode": "2D",
+      "finger": "LR"
+    },
+    "KeyY": {
+      "scanCode": "15",
+      "finger": "RI"
+    },
+    "KeyZ": {
+      "scanCode": "2C",
+      "finger": "LP"
+    },
+    "Period": {
+      "scanCode": "34",
+      "finger": "RR"
+    },
+    "Semicolon": {
+      "scanCode": "27",
+      "finger": "RP"
+    },
+    "Slash": {
+      "scanCode": "35",
+      "finger": "RP"
+    },
+    "ThumbLeft2": {
+      "finger": "LT"
+    },
+    "ThumbLeft3": {
+      "finger": "LT"
+    },
+    "ThumbRight1": {
+      "finger": "RT"
+    },
+    "ThumbRight2": {
+      "finger": "RT"
+    }
+  },
+  "customModifiers": {
+    "sym": {
+      "kind": "held",
+      "positions": [
+        "ThumbLeft2"
+      ]
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "id": "main",
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "l",
+          "KeyE": "d",
+          "KeyR": "w",
+          "KeyT": "z",
+          "KeyY": "j",
+          "KeyU": "f",
+          "KeyI": "o",
+          "KeyO": "u",
+          "KeyP": ",",
+          "KeyA": "n",
+          "KeyS": "r",
+          "KeyD": "t",
+          "KeyF": "s",
+          "KeyG": "g",
+          "KeyH": "y",
+          "KeyJ": "h",
+          "KeyK": "e",
+          "KeyL": "i",
+          "Semicolon": "a",
+          "KeyZ": "x",
+          "KeyX": "m",
+          "KeyC": "c",
+          "KeyV": "v",
+          "KeyB": "b",
+          "KeyN": "k",
+          "KeyM": "p",
+          "Comma": "'",
+          "Period": ";",
+          "Slash": ".",
+          "ThumbLeft3": " ",
+          "ThumbRight1": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "ThumbRight2": {
+            "output": [
+              {
+                "marker": "repeat"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "shift",
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "L",
+          "KeyE": "D",
+          "KeyR": "W",
+          "KeyT": "Z",
+          "KeyY": "J",
+          "KeyU": "F",
+          "KeyI": "O",
+          "KeyO": "U",
+          "KeyP": "<",
+          "KeyA": "N",
+          "KeyS": "R",
+          "KeyD": "T",
+          "KeyF": "S",
+          "KeyG": "G",
+          "KeyH": "Y",
+          "KeyJ": "H",
+          "KeyK": "E",
+          "KeyL": "I",
+          "Semicolon": "A",
+          "KeyZ": "X",
+          "KeyX": "M",
+          "KeyC": "C",
+          "KeyV": "V",
+          "KeyB": "B",
+          "KeyN": "K",
+          "KeyM": "P",
+          "Comma": "\"",
+          "Period": ":",
+          "Slash": ">",
+          "ThumbLeft3": " ",
+          "ThumbRight1": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "ThumbRight2": {
+            "output": [
+              {
+                "marker": "repeat"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "sym",
+        "modifiers": [
+          [
+            "sym"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "1",
+          "KeyW": "2",
+          "KeyE": "3",
+          "KeyR": "4",
+          "KeyT": "5",
+          "KeyY": "6",
+          "KeyU": "7",
+          "KeyI": "8",
+          "KeyO": "9",
+          "KeyP": "0",
+          "KeyA": "!",
+          "KeyS": "?",
+          "KeyD": "#",
+          "KeyF": "$",
+          "KeyG": "%",
+          "KeyH": "^",
+          "KeyJ": "&",
+          "KeyK": "*",
+          "KeyL": "(",
+          "Semicolon": ")",
+          "KeyZ": "[",
+          "KeyX": "]",
+          "KeyC": "{",
+          "KeyV": "}",
+          "KeyB": "-",
+          "KeyN": "_",
+          "KeyM": "=",
+          "Comma": "+",
+          "Period": "/",
+          "Slash": "\\",
+          "ThumbLeft3": " ",
+          "ThumbRight1": {
+            "output": [
+              {
+                "marker": "mgc"
+              }
+            ]
+          },
+          "ThumbRight2": {
+            "output": [
+              {
+                "marker": "repeat"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "transforms": {
+    "simple": [
+      {
+        "transforms": [
+          {
+            "from": "th\\m{mgc}",
+            "to": "the"
+          },
+          {
+            "from": "a\\m{mgc}",
+            "to": "ao"
+          },
+          {
+            "from": "\\m{mgc}"
+          },
+          {
+            "from": "([\\u{20}\\u{21}\\u{22}\\u{23}\\u{24}\\u{25}\\u{26}\\u{27}\\u{28}\\u{29}\\u{2a}\\u{2b}\\u{2c}\\u{2d}\\u{2e}\\u{2f}0123456789\\u{3a}\\u{3b}\\u{3c}\\u{3d}\\u{3e}\\u{3f}ABCDEFGHIJKLMNOPQRSTUVWXYZ\\u{5b}\\u{5c}\\u{5d}\\u{5e}\\u{5f}abcdefghijklmnopqrstuvwxyz\\u{7b}\\u{7d}])\\m{repeat}",
+            "to": "$1$1"
+          },
+          {
+            "from": "\\m{repeat}"
+          }
+        ]
+      }
+    ]
+  },
+  "targets": {
+    "dof": {
+      "board": "colstag",
+      "languages": {
+        "english": 100
+      }
     }
   }
 }
@@ -6873,5 +7508,7 @@ The complete sample layouts of the specification, each one valid.
 - [`examples/reference/targets-keyman.kbl.json`](../examples/reference/targets-keyman.kbl.json): [`targets.keyman`](targets-keyman.md#example)
 - [`examples/reference/targets-qmk.kbl.json`](../examples/reference/targets-qmk.kbl.json): [`targets.hostLayout` and `targets.qmk`](targets-qmk.md#example)
 - [`examples/reference/targets-kanata.kbl.json`](../examples/reference/targets-kanata.kbl.json): [`targets.kanata`](targets-kanata.md#example)
+- [`examples/reference/targets-dof.kbl.json`](../examples/reference/targets-dof.kbl.json): [`targets.dof`](targets-dof.md#example)
+- [`examples/reference/targets-akl.kbl.json`](../examples/reference/targets-akl.kbl.json): [`targets.akl`](targets-akl.md#example)
 - [`examples/reference/on-loss.kbl.json`](../examples/reference/on-loss.kbl.json): [`onLoss` and loss kinds](on-loss.md#example)
 - [`examples/reference/extensions.kbl.json`](../examples/reference/extensions.kbl.json): [`extensions` and `cldrSpecial`](extensions.md#example)

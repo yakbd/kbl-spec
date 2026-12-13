@@ -28,8 +28,8 @@
   (invisible characters as `\uXXXX`). A new reference page is a line in `pages` (`docs/model.ts`), with its whole-file
   example `examples/reference/<page>.kbl.json` (more as `<page>-<name>.kbl.json`) and a `Reference:` link in the
   SPEC section that defines it.
-- Targets are one list at the top of `check/main.ts` (`targets`: name, rule-index files, position table); a new
-  build target adds a line there.
+- Targets are one list at the top of `check/main.ts` (`targets`: name, rule-index files, position table, or `tables`
+  for a target with one table per board, as `dof`); a new build target adds a line there.
 - The checker parses prose by shape, so these formats are contracts:
   - SPEC.md loss kinds: table rows starting `` | `family.name` | `` followed by `**fatal**`, `accept`, `warning`
     or `error`;
