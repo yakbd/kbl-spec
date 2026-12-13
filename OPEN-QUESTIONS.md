@@ -179,4 +179,9 @@ types a right-hand Shift, Control or GUI as the left one (§5); (3) Vial loads a
 board's own entries, and reads the VIA spellings of the table (§6); (4) VIA loads the written file for a board of
 `layerCount` layers when fewer are written. *Recommendation*: check (1) and (2) with `qmk compile` and the firmware's
 host tests in the QMK verification, (3) and (4) against the applications' loaders with written files; change the
-rule (in 0.8 before its release) only where a check fails.
+rule (in 0.8 before its release) only where a check fails. *Settled 2026-12-13*: (3) Vial's own loader, run on a
+simulated board, reads neither `version` nor the protocol values, keeps the board's tap dances, combos, key overrides
+and alternate repeat keys under the empty lists and reads every VIA spelling of the table and the nested wrappers,
+but an empty `macro` erased the board's macros: `macro` is no longer written (`targets/qmk.md` §6). (4) From VIA's
+loader source: fewer layers than the board change only the board's first layers; more layers fail. (1) and (2)
+stay with the QMK verification.

@@ -35430,15 +35430,23 @@ hold `KC_NO`.
 differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
 needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key (`qmk.matrixMissing`); more built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
+A file with fewer layers than the board changes only the board's first layers, and VIA fails on a file with more
+layers than the board (from VIA's loader source). VIA loads a name it does not know as `KC_NO`, without a message.
 
 **Vial `.vil`** **[VIAL]**: a JSON object with `version` `1`, `uid` (rule `vialUid`, written as a JSON number),
 `layout` (per built layer, per row, per column the keycode, in the VIA spelling; places no key uses hold `KC_NO`),
-`encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `macro`,
-`tap_dance`, `combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object),
-`vial_protocol` `6` and `via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
+`encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `tap_dance`,
+`combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object), `vial_protocol` `6` and
+`via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
 needs a `matrix` on every key (`qmk.matrixMissing`) and at most `layerCount` built layers (`qmk.tooManyLayers`).
-Whether Vial keeps the board's macros, tap dances, combos and key overrides when it loads the empty lists, and the
-two protocol values, are unmeasured (§10).
+`macro` is not written: Vial replaces the board's macros with the file's list, an empty list included (and asks for
+the board to be unlocked first); without the member it keeps them. Measured with Vial's own loader on a simulated
+board (§10): it reads neither `version` nor the two protocol values; the empty lists and `settings` leave the board's
+tap dances, combos, key overrides, alternate repeat keys and settings as they are; `layout_options` is sent to the
+board when it differs from the board's; places and layers the board lacks are skipped. Vial loads a name it does not
+know as `KC_NO`, without a message: the table's `via` spellings, `KC_NO`, `KC_TRNS`, `MO(n)` and the wrappers of §5,
+nested, are names it knows (QMK's current names `KC_SCRL`, `KC_NUM` and `KC_LNG1` are not); a pinned keycode is
+written as it stands (with the respelling above).
 
 ## 7. Import of `keymap.json`
 
@@ -35483,9 +35491,10 @@ every key.
 Checked by firmware build and host tests only; no physical board was used. The
 verification of `yakbd/yakbd-cli` is to compile written `keymap.json` files with `qmk compile` in QMK's container and
 check the HID reports of the firmware's host tests against the presses of the host table; VIA and Vial files are checked
-against their file formats only (no simulator). Unmeasured until then: the wrapped keycodes in `keymap.json`, the
-right-hand modifiers of §5 on each host, VIA's and Vial's loading of the written files, the Vial protocol values and
-empty lists of §6, and rule `positions` on real `info.json` files.
+against their file formats, and a written `.vil` is loaded by Vial's own loader (`restore_layout` of vial-gui) on a
+simulated board with macros, tap dances, combos, key overrides and alternate repeat keys, recording what it sends
+(§6). Unmeasured until then: the wrapped keycodes in `keymap.json`, the right-hand modifiers of §5 on each host, VIA's
+loading of the written files (read from its source only), and rule `positions` on real `info.json` files.
 
 # Target `kanata`: default rules and pinning (normative)
 
