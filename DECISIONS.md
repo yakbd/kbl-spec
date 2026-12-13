@@ -2076,3 +2076,11 @@ either conversion reads and writes it and an editor can show it; it changes no b
 field for them report `general.metadataDropped`. These widen D322 ("new members of `targets`"): 0.8 is 0.7 plus
 those members, these three and the two formats, and a 0.7 file still becomes a 0.8 file by changing `kbl` and
 `$schema`.
+
+**D329 (2026-12-13). Vial's `.vil` has no `macro` member; `qmk.matrixMissing` also for a place outside
+`targets.qmk.matrix`.** Vial's own loader, run on a simulated board with macros, replaced the board's macros with
+the file's list when `macro` was an empty list, and kept them when the member was absent; the other empty lists left
+the board's entries alone and the protocol values were not read (Q22). So the `.vil` leaves `macro` out, as the VIA
+file leaves `macros` out (D324). A key whose `matrix` place lies outside a given `targets.qmk.matrix` has no place in
+a VIA or Vial file just as a key without `matrix` has none, so it is the same fatal kind with the same way through
+the file (the board's size, or the key's place). Changes D324 and `targets/qmk.md` §6 before 0.8 is released.
