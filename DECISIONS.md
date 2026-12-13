@@ -2007,3 +2007,42 @@ minor version. 0.8 is 0.7 plus those members and kinds; `schema/0.4/` to `schema
 released, and a 0.7 file becomes a 0.8 file by changing `kbl` and `$schema`. In `src/schema.ts` 0.8 extends
 every object on a path to `onLoss` as 0.6 and 0.7 did (`lossKinds08`, `OnLoss08`, `Targets08`), so their `$defs`
 names stay. The members and kinds follow in their own decisions.
+
+**D323 (owner, 2026-12-13: route A). The host table `targets.hostLayout`.** A programmable keyboard (QMK, VIA,
+Vial) and Kanata send keys, not characters; the character a key types is decided by the keyboard layout the host
+has selected. Route A: the file holds, per character, the host key and modifiers that type it under one named host
+layout (`targets.hostLayout`, SPEC §16.12), and a build sends that press. The table is in the file (SPEC §1,
+self-contained; no YAKBD catalogue of host layouts); a tool fills it from a layout file of the host the user gives
+(`.klc`, layout DLL, `.keylayout`, XKB). Host keys are named by W3C code values, the format's names for physical keys,
+so each target turns them into its own spelling through its position table; they are keys of the host, not positions
+of the file, and need no `positions` entry. One press per character: dead-key sequences and multi-key presses are
+left out, and a character without an entry is a loss of the target (`qmk.characterNotTypable`,
+`kanata.characterNotTypable`, error; accepted: the binding is left out). One table serves both targets (the owner asked
+for the Kanata target to reuse it). Route B, QMK's Unicode keycodes, is not part of 0.8.
+
+**D324 (owner, 2026-12-13). The target `qmk`: `keymap.json`, VIA and Vial from one member.** The three files are one
+firmware keymap for one board, differing only in how the board is named (layout macro and key order; USB ids and
+switch matrix) and in spelling; one target with one loss family, `qmk.*`, and one rule index serves all three,
+with the formats `qmk`, `via` and `vial` of SPEC §16.11. The board (`keyboard`, `layout`, `keys`) has no default in a
+build (`qmk.boardMissing`, fatal: nothing says which board key is which position); a tool fills it from `info.json`
+with rule `positions`, a fixed six-row assignment by key rows that is knowingly wrong for most non-ANSI boards and is
+reported key by key. Rules for the rest are one line each: base-layer keys the layout leaves alone keep their own
+keycode (rule `keycode`), modifiers reach the host unless `layers` builds a layer for a modifier state (rule
+`layers`: none), and every modifier state not built is reported (`qmk.stateFromHost`, warning). A press with AltGr
+uses right-hand wrappers for every modifier, as a QMK keycode holds modifiers of one side only. VIA's
+`vendorProductId`, matrix order and VIA/Vial spellings, Vial's 64-bit `uid` (held as a decimal string) and its other
+members follow their applications' files (`targets/qmk.md` §6). VIA and Vial are written only; both are checked
+against their file formats, as no simulator exists (owner, 2026-12-13).
+
+**D325 (owner, 2026-12-13). The target `kanata`.** Kanata remaps keys on the host with the same host table: `defsrc`
+holds the positions the layout remaps (rule `source`), the base layer sends host presses as chords (`RA-e`), and
+`layers` builds layers as in `qmk`. Its own target and family (`kanata.*`) because its file, key names and options are
+its own; its rules and kinds mirror those of `qmk` where the behaviour is the same. There is no importer: a Kanata file
+is a program of actions, not a table of characters.
+
+**D326 (2026-12-13). Import of `keymap.json`.** `convert` from `qmk` reads a `keymap.json` with the board and the host
+table of a `.kbl.json` given with it, and writes a 0.8 file with one hardware layer for the empty modifier state: a
+base-layer keycode that is a host press becomes a binding of that character, the keycode of rule `keycode` and
+`KC_NO`/`KC_TRNS` no binding, anything else no binding (`qmk.keycodeNotImported`); other layers are left out
+(`qmk.layerNotImported`), as nothing in a keymap says which modifier state a layer serves. `metadata.provenance.format`
+gains the value `qmk` (0.8).

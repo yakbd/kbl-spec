@@ -65,6 +65,8 @@ export const pages: PageDef[] = [
   target("ios", "iOS on-screen keyboard", "SPEC.md §16.8", "The target's build rules: [targets/ios.md](../targets/ios.md)."),
   target("chromeos", "ChromeOS input method", "SPEC.md §16.9", "The target's build rules: [targets/chromeos.md](../targets/chromeos.md)."),
   target("keyman", "Keyman package", "SPEC.md §16.10", "The target's build rules: [targets/keyman.md](../targets/keyman.md)."),
+  { id: "targets-qmk", title: "`targets.hostLayout` and `targets.qmk`", members: ["targets.hostLayout", "targets.qmk"], spec: ["SPEC.md §16.12", "SPEC.md §16.13"], intro: "The host table, and the QMK keymap.json, VIA and Vial build options of a layout. The target's build rules: [targets/qmk.md](../targets/qmk.md).", example: true },
+  target("kanata", "Kanata configuration", "SPEC.md §16.14", "The target's build rules: [targets/kanata.md](../targets/kanata.md)."),
   { id: "on-loss", title: "`onLoss` and loss kinds", members: ["onLoss"], spec: ["SPEC.md §17.2"], intro: "What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.", example: true },
   { id: "extensions", title: "`extensions` and `cldrSpecial`", members: ["extensions", "cldrSpecial"], spec: ["SPEC.md §18"], intro: "Members the specification does not define, and CLDR `special` elements kept verbatim.", example: true },
   { id: "types", title: "Shared types", members: [], spec: ["SPEC.md §2"], intro: "The value types used on several pages: text, identifiers, modifier sets, and the like.", example: false },

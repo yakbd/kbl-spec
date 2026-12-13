@@ -4,7 +4,7 @@
 builds need; the [YAKBD](https://yakbd.github.io/) tools turn it into installable layouts and convert it to and from
 other keyboard formats. The format is a superset of Unicode CLDR Keyboard 3.0.
 
-Version **0.8** (0.7 with new `targets` members; 0.7 is 0.6 with eight more loss kinds, one more default rule and six integer maxima; 0.6 is 0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
+Version **0.8** (0.7 with QMK, VIA, Vial and Kanata targets; 0.7 is 0.6 with eight more loss kinds, one more default rule and six integer maxima; 0.6 is 0.5 with one more loss kind; 0.5 is 0.4 with a taskbar icon for Windows layouts) builds for:
 
 - Windows (layout DLL with its installer and taskbar icon, `.klc`)
 - macOS (`.keylayout` bundle)
@@ -13,6 +13,7 @@ Version **0.8** (0.7 with new `targets` members; 0.7 is 0.6 with eight more loss
 - iOS (on-screen keyboard)
 - ChromeOS (input-method extension)
 - Keyman (`.kmp` package; `.kmn` and touch layouts)
+- Programmable keyboards (QMK `keymap.json`, VIA, Vial) and Kanata, through a host-layout table
 
 It also holds touch layers (rows, key sizes, long-press, multi-tap, flicks) and reads `.kcm`, `.kmn`, Keyman touch
 layouts and kbdgen bundles. A 0.4 to 0.7 file stays valid as it is and becomes a 0.8 file by changing `"kbl"` and `"$schema"`; so does a file of
@@ -27,7 +28,8 @@ The documentation is on the website:
 - Target builds: [Windows](https://yakbd.github.io/spec/windows), [macOS](https://yakbd.github.io/spec/macos),
   [Linux (XKB)](https://yakbd.github.io/spec/xkb), [Android](https://yakbd.github.io/spec/android),
   [Android on-screen](https://yakbd.github.io/spec/androidime), [iOS](https://yakbd.github.io/spec/ios),
-  [ChromeOS](https://yakbd.github.io/spec/chromeos), [Keyman](https://yakbd.github.io/spec/keyman)
+  [ChromeOS](https://yakbd.github.io/spec/chromeos), [Keyman](https://yakbd.github.io/spec/keyman),
+  [QMK, VIA and Vial](https://yakbd.github.io/spec/qmk), [Kanata](https://yakbd.github.io/spec/kanata)
 - [Compatibility and versions](https://yakbd.github.io/spec/compatibility) ·
   [status and changelog](https://yakbd.github.io/spec/status)
 - [Design decisions](https://yakbd.github.io/spec/decisions)

@@ -17,12 +17,14 @@
   (`TargetsWindows05`, `Targets05`) and copies their `.meta()`, so their `$defs` names stay; 0.6 does the same for
   every object with an `onLoss` (`OnLoss06` with the kind list `lossKinds06`, `withOnLoss06`, `Targets06`), and 0.7 again (`lossKinds07` built with `insertKind`, `OnLoss07`, `Targets07`, and the
   published description of `extensions`), and 0.8 again (`lossKinds08`, `OnLoss08`, `withOnLoss08`, `Targets08`, which
-  also holds the new `targets` members); everything else is
+  also holds the new `targets` members; new families are appended as lists of their own, as `insertKind` only adds to an
+  existing family); everything else is
   shared. A shared schema edited changes both files: only documentation keys may change in a shared part, and a new
   member of a later version goes into an extended copy, never into the 0.4 object. A released version is frozen: an edit that changes its schema file fails
   `npm test` (pinned hash). Give a new member `since: "<version>"`.
 - Each platform target edits only its own object (`TargetsWindows`, `TargetsMacos`, `TargetsXkb`,
-  `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`) and its own kind
+  `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`, and in the 0.8 section
+  `TargetsQmk`, `TargetsKanata`, with `TargetsHostLayout` and `RemapLayer` shared by both) and its own kind
   list (`lossKinds<Name>`), so two targets never edit the same lines. The touch core (keys, touch layers,
   `lossKindsTouch`) belongs to the spec core; a target that needs a change there asks for it.
 ## Documentation keys

@@ -29,6 +29,8 @@
 - [targets.ios reference](https://yakbd.github.io/spec/reference/targets-ios)
 - [targets.chromeos reference](https://yakbd.github.io/spec/reference/targets-chromeos)
 - [targets.keyman reference](https://yakbd.github.io/spec/reference/targets-keyman)
+- [targets.hostLayout and targets.qmk reference](https://yakbd.github.io/spec/reference/targets-qmk)
+- [targets.kanata reference](https://yakbd.github.io/spec/reference/targets-kanata)
 - [onLoss and loss kinds reference](https://yakbd.github.io/spec/reference/on-loss)
 - [extensions and cldrSpecial reference](https://yakbd.github.io/spec/reference/extensions)
 - [Shared types](https://yakbd.github.io/spec/reference/types)
@@ -43,6 +45,8 @@
 - [Target ios: default rules and pinning (normative)](https://yakbd.github.io/spec/ios)
 - [Target chromeos: default rules and pinning (normative)](https://yakbd.github.io/spec/chromeos)
 - [Target keyman: default rules and pinning (normative)](https://yakbd.github.io/spec/keyman)
+- [Target qmk: default rules and pinning (normative)](https://yakbd.github.io/spec/qmk)
+- [Target kanata: default rules and pinning (normative)](https://yakbd.github.io/spec/kanata)
 - [Compatibility of .kbl.json 0.x](https://yakbd.github.io/spec/compatibility)
 
 ## Not in this file
@@ -51,11 +55,13 @@ What each import format covers (also in kbl-docs.json):
 
 - [Coverage: ChromeOS input-method extensions](https://yakbd.github.io/spec/coverage/chromeos)
 - [Coverage: Unicode CLDR Keyboard 3.0 → .kbl.json](https://yakbd.github.io/spec/coverage/cldr-keyboard3)
+- [Coverage: Kanata configuration files](https://yakbd.github.io/spec/coverage/kanata)
 - [Coverage: kbdgen bundles (.kbdgen) → .kbl.json](https://yakbd.github.io/spec/coverage/kbdgen)
 - [Coverage: Android .kcm key character maps → .kbl.json](https://yakbd.github.io/spec/coverage/kcm)
 - [Coverage: Keyman touch layouts (.keyman-touch-layout) → .kbl.json](https://yakbd.github.io/spec/coverage/keymantouch)
 - [Coverage: Keyman .kmn keyboard source → .kbl.json](https://yakbd.github.io/spec/coverage/kmn)
 - [Coverage: macOS .keylayout files and bundles → .kbl.json](https://yakbd.github.io/spec/coverage/macos)
+- [Coverage: QMK keymap.json, VIA and Vial files](https://yakbd.github.io/spec/coverage/qmk)
 - [Coverage: Windows layout DLLs and .klc files → .kbl.json](https://yakbd.github.io/spec/coverage/windows)
 - [Coverage: Linux XKB symbols and Compose files → .kbl.json](https://yakbd.github.io/spec/coverage/xkb)
 
@@ -345,7 +351,10 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 `onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
 `metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
-`targets` and their loss kinds** (§16, D322), which only a 0.8 file may use or name. Everything
+`targets` and their loss kinds** (§16, D322): `targets.hostLayout` (§16.12, D323), `targets.qmk` (§16.13, D324)
+and `targets.kanata` (§16.14, D325), the kinds of the families `qmk` and `kanata` with their default rules
+(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326), which only a
+0.8 file may use or name. Everything
 else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -478,7 +487,7 @@ Reference: `metadata`.
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -954,6 +963,9 @@ so that the build no longer depends on those rules (`targets/windows.md` §10).
 | `ios` | §16.8 (fields) and `targets/ios.md` (default rules) |
 | `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules) |
 | `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules) |
+| `hostLayout` | §16.12 (0.8): the host table the `qmk` and `kanata` targets read |
+| `qmk` | §16.13 (fields, 0.8) and `targets/qmk.md` (default rules) |
+| `kanata` | §16.14 (fields, 0.8) and `targets/kanata.md` (default rules) |
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -975,6 +987,8 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `android` | `targets/android-default-keycode.tsv` | Android `KEYCODE_*` name |
 | `chromeos` | `targets/chromeos-default-code.tsv` | DOM `KeyboardEvent.code` |
 | `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
+| `qmk` | `targets/qmk-default-keycode.tsv` | QMK keycode (and the VIA and Vial spelling) |
+| `kanata` | `targets/kanata-default-keyname.tsv` | Kanata key name |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
 
 **Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
@@ -1213,9 +1227,74 @@ loses data, a loss-kind family of its own (§17.3).
 | `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` |
 | `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` |
 | `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` |
+| `qmk` | QMK `keymap.json` (written and read; the board and host table from `targets.qmk` and `targets.hostLayout`, 0.8) | `coverage/qmk.md` | `qmk` |
+| `via` | VIA `.layout.json` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
+| `vial` | Vial `.vil` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
+| `kanata` | Kanata configuration `.kbd` (written only, 0.8) | `coverage/kanata.md` | `kanata` |
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
+
+### 16.12 `targets.hostLayout`
+
+Reference: `targets.hostLayout`.
+
+The **host table** (D323): the keyboard layout of the computer a programmable keyboard is plugged into or that runs
+Kanata, as a map from character to the key press that types it there. A QMK, VIA, Vial or Kanata build sends keys,
+not characters; it types a character by sending the press this table gives, so its output types the file's layout
+only while the host has this layout selected. The table is held in the file (§1); a tool fills it from a layout file
+of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file). The `qmk` and `kanata` targets read it.
+
+| property | type | meaning |
+|---|---|---|
+| `name` | string, 1–128 characters, no control character | the host layout's name, informative (`US`, `Danish`); no default |
+| `characters` | object character → HostStroke, **required** | per character (one Unicode scalar value, control characters included), the press that types it on the host |
+
+HostStroke: `position` (**required**; the host key by its W3C code value, `^[A-Za-z][A-Za-z0-9_]{0,63}$`, a key of
+the host, not a position of this file) and `modifiers` (array of `shift`, `ctrl`, `alt`, `altR`, `gui`, each once, not
+`alt` with `altR`; default none). `altR` is the right Alt key, AltGr where the host layout has one; `gui` the Windows,
+Command or Super key. A character the host types only with a dead key or several presses has no entry.
+
+### 16.13 `targets.qmk`
+
+Reference: `targets.qmk`.
+
+Programmable keyboards (D324): a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board, built from
+the hardware layers (`targets/qmk.md`, `coverage/qmk.md`). Each character a binding types is sent as the press that
+`targets.hostLayout` gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every
+one can be overridden by the field it names, and every use is reported as `qmkDefault.<rule>`; the board (`keyboard`,
+`layout`, `keys`) has no default. The firmware itself, and building it, are the user's: these outputs are data files.
+
+| property | type | meaning (default rule in `targets/qmk.md`) |
+|---|---|---|
+| `keyboard` | string `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$` | the QMK keyboard name, its folder under `keyboards/` (`keymap.json` `keyboard`); no default |
+| `layout` | string `^LAYOUT(_[0-9A-Za-z_]{1,240})?$` | the board's layout macro whose key list `keys` follows (`keymap.json` `layout`); no default |
+| `keymap` | string `^[A-Za-z0-9_-]{1,64}$` | the keymap name (`keymap.json` `keymap`; rule `keymap`) |
+| `keys` | array of `{ "position"?: PositionId, "matrix"?: [row, column], "keycode"?: QMK keycode }`, 1–1024 | the keys of the layout macro in its order: which position of the file each is, its place in the switch matrix (0–255 each; VIA and Vial need it), and a keycode written for it in the base layer as it stands (rule `keycode`); no default, a tool fills it from the board's `info.json` (rule `positions`) |
+| `matrix` | `{ "rows": 1–256, "cols": 1–256 }` | the size of the switch matrix, for VIA and Vial (rule `matrix`) |
+| `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, each `{ "modifiers": ModifierSet, "keys": [PositionId, …] }`: the modifier state it types and the positions that turn it on while held (rule `layers`) |
+| `layerCount` | integer 1–32 | the layers the board's firmware holds for VIA and Vial (rule `layerCount`) |
+| `via` | `{ "name"?: string, "vendorId": "0xHHHH", "productId": "0xHHHH" }` | the VIA output: the board's USB ids and the file's name (rule `viaName`) |
+| `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); a position appears at
+most once in `keys`. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+
+### 16.14 `targets.kanata`
+
+Reference: `targets.kanata`.
+
+Kanata (D325): one configuration file (`.kbd`) that remaps the keys of a keyboard on the host, built from the
+hardware layers (`targets/kanata.md`). Each character a binding types is sent as the press that `targets.hostLayout`
+gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden
+by the field it names, and every use is reported as `kanataDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/kanata.md`) |
+|---|---|---|
+| `keys` | object PositionId → `{ "name": string }` | the Kanata key name of each position, 1–32 printable ASCII characters other than space, `"`, `(`, `)` and `;` (rule `keyName`) |
+| `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, as `targets.qmk.layers` (rule `layers`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ## 17. Losses
 
@@ -1311,8 +1390,8 @@ The table of loss kinds, by family and with the default-rule kinds of each targe
 
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
 an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
-`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn` and
-`keymantouch` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn`,
+`keymantouch`, `qmk` and `kanata` (with their `<target>Default` kinds), one block per family, each written by the work on that target
 or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
@@ -1336,7 +1415,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys` (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),
@@ -1441,6 +1520,8 @@ A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks struct
 - `targets.ios` — The iOS on-screen keyboard build options of a layout. The target's build rules: targets/ios.md.
 - `targets.chromeos` — The ChromeOS input method build options of a layout. The target's build rules: targets/chromeos.md.
 - `targets.keyman` — The Keyman package build options of a layout. The target's build rules: targets/keyman.md.
+- `targets.hostLayout` and `targets.qmk` — The host table, and the QMK keymap.json, VIA and Vial build options of a layout. The target's build rules: targets/qmk.md.
+- `targets.kanata` — The Kanata configuration build options of a layout. The target's build rules: targets/kanata.md.
 - `onLoss` and loss kinds — What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 - `extensions` and `cldrSpecial` — Members the specification does not define, and CLDR `special` elements kept verbatim.
 - Shared types — The value types used on several pages: text, identifiers, modifier sets, and the like.
@@ -1664,6 +1745,40 @@ Every member of a file, in the order of the specification. `[]` is an item of an
     - `targets.keyman.kmcVersion`
     - `targets.keyman.route`
     - `targets.keyman.onLoss`
+  - `targets.hostLayout`
+    - `targets.hostLayout.name`
+    - `targets.hostLayout.characters`
+      - `targets.hostLayout.characters.*`
+        - `targets.hostLayout.characters.*.position`
+        - `targets.hostLayout.characters.*.modifiers`
+  - `targets.qmk`
+    - `targets.qmk.keyboard`
+    - `targets.qmk.layout`
+    - `targets.qmk.keymap`
+    - `targets.qmk.keys`
+      - [`targets.qmk.keys[]`](targets-qmk.md#targetsqmkkeys-each-item)
+        - [`targets.qmk.keys[].position`](targets-qmk.md#targetsqmkkeysposition)
+        - [`targets.qmk.keys[].matrix`](targets-qmk.md#targetsqmkkeysmatrix)
+        - [`targets.qmk.keys[].keycode`](targets-qmk.md#targetsqmkkeyskeycode)
+    - `targets.qmk.matrix`
+      - `targets.qmk.matrix.rows`
+      - `targets.qmk.matrix.cols`
+    - `targets.qmk.layers`
+    - `targets.qmk.layerCount`
+    - `targets.qmk.via`
+      - `targets.qmk.via.name`
+      - `targets.qmk.via.vendorId`
+      - `targets.qmk.via.productId`
+    - `targets.qmk.vial`
+      - `targets.qmk.vial.uid`
+      - `targets.qmk.vial.layoutOptions`
+    - `targets.qmk.onLoss`
+  - `targets.kanata`
+    - `targets.kanata.keys`
+      - `targets.kanata.keys.*`
+        - `targets.kanata.keys.*.name`
+    - `targets.kanata.layers`
+    - `targets.kanata.onLoss`
 - `metadata`
   - `metadata.id`
   - `metadata.locales`
@@ -1890,15 +2005,18 @@ Every member of a file, in the order of the specification. `[]` is an item of an
   - [`MarkedText[]`](types.md#markedtext-each-item)
     - [`MarkedText[].marker`](types.md#markedtextmarker)
     - [`MarkedText[].variable`](types.md#markedtextvariable)
+- `ModifierSet` type
+  - [`ModifierSet[]`](types.md#modifierset-each-item)
 - `Modifiers` type
-  - [`Modifiers[]`](types.md#modifiers-each-item)
-    - [`Modifiers[][]`](types.md#modifiers-each-item-of-each-item)
 - `CodeUnits` type
   - `CodeUnits.utf16`
     - [`CodeUnits.utf16[]`](types.md#codeunitsutf16-each-item)
 - `TextOrUnits` type
 - `DeadKeyRef` type
   - `DeadKeyRef.deadKey`
+- `RemapLayer` type
+  - `RemapLayer.modifiers`
+  - `RemapLayer.keys`
 
 ## Fields
 
@@ -1926,7 +2044,7 @@ The format version, "0.8".
 - **Required:** yes
 - **Specification:** SPEC §1.1 Versions
 
-The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with new members of `targets` and their loss kinds (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).
+The format version of the file, `"0.8"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.8 is 0.7 with the members `targets.hostLayout`, `targets.qmk` and `targets.kanata`, their loss kinds and default rules, and the provenance format `qmk` (SPEC §1.1): a 0.4 to 0.7 file within the maxima of 0.7 becomes a 0.8 file by changing `kbl` to `"0.8"` and `$schema` to the 0.8 `$id`, and means what it meant. A file that uses no 0.8 member and names no 0.8 kind may stay a 0.7 (or earlier) file (SPEC §1.1).
 
 **Example**
 
@@ -1954,7 +2072,7 @@ Per-target build and conversion choices (SPEC §16): one optional member per tar
 
 - **Type:** object
 - **Required:** no
-- **Members:** `windows`, `klc`, `cldr`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`
+- **Members:** `windows`, `klc`, `cldr`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `hostLayout`, `qmk`, `kanata`
 - **Specification:** SPEC §16 targets, SPEC §17.2 onLoss policy
 
 One member per build target (`windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`) and per conversion format with choices of its own (`klc`, `cldr`). Every property of a target is optional: where it is silent the target's default rules apply, and each use of a default rule is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`) so that a build no longer depends on the rules. A target's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
@@ -2603,13 +2721,13 @@ The source the layout data came from, for example the name of the imported file.
 
 ### `metadata.provenance.format`
 
-The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other.
+The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other.
 
-- **Type:** string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"other"`
+- **Type:** string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"other"`
 - **Required:** no
 - **Specification:** SPEC §4 metadata
 
-The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout) or `other`. Informative only.
+The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8) or `other`. Informative only.
 
 **Examples**
 
@@ -2618,7 +2736,7 @@ The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`
 ```
 
 ```json
-"klc"
+"qmk"
 ```
 
 ```json
@@ -20175,6 +20293,1345 @@ Rejected: a policy is error, warning or accept.
 { "default": "ignore" }
 ```
 
+# `targets.hostLayout` and `targets.qmk` reference
+
+Source: https://yakbd.github.io/spec/reference/targets-qmk
+
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.12 targets.hostLayout, SPEC §16.13 targets.qmk) is the normative text: where the two differ, the specification wins.
+
+The host table, and the QMK keymap.json, VIA and Vial build options of a layout. The target's build rules: targets/qmk.md.
+
+## Example
+
+[`examples/reference/targets-qmk.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-qmk.kbl.json) is a complete, valid file; the lines of `targets.hostLayout` and `targets.qmk` are marked. Reference example for targets.hostLayout and targets.qmk: a board of four keys, one layer for AltGr, every member of targets.qmk given.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-kblqmk",
+    "name": "Three keys and AltGr for QMK (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.hostLayout and targets.qmk: a board of four keys, one layer for AltGr, every member of targets.qmk given.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {},
+    "KeyW": {},
+    "KeyE": {},
+    "AltRight": {
+      "name": "AltGr"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "US International",
+      "characters": {
+        "q": {
+          "position": "KeyQ"
+        },
+        "w": {
+          "position": "KeyW"
+        },
+        "e": {
+          "position": "KeyE"
+        },
+        "€": {
+          "position": "Digit5",
+          "modifiers": [
+            "altR"
+          ]
+        }
+      }
+    },
+    "qmk": {
+      "keyboard": "example/four_keys",
+      "layout": "LAYOUT",
+      "keymap": "yakbd",
+      "keys": [
+        {
+          "position": "KeyQ",
+          "matrix": [
+            0,
+            0
+          ]
+        },
+        {
+          "position": "KeyW",
+          "matrix": [
+            0,
+            1
+          ]
+        },
+        {
+          "position": "KeyE",
+          "matrix": [
+            0,
+            2
+          ]
+        },
+        {
+          "position": "AltRight",
+          "matrix": [
+            0,
+            3
+          ]
+        }
+      ],
+      "matrix": {
+        "rows": 1,
+        "cols": 4
+      },
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "AltRight"
+          ]
+        }
+      ],
+      "layerCount": 4,
+      "via": {
+        "name": "Four keys",
+        "vendorId": "0xFEED",
+        "productId": "0x0004"
+      },
+      "vial": {
+        "uid": "12345678901234567890",
+        "layoutOptions": 0
+      },
+      "onLoss": {
+        "kinds": {
+          "qmkDefault.*": "error"
+        }
+      }
+    }
+  }
+}
+```
+
+## Fields
+
+### `targets.hostLayout`
+
+The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout.
+
+- **Type:** object with `name`, `characters`
+- **Required:** no
+- **Members:** `name`, `characters`
+- **Since:** 0.8
+- **Specification:** SPEC §16.12 targets.hostLayout
+
+The host table: per character, the host key and modifiers that type it under a named host layout. The `qmk` and `kanata` targets read it (SPEC §16.12, D323).
+
+**Examples**
+
+```json
+{
+  "name": "US",
+  "characters": { "a": { "position": "KeyA" }, "A": { "position": "KeyA", "modifiers": ["shift"] } }
+}
+```
+
+```json
+{
+  "name": "US",
+  "characters": {
+    "1": { "position": "Digit1" },
+    "a": { "position": "KeyA" },
+    "A": { "position": "KeyA", "modifiers": ["shift"] },
+    "!": { "position": "Digit1", "modifiers": ["shift"] }
+  }
+}
+```
+
+**Invalid example**
+
+Rejected: a host layout needs characters.
+
+```json
+{ "name": "US" }
+```
+
+### `targets.hostLayout.name`
+
+The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative.
+
+- **Type:** string
+- **Rules:** matches `^[^\x00-\x1f\x7f]{1,128}$`
+- **Required:** no
+- **Specification:** SPEC §16.12 targets.hostLayout
+
+The name of the keyboard layout the host must have selected, as its source names it (`US`, `Danish`, `German (Switzerland)`). Informative: no build reads it; the Kanata output names it in its first comment line. No default: without it no name is written.
+
+**Examples**
+
+```json
+"US"
+```
+
+```json
+"Danish"
+```
+
+```json
+"German (Switzerland)"
+```
+
+**Invalid examples**
+
+Rejected: a host layout name has at least one character.
+
+```json
+""
+```
+
+Rejected: a host layout name has no control character.
+
+```json
+"US\nIntl"
+```
+
+### `targets.hostLayout.characters`
+
+Per character: the host key press that types it under the host layout.
+
+- **Type:** map from string to object with `position`, `modifiers`
+- **Rules:** names match `^[\s\S]$`
+- **Required:** yes
+- **Each value:** `*`
+- **Specification:** SPEC §16.12 targets.hostLayout
+
+A map from one character (one Unicode scalar value, control characters included) to the key press that types it on the host. A build looks every character a binding types up here (SPEC §16.13, §16.14); a character without an entry is not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
+
+- One press per character: a character the host types only with a dead key or several keys has no entry.
+- Control characters type with the keys that send them: `\r` with `Enter`, `\t` with `Tab`, `\b` (the backspace action) with `Backspace`, `\u001b` with `Escape`.
+- Several characters may name one press: the table is read from character to press only.
+
+**Examples**
+
+```json
+{
+  "a": { "position": "KeyA" },
+  "A": { "position": "KeyA", "modifiers": ["shift"] },
+  "€": { "position": "Digit5", "modifiers": ["altR"] }
+}
+```
+
+```json
+{ "\r": { "position": "Enter" }, " ": { "position": "Space" } }
+```
+
+**Invalid examples**
+
+Rejected: a key of characters is one character.
+
+```json
+{ "ab": { "position": "KeyA" } }
+```
+
+Rejected: each character maps to a host stroke object.
+
+```json
+{ "a": "KeyA" }
+```
+
+**Names of the map**
+
+```json
+"a"
+```
+
+```json
+"€"
+```
+
+```json
+"\r"
+```
+
+### `targets.hostLayout.characters.*` (each value)
+
+One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12).
+
+- **Type:** object with `position`, `modifiers`
+- **Members:** `position`, `modifiers`
+- **Specification:** SPEC §16.12 targets.hostLayout
+
+One key press on the host: the host key `position` and the `modifiers` held with it. The character it types is the key of `targets.hostLayout.characters` that holds it.
+
+**Examples**
+
+```json
+{ "position": "KeyA" }
+```
+
+```json
+{ "position": "KeyE", "modifiers": ["altR"] }
+```
+
+```json
+{ "position": "Digit2", "modifiers": ["shift"] }
+```
+
+**Invalid examples**
+
+Rejected: a host stroke needs position.
+
+```json
+{ "modifiers": ["shift"] }
+```
+
+Rejected: alt and altR exclude each other.
+
+```json
+{ "position": "KeyA", "modifiers": ["alt", "altR"] }
+```
+
+### `targets.hostLayout.characters.*.position`
+
+The host key, by its W3C code value (as a position name); a key of the host, not a position of this file.
+
+- **Type:** string
+- **Rules:** matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`
+- **Required:** yes
+- **Specification:** SPEC §16.12 targets.hostLayout
+
+The key of the host keyboard that types the character, named as positions are named (SPEC §6.1): the W3C `KeyboardEvent.code` value of the key (`KeyA`, `Digit5`, `IntlBackslash`). It names a key of the host's layout, not a position of this file, so it needs no entry in `positions` (SPEC §19 item 1 does not apply).
+
+- A build sends the key of the target's position table for this name (`targets/qmk-default-keycode.tsv`, `targets/kanata-default-keyname.tsv`); a name without a row there makes the character not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
+
+**Examples**
+
+```json
+"KeyA"
+```
+
+```json
+"Digit5"
+```
+
+```json
+"IntlBackslash"
+```
+
+**Invalid examples**
+
+Rejected: a host key name starts with a letter.
+
+```json
+"1Key"
+```
+
+Rejected: a host key name has letters, digits and _ only.
+
+```json
+"Key A"
+```
+
+### `targets.hostLayout.characters.*.modifiers`
+
+The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none.
+
+- **Type:** array of string, one of `"shift"`, `"ctrl"`, `"alt"`, `"altR"`, `"gui"`
+- **Rules:** no item twice
+- **Required:** no
+- **Items:** string, one of `"shift"`, `"ctrl"`, `"alt"`, `"altR"`, `"gui"` — A host modifier: shift, ctrl, alt, altR (AltGr) or gui.
+- **Specification:** SPEC §16.12 targets.hostLayout
+
+The modifiers the host must see held while the key is pressed. **Default**: none.
+
+- `shift`: Shift; `ctrl`: Control; `alt`: left Alt (Option on macOS); `altR`: right Alt, which is AltGr where the host layout has one; `gui`: the Windows, Command or Super key.
+- Each at most once; `alt` and `altR` exclude each other.
+
+**Examples**
+
+```json
+["shift"]
+```
+
+```json
+["altR"]
+```
+
+```json
+["shift", "altR"]
+```
+
+**Invalid examples**
+
+Rejected: a modifier appears once.
+
+```json
+["shift", "shift"]
+```
+
+Rejected: alt and altR exclude each other.
+
+```json
+["alt", "altR"]
+```
+
+Rejected: AltGr is altR.
+
+```json
+["altGr"]
+```
+
+### `targets.qmk`
+
+Programmable keyboards (SPEC §16.13, targets/qmk.md): the board, the layers built and the VIA and Vial outputs; characters come from targets.hostLayout.
+
+- **Type:** object
+- **Required:** no
+- **Members:** `keyboard`, `layout`, `keymap`, `keys`, `matrix`, `layers`, `layerCount`, `via`, `vial`, `onLoss`
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §1 Rule index
+
+Programmable keyboards: a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board. Every member but the board overrides one default rule of `targets/qmk.md`; each default used is reported as `qmkDefault.<rule>`.
+
+**Examples**
+
+```json
+{
+  "keyboard": "planck/rev6",
+  "layout": "LAYOUT_ortho_4x12",
+  "keys": [{ "position": "KeyQ" }, { "position": "KeyW" }]
+}
+```
+
+```json
+{
+  "keyboard": "planck/rev6",
+  "layout": "LAYOUT_ortho_4x12",
+  "keys": [{ "position": "KeyQ", "matrix": [0, 0] }, { "position": "KeyW", "matrix": [0, 1] }],
+  "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }],
+  "via": { "vendorId": "0x03A8", "productId": "0xA4F9" }
+}
+```
+
+### `targets.qmk.keyboard`
+
+The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard).
+
+- **Type:** string
+- **Rules:** matches `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$`
+- **Required:** no
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §3 The board, [coverage/qmk §2 keymap.json](https://yakbd.github.io/spec/coverage/qmk#2-keymapjson)
+
+The keyboard's name in QMK, its folder under `keyboards/` of `qmk_firmware` (`planck/rev6`, `crkbd/rev1`), written as `keyboard` of `keymap.json`.
+
+- No default: a `keymap.json` build without it is `qmk.boardMissing` (fatal). A tool fills it from the board's `info.json` or `keyboard.json`.
+- 1 to 250 characters: ASCII letters, digits, `_`, `.`, `/`, `+` and `-`.
+
+**Examples**
+
+```json
+"planck/rev6"
+```
+
+```json
+"crkbd/rev1"
+```
+
+**Invalid examples**
+
+Rejected: a QMK keyboard name has no spaces.
+
+```json
+"planck rev6"
+```
+
+Rejected: a QMK keyboard name has at least one character.
+
+```json
+""
+```
+
+### `targets.qmk.layout`
+
+The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout).
+
+- **Type:** string
+- **Rules:** matches `^LAYOUT(_[0-9A-Za-z_]{1,240})?$`
+- **Required:** no
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §3 The board, [coverage/qmk §2 keymap.json](https://yakbd.github.io/spec/coverage/qmk#2-keymapjson)
+
+The layout macro of the board that `keys` follows, written as `layout` of `keymap.json`: `LAYOUT` or `LAYOUT_` and a name, one of the `layouts` of the board's `info.json`.
+
+- No default: a `keymap.json` build without it is `qmk.boardMissing` (fatal).
+
+**Examples**
+
+```json
+"LAYOUT_ortho_4x12"
+```
+
+```json
+"LAYOUT_60_ansi"
+```
+
+```json
+"LAYOUT"
+```
+
+**Invalid example**
+
+Rejected: a layout macro starts with LAYOUT.
+
+```json
+"layout_60_ansi"
+```
+
+### `targets.qmk.keymap`
+
+The keymap name written as keymap.json keymap (rule keymap: yakbd).
+
+- **Type:** string
+- **Rules:** matches `^[A-Za-z0-9_-]{1,64}$`
+- **Required:** no
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §1 Rule index, [coverage/qmk §2 keymap.json](https://yakbd.github.io/spec/coverage/qmk#2-keymapjson)
+
+The keymap's name, written as `keymap` of `keymap.json`; QMK's tools name the keymap's folder after it.
+
+- **Default** (rule `keymap`, `qmkDefault.keymap`): `yakbd`.
+- 1 to 64 ASCII letters, digits, `_` and `-`.
+
+**Examples**
+
+```json
+"yakbd"
+```
+
+```json
+"fo_fo"
+```
+
+**Invalid example**
+
+Rejected: a keymap name has no spaces.
+
+```json
+"my keymap"
+```
+
+### `targets.qmk.keys`
+
+The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode.
+
+- **Type:** array of object with `position`, `matrix`, `keycode`
+- **Rules:** at least 1 item; at most 1024 items
+- **Required:** no
+- **Each item:** [`[]`](#targetsqmkkeys-each-item)
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §3 The board, [coverage/qmk §2 keymap.json](https://yakbd.github.io/spec/coverage/qmk#2-keymapjson)
+
+The keys of the layout macro `layout`, in the order of its key list in the board's `info.json` (the order of every layer of `keymap.json`). Each says which position of this file it is.
+
+- No default in a build: without it a build is `qmk.boardMissing` (fatal).
+- A tool that fills it from an `info.json` assigns positions by rule `positions` (`targets/qmk.md` §3), knowingly wrong for many boards; such keys say so in `qmkDefault.positions`.
+- A position bound in a built layer that no key names is left out (`qmk.positionWithoutBoardKey`).
+
+**Example**
+
+```json
+[
+  { "position": "KeyQ", "matrix": [0, 0] },
+  { "position": "KeyW", "matrix": [0, 1] },
+  { "matrix": [0, 2], "keycode": "KC_MUTE" }
+]
+```
+
+**Invalid examples**
+
+Rejected: a board has at least one key.
+
+```json
+[]
+```
+
+Rejected: a board key has position, matrix and keycode only.
+
+```json
+[{ "position": "KeyQ", "row": 0 }]
+```
+
+### `targets.qmk.keys[]` (each item)
+
+One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode.
+
+- **Type:** object with `position`, `matrix`, `keycode`
+- **Members:** `position`, `matrix`, `keycode`
+
+### `targets.qmk.keys[].position`
+
+The position of the file this board key is; absent: the board key has none.
+
+- **Type:** `PositionId`
+- **Required:** no
+
+The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Each position at most once in `keys`, and a position of the file (SPEC §19 item 1).
+
+**Examples**
+
+```json
+"KeyQ"
+```
+
+```json
+"Space"
+```
+
+### `targets.qmk.keys[].matrix`
+
+The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it.
+
+- **Type:** array of integer
+- **Rules:** at least 2 items; at most 2 items; each item from 0 to 255
+- **Required:** no
+- **Items:** integer — A row or column number, 0 to 255.
+
+The key's place in the switch matrix of the board, `[row, column]` as the `matrix` of its `info.json` layout entry gives it. The VIA and Vial outputs hold one keycode per matrix place and need it on every key (`qmk.matrixMissing`); `keymap.json` does not read it.
+
+**Examples**
+
+```json
+[0, 0]
+```
+
+```json
+[3, 11]
+```
+
+**Invalid examples**
+
+Rejected: a matrix place is [row, column].
+
+```json
+[0]
+```
+
+Rejected: a row or column is at most 255.
+
+```json
+[0, 256]
+```
+
+### `targets.qmk.keys[].keycode`
+
+A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode.
+
+- **Type:** string
+- **Rules:** matches `^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$`
+- **Required:** no
+
+A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write it as it stands too; the build does not check it.
+
+**Examples**
+
+```json
+"KC_MUTE"
+```
+
+```json
+"KC_F13"
+```
+
+```json
+"LT(1,KC_SPC)"
+```
+
+**Invalid example**
+
+Rejected: a keycode has no spaces.
+
+```json
+"KC MUTE"
+```
+
+### `targets.qmk.matrix`
+
+The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys).
+
+- **Type:** object with `rows`, `cols`
+- **Required:** no
+- **Members:** `rows`, `cols`
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §6 Outputs, [coverage/qmk §3 VIA .layout.json](https://yakbd.github.io/spec/coverage/qmk#3-via-layoutjson)
+
+The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.
+
+- **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.
+- A board whose matrix has places no key uses gets `KC_NO` there (VIA) or `-1` (Vial).
+
+**Example**
+
+```json
+{ "rows": 4, "cols": 12 }
+```
+
+**Invalid example**
+
+Rejected: a matrix has at least one row.
+
+```json
+{ "rows": 0, "cols": 12 }
+```
+
+### `targets.qmk.matrix.rows`
+
+The number of matrix rows, 1 to 256.
+
+- **Type:** integer
+- **Rules:** from 1 to 256
+- **Required:** yes
+
+The number of rows of the switch matrix, 1 to 256.
+
+**Example**
+
+```json
+4
+```
+
+**Invalid example**
+
+Rejected: a matrix has at least one row.
+
+```json
+0
+```
+
+### `targets.qmk.matrix.cols`
+
+The number of matrix columns, 1 to 256.
+
+- **Type:** integer
+- **Rules:** from 1 to 256
+- **Required:** yes
+
+The number of columns of the switch matrix, 1 to 256.
+
+**Example**
+
+```json
+12
+```
+
+**Invalid example**
+
+Rejected: a matrix has at most 256 columns.
+
+```json
+257
+```
+
+### `targets.qmk.layers`
+
+The layers built above the base layer, at most 15 (rule layers: none). Layer n of the firmware is entry n-1.
+
+- **Type:** array of `RemapLayer`
+- **Rules:** at most 15 items
+- **Required:** no
+- **Items:** `RemapLayer`
+- **Since:** 0.8
+- **Specification:** targets/qmk §4 Layers and modifiers
+
+The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
+
+- **Default** (rule `layers`, `qmkDefault.layers`): none. Every modifier key stays the host's own key, and every modifier state other than the base state types what the host layout gives for the held modifiers and the base layer's press (`qmk.stateFromHost`, one entry per state not built).
+- A state built here types its own bindings, and its keys send no modifier to the host.
+- At most 15: layer numbers 0–15, the layers QMK's `LT` and `LM` reach; VIA and Vial hold at most `layerCount` layers in all (`qmk.tooManyLayers`).
+
+**Examples**
+
+```json
+[{ "modifiers": ["altR"], "keys": ["AltRight"] }]
+```
+
+```json
+[]
+```
+
+**Invalid example**
+
+Rejected: layers is an array.
+
+```json
+{ "modifiers": ["altR"], "keys": ["AltRight"] }
+```
+
+### `targets.qmk.layerCount`
+
+The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4).
+
+- **Type:** integer
+- **Rules:** from 1 to 32
+- **Required:** no
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §6 Outputs
+
+The number of keymap layers the board's VIA or Vial firmware holds (QMK's `DYNAMIC_KEYMAP_LAYER_COUNT`). The VIA and Vial outputs write the built layers only; more built layers than this are `qmk.tooManyLayers`.
+
+- **Default** (rule `layerCount`, `qmkDefault.layerCount`): 4, QMK's default.
+
+**Examples**
+
+```json
+4
+```
+
+```json
+8
+```
+
+**Invalid example**
+
+Rejected: a board holds at least one layer.
+
+```json
+0
+```
+
+### `targets.qmk.via`
+
+The VIA output: the board's USB vendor and product id and the file's name.
+
+- **Type:** object with `name`, `vendorId`, `productId`
+- **Required:** no
+- **Members:** `name`, `vendorId`, `productId`
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §6 Outputs, [coverage/qmk §3 VIA .layout.json](https://yakbd.github.io/spec/coverage/qmk#3-via-layoutjson)
+
+What the VIA `.layout.json` output needs besides `keys` and `matrix`: the board's USB ids, which VIA checks before it loads the file. Without `via` a VIA output is `qmk.viaIdMissing` (fatal).
+
+**Example**
+
+```json
+{ "vendorId": "0x03A8", "productId": "0xA4F9" }
+```
+
+**Invalid example**
+
+Rejected: via needs productId.
+
+```json
+{ "vendorId": "0x03A8" }
+```
+
+### `targets.qmk.via.name`
+
+The name the VIA file carries (rule viaName: metadata.name).
+
+- **Type:** string
+- **Rules:** matches `^[^\x00-\x1f\x7f]{1,250}$`
+- **Required:** no
+
+The `name` of the VIA file. VIA shows it when the file belongs to another keyboard.
+
+- **Default** (rule `viaName`, `qmkDefault.viaName`): `metadata.name`, cut to 250 characters.
+
+**Example**
+
+```json
+"Planck rev6"
+```
+
+**Invalid example**
+
+Rejected: a VIA name has at least one character.
+
+```json
+""
+```
+
+### `targets.qmk.via.vendorId`
+
+The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid).
+
+- **Type:** string
+- **Rules:** matches `^0x[0-9A-Fa-f]{4}$`
+- **Required:** yes
+
+The board's USB vendor id as its `info.json` gives it (`usb.vid`): `0x` and four hexadecimal digits. VIA loads a file only on the board with this vendor and product id.
+
+**Example**
+
+```json
+"0x03A8"
+```
+
+**Invalid example**
+
+Rejected: a vendor id starts with 0x.
+
+```json
+"03A8"
+```
+
+### `targets.qmk.via.productId`
+
+The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid).
+
+- **Type:** string
+- **Rules:** matches `^0x[0-9A-Fa-f]{4}$`
+- **Required:** yes
+
+The board's USB product id as its `info.json` gives it (`usb.pid`): `0x` and four hexadecimal digits.
+
+**Example**
+
+```json
+"0xA4F9"
+```
+
+**Invalid example**
+
+Rejected: a product id has four hexadecimal digits.
+
+```json
+"0xA4F"
+```
+
+### `targets.qmk.vial`
+
+The Vial output: the board's keyboard id and layout options.
+
+- **Type:** object with `uid`, `layoutOptions`
+- **Required:** no
+- **Members:** `uid`, `layoutOptions`
+- **Since:** 0.8
+- **Specification:** SPEC §16.13 targets.qmk, targets/qmk §6 Outputs, [coverage/qmk §4 Vial .vil](https://yakbd.github.io/spec/coverage/qmk#4-vial-vil)
+
+What the Vial `.vil` output takes besides `keys`, `matrix` and `layerCount`. Every member has a default rule.
+
+**Example**
+
+```json
+{ "uid": "12345678901234567890", "layoutOptions": 0 }
+```
+
+**Invalid example**
+
+Rejected: a Vial uid is a string.
+
+```json
+{ "uid": 5 }
+```
+
+### `targets.qmk.vial.uid`
+
+The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0).
+
+- **Type:** string
+- **Rules:** matches `^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}|18446744073709551615)$`
+- **Required:** no
+
+The board's Vial keyboard id (`VIAL_KEYBOARD_UID`), the unsigned 64-bit number `uid` of a `.vil` file, held as a decimal string because it can exceed the integers JSON readers hold exactly; the output writes it as a JSON number. Vial asks before it loads a file whose `uid` is not the board's.
+
+- **Default** (rule `vialUid`, `qmkDefault.vialUid`): `0`.
+
+**Examples**
+
+```json
+"0"
+```
+
+```json
+"12345678901234567890"
+```
+
+**Invalid examples**
+
+Rejected: a Vial uid is at most 18446744073709551615.
+
+```json
+"18446744073709551616"
+```
+
+Rejected: a Vial uid is decimal.
+
+```json
+"0x10"
+```
+
+### `targets.qmk.vial.layoutOptions`
+
+The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0).
+
+- **Type:** integer
+- **Rules:** from 0 to 4294967295
+- **Required:** no
+
+The `layout_options` value of the `.vil` file: Vial sets the board's layout options (the choices of its VIA definition, such as a split Backspace) to it when it loads the file.
+
+- **Default** (rule `vialLayoutOptions`, `qmkDefault.vialLayoutOptions`): `0`, every option at its first choice.
+
+**Examples**
+
+```json
+0
+```
+
+```json
+3
+```
+
+**Invalid example**
+
+Rejected: layout options are at least 0.
+
+```json
+-1
+```
+
+### `targets.qmk.onLoss`
+
+Loss policy for the QMK, VIA and Vial outputs: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).
+
+- **Type:** `OnLoss`
+- **Required:** no
+- **Specification:** SPEC §17.2 onLoss policy, SPEC §17.3 Loss kinds, targets/qmk §0 Principles
+
+The loss policy of the `keymap.json`, VIA and Vial outputs and of the `keymap.json` import (SPEC §17.2), for their `qmk.*` losses, their defaulted choices `qmkDefault.*` and the `general.*` losses they report.
+
+- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default; `"qmkDefault.*": "error"` makes the build fail unless every choice is pinned.
+- Kinds of the target with their default policies (SPEC §17.3): `qmk.boardMissing`, `qmk.matrixMissing`, `qmk.viaIdMissing` and `qmk.malformed` (fatal); `qmk.noHardwareLayers`, `qmk.hostLayoutMissing`, `qmk.characterNotTypable`, `qmk.outputNotOneCharacter` and `qmk.tooManyLayers` (errors); `qmk.positionWithoutBoardKey`, `qmk.keycodeMissing`, `qmk.deadKeyNotCompiled`, `qmk.stateFromHost`, `qmk.layerKeyBound`, `qmk.transformNotCompiled`, `qmk.keycodeNotImported` and `qmk.layerNotImported` (warnings).
+
+**Examples**
+
+```json
+{ "kinds": { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } }
+```
+
+```json
+{ "default": "warning", "kinds": { "qmkDefault.*": "error" } }
+```
+
+**Invalid example**
+
+Rejected: qmk.noSuchKind is not a loss kind.
+
+```json
+{ "kinds": { "qmk.noSuchKind": "error" } }
+```
+
+# `targets.kanata` reference
+
+Source: https://yakbd.github.io/spec/reference/targets-kanata
+
+> Reference of the `.kbl.json` format, version 0.8, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification (SPEC §16.14 targets.kanata) is the normative text: where the two differ, the specification wins.
+
+The Kanata configuration build options of a layout. The target's build rules: targets/kanata.md.
+
+## Example
+
+[`examples/reference/targets-kanata.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-kanata.kbl.json) is a complete, valid file; the lines of `targets.kanata` are marked. Reference example for targets.kanata: three keys and an AltGr layer, typed on a host set to US International.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-kblkan",
+    "name": "Three keys and AltGr for Kanata (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "Reference example for targets.kanata: three keys and an AltGr layer, typed on a host set to US International.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "KeyQ": {},
+    "KeyW": {},
+    "KeyE": {},
+    "AltRight": {
+      "name": "AltGr"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e"
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyE": "€"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "US International",
+      "characters": {
+        "q": {
+          "position": "KeyQ"
+        },
+        "w": {
+          "position": "KeyW"
+        },
+        "e": {
+          "position": "KeyE"
+        },
+        "€": {
+          "position": "Digit5",
+          "modifiers": [
+            "altR"
+          ]
+        }
+      }
+    },
+    "kanata": {
+      "keys": {
+        "KeyQ": {
+          "name": "q"
+        },
+        "KeyW": {
+          "name": "w"
+        },
+        "KeyE": {
+          "name": "e"
+        },
+        "AltRight": {
+          "name": "ralt"
+        }
+      },
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "AltRight"
+          ]
+        }
+      ],
+      "onLoss": {
+        "kinds": {
+          "kanataDefault.*": "error"
+        }
+      }
+    }
+  }
+}
+```
+
+## Fields
+
+### `targets.kanata`
+
+Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from targets.hostLayout.
+
+- **Type:** object with `keys`, `layers`, `onLoss`
+- **Required:** no
+- **Members:** `keys`, `layers`, `onLoss`
+- **Since:** 0.8
+- **Specification:** SPEC §16.14 targets.kanata, targets/kanata §1 Rule index
+
+Kanata: one `.kbd` configuration file. Every member overrides one default rule of `targets/kanata.md`; each default used is reported as `kanataDefault.<rule>`.
+
+**Examples**
+
+```json
+{ "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }] }
+```
+
+```json
+{
+  "keys": { "IntlBackslash": { "name": "102d" } },
+  "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }]
+}
+```
+
+### `targets.kanata.keys`
+
+Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv).
+
+- **Type:** map from `PositionId` to object with `name`
+- **Required:** no
+- **Each value:** `*`
+- **Since:** 0.8
+- **Specification:** SPEC §16.14 targets.kanata, targets/kanata §2 Position table
+
+A map from position id to the Kanata name of its key. A pin overrides the position table for that position only.
+
+- **Default** (rule `keyName`, `kanataDefault.keyName`): for a position not in the map, its name in `targets/kanata-default-keyname.tsv`.
+- A position the build needs without a name is `kanata.keyNameMissing`; two with one name, `kanata.keyNameDuplicate`. Every key of the map names a position of the file (SPEC §19 item 1).
+
+**Example**
+
+```json
+{ "IntlBackslash": { "name": "102d" } }
+```
+
+**Invalid example**
+
+Rejected: each entry is an object with a name.
+
+```json
+{ "KeyA": "a" }
+```
+
+### `targets.kanata.keys.*` (each value)
+
+The Kanata key of one position.
+
+- **Type:** object with `name`
+- **Members:** `name`
+
+### `targets.kanata.keys.*.name`
+
+The Kanata key name of this position's key (rule keyName).
+
+- **Type:** string
+- **Rules:** matches `^[!#-'*-:<-~]{1,32}$`
+- **Required:** yes
+
+The name Kanata knows the position's key by, written in `defsrc` and wherever the key is sent.
+
+- **Default** (rule `keyName`, `kanataDefault.keyName`): the name of the position in `targets/kanata-default-keyname.tsv`.
+- 1 to 32 printable ASCII characters other than space, `"`, `(`, `)` and `;`.
+
+**Examples**
+
+```json
+"a"
+```
+
+```json
+"grv"
+```
+
+```json
+"102d"
+```
+
+**Invalid examples**
+
+Rejected: a Kanata key name has no parentheses.
+
+```json
+"(a)"
+```
+
+Rejected: a Kanata key name has at least one character.
+
+```json
+""
+```
+
+### `targets.kanata.layers`
+
+The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1.
+
+- **Type:** array of `RemapLayer`
+- **Rules:** at most 15 items
+- **Required:** no
+- **Items:** `RemapLayer`
+- **Since:** 0.8
+- **Specification:** targets/kanata §3 Layers and modifiers
+
+The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
+
+- **Default** (rule `layers`, `kanataDefault.layers`): none. Every modifier key stays the host's own key, and every modifier state other than the base state types what the host layout gives for the held modifiers and the base layer's press (`kanata.stateFromHost`, one entry per state not built).
+- A state built here types its own bindings, and its keys send no modifier to the host.
+- At most 15, as for `targets.qmk.layers`.
+
+**Examples**
+
+```json
+[{ "modifiers": ["altR"], "keys": ["AltRight"] }]
+```
+
+```json
+[]
+```
+
+**Invalid example**
+
+Rejected: layers is an array.
+
+```json
+{ "modifiers": ["altR"], "keys": ["AltRight"] }
+```
+
+### `targets.kanata.onLoss`
+
+Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).
+
+- **Type:** `OnLoss`
+- **Required:** no
+- **Specification:** SPEC §17.2 onLoss policy, SPEC §17.3 Loss kinds, targets/kanata §0 Principles
+
+The loss policy of the Kanata build (SPEC §17.2), for its `kanata.*` losses, its defaulted choices `kanataDefault.*` and the `general.*` losses it reports.
+
+- Kinds of the target with their default policies (SPEC §17.3): `kanata.noHardwareLayers`, `kanata.hostLayoutMissing`, `kanata.characterNotTypable`, `kanata.outputNotOneCharacter`, `kanata.keyNameMissing` and `kanata.keyNameDuplicate` (errors); `kanata.deadKeyNotCompiled`, `kanata.stateFromHost`, `kanata.layerKeyBound` and `kanata.transformNotCompiled` (warnings).
+
+**Example**
+
+```json
+{ "kinds": { "kanata.characterNotTypable": "accept" } }
+```
+
+**Invalid example**
+
+Rejected: kanata.noSuchKind is not a loss kind.
+
+```json
+{ "kinds": { "kanata.noSuchKind": "error" } }
+```
+
 # `onLoss` and loss kinds reference
 
 Source: https://yakbd.github.io/spec/reference/on-loss
@@ -20295,7 +21752,7 @@ Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildca
 
 - **Type:** object with `default`, `kinds`
 - **Members:** `default`, `kinds`
-- **Used by:** `targets.windows.onLoss`, `targets.klc.onLoss`, `targets.cldr.onLoss`, `targets.macos.onLoss`, `targets.xkb.onLoss`, `targets.android.onLoss`, `targets.androidime.onLoss`, `targets.ios.onLoss`, `targets.chromeos.onLoss`, `targets.keyman.onLoss`, `onLoss`
+- **Used by:** `targets.windows.onLoss`, `targets.klc.onLoss`, `targets.cldr.onLoss`, `targets.macos.onLoss`, `targets.xkb.onLoss`, `targets.android.onLoss`, `targets.androidime.onLoss`, `targets.ios.onLoss`, `targets.chromeos.onLoss`, `targets.keyman.onLoss`, `targets.qmk.onLoss`, `targets.kanata.onLoss`, `onLoss`
 - **Specification:** SPEC §17.1 Loss reports, SPEC §17.2 onLoss policy, SPEC §17.3 Loss kinds
 
 How the losses and defaulted choices of a build or conversion are treated. The policy of a kind K in target T is the first that applies: `targets.T.onLoss.kinds[K]`, `onLoss.kinds[K]`, `targets.T.onLoss.kinds["<prefix>.*"]`, `onLoss.kinds["<prefix>.*"]`, `targets.T.onLoss.default`, `onLoss.default`, and finally the kind's default policy in SPEC §17.3. Kinds marked fatal are always `error`, whatever the file says. A build fails, writing nothing, when any entry has severity `error`.
@@ -20351,8 +21808,8 @@ The policy for a kind that no entry of `kinds` names, by its full name or by its
 
 Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.
 
-- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.controlKeyLeftOut"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.idShortened"`, `"cldr.keyIdGenerated"`, `"cldr.layerSetDropped"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.importPinsDropped"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.keyNameShared"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringKeyDuplicate"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"cldr.valueDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.nameInvalid"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.touchFromHardware"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.entrySkipped"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"` to `Policy`
-- **Rules:** names: 376 values (listed below)
+- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.controlKeyLeftOut"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.idShortened"`, `"cldr.keyIdGenerated"`, `"cldr.layerSetDropped"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.importPinsDropped"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.keyNameShared"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringKeyDuplicate"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"cldr.valueDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.nameInvalid"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.touchFromHardware"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.entrySkipped"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"`, `"qmk.*"`, `"qmk.boardMissing"`, `"qmk.characterNotTypable"`, `"qmk.deadKeyNotCompiled"`, `"qmk.hostLayoutMissing"`, `"qmk.keycodeMissing"`, `"qmk.keycodeNotImported"`, `"qmk.layerKeyBound"`, `"qmk.layerNotImported"`, `"qmk.malformed"`, `"qmk.matrixMissing"`, `"qmk.noHardwareLayers"`, `"qmk.outputNotOneCharacter"`, `"qmk.positionWithoutBoardKey"`, `"qmk.stateFromHost"`, `"qmk.tooManyLayers"`, `"qmk.transformNotCompiled"`, `"qmk.viaIdMissing"`, `"qmkDefault.*"`, `"qmkDefault.keycode"`, `"qmkDefault.keymap"`, `"qmkDefault.layerCount"`, `"qmkDefault.layers"`, `"qmkDefault.matrix"`, `"qmkDefault.positions"`, `"qmkDefault.viaName"`, `"qmkDefault.vialLayoutOptions"`, `"qmkDefault.vialUid"`, `"kanata.*"`, `"kanata.characterNotTypable"`, `"kanata.deadKeyNotCompiled"`, `"kanata.hostLayoutMissing"`, `"kanata.keyNameDuplicate"`, `"kanata.keyNameMissing"`, `"kanata.layerKeyBound"`, `"kanata.noHardwareLayers"`, `"kanata.outputNotOneCharacter"`, `"kanata.stateFromHost"`, `"kanata.transformNotCompiled"`, `"kanataDefault.*"`, `"kanataDefault.keyName"`, `"kanataDefault.layers"`, `"kanataDefault.source"` to `Policy`
+- **Rules:** names: 419 values (listed below)
 - **Required:** no
 - **Values:** `Policy`
 - **Specification:** SPEC §17.2 onLoss policy, SPEC §17.3 Loss kinds
@@ -20792,6 +22249,47 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `keymantouch.outputNeedsRules` | warning | export without a `.kmn`: dead keys and markers, which a touch layout cannot type by itself |
 | `keymantouch.flickPathDropped` | warning | export: a flick of more than one direction |
 
+### Family `qmk`
+
+17 kinds, from SPEC.md.
+
+| kind | default | when |
+|---|---|---|
+| `qmk.boardMissing` | **fatal** | a `keymap.json`, VIA or Vial output, or a `keymap.json` import, without `targets.qmk.keyboard`, `layout` or `keys`: nothing says which key of the board is which position. In the file: give the three members (a tool fills them from the board's `info.json`, rule `positions`) |
+| `qmk.matrixMissing` | **fatal** | a VIA or Vial output with a `targets.qmk.keys` entry without `matrix`: the file has no place for its keycode. In the file: give every key its `matrix` place from the board's `info.json` |
+| `qmk.viaIdMissing` | **fatal** | a VIA output without `targets.qmk.via`: VIA loads a file only on the board with its USB ids. In the file: give `targets.qmk.via.vendorId` and `productId` from the board's `info.json` |
+| `qmk.malformed` | **fatal** | the `keymap.json` to import is not a JSON object with `layers` as an array of arrays of strings, or a layer does not have one keycode per entry of `targets.qmk.keys` |
+| `qmk.noHardwareLayers` | error | the file has no hardware layers: a programmable keyboard types the hardware layers. In the file: hardware layers. Accepted: the base layer holds the keycode of rule `keycode` for every key, as if nothing were bound |
+| `qmk.hostLayoutMissing` | error | a binding types a character and the file has no `targets.hostLayout`: the build cannot know which key types it on the host. In the file: `targets.hostLayout` (a tool fills it from the host's layout file). Accepted: every binding that types a character is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
+| `qmk.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no row in `targets/qmk-default-keycode.tsv`; one entry per position and layer. In the file: add the character to the host table, or a host layout that has it. Accepted: the binding is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
+| `qmk.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker): a key sends one press. In the file: bind one character, or pin `targets.qmk.keys[].keycode` for the key. Accepted: the binding is left out, as for `qmk.characterNotTypable` |
+| `qmk.tooManyLayers` | error | a VIA or Vial output with more built layers (the base layer and `targets.qmk.layers`) than `targets.qmk.layerCount`. In the file: fewer `layers`, or the board's real `layerCount`. Accepted: the layers past `layerCount` are left out, and the keys that turn them on hold `KC_NO` |
+| `qmk.positionWithoutBoardKey` | warning | a position bound in a built layer that no `targets.qmk.keys` entry names: the board has no key for it; its bindings are left out |
+| `qmk.keycodeMissing` | warning | a board key whose position the base layer does not bind and that has no row in `targets/qmk-default-keycode.tsv` and no pinned `keycode`: it holds `KC_NO` |
+| `qmk.deadKeyNotCompiled` | warning | a dead-key binding: the firmware holds no dead-key state; the binding is left out, as for `qmk.characterNotTypable` |
+| `qmk.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.qmk.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/qmk.md` §4) |
+| `qmk.layerKeyBound` | warning | a position in the `keys` of a `targets.qmk.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
+| `qmk.transformNotCompiled` | warning | transforms and reorders (§13): the firmware sends each key's own press; they are left out |
+| `qmk.keycodeNotImported` | warning | import: a base-layer keycode that is neither a host press of `targets.hostLayout` nor the keycode of rule `keycode` of its key (layer keys, mod-taps, macros, keycodes of other features); the key gets no binding |
+| `qmk.layerNotImported` | warning | import: a layer of `keymap.json` other than layer 0; it is left out (one entry per layer) |
+
+### Family `kanata`
+
+10 kinds, from SPEC.md.
+
+| kind | default | when |
+|---|---|---|
+| `kanata.noHardwareLayers` | error | the file has no hardware layers. In the file: hardware layers. Accepted: `defsrc` lists every row of `targets/kanata-default-keyname.tsv` and the base layer sends each key itself |
+| `kanata.hostLayoutMissing` | error | a binding types a character and the file has no `targets.hostLayout`. In the file: `targets.hostLayout`. Accepted: every binding that types a character is left out (`XX` in the base layer, `_` in the others) |
+| `kanata.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no Kanata name; one entry per position and layer. In the file: add the character to the host table. Accepted: the binding is left out (`XX` in the base layer, `_` in the others) |
+| `kanata.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker). In the file: bind one character. Accepted: the binding is left out, as for `kanata.characterNotTypable` |
+| `kanata.keyNameMissing` | error | a position the build remaps has no Kanata key name (no pin, no row of `targets/kanata-default-keyname.tsv`). In the file: pin `targets.kanata.keys.<p>.name`. Accepted: the position is left out |
+| `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the second position in `defsrc` order is left out |
+| `kanata.deadKeyNotCompiled` | warning | a dead-key binding: the build holds no dead-key state; the binding is left out, as for `kanata.characterNotTypable` |
+| `kanata.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.kanata.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/kanata.md` §3) |
+| `kanata.layerKeyBound` | warning | a position in the `keys` of a `targets.kanata.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
+| `kanata.transformNotCompiled` | warning | transforms and reorders (§13): Kanata sends each key's own press; they are left out |
+
 ### Family `windowsDefault`
 
 22 kinds, from targets/windows.md, targets/windows-install.md.
@@ -20934,6 +22432,32 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `keymanDefault.route` | accept | the default rule `route` decided: `kmn` when the file has touch layer sets, else `ldml` |
 | `keymanDefault.touchFromHardware` | accept | the default rule `touchFromHardware` decided: a touch layout written for a file without touch layer sets (`convert -to keymantouch`) is derived from its hardware layers, as `targets/androidime.md` §2.2 (D312) |
 | `keymanDefault.version` | accept | the default rule `version` decided: the leading one, two or three dot-separated integers of `metadata.version`, padded with `.0` to three; `1.0.0` when it has none |
+
+### Family `qmkDefault`
+
+9 kinds, from targets/qmk.md.
+
+| kind | default | when |
+|---|---|---|
+| `qmkDefault.keycode` | accept | the default rule `keycode` decided: the base-layer keycode of a board key whose position the base layer does not bind: its position's keycode in `targets/qmk-default-keycode.tsv`; `KC_NO` for a board key without a position |
+| `qmkDefault.keymap` | accept | the default rule `keymap` decided: the keymap name: `yakbd` |
+| `qmkDefault.layerCount` | accept | the default rule `layerCount` decided: the board holds 4 layers for VIA and Vial |
+| `qmkDefault.layers` | accept | the default rule `layers` decided: no layers above the base layer: every modifier key is the host's own key |
+| `qmkDefault.matrix` | accept | the default rule `matrix` decided: the matrix size: one more than the largest row and the largest column of `keys[].matrix` |
+| `qmkDefault.positions` | accept | the default rule `positions` decided: when a tool fills `keys` from an `info.json`: the position of each board key by row and place (§3) |
+| `qmkDefault.viaName` | accept | the default rule `viaName` decided: the VIA file's name: `metadata.name`, cut to 250 characters |
+| `qmkDefault.vialLayoutOptions` | accept | the default rule `vialLayoutOptions` decided: the Vial layout options: `0` |
+| `qmkDefault.vialUid` | accept | the default rule `vialUid` decided: the Vial keyboard id: `0` |
+
+### Family `kanataDefault`
+
+3 kinds, from targets/kanata.md.
+
+| kind | default | when |
+|---|---|---|
+| `kanataDefault.keyName` | accept | the default rule `keyName` decided: the Kanata key name of a position: its name in `targets/kanata-default-keyname.tsv` |
+| `kanataDefault.layers` | accept | the default rule `layers` decided: no layers above the base layer: every modifier key is the host's own key |
+| `kanataDefault.source` | accept | the default rule `source` decided: the keys of `defsrc`: every position the base layer binds and every key of `layers`, in the order of the position table, then other positions in code-point order of their ids |
 
 # `extensions` and `cldrSpecial` reference
 
@@ -21132,7 +22656,7 @@ A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _;
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`
-- **Used by:** `positions`, `forms.*.rows`, [`forms.*.rows[]`](positions-forms.md#formsrows-each-item), `customModifiers.*.positions`, [`hardware.layers[].bindings`](hardware.md#hardwarelayersbindings), [`tests[].suites[].tests[].steps[].keystroke.position`](tests.md#testssuitestestsstepskeystrokeposition), `targets.windows.keys`, [`targets.windows.tables[].rows`](targets-windows.md#targetswindowstablesrows), [`targets.windows.tables[].rows[]`](targets-windows.md#targetswindowstablesrows-each-item), `targets.macos.keys`, `targets.xkb.keys`, `targets.android.keys`, `targets.chromeos.keys`
+- **Used by:** `positions`, `forms.*.rows`, [`forms.*.rows[]`](positions-forms.md#formsrows-each-item), `customModifiers.*.positions`, [`hardware.layers[].bindings`](hardware.md#hardwarelayersbindings), [`tests[].suites[].tests[].steps[].keystroke.position`](tests.md#testssuitestestsstepskeystrokeposition), `targets.windows.keys`, [`targets.windows.tables[].rows`](targets-windows.md#targetswindowstablesrows), [`targets.windows.tables[].rows[]`](targets-windows.md#targetswindowstablesrows-each-item), `targets.macos.keys`, `targets.xkb.keys`, `targets.android.keys`, `targets.chromeos.keys`, [`targets.qmk.keys[].position`](targets-qmk.md#targetsqmkkeysposition), `targets.kanata.keys`, `RemapLayer.keys`
 - **Specification:** SPEC §2.5 Identifiers, SPEC §6.1 positions
 
 The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them; other names are allowed. Position names are the format's one way to name a physical key.
@@ -21366,57 +22890,14 @@ The id of a variable of type `string` in `variables`, whose value is inserted he
 "virama"
 ```
 
-### `Modifiers` type
-
-The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers).
-
-- **Type:** array of array of string
-- **Rules:** at least 1 item
-- **Each item:** [`[]`](#modifiers-each-item)
-- **Used by:** [`hardware.layers[].modifiers`](hardware.md#hardwarelayersmodifiers), [`touch[].layers[].modifiers`](touch.md#touchlayersmodifiers)
-- **Specification:** SPEC §7.1 Components, SPEC §9.1 hardware
-
-The modifier sets a layer serves: the layer applies when any one of them matches the modifier state (SPEC §7.3). This is CLDR's comma-separated `layer/@modifiers` list, so it is an array of arrays even for one set. Within one layer set no two layers may match the same state (`general.layerOverlap`, fatal).
-
-**Examples**
-
-```json
-[[]]
-```
-
-```json
-[["shift"]]
-```
-
-```json
-[["ctrl", "alt"], ["altR"]]
-```
-
-```json
-[["caps"]]
-```
-
-**Invalid examples**
-
-Rejected: modifiers is an array of sets; write [["shift"]].
-
-```json
-["shift"]
-```
-
-Rejected: a layer serves at least one set; [[]] is the set with nothing held.
-
-```json
-[]
-```
-
-### `Modifiers[]` (each item)
+### `ModifierSet` type
 
 A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches.
 
 - **Type:** array of string
 - **Rules:** no item twice
-- **Each item:** [`[]`](#modifiers-each-item-of-each-item)
+- **Each item:** [`[]`](#modifierset-each-item)
+- **Used by:** `Modifiers`, `RemapLayer.modifiers`
 - **Specification:** SPEC §7.1 Components, SPEC §7.3 Matching
 
 The modifier components that must be active together; every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active); `["other"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.
@@ -21457,7 +22938,7 @@ Rejected: a modifier set is an array of components.
 "shift"
 ```
 
-### `Modifiers[][]` (each item of each item)
+### `ModifierSet[]` (each item)
 
 A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one.
 
@@ -21487,6 +22968,50 @@ Rejected: a component has letters and digits only.
 
 ```json
 "alt-gr"
+```
+
+### `Modifiers` type
+
+The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers).
+
+- **Type:** array of `ModifierSet`
+- **Rules:** at least 1 item
+- **Items:** `ModifierSet`
+- **Used by:** [`hardware.layers[].modifiers`](hardware.md#hardwarelayersmodifiers), [`touch[].layers[].modifiers`](touch.md#touchlayersmodifiers)
+- **Specification:** SPEC §7.1 Components, SPEC §9.1 hardware
+
+The modifier sets a layer serves: the layer applies when any one of them matches the modifier state (SPEC §7.3). This is CLDR's comma-separated `layer/@modifiers` list, so it is an array of arrays even for one set. Within one layer set no two layers may match the same state (`general.layerOverlap`, fatal).
+
+**Examples**
+
+```json
+[[]]
+```
+
+```json
+[["shift"]]
+```
+
+```json
+[["ctrl", "alt"], ["altR"]]
+```
+
+```json
+[["caps"]]
+```
+
+**Invalid examples**
+
+Rejected: modifiers is an array of sets; write [["shift"]].
+
+```json
+["shift"]
+```
+
+Rejected: a layer serves at least one set; [[]] is the set with nothing held.
+
+```json
+[]
 ```
 
 ### `CodeUnits` type
@@ -21655,6 +23180,95 @@ The id of the dead key referred to, a key of `deadKeys`. It must be defined (`ge
 
 ```json
 "acute"
+```
+
+### `RemapLayer` type
+
+A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3).
+
+- **Type:** object with `modifiers`, `keys`
+- **Members:** `modifiers`, `keys`
+- **Used by:** `targets.qmk.layers`, `targets.kanata.layers`
+- **Specification:** targets/qmk §4 Layers and modifiers, targets/kanata §3 Layers and modifiers
+
+A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. Positions without a binding in that state fall through to the base layer.
+
+**Examples**
+
+```json
+{ "modifiers": ["altR"], "keys": ["AltRight"] }
+```
+
+```json
+{ "modifiers": ["shift"], "keys": ["ShiftLeft", "ShiftRight"] }
+```
+
+**Invalid example**
+
+Rejected: a layer needs keys.
+
+```json
+{ "modifiers": ["altR"] }
+```
+
+### `RemapLayer.modifiers`
+
+The modifier state whose bindings this layer types (SPEC §7.3).
+
+- **Type:** `ModifierSet`
+- **Required:** yes
+- **Specification:** targets/qmk §4 Layers and modifiers, targets/kanata §3 Layers and modifiers
+
+The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). `[]` is not allowed in practice: the state with nothing held is the base layer.
+
+**Examples**
+
+```json
+["shift"]
+```
+
+```json
+["altR"]
+```
+
+```json
+["shift", "altR"]
+```
+
+### `RemapLayer.keys`
+
+The positions whose key turns the layer on while held; at least one, each once.
+
+- **Type:** array of `PositionId`
+- **Rules:** at least 1 item; no item twice
+- **Required:** yes
+- **Items:** `PositionId`
+- **Specification:** targets/qmk §4 Layers and modifiers, targets/kanata §3 Layers and modifiers
+
+The positions whose key turns this layer on while it is held, in place of what it does in the base layer (`qmk.layerKeyBound`, `kanata.layerKeyBound` when it has a binding there). Such a key no longer sends its own key to the host: a Shift key that is a layer key sends no Shift. Each must be a position of the file (SPEC §19 item 1).
+
+**Examples**
+
+```json
+["ShiftLeft", "ShiftRight"]
+```
+
+```json
+["AltRight"]
+```
+
+**Invalid examples**
+
+Rejected: a layer has at least one key.
+
+```json
+[]
+```
+
+Rejected: a key appears once.
+
+```json
+["AltRight", "AltRight"]
 ```
 
 # Example files
@@ -24174,6 +25788,2098 @@ The complete sample layouts of the specification, each one valid.
 }
 ```
 
+## `qmk-ansi-colemak.kbl.json`
+
+**Colemak on a 60 % board (example).** A 60 % ANSI board typing Colemak on a host set to US: the base layer is remapped, Shift and the other modifiers stay the host's.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-colemak",
+    "name": "Colemak on a 60 % board (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "A 60 % ANSI board typing Colemak on a host set to US: the base layer is remapped, Shift and the other modifiers stay the host's.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Escape": {},
+    "Digit1": {},
+    "Digit2": {},
+    "Digit3": {},
+    "Digit4": {},
+    "Digit5": {},
+    "Digit6": {},
+    "Digit7": {},
+    "Digit8": {},
+    "Digit9": {},
+    "Digit0": {},
+    "Minus": {},
+    "Equal": {},
+    "Backspace": {},
+    "Tab": {},
+    "KeyQ": {},
+    "KeyW": {},
+    "KeyE": {},
+    "KeyR": {},
+    "KeyT": {},
+    "KeyY": {},
+    "KeyU": {},
+    "KeyI": {},
+    "KeyO": {},
+    "KeyP": {},
+    "BracketLeft": {},
+    "BracketRight": {},
+    "Backslash": {},
+    "CapsLock": {},
+    "KeyA": {},
+    "KeyS": {},
+    "KeyD": {},
+    "KeyF": {},
+    "KeyG": {},
+    "KeyH": {},
+    "KeyJ": {},
+    "KeyK": {},
+    "KeyL": {},
+    "Semicolon": {},
+    "Quote": {},
+    "Enter": {},
+    "ShiftLeft": {},
+    "KeyZ": {},
+    "KeyX": {},
+    "KeyC": {},
+    "KeyV": {},
+    "KeyB": {},
+    "KeyN": {},
+    "KeyM": {},
+    "Comma": {},
+    "Period": {},
+    "Slash": {},
+    "ShiftRight": {},
+    "ControlLeft": {},
+    "MetaLeft": {},
+    "AltLeft": {},
+    "Space": {},
+    "AltRight": {},
+    "MetaRight": {},
+    "ContextMenu": {},
+    "ControlRight": {}
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "f",
+          "KeyR": "p",
+          "KeyT": "g",
+          "KeyY": "j",
+          "KeyU": "l",
+          "KeyI": "u",
+          "KeyO": "y",
+          "KeyP": ";",
+          "KeyA": "a",
+          "KeyS": "r",
+          "KeyD": "s",
+          "KeyF": "t",
+          "KeyG": "d",
+          "KeyH": "h",
+          "KeyJ": "n",
+          "KeyK": "e",
+          "KeyL": "i",
+          "Semicolon": "o",
+          "KeyZ": "z",
+          "KeyX": "x",
+          "KeyC": "c",
+          "KeyV": "v",
+          "KeyB": "b",
+          "KeyN": "k",
+          "KeyM": "m",
+          "Digit1": "1",
+          "Digit2": "2",
+          "Digit3": "3",
+          "Digit4": "4",
+          "Digit5": "5",
+          "Digit6": "6",
+          "Digit7": "7",
+          "Digit8": "8",
+          "Digit9": "9",
+          "Digit0": "0",
+          "Space": " ",
+          "Comma": ",",
+          "Period": ".",
+          "Slash": "/",
+          "Quote": "'",
+          "Minus": "-",
+          "Equal": "="
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "F",
+          "KeyR": "P",
+          "KeyT": "G",
+          "KeyY": "J",
+          "KeyU": "L",
+          "KeyI": "U",
+          "KeyO": "Y",
+          "KeyP": ":",
+          "KeyA": "A",
+          "KeyS": "R",
+          "KeyD": "S",
+          "KeyF": "T",
+          "KeyG": "D",
+          "KeyH": "H",
+          "KeyJ": "N",
+          "KeyK": "E",
+          "KeyL": "I",
+          "Semicolon": "O",
+          "KeyZ": "Z",
+          "KeyX": "X",
+          "KeyC": "C",
+          "KeyV": "V",
+          "KeyB": "B",
+          "KeyN": "K",
+          "KeyM": "M",
+          "Digit1": "!",
+          "Digit2": "@",
+          "Digit3": "#",
+          "Digit4": "$",
+          "Digit5": "%",
+          "Digit6": "^",
+          "Digit7": "&",
+          "Digit8": "*",
+          "Digit9": "(",
+          "Digit0": ")",
+          "Space": " ",
+          "Comma": "<",
+          "Period": ">",
+          "Slash": "?",
+          "Quote": "\"",
+          "Minus": "_",
+          "Equal": "+"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "US",
+      "characters": {
+        "0": {
+          "position": "Digit0"
+        },
+        "1": {
+          "position": "Digit1"
+        },
+        "2": {
+          "position": "Digit2"
+        },
+        "3": {
+          "position": "Digit3"
+        },
+        "4": {
+          "position": "Digit4"
+        },
+        "5": {
+          "position": "Digit5"
+        },
+        "6": {
+          "position": "Digit6"
+        },
+        "7": {
+          "position": "Digit7"
+        },
+        "8": {
+          "position": "Digit8"
+        },
+        "9": {
+          "position": "Digit9"
+        },
+        "\b": {
+          "position": "Backspace"
+        },
+        "\t": {
+          "position": "Tab"
+        },
+        "\r": {
+          "position": "Enter"
+        },
+        "\u001b": {
+          "position": "Escape"
+        },
+        " ": {
+          "position": "Space"
+        },
+        "!": {
+          "position": "Digit1",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "\"": {
+          "position": "Quote",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "#": {
+          "position": "Digit3",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "$": {
+          "position": "Digit4",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "%": {
+          "position": "Digit5",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "&": {
+          "position": "Digit7",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "'": {
+          "position": "Quote"
+        },
+        "(": {
+          "position": "Digit9",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        ")": {
+          "position": "Digit0",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "*": {
+          "position": "Digit8",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "+": {
+          "position": "Equal",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        ",": {
+          "position": "Comma"
+        },
+        "-": {
+          "position": "Minus"
+        },
+        ".": {
+          "position": "Period"
+        },
+        "/": {
+          "position": "Slash"
+        },
+        ":": {
+          "position": "Semicolon",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        ";": {
+          "position": "Semicolon"
+        },
+        "<": {
+          "position": "Comma",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "=": {
+          "position": "Equal"
+        },
+        ">": {
+          "position": "Period",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "?": {
+          "position": "Slash",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "@": {
+          "position": "Digit2",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "A": {
+          "position": "KeyA",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "B": {
+          "position": "KeyB",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "C": {
+          "position": "KeyC",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "D": {
+          "position": "KeyD",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "E": {
+          "position": "KeyE",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "F": {
+          "position": "KeyF",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "G": {
+          "position": "KeyG",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "H": {
+          "position": "KeyH",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "I": {
+          "position": "KeyI",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "J": {
+          "position": "KeyJ",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "K": {
+          "position": "KeyK",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "L": {
+          "position": "KeyL",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "M": {
+          "position": "KeyM",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "N": {
+          "position": "KeyN",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "O": {
+          "position": "KeyO",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "P": {
+          "position": "KeyP",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "Q": {
+          "position": "KeyQ",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "R": {
+          "position": "KeyR",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "S": {
+          "position": "KeyS",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "T": {
+          "position": "KeyT",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "U": {
+          "position": "KeyU",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "V": {
+          "position": "KeyV",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "W": {
+          "position": "KeyW",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "X": {
+          "position": "KeyX",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "Y": {
+          "position": "KeyY",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "Z": {
+          "position": "KeyZ",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "[": {
+          "position": "BracketLeft"
+        },
+        "\\": {
+          "position": "Backslash"
+        },
+        "]": {
+          "position": "BracketRight"
+        },
+        "^": {
+          "position": "Digit6",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "_": {
+          "position": "Minus",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "`": {
+          "position": "Backquote"
+        },
+        "a": {
+          "position": "KeyA"
+        },
+        "b": {
+          "position": "KeyB"
+        },
+        "c": {
+          "position": "KeyC"
+        },
+        "d": {
+          "position": "KeyD"
+        },
+        "e": {
+          "position": "KeyE"
+        },
+        "f": {
+          "position": "KeyF"
+        },
+        "g": {
+          "position": "KeyG"
+        },
+        "h": {
+          "position": "KeyH"
+        },
+        "i": {
+          "position": "KeyI"
+        },
+        "j": {
+          "position": "KeyJ"
+        },
+        "k": {
+          "position": "KeyK"
+        },
+        "l": {
+          "position": "KeyL"
+        },
+        "m": {
+          "position": "KeyM"
+        },
+        "n": {
+          "position": "KeyN"
+        },
+        "o": {
+          "position": "KeyO"
+        },
+        "p": {
+          "position": "KeyP"
+        },
+        "q": {
+          "position": "KeyQ"
+        },
+        "r": {
+          "position": "KeyR"
+        },
+        "s": {
+          "position": "KeyS"
+        },
+        "t": {
+          "position": "KeyT"
+        },
+        "u": {
+          "position": "KeyU"
+        },
+        "v": {
+          "position": "KeyV"
+        },
+        "w": {
+          "position": "KeyW"
+        },
+        "x": {
+          "position": "KeyX"
+        },
+        "y": {
+          "position": "KeyY"
+        },
+        "z": {
+          "position": "KeyZ"
+        },
+        "{": {
+          "position": "BracketLeft",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "|": {
+          "position": "Backslash",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "}": {
+          "position": "BracketRight",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "~": {
+          "position": "Backquote",
+          "modifiers": [
+            "shift"
+          ]
+        }
+      }
+    },
+    "qmk": {
+      "keyboard": "example/ansi60",
+      "layout": "LAYOUT_60_ansi",
+      "keys": [
+        {
+          "position": "Escape",
+          "matrix": [
+            0,
+            0
+          ]
+        },
+        {
+          "position": "Digit1",
+          "matrix": [
+            0,
+            1
+          ]
+        },
+        {
+          "position": "Digit2",
+          "matrix": [
+            0,
+            2
+          ]
+        },
+        {
+          "position": "Digit3",
+          "matrix": [
+            0,
+            3
+          ]
+        },
+        {
+          "position": "Digit4",
+          "matrix": [
+            0,
+            4
+          ]
+        },
+        {
+          "position": "Digit5",
+          "matrix": [
+            0,
+            5
+          ]
+        },
+        {
+          "position": "Digit6",
+          "matrix": [
+            0,
+            6
+          ]
+        },
+        {
+          "position": "Digit7",
+          "matrix": [
+            0,
+            7
+          ]
+        },
+        {
+          "position": "Digit8",
+          "matrix": [
+            0,
+            8
+          ]
+        },
+        {
+          "position": "Digit9",
+          "matrix": [
+            0,
+            9
+          ]
+        },
+        {
+          "position": "Digit0",
+          "matrix": [
+            0,
+            10
+          ]
+        },
+        {
+          "position": "Minus",
+          "matrix": [
+            0,
+            11
+          ]
+        },
+        {
+          "position": "Equal",
+          "matrix": [
+            0,
+            12
+          ]
+        },
+        {
+          "position": "Backspace",
+          "matrix": [
+            0,
+            13
+          ]
+        },
+        {
+          "position": "Tab",
+          "matrix": [
+            1,
+            0
+          ]
+        },
+        {
+          "position": "KeyQ",
+          "matrix": [
+            1,
+            1
+          ]
+        },
+        {
+          "position": "KeyW",
+          "matrix": [
+            1,
+            2
+          ]
+        },
+        {
+          "position": "KeyE",
+          "matrix": [
+            1,
+            3
+          ]
+        },
+        {
+          "position": "KeyR",
+          "matrix": [
+            1,
+            4
+          ]
+        },
+        {
+          "position": "KeyT",
+          "matrix": [
+            1,
+            5
+          ]
+        },
+        {
+          "position": "KeyY",
+          "matrix": [
+            1,
+            6
+          ]
+        },
+        {
+          "position": "KeyU",
+          "matrix": [
+            1,
+            7
+          ]
+        },
+        {
+          "position": "KeyI",
+          "matrix": [
+            1,
+            8
+          ]
+        },
+        {
+          "position": "KeyO",
+          "matrix": [
+            1,
+            9
+          ]
+        },
+        {
+          "position": "KeyP",
+          "matrix": [
+            1,
+            10
+          ]
+        },
+        {
+          "position": "BracketLeft",
+          "matrix": [
+            1,
+            11
+          ]
+        },
+        {
+          "position": "BracketRight",
+          "matrix": [
+            1,
+            12
+          ]
+        },
+        {
+          "position": "Backslash",
+          "matrix": [
+            1,
+            13
+          ]
+        },
+        {
+          "position": "CapsLock",
+          "matrix": [
+            2,
+            0
+          ]
+        },
+        {
+          "position": "KeyA",
+          "matrix": [
+            2,
+            1
+          ]
+        },
+        {
+          "position": "KeyS",
+          "matrix": [
+            2,
+            2
+          ]
+        },
+        {
+          "position": "KeyD",
+          "matrix": [
+            2,
+            3
+          ]
+        },
+        {
+          "position": "KeyF",
+          "matrix": [
+            2,
+            4
+          ]
+        },
+        {
+          "position": "KeyG",
+          "matrix": [
+            2,
+            5
+          ]
+        },
+        {
+          "position": "KeyH",
+          "matrix": [
+            2,
+            6
+          ]
+        },
+        {
+          "position": "KeyJ",
+          "matrix": [
+            2,
+            7
+          ]
+        },
+        {
+          "position": "KeyK",
+          "matrix": [
+            2,
+            8
+          ]
+        },
+        {
+          "position": "KeyL",
+          "matrix": [
+            2,
+            9
+          ]
+        },
+        {
+          "position": "Semicolon",
+          "matrix": [
+            2,
+            10
+          ]
+        },
+        {
+          "position": "Quote",
+          "matrix": [
+            2,
+            11
+          ]
+        },
+        {
+          "position": "Enter",
+          "matrix": [
+            2,
+            12
+          ]
+        },
+        {
+          "position": "ShiftLeft",
+          "matrix": [
+            3,
+            0
+          ]
+        },
+        {
+          "position": "KeyZ",
+          "matrix": [
+            3,
+            1
+          ]
+        },
+        {
+          "position": "KeyX",
+          "matrix": [
+            3,
+            2
+          ]
+        },
+        {
+          "position": "KeyC",
+          "matrix": [
+            3,
+            3
+          ]
+        },
+        {
+          "position": "KeyV",
+          "matrix": [
+            3,
+            4
+          ]
+        },
+        {
+          "position": "KeyB",
+          "matrix": [
+            3,
+            5
+          ]
+        },
+        {
+          "position": "KeyN",
+          "matrix": [
+            3,
+            6
+          ]
+        },
+        {
+          "position": "KeyM",
+          "matrix": [
+            3,
+            7
+          ]
+        },
+        {
+          "position": "Comma",
+          "matrix": [
+            3,
+            8
+          ]
+        },
+        {
+          "position": "Period",
+          "matrix": [
+            3,
+            9
+          ]
+        },
+        {
+          "position": "Slash",
+          "matrix": [
+            3,
+            10
+          ]
+        },
+        {
+          "position": "ShiftRight",
+          "matrix": [
+            3,
+            11
+          ]
+        },
+        {
+          "position": "ControlLeft",
+          "matrix": [
+            4,
+            0
+          ]
+        },
+        {
+          "position": "MetaLeft",
+          "matrix": [
+            4,
+            1
+          ]
+        },
+        {
+          "position": "AltLeft",
+          "matrix": [
+            4,
+            2
+          ]
+        },
+        {
+          "position": "Space",
+          "matrix": [
+            4,
+            3
+          ]
+        },
+        {
+          "position": "AltRight",
+          "matrix": [
+            4,
+            4
+          ]
+        },
+        {
+          "position": "MetaRight",
+          "matrix": [
+            4,
+            5
+          ]
+        },
+        {
+          "position": "ContextMenu",
+          "matrix": [
+            4,
+            6
+          ]
+        },
+        {
+          "position": "ControlRight",
+          "matrix": [
+            4,
+            7
+          ]
+        }
+      ],
+      "via": {
+        "vendorId": "0xFEED",
+        "productId": "0x6060"
+      }
+    },
+    "kanata": {}
+  }
+}
+```
+
+## `qmk-ortho-altgr-layer.kbl.json`
+
+**QWERTY with a symbol layer on a 4 x 12 board (example).** A 4 x 12 board without a number row: the digits and symbols are on AltRight, built as a firmware layer (targets.qmk.layers) and as a Kanata layer, typed on a host set to US. Two board keys have no position: one pins KC_SPC, one KC_MUTE.
+
+```json
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-ortho",
+    "name": "QWERTY with a symbol layer on a 4 x 12 board (example)",
+    "version": "1.0.0",
+    "license": "MIT-0",
+    "description": "A 4 x 12 board without a number row: the digits and symbols are on AltRight, built as a firmware layer (targets.qmk.layers) and as a Kanata layer, typed on a host set to US. Two board keys have no position: one pins KC_SPC, one KC_MUTE.",
+    "authors": [
+      {
+        "name": "The YAKBD contributors"
+      }
+    ]
+  },
+  "positions": {
+    "Tab": {},
+    "KeyQ": {},
+    "KeyW": {},
+    "KeyE": {},
+    "KeyR": {},
+    "KeyT": {},
+    "KeyY": {},
+    "KeyU": {},
+    "KeyI": {},
+    "KeyO": {},
+    "KeyP": {},
+    "Backspace": {},
+    "Escape": {},
+    "KeyA": {},
+    "KeyS": {},
+    "KeyD": {},
+    "KeyF": {},
+    "KeyG": {},
+    "KeyH": {},
+    "KeyJ": {},
+    "KeyK": {},
+    "KeyL": {},
+    "Semicolon": {},
+    "Quote": {},
+    "ShiftLeft": {},
+    "KeyZ": {},
+    "KeyX": {},
+    "KeyC": {},
+    "KeyV": {},
+    "KeyB": {},
+    "KeyN": {},
+    "KeyM": {},
+    "Comma": {},
+    "Period": {},
+    "Slash": {},
+    "Enter": {},
+    "ControlLeft": {},
+    "AltLeft": {},
+    "MetaLeft": {},
+    "AltRight": {},
+    "Space": {},
+    "ArrowLeft": {},
+    "ArrowDown": {},
+    "ArrowUp": {},
+    "ArrowRight": {}
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyQ": "q",
+          "KeyW": "w",
+          "KeyE": "e",
+          "KeyR": "r",
+          "KeyT": "t",
+          "KeyY": "y",
+          "KeyU": "u",
+          "KeyI": "i",
+          "KeyO": "o",
+          "KeyP": "p",
+          "KeyA": "a",
+          "KeyS": "s",
+          "KeyD": "d",
+          "KeyF": "f",
+          "KeyG": "g",
+          "KeyH": "h",
+          "KeyJ": "j",
+          "KeyK": "k",
+          "KeyL": "l",
+          "KeyZ": "z",
+          "KeyX": "x",
+          "KeyC": "c",
+          "KeyV": "v",
+          "KeyB": "b",
+          "KeyN": "n",
+          "KeyM": "m",
+          "Semicolon": ";",
+          "Quote": "'",
+          "Comma": ",",
+          "Period": ".",
+          "Slash": "/",
+          "Space": " "
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "shift"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "Q",
+          "KeyW": "W",
+          "KeyE": "E",
+          "KeyR": "R",
+          "KeyT": "T",
+          "KeyY": "Y",
+          "KeyU": "U",
+          "KeyI": "I",
+          "KeyO": "O",
+          "KeyP": "P",
+          "KeyA": "A",
+          "KeyS": "S",
+          "KeyD": "D",
+          "KeyF": "F",
+          "KeyG": "G",
+          "KeyH": "H",
+          "KeyJ": "J",
+          "KeyK": "K",
+          "KeyL": "L",
+          "KeyZ": "Z",
+          "KeyX": "X",
+          "KeyC": "C",
+          "KeyV": "V",
+          "KeyB": "B",
+          "KeyN": "N",
+          "KeyM": "M",
+          "Semicolon": ":",
+          "Quote": "\"",
+          "Comma": "<",
+          "Period": ">",
+          "Slash": "?",
+          "Space": " "
+        }
+      },
+      {
+        "modifiers": [
+          [
+            "altR"
+          ]
+        ],
+        "bindings": {
+          "KeyQ": "1",
+          "KeyW": "2",
+          "KeyE": "3",
+          "KeyR": "4",
+          "KeyT": "5",
+          "KeyY": "6",
+          "KeyU": "7",
+          "KeyI": "8",
+          "KeyO": "9",
+          "KeyP": "0",
+          "KeyA": "!",
+          "KeyS": "@",
+          "KeyD": "#",
+          "KeyF": "$",
+          "KeyG": "%",
+          "KeyH": "^",
+          "KeyJ": "&",
+          "KeyK": "*",
+          "KeyL": "(",
+          "Semicolon": ")",
+          "KeyZ": "-",
+          "KeyX": "=",
+          "KeyC": "[",
+          "KeyV": "]",
+          "KeyB": "\\",
+          "KeyN": "`",
+          "KeyM": "~"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "US",
+      "characters": {
+        "0": {
+          "position": "Digit0"
+        },
+        "1": {
+          "position": "Digit1"
+        },
+        "2": {
+          "position": "Digit2"
+        },
+        "3": {
+          "position": "Digit3"
+        },
+        "4": {
+          "position": "Digit4"
+        },
+        "5": {
+          "position": "Digit5"
+        },
+        "6": {
+          "position": "Digit6"
+        },
+        "7": {
+          "position": "Digit7"
+        },
+        "8": {
+          "position": "Digit8"
+        },
+        "9": {
+          "position": "Digit9"
+        },
+        "\b": {
+          "position": "Backspace"
+        },
+        "\t": {
+          "position": "Tab"
+        },
+        "\r": {
+          "position": "Enter"
+        },
+        "\u001b": {
+          "position": "Escape"
+        },
+        " ": {
+          "position": "Space"
+        },
+        "!": {
+          "position": "Digit1",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "\"": {
+          "position": "Quote",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "#": {
+          "position": "Digit3",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "$": {
+          "position": "Digit4",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "%": {
+          "position": "Digit5",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "&": {
+          "position": "Digit7",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "'": {
+          "position": "Quote"
+        },
+        "(": {
+          "position": "Digit9",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        ")": {
+          "position": "Digit0",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "*": {
+          "position": "Digit8",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "+": {
+          "position": "Equal",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        ",": {
+          "position": "Comma"
+        },
+        "-": {
+          "position": "Minus"
+        },
+        ".": {
+          "position": "Period"
+        },
+        "/": {
+          "position": "Slash"
+        },
+        ":": {
+          "position": "Semicolon",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        ";": {
+          "position": "Semicolon"
+        },
+        "<": {
+          "position": "Comma",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "=": {
+          "position": "Equal"
+        },
+        ">": {
+          "position": "Period",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "?": {
+          "position": "Slash",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "@": {
+          "position": "Digit2",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "A": {
+          "position": "KeyA",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "B": {
+          "position": "KeyB",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "C": {
+          "position": "KeyC",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "D": {
+          "position": "KeyD",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "E": {
+          "position": "KeyE",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "F": {
+          "position": "KeyF",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "G": {
+          "position": "KeyG",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "H": {
+          "position": "KeyH",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "I": {
+          "position": "KeyI",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "J": {
+          "position": "KeyJ",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "K": {
+          "position": "KeyK",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "L": {
+          "position": "KeyL",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "M": {
+          "position": "KeyM",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "N": {
+          "position": "KeyN",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "O": {
+          "position": "KeyO",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "P": {
+          "position": "KeyP",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "Q": {
+          "position": "KeyQ",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "R": {
+          "position": "KeyR",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "S": {
+          "position": "KeyS",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "T": {
+          "position": "KeyT",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "U": {
+          "position": "KeyU",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "V": {
+          "position": "KeyV",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "W": {
+          "position": "KeyW",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "X": {
+          "position": "KeyX",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "Y": {
+          "position": "KeyY",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "Z": {
+          "position": "KeyZ",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "[": {
+          "position": "BracketLeft"
+        },
+        "\\": {
+          "position": "Backslash"
+        },
+        "]": {
+          "position": "BracketRight"
+        },
+        "^": {
+          "position": "Digit6",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "_": {
+          "position": "Minus",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "`": {
+          "position": "Backquote"
+        },
+        "a": {
+          "position": "KeyA"
+        },
+        "b": {
+          "position": "KeyB"
+        },
+        "c": {
+          "position": "KeyC"
+        },
+        "d": {
+          "position": "KeyD"
+        },
+        "e": {
+          "position": "KeyE"
+        },
+        "f": {
+          "position": "KeyF"
+        },
+        "g": {
+          "position": "KeyG"
+        },
+        "h": {
+          "position": "KeyH"
+        },
+        "i": {
+          "position": "KeyI"
+        },
+        "j": {
+          "position": "KeyJ"
+        },
+        "k": {
+          "position": "KeyK"
+        },
+        "l": {
+          "position": "KeyL"
+        },
+        "m": {
+          "position": "KeyM"
+        },
+        "n": {
+          "position": "KeyN"
+        },
+        "o": {
+          "position": "KeyO"
+        },
+        "p": {
+          "position": "KeyP"
+        },
+        "q": {
+          "position": "KeyQ"
+        },
+        "r": {
+          "position": "KeyR"
+        },
+        "s": {
+          "position": "KeyS"
+        },
+        "t": {
+          "position": "KeyT"
+        },
+        "u": {
+          "position": "KeyU"
+        },
+        "v": {
+          "position": "KeyV"
+        },
+        "w": {
+          "position": "KeyW"
+        },
+        "x": {
+          "position": "KeyX"
+        },
+        "y": {
+          "position": "KeyY"
+        },
+        "z": {
+          "position": "KeyZ"
+        },
+        "{": {
+          "position": "BracketLeft",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "|": {
+          "position": "Backslash",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "}": {
+          "position": "BracketRight",
+          "modifiers": [
+            "shift"
+          ]
+        },
+        "~": {
+          "position": "Backquote",
+          "modifiers": [
+            "shift"
+          ]
+        }
+      }
+    },
+    "qmk": {
+      "keyboard": "example/ortho4x12",
+      "layout": "LAYOUT_ortho_4x12",
+      "keys": [
+        {
+          "position": "Tab",
+          "matrix": [
+            0,
+            0
+          ]
+        },
+        {
+          "position": "KeyQ",
+          "matrix": [
+            0,
+            1
+          ]
+        },
+        {
+          "position": "KeyW",
+          "matrix": [
+            0,
+            2
+          ]
+        },
+        {
+          "position": "KeyE",
+          "matrix": [
+            0,
+            3
+          ]
+        },
+        {
+          "position": "KeyR",
+          "matrix": [
+            0,
+            4
+          ]
+        },
+        {
+          "position": "KeyT",
+          "matrix": [
+            0,
+            5
+          ]
+        },
+        {
+          "position": "KeyY",
+          "matrix": [
+            0,
+            6
+          ]
+        },
+        {
+          "position": "KeyU",
+          "matrix": [
+            0,
+            7
+          ]
+        },
+        {
+          "position": "KeyI",
+          "matrix": [
+            0,
+            8
+          ]
+        },
+        {
+          "position": "KeyO",
+          "matrix": [
+            0,
+            9
+          ]
+        },
+        {
+          "position": "KeyP",
+          "matrix": [
+            0,
+            10
+          ]
+        },
+        {
+          "position": "Backspace",
+          "matrix": [
+            0,
+            11
+          ]
+        },
+        {
+          "position": "Escape",
+          "matrix": [
+            1,
+            0
+          ]
+        },
+        {
+          "position": "KeyA",
+          "matrix": [
+            1,
+            1
+          ]
+        },
+        {
+          "position": "KeyS",
+          "matrix": [
+            1,
+            2
+          ]
+        },
+        {
+          "position": "KeyD",
+          "matrix": [
+            1,
+            3
+          ]
+        },
+        {
+          "position": "KeyF",
+          "matrix": [
+            1,
+            4
+          ]
+        },
+        {
+          "position": "KeyG",
+          "matrix": [
+            1,
+            5
+          ]
+        },
+        {
+          "position": "KeyH",
+          "matrix": [
+            1,
+            6
+          ]
+        },
+        {
+          "position": "KeyJ",
+          "matrix": [
+            1,
+            7
+          ]
+        },
+        {
+          "position": "KeyK",
+          "matrix": [
+            1,
+            8
+          ]
+        },
+        {
+          "position": "KeyL",
+          "matrix": [
+            1,
+            9
+          ]
+        },
+        {
+          "position": "Semicolon",
+          "matrix": [
+            1,
+            10
+          ]
+        },
+        {
+          "position": "Quote",
+          "matrix": [
+            1,
+            11
+          ]
+        },
+        {
+          "position": "ShiftLeft",
+          "matrix": [
+            2,
+            0
+          ]
+        },
+        {
+          "position": "KeyZ",
+          "matrix": [
+            2,
+            1
+          ]
+        },
+        {
+          "position": "KeyX",
+          "matrix": [
+            2,
+            2
+          ]
+        },
+        {
+          "position": "KeyC",
+          "matrix": [
+            2,
+            3
+          ]
+        },
+        {
+          "position": "KeyV",
+          "matrix": [
+            2,
+            4
+          ]
+        },
+        {
+          "position": "KeyB",
+          "matrix": [
+            2,
+            5
+          ]
+        },
+        {
+          "position": "KeyN",
+          "matrix": [
+            2,
+            6
+          ]
+        },
+        {
+          "position": "KeyM",
+          "matrix": [
+            2,
+            7
+          ]
+        },
+        {
+          "position": "Comma",
+          "matrix": [
+            2,
+            8
+          ]
+        },
+        {
+          "position": "Period",
+          "matrix": [
+            2,
+            9
+          ]
+        },
+        {
+          "position": "Slash",
+          "matrix": [
+            2,
+            10
+          ]
+        },
+        {
+          "position": "Enter",
+          "matrix": [
+            2,
+            11
+          ]
+        },
+        {
+          "matrix": [
+            3,
+            0
+          ],
+          "keycode": "KC_MUTE"
+        },
+        {
+          "position": "ControlLeft",
+          "matrix": [
+            3,
+            1
+          ]
+        },
+        {
+          "position": "AltLeft",
+          "matrix": [
+            3,
+            2
+          ]
+        },
+        {
+          "position": "MetaLeft",
+          "matrix": [
+            3,
+            3
+          ]
+        },
+        {
+          "position": "AltRight",
+          "matrix": [
+            3,
+            4
+          ]
+        },
+        {
+          "position": "Space",
+          "matrix": [
+            3,
+            5
+          ]
+        },
+        {
+          "matrix": [
+            3,
+            6
+          ],
+          "keycode": "KC_SPC"
+        },
+        {
+          "position": "ArrowLeft",
+          "matrix": [
+            3,
+            7
+          ]
+        },
+        {
+          "position": "ArrowDown",
+          "matrix": [
+            3,
+            8
+          ]
+        },
+        {
+          "position": "ArrowUp",
+          "matrix": [
+            3,
+            9
+          ]
+        },
+        {
+          "position": "ArrowRight",
+          "matrix": [
+            3,
+            10
+          ]
+        },
+        {
+          "matrix": [
+            3,
+            11
+          ]
+        }
+      ],
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "AltRight"
+          ]
+        }
+      ],
+      "via": {
+        "vendorId": "0xFEED",
+        "productId": "0x0412"
+      },
+      "vial": {
+        "uid": "0"
+      },
+      "onLoss": {
+        "kinds": {
+          "qmk.stateFromHost": "accept"
+        }
+      }
+    },
+    "kanata": {
+      "layers": [
+        {
+          "modifiers": [
+            "altR"
+          ],
+          "keys": [
+            "AltRight"
+          ]
+        }
+      ],
+      "onLoss": {
+        "kinds": {
+          "kanata.stateFromHost": "accept"
+        }
+      }
+    }
+  }
+}
+```
+
 ## `touch-onscreen-targets.kbl.json`
 
 **Danish touch (example).** Example (i): an on-screen keyboard for both touch targets: a phone set whose bottom row the target adds (systemRow, targets.*.systemRow) and a tablet set with its own bottom row and taller last row, a dead key usable on touch and on a physical keyboard, long-press lists with hints, one-shot shift with caps lock on a double tap, hardware layers for Android's physical-key mode, and targets.androidime and targets.ios pins (package name, bundle ids, return-key labels).
@@ -26440,6 +30146,8 @@ The complete sample layouts of the specification, each one valid.
 - [`examples/reference/targets-ios.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-ios.kbl.json): `targets.ios`
 - [`examples/reference/targets-chromeos.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-chromeos.kbl.json): `targets.chromeos`
 - [`examples/reference/targets-keyman.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-keyman.kbl.json): `targets.keyman`
+- [`examples/reference/targets-qmk.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-qmk.kbl.json): `targets.hostLayout` and `targets.qmk`
+- [`examples/reference/targets-kanata.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/targets-kanata.kbl.json): `targets.kanata`
 - [`examples/reference/on-loss.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/on-loss.kbl.json): `onLoss` and loss kinds
 - [`examples/reference/extensions.kbl.json`](https://github.com/yakbd/kbl-spec/blob/main/examples/reference/extensions.kbl.json): `extensions` and `cldrSpecial`
 
@@ -29808,12 +33516,312 @@ Measured **[CHECK]** (local runs on 2026-11-28 with yakbd-cli `6f99740` and `64e
 Unmeasured: the `.js` in Keyman for Android and iOS themselves (KeymanWeb in Chromium stands in), the hardware
 rules of this route on desktop Keyman.
 
+# Target `qmk`: default rules and pinning (normative)
+
+Source: https://yakbd.github.io/spec/qmk
+
+How a `.kbl.json` file becomes the keymap of a programmable keyboard, when `targets.qmk` (SPEC §16.13) is silent:
+a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board (coverage `coverage/qmk.md`), and how a
+`keymap.json` is read back. These outputs are data files; building and flashing the firmware are the user's. Facts
+about QMK, VIA and Vial are cited as **[QMK]** (QMK's public documentation, docs.qmk.fm: `keymap.json`, `info.json`,
+basic keycodes, modifier keycodes, layers; and its schema `data/schemas/keymap.jsonschema`), **[VIA]** (the VIA
+application's public source, read for the shape of its saved file), **[VIAL]** (the Vial application's public source,
+read for the shape of `.vil`) or **unmeasured** (this specification's choice; §10 lists what the verification checks).
+All are recorded in `CLEAN-ROOM.md` ("QMK, VIA, Vial and Kanata"); no code or table of theirs is copied. No physical
+board was used: the target is checked by firmware builds and host tests only.
+
+## 0. Principles
+
+1. **The rules are few, fixed and mechanical** (D16): a fixed table and one-line rules, no heuristics. They are
+   knowingly wrong for many boards and layouts. A layout that needs anything else says it in its own `targets.qmk`.
+2. **Every rule can be overridden** by the field named in its row; the field always wins.
+3. **Every use of a rule is reported** as `qmkDefault.<rule>` (SPEC §17.1) with what it decided in `detail.value`;
+   policy `accept` by default, `"qmkDefault.*": "error"` makes a file fully explicit.
+4. **The keyboard sends keys, never characters** (D323). A character is typed by sending the host press that
+   `targets.hostLayout` gives for it (SPEC §16.12): the output types the file's layout only while the host has that
+   layout selected. A character the host layout cannot type in one press is a loss (`qmk.characterNotTypable`).
+5. **The board is the file's, not a rule's.** `keyboard`, `layout` and `keys` have no default in a build
+   (`qmk.boardMissing`); a tool fills them from the board's `info.json` (rule `positions`, §3).
+
+## 1. Rule index
+
+| rule | decides | overridden by | § |
+|---|---|---|---|
+| `keymap` | the keymap name: `yakbd` | `keymap` | 6 |
+| `keycode` | the base-layer keycode of a board key whose position the base layer does not bind: its position's keycode in `targets/qmk-default-keycode.tsv`; `KC_NO` for a board key without a position | `keys[].keycode`, a binding | 2 |
+| `layers` | no layers above the base layer: every modifier key is the host's own key | `layers` | 4 |
+| `layerCount` | the board holds 4 layers for VIA and Vial | `layerCount` | 6 |
+| `matrix` | the matrix size: one more than the largest row and the largest column of `keys[].matrix` | `matrix` | 6 |
+| `positions` | when a tool fills `keys` from an `info.json`: the position of each board key by row and place (§3) | `keys[].position` | 3 |
+| `viaName` | the VIA file's name: `metadata.name`, cut to 250 characters | `via.name` | 6 |
+| `vialUid` | the Vial keyboard id: `0` | `vial.uid` | 6 |
+| `vialLayoutOptions` | the Vial layout options: `0` | `vial.layoutOptions` | 6 |
+
+## 2. Position table
+
+The default table from position names to keycodes: `targets/qmk-default-keycode.tsv` (SPEC §16, "Position
+tables"). Its columns: `position`; `keycode`, the QMK keycode of the key with that W3C code value (the short
+spelling of QMK's basic keycodes, HID usage page 7) **[QMK]**; `long`, QMK's long spelling of the same keycode,
+which the import also reads; `via`, the spelling VIA and Vial use where it differs (`KC_SLCK` for `KC_SCRL`, `KC_RO`
+for `KC_INT1`) **[VIA]** **[VIAL]**; and `source`.
+
+- **`keycode`**: the base layer holds for a board key whose position it does not bind the keycode of that position in
+  the table, so that keys a layout leaves alone (Escape, Enter, the arrows, the modifiers) stay those keys. A position
+  without a row holds `KC_NO` (`qmk.keycodeMissing`), and so does a board key without a position. A pinned
+  `keys[].keycode` wins over both and over a binding.
+- The host keys of `targets.hostLayout` are named by the same names; a character whose host key has no row is not
+  typable (`qmk.characterNotTypable`).
+- `Backslash` is `KC_BSLS`: the key left of Enter on ISO boards sends `KC_BSLS` too, not `KC_NUHS`, knowingly
+  (unmeasured on hosts that tell the two apart).
+
+## 3. The board
+
+A `keymap.json` holds one keycode per key of the board's layout macro, in the order of that macro's key list in the
+board's `info.json` (`layouts.<LAYOUT_name>.layout`, each entry with `matrix`, `x`, `y`, `w`, `h`) **[QMK]**.
+`targets.qmk.keys` is that list: entry *i* is the board's *i*-th key, `position` the position of the file it is,
+`matrix` its `[row, column]`. A position appears at most once; a position bound in a built layer that no entry names
+is left out (`qmk.positionWithoutBoardKey`).
+
+**Rule `positions`** (used only by a tool that fills `keys` from an `info.json`). The board's keys are put in rows by
+their `y` rounded down to a whole number, each row ordered by `x`; the rows are matched from the bottom up to these
+six rows of positions, bottom row first, and the *k*-th key of a board row gets the *k*-th position of its row:
+
+1. `ControlLeft MetaLeft AltLeft Space AltRight MetaRight ContextMenu ControlRight`
+2. `ShiftLeft KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight`
+3. `CapsLock KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter`
+4. `Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash`
+5. `Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace`
+6. `Escape F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12`
+
+A board key past the end of its row, and every key of a board row above the sixth, gets no position. The rule knows
+nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them; every key it assigns is listed in
+`qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`.
+
+## 4. Layers and modifiers
+
+**Base layer (layer 0).** For each board key with position *P*: its pinned `keycode` if any; else, when *P* is a key
+of a `layers` entry, `MO(n)` of the first such layer *n*; else the binding of *P* for the empty modifier state (SPEC
+§9.3) as the host press of its character (§5); else rule `keycode`.
+
+**Modifiers reach the host (rule `layers`).** Without `layers`, Shift, Control, Alt, AltGr, GUI and Caps Lock are the
+host's own keys (their keycodes from the table): holding Shift on the board holds Shift on the host, which types
+what its layout gives for Shift and the base layer's press. That is right where the file's Shift layer types what
+the host's Shift does with the same keys, and wrong elsewhere. Every modifier set of the hardware layers that no
+`layers` entry builds is reported once as `qmk.stateFromHost` (a warning).
+
+**Built layers.** Entry *n* − 1 of `layers` is firmware layer *n* (1 to 15). While one of its `keys` is held
+(`MO(n)` in the base layer), each board key with position *P* holds:
+
+- `KC_TRNS` when *P* is one of the layer's keys;
+- the host press of the character that *P*'s binding for the layer's `modifiers` types (SPEC §9.3), when it has one;
+- `KC_TRNS` otherwise, and for a board key without a position: the key falls through to the base layer.
+
+A layer key sends nothing to the host: a Shift key that is a layer key sends no Shift, so Shift with the mouse or in
+shortcuts no longer works on it. When keys of several layers are held, the highest-numbered layer types (QMK's layer
+order) **[QMK]**; a state such as Shift with AltGr is typed only by a layer built for it, and a layer is reached by its
+own keys only. A layer key that the base layer binds loses its binding (`qmk.layerKeyBound`).
+
+## 5. Characters: the host press
+
+A binding that types exactly one character *c* (a Text of one Unicode scalar value, `{"output"}` of one without
+markers, `{"key"}` of a key whose output is one) is sent as `targets.hostLayout.characters[c]`: the keycode of its
+host key in the position table, wrapped in one modifier keycode per held modifier **[QMK]**, outermost first in the
+order Control, Shift, Alt, GUI:
+
+| host modifier | wrapper | with `altR` in the same press |
+|---|---|---|
+| `ctrl` | `LCTL(…)` | `RCTL(…)` |
+| `shift` | `LSFT(…)` | `RSFT(…)` |
+| `alt` | `LALT(…)` | — (excluded) |
+| `altR` | `RALT(…)` | `RALT(…)` |
+| `gui` | `LGUI(…)` | `RGUI(…)` |
+
+A press with `altR` uses the right-hand wrapper for every modifier, as a QMK keycode holds modifiers of one side only
+**[QMK]**: `"€": { "position": "KeyE", "modifiers": ["altR"] }` is `RALT(KC_E)`, Shift with AltGr on `KeyE`
+`RSFT(RALT(KC_E))`. The host types the same with a right-hand Shift, Control or GUI on every layout this target was
+checked with (unmeasured beyond them, §10).
+
+What is left out: a binding of a dead key (`qmk.deadKeyNotCompiled`); a binding of no character, of several, of
+CodeUnits or with a marker (`qmk.outputNotOneCharacter`); a character without an entry or whose host key has no row
+(`qmk.characterNotTypable`); every character binding when the file has no `targets.hostLayout`
+(`qmk.hostLayoutMissing`). A left-out binding holds `KC_NO` in the base layer and `KC_TRNS` in a built layer.
+
+## 6. Outputs
+
+**`keymap.json`** **[QMK]**: a JSON object with `keyboard`, `keymap` (rule `keymap`), `layout` and `layers`, one array
+per built layer with one keycode per entry of `keys`, in the spelling of the table's `keycode` column and the
+wrappers and layer keys of §4–§5. Nothing else is written. Whether a keycode with a wrapper, as written, is accepted by
+`qmk compile` is checked by the verification (§10).
+
+**VIA `.layout.json`** **[VIA]**: a JSON object with `name` (rule `viaName`), `vendorProductId` (the vendor id × 65536
+\+ the product id, as a JSON number), `macros` (an empty array) and `layers`, one array per built layer of
+`matrix.rows` × `matrix.cols` keycodes, row by row (the keycode of the board key at `[row, column]` at index
+row × cols + column), in the spelling of the table's `via` column (else `keycode`); places no key uses hold `KC_NO`.
+VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
+needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key (`qmk.matrixMissing`); more built layers than
+`layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
+
+**Vial `.vil`** **[VIAL]**: a JSON object with `version` `1`, `uid` (rule `vialUid`, written as a JSON number),
+`layout` (per built layer, per row, per column the keycode, in the VIA spelling; places no key uses hold `-1`),
+`encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `macro`,
+`tap_dance`, `combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object),
+`vial_protocol` `6` and `via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
+needs a `matrix` on every key (`qmk.matrixMissing`) and at most `layerCount` built layers (`qmk.tooManyLayers`).
+Whether Vial keeps the board's macros, tap dances, combos and key overrides when it loads the empty lists, and the
+two protocol values, are unmeasured (§10).
+
+## 7. Import of `keymap.json`
+
+`convert` from `qmk` reads a `keymap.json` together with the board and the host table: `targets.qmk.keys` and
+`targets.hostLayout` of a `.kbl.json` given with it (a tool may fill them from the board's `info.json` by rule
+`positions` and from the host's layout file). It writes a 0.8 file:
+
+- `metadata`: `id` `und`, `name` the `keyboard` and `keymap` of the input joined by a space, `provenance.format`
+  `qmk`;
+- `positions`: each position of `keys`, without scan codes;
+- `targets.qmk`: `keyboard`, `layout` and `keymap` of the input, and `keys`; `targets.hostLayout` as given;
+- `hardware.layers`: one layer for the empty modifier state. For each board key with position *P* and layer-0
+  keycode *k* (in either spelling of the table, wrappers of §5 in any order): when *k* is the keycode of rule
+  `keycode` for *P*, `KC_NO` or `KC_TRNS`, no binding; when *k* is a host press of a character of
+  `targets.hostLayout` (the first character in code-point order when several share the press), *P* is bound to that
+  character; otherwise no binding (`qmk.keycodeNotImported`).
+
+Layers 1 and up are left out (`qmk.layerNotImported`, one entry per layer). A `keymap.json` that is not an object with
+`layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal);
+without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read.
+
+## 8. Pinning
+
+`pin -target qmk` writes every value a rule decided into `targets.qmk`: `keymap`, `keys[].keycode` of every board key
+that rule `keycode` decided, `layerCount`, `matrix`, `via.name` when `via` is given, and `vial.uid` and
+`vial.layoutOptions` when `vial` is given. A pinned file builds the same outputs with any later table and reports no
+`qmkDefault.*`.
+
+## 9. Carried, not compiled
+
+Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `displays` (`general.displayDropped`);
+`tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata
+(`general.metadataDropped`); transforms and reorders (`qmk.transformNotCompiled`); dead keys
+(`qmk.deadKeyNotCompiled`); `settings` (the host's Caps Lock and Num Lock apply). Scan codes and position names are not
+used. A file without hardware layers reports `qmk.noHardwareLayers`; accepted, the base layer holds rule `keycode` for
+every key.
+
+## 10. Measured and unmeasured (informative)
+
+Checked by firmware build and host tests only; no physical board was used. The
+verification of `yakbd/yakbd-cli` is to compile written `keymap.json` files with `qmk compile` in QMK's container and
+check the HID reports of the firmware's host tests against the presses of the host table; VIA and Vial files are checked
+against their file formats only (no simulator). Unmeasured until then: the wrapped keycodes in `keymap.json`, the
+right-hand modifiers of §5 on each host, VIA's and Vial's loading of the written files, the Vial protocol values and
+empty lists of §6, and rule `positions` on real `info.json` files.
+
+# Target `kanata`: default rules and pinning (normative)
+
+Source: https://yakbd.github.io/spec/kanata
+
+How a `.kbl.json` file becomes a Kanata configuration file (`.kbd`), when `targets.kanata` (SPEC §16.14) is silent
+(coverage `coverage/kanata.md`). Kanata runs on the host, reads the keys of the keyboard and sends other keys in their
+place. Facts about Kanata are cited as **[KAN]** (Kanata's public configuration guide and the key names of its public
+source, recorded in `CLEAN-ROOM.md`, "QMK, VIA, Vial and Kanata"; no code or table of it is copied) or **unmeasured**
+(this specification's choice; §8).
+
+## 0. Principles
+
+1. **The rules are few, fixed and mechanical** (D16): a fixed table and one-line rules, no heuristics, knowingly
+   wrong for many layouts. A layout that needs anything else says it in `targets.kanata`.
+2. **Every rule can be overridden** by the field named in its row; the field always wins.
+3. **Every use of a rule is reported** as `kanataDefault.<rule>` (SPEC §17.1) with what it decided in `detail.value`;
+   policy `accept` by default, `"kanataDefault.*": "error"` makes a file fully explicit.
+4. **Kanata sends keys, never characters** (D323). A character is typed by sending the host press that
+   `targets.hostLayout` gives for it (SPEC §16.12), as in the QMK target (`targets/qmk.md` §5): the output types the
+   file's layout only while the host has that layout selected.
+
+## 1. Rule index
+
+| rule | decides | overridden by | § |
+|---|---|---|---|
+| `keyName` | the Kanata key name of a position: its name in `targets/kanata-default-keyname.tsv` | `keys.<p>.name` | 2 |
+| `layers` | no layers above the base layer: every modifier key is the host's own key | `layers` | 3 |
+| `source` | the keys of `defsrc`: every position the base layer binds and every key of `layers`, in the order of the position table, then other positions in code-point order of their ids | a binding, `layers` | 5 |
+
+## 2. Position table
+
+The default table from position names to Kanata key names: `targets/kanata-default-keyname.tsv` (SPEC §16, "Position
+tables"). Its names are Kanata's short key names, the ones its guide uses in `defsrc` **[KAN]**; positions whose name
+in Kanata depends on the host system (`PrintScreen`, `KanaMode`, `Lang1`, `Lang2`), `IntlYen` and `NumpadEqual` have no row.
+
+- **`keyName`**: a position's key name is `keys.<p>.name`; otherwise the table's name; otherwise it has none, and a
+  position the build remaps without one is left out (`kanata.keyNameMissing`). Two positions with one name report
+  `kanata.keyNameDuplicate`.
+- The host keys of `targets.hostLayout` are sent by the table's names; a character whose host key has no row is not
+  typable (`kanata.characterNotTypable`).
+
+## 3. Layers and modifiers
+
+As in the QMK target (`targets/qmk.md` §4), with Kanata's actions:
+
+- **Base layer** (`deflayer base`): for each key of `defsrc` with position *P*: `(layer-while-held layer<n>)` when *P*
+  is a key of the first `layers` entry *n* that lists it; else the host press of the character that *P*'s binding for
+  the empty modifier state types (§4); else *P*'s own key name. A left-out binding is `XX` (Kanata's no-op).
+- **Modifiers reach the host** (rule `layers`): without `layers`, the modifier keys are not in `defsrc`, so Kanata
+  leaves them to the host, which types what its layout gives for the held modifiers and the base layer's press. Every
+  modifier set of the hardware layers that no `layers` entry builds is reported once as `kanata.stateFromHost` (a
+  warning).
+- **Built layers** (`deflayer layer<n>`, entry *n* − 1 of `layers`): while one of its keys is held, each key of
+  `defsrc` with position *P* holds `_` (Kanata's transparent key) when *P* is one of the layer's keys, the host press of
+  the character *P*'s binding for the layer's `modifiers` types when it has one, and `_` otherwise. A layer key sends
+  nothing to the host; a layer key that the base layer binds loses its binding (`kanata.layerKeyBound`). When keys of
+  several layers are held, the last one pressed decides (unmeasured).
+
+## 4. Characters: the host press
+
+A binding that types exactly one character *c* (as `targets/qmk.md` §5) is sent as the chord of
+`targets.hostLayout.characters[c]` **[KAN]**: the prefixes `C-` (`ctrl`), `A-` (`alt`) or `RA-` (`altR`), `S-` (`shift`)
+and `M-` (`gui`), in that order, then the Kanata name of the host key: `"€": { "position": "KeyE", "modifiers":
+["altR"] }` is `RA-e`. What is left out, and how, is as in the QMK target with the Kanata kinds:
+`kanata.deadKeyNotCompiled`, `kanata.outputNotOneCharacter`, `kanata.characterNotTypable`,
+`kanata.hostLayoutMissing`; a left-out binding is `XX` in the base layer and `_` in a built layer.
+
+## 5. The file
+
+One text file, UTF-8, LF line ends **[KAN]**:
+
+```
+;; <metadata.name>, for the host layout <targets.hostLayout.name>
+(defsrc <the key names of rule source, separated by spaces>)
+(deflayer base <one action per key of defsrc>)
+(deflayer layer1 <…>)
+```
+
+The first line is a comment (`;;`); without `targets.hostLayout.name` it ends after the layout's name. Keys outside
+`defsrc` are not touched by Kanata. No `defcfg` is written. The user starts Kanata with the file; installing Kanata and
+its permissions on the host are the user's.
+
+## 6. Pinning
+
+`pin -target kanata` writes `keys.<p>.name` of every position of `defsrc`. A pinned file builds the same `.kbd` with
+any later table and reports no `kanataDefault.keyName`.
+
+## 7. Carried, not compiled
+
+Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `displays` (`general.displayDropped`);
+`tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata other than the
+name (`general.metadataDropped`); transforms and reorders (`kanata.transformNotCompiled`); dead keys
+(`kanata.deadKeyNotCompiled`); `settings`. A file without hardware layers reports `kanata.noHardwareLayers`; accepted,
+`defsrc` lists every row of the position table and the base layer sends each key itself. There is no importer.
+
+## 8. Measured and unmeasured (informative)
+
+Unmeasured until the verification of `yakbd/yakbd-cli` runs written files through Kanata in a container and checks
+the keys it sends against the presses of the host table: the table's names, the chords of §4, the order of `defsrc`,
+and the layers of §3.
+
 # Compatibility of `.kbl.json` 0.x
 
 Source: https://yakbd.github.io/spec/compatibility
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima, and **0.8** (on `main`, not released) is 0.7 with new `targets` members and their loss kinds (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima, and **0.8** (on `main`, not released) is 0.7 with new `targets` members and their loss kinds: QMK, VIA, Vial and Kanata (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -29917,7 +33925,9 @@ description of `extensions`.
 
 ## 0.8: more targets
 
-0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets.
+0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets:
+`targets.hostLayout`, `targets.qmk` and `targets.kanata` (D323 to D325), the families `qmk`, `qmkDefault`, `kanata`
+and `kanataDefault`, and the `metadata.provenance.format` value `qmk` (D326).
 `schema/0.4/` to `schema/0.7/` are byte for byte as they were.
 
 - **Only using a new member or naming a new kind needs 0.8.** Such a file must say `"kbl": "0.8"` and the 0.8

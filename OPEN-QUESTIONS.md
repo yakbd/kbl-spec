@@ -171,3 +171,12 @@ Shift+AltGr were not tried. A file that puts a Shift or Shift+AltGr output on `N
 measured behaviour. *Recommendation*: type Shift+`NumpadMultiply`, Shift+AltGr+`NumpadMultiply` (and Alt alone) in
 the next Windows test; if Windows sends Print Screen, report a Shift
 cell there as a loss like `windows.numpadShiftUnreachable`. Interim: the default flags stay, nothing is reported.
+
+**Q22. QMK, VIA and Vial details the verification must settle (0.8).** Unmeasured choices of `targets/qmk.md`:
+(1) `qmk compile` accepts the nested wrappers (`RSFT(RALT(KC_E))`) in `keymap.json` layers; (2) every host checked
+types a right-hand Shift, Control or GUI as the left one (§5); (3) Vial loads a `.vil` with `vial_protocol` `6`,
+`via_protocol` `9` and empty `macro`, `tap_dance`, `combo`, `key_override` and `alt_repeat_key` without changing the
+board's own entries, and reads the VIA spellings of the table (§6); (4) VIA loads the written file for a board of
+`layerCount` layers when fewer are written. *Recommendation*: check (1) and (2) with `qmk compile` and the firmware's
+host tests in the QMK verification, (3) and (4) against the applications' loaders with written files; change the
+rule (in 0.8 before its release) only where a check fails.

@@ -63,6 +63,8 @@ const targets = [
   { name: "ios", ruleFiles: ["targets/ios.md"] },
   { name: "chromeos", ruleFiles: ["targets/chromeos.md"], table: "targets/chromeos-default-code.tsv" },
   { name: "keyman", ruleFiles: ["targets/keyman.md"] },
+  { name: "qmk", ruleFiles: ["targets/qmk.md"], table: "targets/qmk-default-keycode.tsv" },
+  { name: "kanata", ruleFiles: ["targets/kanata.md"], table: "targets/kanata-default-keyname.tsv" },
 ];
 
 
@@ -289,6 +291,19 @@ function refs(
   for (const p of sorted(obj(android.keys))) posOK(p, "targets.android.keys");
   for (const d of sorted(obj(android.deadKeys))) dkOK(d, "targets.android.deadKeys");
   for (const p of sorted(obj(obj(obj(doc.targets).chromeos).keys))) posOK(p, "targets.chromeos.keys");
+  // 0.8: the board keys and layer keys of qmk and kanata are positions of the file; targets.hostLayout names host
+  // keys, which are not.
+  const qmk = obj(obj(doc.targets).qmk);
+  arr(qmk.keys).forEach((k, i) => {
+    if (has(obj(k), "position")) posOK(str(obj(k).position), `targets.qmk.keys[${i}]`);
+  });
+  const kanata = obj(obj(doc.targets).kanata);
+  for (const p of sorted(obj(kanata.keys))) posOK(p, "targets.kanata.keys");
+  for (const [t, o] of [["qmk", qmk], ["kanata", kanata]] as const) {
+    arr(o.layers).forEach((l, i) => {
+      for (const p of arr(obj(l).keys)) posOK(str(p), `targets.${t}.layers[${i}].keys`);
+    });
+  }
   const mac = obj(obj(doc.targets).macos);
   for (const p of sorted(obj(mac.keys))) posOK(p, "targets.macos.keys");
   for (const d of sorted(obj(mac.deadKeys))) dkOK(d, "targets.macos.deadKeys");

@@ -288,7 +288,10 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 `onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
 `metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
-`targets` and their loss kinds** (§16, D322), which only a 0.8 file may use or name. Everything
+`targets` and their loss kinds** (§16, D322): `targets.hostLayout` (§16.12, D323), `targets.qmk` (§16.13, D324)
+and `targets.kanata` (§16.14, D325), the kinds of the families `qmk` and `kanata` with their default rules
+(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326), which only a
+0.8 file may use or name. Everything
 else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -421,7 +424,7 @@ Reference: [`metadata`](https://yakbd.github.io/spec/reference/metadata#metadata
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -897,6 +900,9 @@ so that the build no longer depends on those rules (`targets/windows.md` §10).
 | `ios` | §16.8 (fields) and `targets/ios.md` (default rules) |
 | `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules) |
 | `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules) |
+| `hostLayout` | §16.12 (0.8): the host table the `qmk` and `kanata` targets read |
+| `qmk` | §16.13 (fields, 0.8) and `targets/qmk.md` (default rules) |
+| `kanata` | §16.14 (fields, 0.8) and `targets/kanata.md` (default rules) |
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -918,6 +924,8 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `android` | `targets/android-default-keycode.tsv` | Android `KEYCODE_*` name |
 | `chromeos` | `targets/chromeos-default-code.tsv` | DOM `KeyboardEvent.code` |
 | `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
+| `qmk` | `targets/qmk-default-keycode.tsv` | QMK keycode (and the VIA and Vial spelling) |
+| `kanata` | `targets/kanata-default-keyname.tsv` | Kanata key name |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
 
 **Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
@@ -1156,9 +1164,74 @@ loses data, a loss-kind family of its own (§17.3).
 | `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` |
 | `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` |
 | `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` |
+| `qmk` | QMK `keymap.json` (written and read; the board and host table from `targets.qmk` and `targets.hostLayout`, 0.8) | `coverage/qmk.md` | `qmk` |
+| `via` | VIA `.layout.json` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
+| `vial` | Vial `.vil` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
+| `kanata` | Kanata configuration `.kbd` (written only, 0.8) | `coverage/kanata.md` | `kanata` |
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
+
+### 16.12 `targets.hostLayout`
+
+Reference: [`targets.hostLayout`](https://yakbd.github.io/spec/reference/targets-qmk#targetshostlayout).
+
+The **host table** (D323): the keyboard layout of the computer a programmable keyboard is plugged into or that runs
+Kanata, as a map from character to the key press that types it there. A QMK, VIA, Vial or Kanata build sends keys,
+not characters; it types a character by sending the press this table gives, so its output types the file's layout
+only while the host has this layout selected. The table is held in the file (§1); a tool fills it from a layout file
+of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file). The `qmk` and `kanata` targets read it.
+
+| property | type | meaning |
+|---|---|---|
+| `name` | string, 1–128 characters, no control character | the host layout's name, informative (`US`, `Danish`); no default |
+| `characters` | object character → HostStroke, **required** | per character (one Unicode scalar value, control characters included), the press that types it on the host |
+
+HostStroke: `position` (**required**; the host key by its W3C code value, `^[A-Za-z][A-Za-z0-9_]{0,63}$`, a key of
+the host, not a position of this file) and `modifiers` (array of `shift`, `ctrl`, `alt`, `altR`, `gui`, each once, not
+`alt` with `altR`; default none). `altR` is the right Alt key, AltGr where the host layout has one; `gui` the Windows,
+Command or Super key. A character the host types only with a dead key or several presses has no entry.
+
+### 16.13 `targets.qmk`
+
+Reference: [`targets.qmk`](https://yakbd.github.io/spec/reference/targets-qmk#targetsqmk).
+
+Programmable keyboards (D324): a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board, built from
+the hardware layers (`targets/qmk.md`, `coverage/qmk.md`). Each character a binding types is sent as the press that
+`targets.hostLayout` gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every
+one can be overridden by the field it names, and every use is reported as `qmkDefault.<rule>`; the board (`keyboard`,
+`layout`, `keys`) has no default. The firmware itself, and building it, are the user's: these outputs are data files.
+
+| property | type | meaning (default rule in `targets/qmk.md`) |
+|---|---|---|
+| `keyboard` | string `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$` | the QMK keyboard name, its folder under `keyboards/` (`keymap.json` `keyboard`); no default |
+| `layout` | string `^LAYOUT(_[0-9A-Za-z_]{1,240})?$` | the board's layout macro whose key list `keys` follows (`keymap.json` `layout`); no default |
+| `keymap` | string `^[A-Za-z0-9_-]{1,64}$` | the keymap name (`keymap.json` `keymap`; rule `keymap`) |
+| `keys` | array of `{ "position"?: PositionId, "matrix"?: [row, column], "keycode"?: QMK keycode }`, 1–1024 | the keys of the layout macro in its order: which position of the file each is, its place in the switch matrix (0–255 each; VIA and Vial need it), and a keycode written for it in the base layer as it stands (rule `keycode`); no default, a tool fills it from the board's `info.json` (rule `positions`) |
+| `matrix` | `{ "rows": 1–256, "cols": 1–256 }` | the size of the switch matrix, for VIA and Vial (rule `matrix`) |
+| `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, each `{ "modifiers": ModifierSet, "keys": [PositionId, …] }`: the modifier state it types and the positions that turn it on while held (rule `layers`) |
+| `layerCount` | integer 1–32 | the layers the board's firmware holds for VIA and Vial (rule `layerCount`) |
+| `via` | `{ "name"?: string, "vendorId": "0xHHHH", "productId": "0xHHHH" }` | the VIA output: the board's USB ids and the file's name (rule `viaName`) |
+| `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); a position appears at
+most once in `keys`. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+
+### 16.14 `targets.kanata`
+
+Reference: [`targets.kanata`](https://yakbd.github.io/spec/reference/targets-kanata#targetskanata).
+
+Kanata (D325): one configuration file (`.kbd`) that remaps the keys of a keyboard on the host, built from the
+hardware layers (`targets/kanata.md`). Each character a binding types is sent as the press that `targets.hostLayout`
+gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden
+by the field it names, and every use is reported as `kanataDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/kanata.md`) |
+|---|---|---|
+| `keys` | object PositionId → `{ "name": string }` | the Kanata key name of each position, 1–32 printable ASCII characters other than space, `"`, `(`, `)` and `;` (rule `keyName`) |
+| `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, as `targets.qmk.layers` (rule `layers`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ## 17. Losses
 
@@ -1254,8 +1327,8 @@ The table of loss kinds, by family and with the default-rule kinds of each targe
 
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
 an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
-`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn` and
-`keymantouch` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn`,
+`keymantouch`, `qmk` and `kanata` (with their `<target>Default` kinds), one block per family, each written by the work on that target
 or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
@@ -1279,7 +1352,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys` (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),
@@ -1356,7 +1429,7 @@ Source: https://yakbd.github.io/spec/reference/metadata
 - `metadata.draft` (string, one of `"approved"`, `"contributed"`, `"provisional"`, `"unconfirmed"`; optional): CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed. Example: `"contributed"`
 - `metadata.provenance` (object; optional): Informative record of where the data came from; never changes behaviour. Example: `{ "source": "kbdfr.klc", "format": "klc" }`
 - `metadata.provenance.source` (string; optional): The source the data came from, such as a file name. Example: `"kbdfr.klc"`
-- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other. Example: `"cldr"`
+- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other. Example: `"cldr"`
 - `metadata.provenance.cldrConformsTo` (integer; optional; from 45 to 999): The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999. Example: `45`
 - `metadata.provenance.cldrImports` (array of string; optional): CLDR import paths that were inlined (cldr: prefix for base=cldr). Example: `["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]`
 - `metadata.provenance.cldrImports[]` (string): One CLDR import path that was inlined. Example: `"cldr:45/keys-Zyyy-punctuation.xml"`
@@ -1857,6 +1930,50 @@ Source: https://yakbd.github.io/spec/reference/targets-keyman
 - `targets.keyman.route` (string, one of `"ldml"`, `"kmn"`; optional): The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman only) or kmn (a Keyman keyboard source with its touch layout, every Keyman platform) (rule route, targets/keyman.md §9). Example: `"ldml"`
 - `targets.keyman.onLoss` (OnLoss; optional): Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source; its entries come before the file's onLoss (SPEC §17.2). Example: `{ "default": "warning", "kinds": { "keymanDefault.*": "error", "keyman.desktopOnly": "accept", "cldr.*": "accept" } }`
 
+## Reference: `targets.hostLayout` and `targets.qmk`
+
+Source: https://yakbd.github.io/spec/reference/targets-qmk
+
+- `targets.hostLayout` (object with `name`, `characters`; optional): The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout. Example: `{ "name": "US", "characters": { "a": { "position": "KeyA" }, "A": { "position": "KeyA", "modifiers": ["shift"] } } }`
+- `targets.hostLayout.name` (string; optional; matches `^[^\x00-\x1f\x7f]{1,128}$`): The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative. Example: `"US"`
+- `targets.hostLayout.characters` (map from string to object with `position`, `modifiers`; required; names match `^[\s\S]$`): Per character: the host key press that types it under the host layout. Example: `{ "a": { "position": "KeyA" }, "A": { "position": "KeyA", "modifiers": ["shift"] }, "€": { "position": "Digit5", "modifiers": ["altR"] } }`
+- `targets.hostLayout.characters.*` (object with `position`, `modifiers`): One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12). Example: `{ "position": "KeyA" }`
+- `targets.hostLayout.characters.*.position` (string; required; matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`): The host key, by its W3C code value (as a position name); a key of the host, not a position of this file. Example: `"KeyA"`
+- `targets.hostLayout.characters.*.modifiers` (array of string, one of `"shift"`, `"ctrl"`, `"alt"`, `"altR"`, `"gui"`; optional; no item twice): The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none. Example: `["shift"]`
+- `targets.qmk` (object; optional): Programmable keyboards (SPEC §16.13, targets/qmk.md): the board, the layers built and the VIA and Vial outputs; characters come from targets.hostLayout. Example: `{ "keyboard": "planck/rev6", "layout": "LAYOUT_ortho_4x12", "keys": [{ "position": "KeyQ" }, { "position": "KeyW" }] }`
+- `targets.qmk.keyboard` (string; optional; matches `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$`): The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard). Example: `"planck/rev6"`
+- `targets.qmk.layout` (string; optional; matches `^LAYOUT(_[0-9A-Za-z_]{1,240})?$`): The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout). Example: `"LAYOUT_ortho_4x12"`
+- `targets.qmk.keymap` (string; optional; matches `^[A-Za-z0-9_-]{1,64}$`): The keymap name written as keymap.json keymap (rule keymap: yakbd). Example: `"yakbd"`
+- `targets.qmk.keys` (array of object with `position`, `matrix`, `keycode`; optional; at least 1 item; at most 1024 items): The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode. Example: `[{ "position": "KeyQ", "matrix": [0, 0] }, { "position": "KeyW", "matrix": [0, 1] }, { "matrix": [0, 2], "keycode": "KC_MUTE" }]`
+- `targets.qmk.keys[]` (object with `position`, `matrix`, `keycode`): One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode.
+- `targets.qmk.keys[].position` (PositionId; optional): The position of the file this board key is; absent: the board key has none. Example: `"KeyQ"`
+- `targets.qmk.keys[].matrix` (array of integer; optional; at least 2 items; at most 2 items; each item from 0 to 255): The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it. Example: `[0, 0]`
+- `targets.qmk.keys[].keycode` (string; optional; matches `^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$`): A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode. Example: `"KC_MUTE"`
+- `targets.qmk.matrix` (object with `rows`, `cols`; optional): The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys). Example: `{ "rows": 4, "cols": 12 }`
+- `targets.qmk.matrix.rows` (integer; required; from 1 to 256): The number of matrix rows, 1 to 256. Example: `4`
+- `targets.qmk.matrix.cols` (integer; required; from 1 to 256): The number of matrix columns, 1 to 256. Example: `12`
+- `targets.qmk.layers` (array of RemapLayer; optional; at most 15 items): The layers built above the base layer, at most 15 (rule layers: none). Layer n of the firmware is entry n-1. Example: `[{ "modifiers": ["altR"], "keys": ["AltRight"] }]`
+- `targets.qmk.layerCount` (integer; optional; from 1 to 32): The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4). Example: `4`
+- `targets.qmk.via` (object with `name`, `vendorId`, `productId`; optional): The VIA output: the board's USB vendor and product id and the file's name. Example: `{ "vendorId": "0x03A8", "productId": "0xA4F9" }`
+- `targets.qmk.via.name` (string; optional; matches `^[^\x00-\x1f\x7f]{1,250}$`): The name the VIA file carries (rule viaName: metadata.name). Example: `"Planck rev6"`
+- `targets.qmk.via.vendorId` (string; required; matches `^0x[0-9A-Fa-f]{4}$`): The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid). Example: `"0x03A8"`
+- `targets.qmk.via.productId` (string; required; matches `^0x[0-9A-Fa-f]{4}$`): The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid). Example: `"0xA4F9"`
+- `targets.qmk.vial` (object with `uid`, `layoutOptions`; optional): The Vial output: the board's keyboard id and layout options. Example: `{ "uid": "12345678901234567890", "layoutOptions": 0 }`
+- `targets.qmk.vial.uid` (string; optional; matches `^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}|18446744073709551615)$`): The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0). Example: `"0"`
+- `targets.qmk.vial.layoutOptions` (integer; optional; from 0 to 4294967295): The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0). Example: `0`
+- `targets.qmk.onLoss` (OnLoss; optional): Loss policy for the QMK, VIA and Vial outputs: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } }`
+
+## Reference: `targets.kanata`
+
+Source: https://yakbd.github.io/spec/reference/targets-kanata
+
+- `targets.kanata` (object with `keys`, `layers`, `onLoss`; optional): Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from targets.hostLayout. Example: `{ "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }] }`
+- `targets.kanata.keys` (map from PositionId to object with `name`; optional): Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv). Example: `{ "IntlBackslash": { "name": "102d" } }`
+- `targets.kanata.keys.*` (object with `name`): The Kanata key of one position.
+- `targets.kanata.keys.*.name` (string; required; matches `^[!#-'*-:<-~]{1,32}$`): The Kanata key name of this position's key (rule keyName). Example: `"a"`
+- `targets.kanata.layers` (array of RemapLayer; optional; at most 15 items): The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1. Example: `[{ "modifiers": ["altR"], "keys": ["AltRight"] }]`
+- `targets.kanata.onLoss` (OnLoss; optional): Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "kanata.characterNotTypable": "accept" } }`
+
 ## Reference: `onLoss` and loss kinds
 
 Source: https://yakbd.github.io/spec/reference/on-loss
@@ -1865,7 +1982,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 376 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 376 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 419 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 419 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 
@@ -1887,12 +2004,15 @@ Source: https://yakbd.github.io/spec/reference/types
 - `MarkedText[]` (Text or object with `marker` or object with `variable`): One item: literal Text, a marker or a string variable. Example: `"a"`
 - `MarkedText[].marker` (Id; required): The MarkerId of the marker inserted at this point. Example: `"acute"`
 - `MarkedText[].variable` (VariableId; required): The id of a string variable whose value is inserted at this point. Example: `"virama"`
-- `Modifiers` type (array of array of string; at least 1 item): The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers). Example: `[[]]`
-- `Modifiers[]` (array of string; no item twice): A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches. Example: `[]`
-- `Modifiers[][]` (string; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one. Example: `"shift"`
+- `ModifierSet` type (array of string; no item twice): A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches. Example: `[]`
+- `ModifierSet[]` (string; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one. Example: `"shift"`
+- `Modifiers` type (array of ModifierSet; at least 1 item): The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers). Example: `[[]]`
 - `CodeUnits` type (object with `utf16`): CodeUnits (SPEC §2.2): exact UTF-16 code units, for values a Text cannot hold (Windows). Example: `{ "utf16": ["D800"] }`
 - `CodeUnits.utf16` (array of string; required; at least 1 item): The UTF-16 code units in order, each four hex digits; at least one. Example: `["D800"]`
 - `CodeUnits.utf16[]` (string; matches `^[0-9A-Fa-f]{4}$`): One UTF-16 code unit: exactly four hexadecimal digits, either case. Example: `"D800"`
 - `TextOrUnits` type (Text or CodeUnits): A Text, or a CodeUnits value for what a Text cannot hold. Example: `"´"`
 - `DeadKeyRef` type (object with `deadKey`): A reference to a dead key of `deadKeys`, {"deadKey": DeadKeyId}. Example: `{ "deadKey": "acute" }`
 - `DeadKeyRef.deadKey` (Id; required): The DeadKeyId of a dead key of `deadKeys`. Example: `"acute"`
+- `RemapLayer` type (object with `modifiers`, `keys`): A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3). Example: `{ "modifiers": ["altR"], "keys": ["AltRight"] }`
+- `RemapLayer.modifiers` (ModifierSet; required): The modifier state whose bindings this layer types (SPEC §7.3). Example: `["shift"]`
+- `RemapLayer.keys` (array of PositionId; required; at least 1 item; no item twice): The positions whose key turns the layer on while held; at least one, each once. Example: `["ShiftLeft", "ShiftRight"]`

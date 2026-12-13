@@ -275,3 +275,26 @@ The touch runtime file and the two on-screen targets (`targets/touch-runtime.md`
 in the Android, iOS, Keyman and kbdgen subsections above; Android and iOS facts not found in those sources are
 marked **unmeasured** there. Since D280 the touch runtime file is the tool's (`docs/touch-runtime.md` of
 `yakbd/yakbd-cli`); its user-facing rules are in `targets/androidime.md`.
+
+## QMK, VIA, Vial and Kanata (version 0.8)
+
+The rule of D111 and D150 carried over to programmable keyboards and Kanata (owner, 2026-12-13): their public
+documentation and public source may be read to learn the data formats and behaviour; **nothing is copied**. QMK is
+GPL-2.0, VIA GPL-3.0, Vial GPL-2.0, Kanata LGPL-3.0: no code, no table and no long prose of theirs is in this
+repository. Keycode names, key names, member names of their files and the numbers a file format requires are
+interface names and facts. QMK's language tables (`keymap_extras`) were not read or used. The position tables
+`targets/qmk-default-keycode.tsv` and `targets/kanata-default-keyname.tsv` were written by hand, one row per W3C code
+value, from the names those sources document.
+
+| source | read for | licence |
+|---|---|---|
+| QMK documentation, "info.json Reference" (https://docs.qmk.fm/reference_info_json), read 2026-12-13 | `layouts`, the layout entries (`matrix`, `x`, `y`, `w`, `h`, `label`), `layout_aliases`, `usb.vid`/`pid`, `keyboard_name` (`targets/qmk.md` §3, `coverage/qmk.md` §5) | GPL-2.0 documentation; facts only |
+| QMK documentation, "Adding Default Keymaps" (https://docs.qmk.fm/configurator_default_keymaps), read 2026-12-13 | the members of `keymap.json` (`keyboard`, `keymap`, `layout`, `layers`), `KC_TRNS` and `MO(n)` in layers, layers by number (`targets/qmk.md` §6) | GPL-2.0 documentation; facts only |
+| QMK `data/schemas/keymap.jsonschema` and `definitions.jsonschema` (github.com/qmk/qmk_firmware, `master`), read 2026-12-13 | the members a `keymap.json` may hold, the 250-character identifiers, the pattern of layout macro names (`targets.qmk.layout`, `coverage/qmk.md` §2) | GPL-2.0; facts only, no schema text copied |
+| QMK documentation, "Basic Keycodes" and "Full list of keycodes" (https://docs.qmk.fm/keycodes_basic, https://docs.qmk.fm/keycodes), read 2026-12-13 | the keycode names and aliases and their HID usages, `KC_NO`, `KC_TRNS` (`targets/qmk-default-keycode.tsv`) | GPL-2.0 documentation; names only |
+| QMK documentation, "Modifier Keys" (https://docs.qmk.fm/feature_advanced_keycodes) and "Layers" (https://docs.qmk.fm/feature_layers), read 2026-12-13 | the wrappers `LCTL`…`RGUI` and their nesting; `MO`, `LT`, `LM`, layers 0–15 for `LT`/`LM`, the layer order and `KC_TRNS` (`targets/qmk.md` §4, §5) | GPL-2.0 documentation; facts only |
+| QMK `quantum/dynamic_keymap.h` (qmk_firmware, `master`), read 2026-12-13 | the default of `DYNAMIC_KEYMAP_LAYER_COUNT`, 4 (rule `layerCount`) | GPL-2.0; one number |
+| VIA application (github.com/the-via/app, `main`): `src/components/panes/configure-panes/save-load.tsx`, `src/utils/hid-keyboards.ts`, `src/store/keymapSlice.ts`, `src/utils/key.ts`, `src/utils/advanced-keys.ts`, `src/utils/key-to-byte/v12.ts` and `v13.ts` (names only), read 2026-12-13 | the saved file (`name`, `vendorProductId` = vendor id × 65536 + product id, `macros`, `layers` of row × cols + col, `encoders`), what loading checks, how nested modifier names are read, VIA's keycode spellings (`targets/qmk.md` §6, the `via` column) | GPL-3.0; facts and names only, no code copied |
+| Vial application (github.com/vial-kb/vial-gui, `main`): `src/main/python/protocol/keyboard_comm.py` (`save_layout`, `restore_layout`, `set_layout_options`), `src/main/python/editor/keymap_editor.py` (`restore_layout`), `src/main/python/main_window.py` (the `.vil` dialogs), `src/main/python/keycodes/keycodes.py` (names only), read 2026-12-13 | the members of `.vil`, `uid` as an unsigned 64-bit number, `-1` for empty matrix places, the uid question on load, layout options (`targets/qmk.md` §6, `coverage/qmk.md` §4) | GPL-2.0; facts and names only, no code copied |
+| Kanata configuration guide (https://jtroo.github.io/config.html), read 2026-12-13 | `defsrc`, `deflayer`, `_` and `XX`, `layer-while-held`, the output chord prefixes `C-` `RC-` `A-` `RA-` `AG-` `S-` `RS-` `M-` `RM-`, `;;` comments, keys outside `defsrc` (`targets/kanata.md`) | LGPL-3.0 documentation; facts only |
+| Kanata `parser/src/keys/mod.rs` (github.com/jtroo/kanata, `main`), `str_to_oscode` and the default mappings, read 2026-12-13 | which key names Kanata accepts and which depend on the host system (`targets/kanata-default-keyname.tsv`) | LGPL-3.0; names only, no code copied |

@@ -56,7 +56,10 @@ kind**, `klc.importPinsDropped` (§17.3, D308), which an `onLoss` of a 0.6 file 
 `onLoss` of a 0.7 file may name; and a maximum for six integers that had only a minimum (D319): 999 for
 `metadata.provenance.cldrConformsTo`, `targets.cldr.conformsTo` and a test keystroke's `longPress` and `tapCount`,
 4294967295 for `type` and `subType` of `targets.windows.dispatcher.tables`. **0.8 is 0.7 with new members of
-`targets` and their loss kinds** (§16, D322), which only a 0.8 file may use or name. Everything
+`targets` and their loss kinds** (§16, D322): `targets.hostLayout` (§16.12, D323), `targets.qmk` (§16.13, D324)
+and `targets.kanata` (§16.14, D325), the kinds of the families `qmk` and `kanata` with their default rules
+(`targets/qmk.md`, `targets/kanata.md`), and the `metadata.provenance.format` value `qmk` (D326), which only a
+0.8 file may use or name. Everything
 else, the default rules and position tables included, is the same in all five, and means the same. What a tool
 reports does not depend on the version: a 0.4, 0.5 or 0.6 file gets the kinds and the default policies of §17.3 as
 this document gives them (D311), and sets the policy of a kind its schema cannot name through `<family>.*` or
@@ -189,7 +192,7 @@ Reference: [`metadata`](reference/metadata.md#metadata).
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -665,6 +668,9 @@ so that the build no longer depends on those rules (`targets/windows.md` §10).
 | `ios` | §16.8 (fields) and `targets/ios.md` (default rules) |
 | `chromeos` | §16.9 (fields) and `targets/chromeos.md` (default rules) |
 | `keyman` | §16.10 (fields) and `targets/keyman.md` (default rules) |
+| `hostLayout` | §16.12 (0.8): the host table the `qmk` and `kanata` targets read |
+| `qmk` | §16.13 (fields, 0.8) and `targets/qmk.md` (default rules) |
+| `kanata` | §16.14 (fields, 0.8) and `targets/kanata.md` (default rules) |
 
 Every build target follows the same pattern (D16, D109): a document `targets/<target>.md` with its default rules
 (a `## 1. Rule index` table, rules reported as `<target>Default.<rule>`, §17.1), its loss kinds in §17.3 under the
@@ -686,6 +692,8 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `android` | `targets/android-default-keycode.tsv` | Android `KEYCODE_*` name |
 | `chromeos` | `targets/chromeos-default-code.tsv` | DOM `KeyboardEvent.code` |
 | `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
+| `qmk` | `targets/qmk-default-keycode.tsv` | QMK keycode (and the VIA and Vial spelling) |
+| `kanata` | `targets/kanata-default-keyname.tsv` | Kanata key name |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
 
 **Touch-only targets** (D151). An on-screen keyboard names its keys by KeyId (§8) in the rows of `touch` (§9.4),
@@ -924,9 +932,74 @@ loses data, a loss-kind family of its own (§17.3).
 | `kbdgen` | kbdgen bundle (`.kbdgen` folder), one layout of it per `.kbl.json` | `coverage/kbdgen.md` | `kbdgen` |
 | `kmn` | Keyman keyboard source `.kmn` | `coverage/kmn.md` | `kmn` |
 | `keymantouch` | Keyman touch layout `.keyman-touch-layout` | `coverage/keymantouch.md` | `keymantouch` |
+| `qmk` | QMK `keymap.json` (written and read; the board and host table from `targets.qmk` and `targets.hostLayout`, 0.8) | `coverage/qmk.md` | `qmk` |
+| `via` | VIA `.layout.json` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
+| `vial` | Vial `.vil` (written only, 0.8) | `coverage/qmk.md` | `qmk` |
+| `kanata` | Kanata configuration `.kbd` (written only, 0.8) | `coverage/kanata.md` | `kanata` |
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
 writes one `.kbl.json` file and one loss report per layout; a writer writes exactly one layout (D150).
+
+### 16.12 `targets.hostLayout`
+
+Reference: [`targets.hostLayout`](reference/targets-qmk.md#targetshostlayout).
+
+The **host table** (D323): the keyboard layout of the computer a programmable keyboard is plugged into or that runs
+Kanata, as a map from character to the key press that types it there. A QMK, VIA, Vial or Kanata build sends keys,
+not characters; it types a character by sending the press this table gives, so its output types the file's layout
+only while the host has this layout selected. The table is held in the file (§1); a tool fills it from a layout file
+of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file). The `qmk` and `kanata` targets read it.
+
+| property | type | meaning |
+|---|---|---|
+| `name` | string, 1–128 characters, no control character | the host layout's name, informative (`US`, `Danish`); no default |
+| `characters` | object character → HostStroke, **required** | per character (one Unicode scalar value, control characters included), the press that types it on the host |
+
+HostStroke: `position` (**required**; the host key by its W3C code value, `^[A-Za-z][A-Za-z0-9_]{0,63}$`, a key of
+the host, not a position of this file) and `modifiers` (array of `shift`, `ctrl`, `alt`, `altR`, `gui`, each once, not
+`alt` with `altR`; default none). `altR` is the right Alt key, AltGr where the host layout has one; `gui` the Windows,
+Command or Super key. A character the host types only with a dead key or several presses has no entry.
+
+### 16.13 `targets.qmk`
+
+Reference: [`targets.qmk`](reference/targets-qmk.md#targetsqmk).
+
+Programmable keyboards (D324): a QMK `keymap.json`, a VIA `.layout.json` or a Vial `.vil` for one board, built from
+the hardware layers (`targets/qmk.md`, `coverage/qmk.md`). Each character a binding types is sent as the press that
+`targets.hostLayout` gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every
+one can be overridden by the field it names, and every use is reported as `qmkDefault.<rule>`; the board (`keyboard`,
+`layout`, `keys`) has no default. The firmware itself, and building it, are the user's: these outputs are data files.
+
+| property | type | meaning (default rule in `targets/qmk.md`) |
+|---|---|---|
+| `keyboard` | string `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$` | the QMK keyboard name, its folder under `keyboards/` (`keymap.json` `keyboard`); no default |
+| `layout` | string `^LAYOUT(_[0-9A-Za-z_]{1,240})?$` | the board's layout macro whose key list `keys` follows (`keymap.json` `layout`); no default |
+| `keymap` | string `^[A-Za-z0-9_-]{1,64}$` | the keymap name (`keymap.json` `keymap`; rule `keymap`) |
+| `keys` | array of `{ "position"?: PositionId, "matrix"?: [row, column], "keycode"?: QMK keycode }`, 1–1024 | the keys of the layout macro in its order: which position of the file each is, its place in the switch matrix (0–255 each; VIA and Vial need it), and a keycode written for it in the base layer as it stands (rule `keycode`); no default, a tool fills it from the board's `info.json` (rule `positions`) |
+| `matrix` | `{ "rows": 1–256, "cols": 1–256 }` | the size of the switch matrix, for VIA and Vial (rule `matrix`) |
+| `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, each `{ "modifiers": ModifierSet, "keys": [PositionId, …] }`: the modifier state it types and the positions that turn it on while held (rule `layers`) |
+| `layerCount` | integer 1–32 | the layers the board's firmware holds for VIA and Vial (rule `layerCount`) |
+| `via` | `{ "name"?: string, "vendorId": "0xHHHH", "productId": "0xHHHH" }` | the VIA output: the board's USB ids and the file's name (rule `viaName`) |
+| `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
+
+A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); a position appears at
+most once in `keys`. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+
+### 16.14 `targets.kanata`
+
+Reference: [`targets.kanata`](reference/targets-kanata.md#targetskanata).
+
+Kanata (D325): one configuration file (`.kbd`) that remaps the keys of a keyboard on the host, built from the
+hardware layers (`targets/kanata.md`). Each character a binding types is sent as the press that `targets.hostLayout`
+gives for it (§16.12). As for Windows (§16.1), the default rules are few and mechanical, every one can be overridden
+by the field it names, and every use is reported as `kanataDefault.<rule>`.
+
+| property | type | meaning (default rule in `targets/kanata.md`) |
+|---|---|---|
+| `keys` | object PositionId → `{ "name": string }` | the Kanata key name of each position, 1–32 printable ASCII characters other than space, `"`, `(`, `)` and `;` (rule `keyName`) |
+| `layers` | array of RemapLayer, at most 15 | the layers built above the base layer, as `targets.qmk.layers` (rule `layers`) |
+| `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
 ## 17. Losses
 
@@ -1023,7 +1096,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `windowsDefault.<rule>` | accept | a Windows build used the default rule `<rule>` of `targets/windows.md` (one entry per rule, the affected items in `detail`) |
 | `macosDefault.<rule>` | accept | a macOS build used the default rule `<rule>` of `targets/macos.md` (as for Windows) |
 | `xkbDefault.<rule>` | accept | an XKB build used the default rule `<rule>` of `targets/xkb.md` (as for Windows) |
-| `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`, `keymanDefault.<rule>` | accept | a build of that target used the default rule `<rule>` of its `targets/<target>.md` (as for Windows) |
+| `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`, `keymanDefault.<rule>`, `qmkDefault.<rule>`, `kanataDefault.<rule>` | accept | a build of that target used the default rule `<rule>` of its `targets/<target>.md` (as for Windows) |
 | `general.noLayers` | warning | the file has neither `hardware` nor `touch` |
 | `general.layerOverlap` | **fatal** | two layers of one set match the same state (§7.3) |
 | `general.unresolvedReference` | **fatal** | a KeyId, DeadKeyId, FlickId, FormId, PositionId, VariableId or component is used but not defined (and not implied) |
@@ -1290,11 +1363,38 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `keymantouch.geometryDropped` | warning | export: `rowHeights` and `stretch` |
 | `keymantouch.outputNeedsRules` | warning | export without a `.kmn`: dead keys and markers, which a touch layout cannot type by itself |
 | `keymantouch.flickPathDropped` | warning | export: a flick of more than one direction |
+| `qmk.boardMissing` | **fatal** | a `keymap.json`, VIA or Vial output, or a `keymap.json` import, without `targets.qmk.keyboard`, `layout` or `keys`: nothing says which key of the board is which position. In the file: give the three members (a tool fills them from the board's `info.json`, rule `positions`) |
+| `qmk.matrixMissing` | **fatal** | a VIA or Vial output with a `targets.qmk.keys` entry without `matrix`: the file has no place for its keycode. In the file: give every key its `matrix` place from the board's `info.json` |
+| `qmk.viaIdMissing` | **fatal** | a VIA output without `targets.qmk.via`: VIA loads a file only on the board with its USB ids. In the file: give `targets.qmk.via.vendorId` and `productId` from the board's `info.json` |
+| `qmk.malformed` | **fatal** | the `keymap.json` to import is not a JSON object with `layers` as an array of arrays of strings, or a layer does not have one keycode per entry of `targets.qmk.keys` |
+| `qmk.noHardwareLayers` | error | the file has no hardware layers: a programmable keyboard types the hardware layers. In the file: hardware layers. Accepted: the base layer holds the keycode of rule `keycode` for every key, as if nothing were bound |
+| `qmk.hostLayoutMissing` | error | a binding types a character and the file has no `targets.hostLayout`: the build cannot know which key types it on the host. In the file: `targets.hostLayout` (a tool fills it from the host's layout file). Accepted: every binding that types a character is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
+| `qmk.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no row in `targets/qmk-default-keycode.tsv`; one entry per position and layer. In the file: add the character to the host table, or a host layout that has it. Accepted: the binding is left out (`KC_NO` in the base layer, `KC_TRNS` in the others) |
+| `qmk.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker): a key sends one press. In the file: bind one character, or pin `targets.qmk.keys[].keycode` for the key. Accepted: the binding is left out, as for `qmk.characterNotTypable` |
+| `qmk.tooManyLayers` | error | a VIA or Vial output with more built layers (the base layer and `targets.qmk.layers`) than `targets.qmk.layerCount`. In the file: fewer `layers`, or the board's real `layerCount`. Accepted: the layers past `layerCount` are left out, and the keys that turn them on hold `KC_NO` |
+| `qmk.positionWithoutBoardKey` | warning | a position bound in a built layer that no `targets.qmk.keys` entry names: the board has no key for it; its bindings are left out |
+| `qmk.keycodeMissing` | warning | a board key whose position the base layer does not bind and that has no row in `targets/qmk-default-keycode.tsv` and no pinned `keycode`: it holds `KC_NO` |
+| `qmk.deadKeyNotCompiled` | warning | a dead-key binding: the firmware holds no dead-key state; the binding is left out, as for `qmk.characterNotTypable` |
+| `qmk.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.qmk.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/qmk.md` §4) |
+| `qmk.layerKeyBound` | warning | a position in the `keys` of a `targets.qmk.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
+| `qmk.transformNotCompiled` | warning | transforms and reorders (§13): the firmware sends each key's own press; they are left out |
+| `qmk.keycodeNotImported` | warning | import: a base-layer keycode that is neither a host press of `targets.hostLayout` nor the keycode of rule `keycode` of its key (layer keys, mod-taps, macros, keycodes of other features); the key gets no binding |
+| `qmk.layerNotImported` | warning | import: a layer of `keymap.json` other than layer 0; it is left out (one entry per layer) |
+| `kanata.noHardwareLayers` | error | the file has no hardware layers. In the file: hardware layers. Accepted: `defsrc` lists every row of `targets/kanata-default-keyname.tsv` and the base layer sends each key itself |
+| `kanata.hostLayoutMissing` | error | a binding types a character and the file has no `targets.hostLayout`. In the file: `targets.hostLayout`. Accepted: every binding that types a character is left out (`XX` in the base layer, `_` in the others) |
+| `kanata.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no Kanata name; one entry per position and layer. In the file: add the character to the host table. Accepted: the binding is left out (`XX` in the base layer, `_` in the others) |
+| `kanata.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker). In the file: bind one character. Accepted: the binding is left out, as for `kanata.characterNotTypable` |
+| `kanata.keyNameMissing` | error | a position the build remaps has no Kanata key name (no pin, no row of `targets/kanata-default-keyname.tsv`). In the file: pin `targets.kanata.keys.<p>.name`. Accepted: the position is left out |
+| `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the second position in `defsrc` order is left out |
+| `kanata.deadKeyNotCompiled` | warning | a dead-key binding: the build holds no dead-key state; the binding is left out, as for `kanata.characterNotTypable` |
+| `kanata.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.kanata.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/kanata.md` §3) |
+| `kanata.layerKeyBound` | warning | a position in the `keys` of a `targets.kanata.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
+| `kanata.transformNotCompiled` | warning | transforms and reorders (§13): Kanata sends each key's own press; they are left out |
 
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
 an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
-`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn` and
-`keymantouch` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+`macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn`,
+`keymantouch`, `qmk` and `kanata` (with their `<target>Default` kinds), one block per family, each written by the work on that target
 or format; `onLoss` accepts the wildcard `<family>.*` of every family.
 
 ## 18. Extensions and CLDR `special`
@@ -1318,7 +1418,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys` (not `targets.hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),

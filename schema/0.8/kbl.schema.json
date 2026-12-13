@@ -301,9 +301,10 @@
             "kbdgen",
             "kmn",
             "keymantouch",
+            "qmk",
             "other"
           ],
-          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other."
+          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other."
         },
         "cldrConformsTo": {
           "type": "integer",
@@ -1738,6 +1739,15 @@
         },
         "keyman": {
           "$ref": "#/$defs/TargetsKeyman"
+        },
+        "hostLayout": {
+          "$ref": "#/$defs/TargetsHostLayout"
+        },
+        "qmk": {
+          "$ref": "#/$defs/TargetsQmk"
+        },
+        "kanata": {
+          "$ref": "#/$defs/TargetsKanata"
         }
       },
       "additionalProperties": false,
@@ -2864,7 +2874,50 @@
               "keymantouch.outputNeedsRules",
               "keymantouch.platformDropped",
               "keymantouch.presentationDropped",
-              "keymantouch.setNotExpressible"
+              "keymantouch.setNotExpressible",
+              "qmk.*",
+              "qmk.boardMissing",
+              "qmk.characterNotTypable",
+              "qmk.deadKeyNotCompiled",
+              "qmk.hostLayoutMissing",
+              "qmk.keycodeMissing",
+              "qmk.keycodeNotImported",
+              "qmk.layerKeyBound",
+              "qmk.layerNotImported",
+              "qmk.malformed",
+              "qmk.matrixMissing",
+              "qmk.noHardwareLayers",
+              "qmk.outputNotOneCharacter",
+              "qmk.positionWithoutBoardKey",
+              "qmk.stateFromHost",
+              "qmk.tooManyLayers",
+              "qmk.transformNotCompiled",
+              "qmk.viaIdMissing",
+              "qmkDefault.*",
+              "qmkDefault.keycode",
+              "qmkDefault.keymap",
+              "qmkDefault.layerCount",
+              "qmkDefault.layers",
+              "qmkDefault.matrix",
+              "qmkDefault.positions",
+              "qmkDefault.viaName",
+              "qmkDefault.vialLayoutOptions",
+              "qmkDefault.vialUid",
+              "kanata.*",
+              "kanata.characterNotTypable",
+              "kanata.deadKeyNotCompiled",
+              "kanata.hostLayoutMissing",
+              "kanata.keyNameDuplicate",
+              "kanata.keyNameMissing",
+              "kanata.layerKeyBound",
+              "kanata.noHardwareLayers",
+              "kanata.outputNotOneCharacter",
+              "kanata.stateFromHost",
+              "kanata.transformNotCompiled",
+              "kanataDefault.*",
+              "kanataDefault.keyName",
+              "kanataDefault.layers",
+              "kanataDefault.source"
             ],
             "description": "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>."
           },
@@ -3680,6 +3733,284 @@
       },
       "additionalProperties": false,
       "description": "Keyman package build choices (SPEC §16.10, targets/keyman.md)."
+    },
+    "TargetsHostLayout": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\x00-\\x1f\\x7f]{1,128}$",
+          "description": "The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative."
+        },
+        "characters": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[\\s\\S]$",
+            "description": "One character (one Unicode scalar value)."
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/HostStroke"
+          },
+          "description": "Per character: the host key press that types it under the host layout."
+        }
+      },
+      "required": [
+        "characters"
+      ],
+      "additionalProperties": false,
+      "description": "The host table (SPEC §16.12): per character, the key press that types it under a named host keyboard layout."
+    },
+    "HostStroke": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+          "description": "The host key, by its W3C code value (as a position name); a key of the host, not a position of this file."
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "shift",
+              "ctrl",
+              "alt",
+              "altR",
+              "gui"
+            ],
+            "description": "A host modifier: shift, ctrl, alt, altR (AltGr) or gui."
+          },
+          "uniqueItems": true,
+          "description": "The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none.",
+          "not": {
+            "allOf": [
+              {
+                "contains": {
+                  "const": "alt"
+                }
+              },
+              {
+                "contains": {
+                  "const": "altR"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "additionalProperties": false,
+      "description": "One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12)."
+    },
+    "TargetsQmk": {
+      "type": "object",
+      "properties": {
+        "keyboard": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$",
+          "description": "The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard)."
+        },
+        "layout": {
+          "type": "string",
+          "pattern": "^LAYOUT(_[0-9A-Za-z_]{1,240})?$",
+          "description": "The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout)."
+        },
+        "keymap": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "The keymap name written as keymap.json keymap (rule keymap: yakbd)."
+        },
+        "keys": {
+          "minItems": 1,
+          "maxItems": 1024,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "description": "The position of the file this board key is; absent: the board key has none.",
+                "$ref": "#/$defs/PositionId"
+              },
+              "matrix": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255,
+                  "description": "A row or column number, 0 to 255."
+                },
+                "description": "The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it."
+              },
+              "keycode": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\([A-Za-z0-9_(), |]*\\))?$",
+                "description": "A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode."
+              }
+            },
+            "additionalProperties": false,
+            "description": "One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode."
+          },
+          "description": "The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode."
+        },
+        "matrix": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256,
+              "description": "The number of matrix rows, 1 to 256."
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256,
+              "description": "The number of matrix columns, 1 to 256."
+            }
+          },
+          "required": [
+            "rows",
+            "cols"
+          ],
+          "additionalProperties": false,
+          "description": "The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys)."
+        },
+        "layers": {
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RemapLayer"
+          },
+          "description": "The layers built above the base layer, at most 15 (rule layers: none). Layer n of the firmware is entry n-1."
+        },
+        "layerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32,
+          "description": "The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4)."
+        },
+        "via": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[^\\x00-\\x1f\\x7f]{1,250}$",
+              "description": "The name the VIA file carries (rule viaName: metadata.name)."
+            },
+            "vendorId": {
+              "type": "string",
+              "pattern": "^0x[0-9A-Fa-f]{4}$",
+              "description": "The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid)."
+            },
+            "productId": {
+              "type": "string",
+              "pattern": "^0x[0-9A-Fa-f]{4}$",
+              "description": "The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid)."
+            }
+          },
+          "required": [
+            "vendorId",
+            "productId"
+          ],
+          "additionalProperties": false,
+          "description": "The VIA output: the board's USB vendor and product id and the file's name."
+        },
+        "vial": {
+          "type": "object",
+          "properties": {
+            "uid": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}|18446744073709551615)$",
+              "description": "The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0)."
+            },
+            "layoutOptions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295,
+              "description": "The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The Vial output: the board's keyboard id and layout options."
+        },
+        "onLoss": {
+          "description": "Loss policy for the QMK, VIA and Vial outputs: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Programmable keyboards (SPEC §16.13, targets/qmk.md): the board, the layers built and the VIA and Vial outputs; characters come from targets.hostLayout."
+    },
+    "RemapLayer": {
+      "type": "object",
+      "properties": {
+        "modifiers": {
+          "description": "The modifier state whose bindings this layer types (SPEC §7.3).",
+          "$ref": "#/$defs/ModifierSet"
+        },
+        "keys": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "uniqueItems": true,
+          "description": "The positions whose key turns the layer on while held; at least one, each once."
+        }
+      },
+      "required": [
+        "modifiers",
+        "keys"
+      ],
+      "additionalProperties": false,
+      "description": "A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3)."
+    },
+    "TargetsKanata": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[!#-'*-:<-~]{1,32}$",
+                "description": "The Kanata key name of this position's key (rule keyName)."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "description": "The Kanata key of one position."
+          },
+          "description": "Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv)."
+        },
+        "layers": {
+          "maxItems": 15,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RemapLayer"
+          },
+          "description": "The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1."
+        },
+        "onLoss": {
+          "description": "Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from targets.hostLayout."
     }
   }
 }

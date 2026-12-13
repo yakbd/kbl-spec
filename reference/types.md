@@ -44,7 +44,7 @@ A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _;
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`
-- **Used by:** [`positions`](positions-forms.md#positions), [`forms.*.rows`](positions-forms.md#formsrows), [`forms.*.rows[]`](positions-forms.md#formsrows-each-item), [`customModifiers.*.positions`](modifiers.md#custommodifierspositions), [`hardware.layers[].bindings`](hardware.md#hardwarelayersbindings), [`tests[].suites[].tests[].steps[].keystroke.position`](tests.md#testssuitestestsstepskeystrokeposition), [`targets.windows.keys`](targets-windows.md#targetswindowskeys), [`targets.windows.tables[].rows`](targets-windows.md#targetswindowstablesrows), [`targets.windows.tables[].rows[]`](targets-windows.md#targetswindowstablesrows-each-item), [`targets.macos.keys`](targets-macos.md#targetsmacoskeys), [`targets.xkb.keys`](targets-xkb.md#targetsxkbkeys), [`targets.android.keys`](targets-android.md#targetsandroidkeys), [`targets.chromeos.keys`](targets-chromeos.md#targetschromeoskeys)
+- **Used by:** [`positions`](positions-forms.md#positions), [`forms.*.rows`](positions-forms.md#formsrows), [`forms.*.rows[]`](positions-forms.md#formsrows-each-item), [`customModifiers.*.positions`](modifiers.md#custommodifierspositions), [`hardware.layers[].bindings`](hardware.md#hardwarelayersbindings), [`tests[].suites[].tests[].steps[].keystroke.position`](tests.md#testssuitestestsstepskeystrokeposition), [`targets.windows.keys`](targets-windows.md#targetswindowskeys), [`targets.windows.tables[].rows`](targets-windows.md#targetswindowstablesrows), [`targets.windows.tables[].rows[]`](targets-windows.md#targetswindowstablesrows-each-item), [`targets.macos.keys`](targets-macos.md#targetsmacoskeys), [`targets.xkb.keys`](targets-xkb.md#targetsxkbkeys), [`targets.android.keys`](targets-android.md#targetsandroidkeys), [`targets.chromeos.keys`](targets-chromeos.md#targetschromeoskeys), [`targets.qmk.keys[].position`](targets-qmk.md#targetsqmkkeysposition), [`targets.kanata.keys`](targets-kanata.md#targetskanatakeys), [`RemapLayer.keys`](#remaplayerkeys)
 - **Specification:** [SPEC §2.5 Identifiers](../SPEC.md#25-identifiers), [SPEC §6.1 positions](../SPEC.md#61-positions)
 
 The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them; other names are allowed. Position names are the format's one way to name a physical key.
@@ -278,57 +278,14 @@ The id of a variable of type `string` in `variables`, whose value is inserted he
 "virama"
 ```
 
-### `Modifiers` type
-
-The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers).
-
-- **Type:** array of array of string
-- **Rules:** at least 1 item
-- **Each item:** [`[]`](#modifiers-each-item)
-- **Used by:** [`hardware.layers[].modifiers`](hardware.md#hardwarelayersmodifiers), [`touch[].layers[].modifiers`](touch.md#touchlayersmodifiers)
-- **Specification:** [SPEC §7.1 Components](../SPEC.md#71-components), [SPEC §9.1 hardware](../SPEC.md#91-hardware)
-
-The modifier sets a layer serves: the layer applies when any one of them matches the modifier state (SPEC §7.3). This is CLDR's comma-separated `layer/@modifiers` list, so it is an array of arrays even for one set. Within one layer set no two layers may match the same state (`general.layerOverlap`, fatal).
-
-**Examples**
-
-```json
-[[]]
-```
-
-```json
-[["shift"]]
-```
-
-```json
-[["ctrl", "alt"], ["altR"]]
-```
-
-```json
-[["caps"]]
-```
-
-**Invalid examples**
-
-Rejected: modifiers is an array of sets; write [["shift"]].
-
-```json
-["shift"]
-```
-
-Rejected: a layer serves at least one set; [[]] is the set with nothing held.
-
-```json
-[]
-```
-
-### `Modifiers[]` (each item)
+### `ModifierSet` type
 
 A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches.
 
 - **Type:** array of string
 - **Rules:** no item twice
-- **Each item:** [`[]`](#modifiers-each-item-of-each-item)
+- **Each item:** [`[]`](#modifierset-each-item)
+- **Used by:** [`Modifiers`](#modifiers-type), [`RemapLayer.modifiers`](#remaplayermodifiers)
 - **Specification:** [SPEC §7.1 Components](../SPEC.md#71-components), [SPEC §7.3 Matching](../SPEC.md#73-matching)
 
 The modifier components that must be active together; every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active); `["other"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.
@@ -369,7 +326,7 @@ Rejected: a modifier set is an array of components.
 "shift"
 ```
 
-### `Modifiers[][]` (each item of each item)
+### `ModifierSet[]` (each item)
 
 A component that must be active: built-in (shift, ctrl, ctrlL, …, caps), other, or a custom one.
 
@@ -399,6 +356,50 @@ Rejected: a component has letters and digits only.
 
 ```json
 "alt-gr"
+```
+
+### `Modifiers` type
+
+The modifier sets a layer serves, at least one (CLDR's comma-separated layer/@modifiers).
+
+- **Type:** array of [`ModifierSet`](#modifierset-type)
+- **Rules:** at least 1 item
+- **Items:** [`ModifierSet`](#modifierset-type)
+- **Used by:** [`hardware.layers[].modifiers`](hardware.md#hardwarelayersmodifiers), [`touch[].layers[].modifiers`](touch.md#touchlayersmodifiers)
+- **Specification:** [SPEC §7.1 Components](../SPEC.md#71-components), [SPEC §9.1 hardware](../SPEC.md#91-hardware)
+
+The modifier sets a layer serves: the layer applies when any one of them matches the modifier state (SPEC §7.3). This is CLDR's comma-separated `layer/@modifiers` list, so it is an array of arrays even for one set. Within one layer set no two layers may match the same state (`general.layerOverlap`, fatal).
+
+**Examples**
+
+```json
+[[]]
+```
+
+```json
+[["shift"]]
+```
+
+```json
+[["ctrl", "alt"], ["altR"]]
+```
+
+```json
+[["caps"]]
+```
+
+**Invalid examples**
+
+Rejected: modifiers is an array of sets; write [["shift"]].
+
+```json
+["shift"]
+```
+
+Rejected: a layer serves at least one set; [[]] is the set with nothing held.
+
+```json
+[]
 ```
 
 ### `CodeUnits` type
@@ -567,4 +568,93 @@ The id of the dead key referred to, a key of `deadKeys`. It must be defined (`ge
 
 ```json
 "acute"
+```
+
+### `RemapLayer` type
+
+A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3).
+
+- **Type:** object with `modifiers`, `keys`
+- **Members:** [`modifiers`](#remaplayermodifiers), [`keys`](#remaplayerkeys)
+- **Used by:** [`targets.qmk.layers`](targets-qmk.md#targetsqmklayers), [`targets.kanata.layers`](targets-kanata.md#targetskanatalayers)
+- **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers), [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
+
+A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. Positions without a binding in that state fall through to the base layer.
+
+**Examples**
+
+```json
+{ "modifiers": ["altR"], "keys": ["AltRight"] }
+```
+
+```json
+{ "modifiers": ["shift"], "keys": ["ShiftLeft", "ShiftRight"] }
+```
+
+**Invalid example**
+
+Rejected: a layer needs keys.
+
+```json
+{ "modifiers": ["altR"] }
+```
+
+### `RemapLayer.modifiers`
+
+The modifier state whose bindings this layer types (SPEC §7.3).
+
+- **Type:** [`ModifierSet`](#modifierset-type)
+- **Required:** yes
+- **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers), [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
+
+The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). `[]` is not allowed in practice: the state with nothing held is the base layer.
+
+**Examples**
+
+```json
+["shift"]
+```
+
+```json
+["altR"]
+```
+
+```json
+["shift", "altR"]
+```
+
+### `RemapLayer.keys`
+
+The positions whose key turns the layer on while held; at least one, each once.
+
+- **Type:** array of [`PositionId`](#positionid-type)
+- **Rules:** at least 1 item; no item twice
+- **Required:** yes
+- **Items:** [`PositionId`](#positionid-type)
+- **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers), [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
+
+The positions whose key turns this layer on while it is held, in place of what it does in the base layer (`qmk.layerKeyBound`, `kanata.layerKeyBound` when it has a binding there). Such a key no longer sends its own key to the host: a Shift key that is a layer key sends no Shift. Each must be a position of the file (SPEC §19 item 1).
+
+**Examples**
+
+```json
+["ShiftLeft", "ShiftRight"]
+```
+
+```json
+["AltRight"]
+```
+
+**Invalid examples**
+
+Rejected: a layer has at least one key.
+
+```json
+[]
+```
+
+Rejected: a key appears once.
+
+```json
+["AltRight", "AltRight"]
 ```

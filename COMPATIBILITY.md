@@ -1,7 +1,7 @@
 # Compatibility of `.kbl.json` 0.x
 
 The format is released as **0.4** (tag `v0.4.0`): Windows, macOS, Linux XKB, Android, iOS, ChromeOS and Keyman
-targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima, and **0.8** (on `main`, not released) is 0.7 with new `targets` members and their loss kinds (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
+targets and touch geometry. **0.5** (tag `v0.5.0`) is 0.4 with one more member, **0.6** (tag `v0.6.0`) is 0.5 with one more loss kind, **0.7** (tag `v0.7.0`) is 0.6 with eight more loss kinds, one more default rule and six integer maxima, and **0.8** (on `main`, not released) is 0.7 with new `targets` members and their loss kinds: QMK, VIA, Vial and Kanata (below). It is complete enough to implement and to write layouts in, and it is not frozen. This
 page says what you can rely on before 1.0.
 
 ## 0.4 is a reset
@@ -105,7 +105,9 @@ description of `extensions`.
 
 ## 0.8: more targets
 
-0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets.
+0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets:
+`targets.hostLayout`, `targets.qmk` and `targets.kanata` (D323 to D325), the families `qmk`, `qmkDefault`, `kanata`
+and `kanataDefault`, and the `metadata.provenance.format` value `qmk` (D326).
 `schema/0.4/` to `schema/0.7/` are byte for byte as they were.
 
 - **Only using a new member or naming a new kind needs 0.8.** Such a file must say `"kbl": "0.8"` and the 0.8

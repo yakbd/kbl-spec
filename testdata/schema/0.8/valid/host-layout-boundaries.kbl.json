@@ -1,0 +1,196 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.8/kbl.schema.json",
+  "kbl": "0.8",
+  "metadata": {
+    "id": "en-t-k0-case",
+    "name": "Schema test case"
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    }
+  },
+  "keys": {
+    "a": {
+      "output": "a"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": {
+            "key": "a"
+          },
+          "KeyB": "b"
+        }
+      }
+    ]
+  },
+  "targets": {
+    "hostLayout": {
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "characters": {
+        "\r": {
+          "position": "Enter"
+        },
+        "😀": {
+          "position": "KeyZ",
+          "modifiers": [
+            "shift",
+            "ctrl",
+            "altR",
+            "gui"
+          ]
+        }
+      }
+    },
+    "qmk": {
+      "keys": [
+        {
+          "matrix": [
+            255,
+            255
+          ]
+        }
+      ],
+      "matrix": {
+        "rows": 256,
+        "cols": 256
+      },
+      "layerCount": 32,
+      "layers": [
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        },
+        {
+          "modifiers": [
+            "shift"
+          ],
+          "keys": [
+            "KeyA"
+          ]
+        }
+      ],
+      "vial": {
+        "uid": "0",
+        "layoutOptions": 0
+      }
+    }
+  }
+}

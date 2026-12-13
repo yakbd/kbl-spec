@@ -31,8 +31,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D281, D303, D308, D311, D322): the source writes **0.4** (tag `v0.4.0`), **0.8** (0.7 plus new
-  `targets` members and their loss kinds, D322), **0.7** (0.6 plus eight loss
+- Versions (SPEC §1.1, D281, D303, D308, D311, D322): the source writes **0.4** (tag `v0.4.0`), **0.8** (0.7 plus
+  `targets.hostLayout`, `targets.qmk`, `targets.kanata` and their loss kinds, D322 to D326), **0.7** (0.6 plus eight loss
   kinds, a default rule and six integer maxima, D311, D319, D320), **0.6** (0.5 plus the loss kind `klc.importPinsDropped`) and **0.5** (0.4 plus
   `targets.windows.indicatorIcon`); the previews 0.1–0.3 were withdrawn. A released version is frozen: the checker
   pins the hash of its schema file (`frozen`, set at release). Pages publishes `main`, and `schema/latest/` is the

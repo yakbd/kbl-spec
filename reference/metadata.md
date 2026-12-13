@@ -643,13 +643,13 @@ The source the layout data came from, for example the name of the imported file.
 
 ### `metadata.provenance.format`
 
-The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch or other.
+The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk or other.
 
-- **Type:** string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"other"`
+- **Type:** string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"other"`
 - **Required:** no
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout) or `other`. Informative only.
+The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`, 0.8) or `other`. Informative only.
 
 **Examples**
 
@@ -658,7 +658,7 @@ The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`
 ```
 
 ```json
-"klc"
+"qmk"
 ```
 
 ```json
