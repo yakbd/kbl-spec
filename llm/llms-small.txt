@@ -1215,8 +1215,8 @@ one can be overridden by the field it names, and every use is reported as `qmkDe
 | `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); a position appears at
-most once in `keys`. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); several board keys may
+have one position. The `keymap.json` import (§16.11) reads the board and the host table from these members.
 
 ### 16.14 `targets.kanata`
 
@@ -1982,7 +1982,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 419 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 419 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 418 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 418 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

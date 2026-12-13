@@ -1278,8 +1278,8 @@ one can be overridden by the field it names, and every use is reported as `qmkDe
 | `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); a position appears at
-most once in `keys`. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); several board keys may
+have one position. The `keymap.json` import (§16.11) reads the board and the host table from these members.
 
 ### 16.14 `targets.kanata`
 
@@ -20905,7 +20905,7 @@ The position of the file this board key is; absent: the board key has none.
 - **Type:** `PositionId`
 - **Required:** no
 
-The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Each position at most once in `keys`, and a position of the file (SPEC §19 item 1).
+The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys); each types it. A position of the file (SPEC §19 item 1).
 
 **Examples**
 
@@ -20960,7 +20960,7 @@ A QMK keycode written for this key in the base layer as it stands, overriding it
 - **Rules:** matches `^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$`
 - **Required:** no
 
-A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write it as it stands too; the build does not check it.
+A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands; the build does not check it.
 
 **Examples**
 
@@ -20997,7 +20997,7 @@ The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix
 The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.
 
 - **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.
-- A board whose matrix has places no key uses gets `KC_NO` there (VIA) or `-1` (Vial).
+- Places no key uses hold `KC_NO` in the VIA and Vial outputs.
 
 **Example**
 
@@ -21808,8 +21808,8 @@ The policy for a kind that no entry of `kinds` names, by its full name or by its
 
 Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`.
 
-- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.controlKeyLeftOut"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.idShortened"`, `"cldr.keyIdGenerated"`, `"cldr.layerSetDropped"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.importPinsDropped"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.keyNameShared"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringKeyDuplicate"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"cldr.valueDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.nameInvalid"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.touchFromHardware"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.entrySkipped"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"`, `"qmk.*"`, `"qmk.boardMissing"`, `"qmk.characterNotTypable"`, `"qmk.deadKeyNotCompiled"`, `"qmk.hostLayoutMissing"`, `"qmk.keycodeMissing"`, `"qmk.keycodeNotImported"`, `"qmk.layerKeyBound"`, `"qmk.layerNotImported"`, `"qmk.malformed"`, `"qmk.matrixMissing"`, `"qmk.noHardwareLayers"`, `"qmk.outputNotOneCharacter"`, `"qmk.positionWithoutBoardKey"`, `"qmk.stateFromHost"`, `"qmk.tooManyLayers"`, `"qmk.transformNotCompiled"`, `"qmk.viaIdMissing"`, `"qmkDefault.*"`, `"qmkDefault.keycode"`, `"qmkDefault.keymap"`, `"qmkDefault.layerCount"`, `"qmkDefault.layers"`, `"qmkDefault.matrix"`, `"qmkDefault.positions"`, `"qmkDefault.viaName"`, `"qmkDefault.vialLayoutOptions"`, `"qmkDefault.vialUid"`, `"kanata.*"`, `"kanata.characterNotTypable"`, `"kanata.deadKeyNotCompiled"`, `"kanata.hostLayoutMissing"`, `"kanata.keyNameDuplicate"`, `"kanata.keyNameMissing"`, `"kanata.layerKeyBound"`, `"kanata.noHardwareLayers"`, `"kanata.outputNotOneCharacter"`, `"kanata.stateFromHost"`, `"kanata.transformNotCompiled"`, `"kanataDefault.*"`, `"kanataDefault.keyName"`, `"kanataDefault.layers"`, `"kanataDefault.source"` to `Policy`
-- **Rules:** names: 419 values (listed below)
+- **Type:** map from string, one of `"cldr.*"`, `"cldr.capsFallbackExpanded"`, `"cldr.controlKeyLeftOut"`, `"cldr.customForm"`, `"cldr.customModifierDropped"`, `"cldr.idShortened"`, `"cldr.keyIdGenerated"`, `"cldr.layerSetDropped"`, `"cldr.positionNotInForm"`, `"cldr.windowsOnlyDropped"`, `"dll.*"`, `"dll.architectureUnsupported"`, `"dll.capsCellUnexpressed"`, `"dll.containerIgnored"`, `"dll.dispatcherNotRead"`, `"dll.duplicateRow"`, `"dll.keyboardTypeNotTrusted"`, `"dll.ligatureMismatch"`, `"dll.malformed"`, `"dll.modifierDropped"`, `"dll.nlsUnreadable"`, `"dll.registrationMissing"`, `"dll.resourceDropped"`, `"dll.unknownFlags"`, `"dll.unreachableColumn"`, `"dll.unreachableData"`, `"dll.unusualShape"`, `"general.*"`, `"general.displayDropped"`, `"general.duplicateDeadKeyEntry"`, `"general.extensionDropped"`, `"general.importInlined"`, `"general.layerOverlap"`, `"general.metadataDropped"`, `"general.noLayers"`, `"general.normalizationNotApplied"`, `"general.outputNormalized"`, `"general.bindingOnModifier"`, `"general.codeUnitsAreText"`, `"general.duplicateScanCode"`, `"general.duplicateVariableId"`, `"general.longPressDefaultInvalid"`, `"general.modifierSetInvalid"`, `"general.multiTapSelf"`, `"general.touchBaseMissing"`, `"general.testsDropped"`, `"general.touchDropped"`, `"general.unresolvedReference"`, `"klc.*"`, `"klc.editorDropped"`, `"klc.impliedRows"`, `"klc.importPinsDropped"`, `"klc.nameTooLong"`, `"klc.notRepresentable"`, `"windows.*"`, `"windows.altGrConflict"`, `"windows.altOnlyLayer"`, `"windows.architectureUnsupported"`, `"windows.bidiMarksConflict"`, `"windows.capsNotExpressible"`, `"windows.capsUnmatched"`, `"windows.ctrlLetterFallback"`, `"windows.deadCharacterCollision"`, `"windows.deadCharacterInvalid"`, `"windows.deadKeyBaseUnencodable"`, `"windows.deadKeyFirstUnitComposes"`, `"windows.deadKeyNoMatchExpanded"`, `"windows.deadKeyNoMatchNotExpressible"`, `"windows.deadKeyResultUnencodable"`, `"windows.dispatcherNotCompiled"`, `"windows.frameKeyWithoutText"`, `"windows.installerMachinesMissing"`, `"windows.kanaLockNotExpressible"`, `"windows.keyNameShared"`, `"windows.langIdMissing"`, `"windows.ligatureTooLong"`, `"windows.ligatureTruncatedTyped"`, `"windows.lockUnmapped"`, `"windows.markerNotCompiled"`, `"windows.modifierUnmapped"`, `"windows.nlsNotCompiled"`, `"windows.noHardwareLayers"`, `"windows.numpadShiftUnreachable"`, `"windows.outputUnencodable"`, `"windows.pinOverridesModel"`, `"windows.registrationInvalid"`, `"windows.scanCodeMissing"`, `"windows.scanCodeUnsupported"`, `"windows.sgcapsDeadKey"`, `"windows.sgcapsLigature"`, `"windows.sharedVkRowConflict"`, `"windows.sideModifierWidened"`, `"windows.sizeLimit"`, `"windows.stringKeyDuplicate"`, `"windows.stringLanguageUnmapped"`, `"windows.tooManyColumns"`, `"windows.transformNotCompiled"`, `"windows.unreachableState"`, `"windows.versionUnrepresentable"`, `"windows.vkDuplicate"`, `"windows.vkMissing"`, `"windows.wow64Missing"`, `"windowsDefault.*"`, `"windowsDefault.altGr"`, `"windowsDefault.attributes"`, `"windowsDefault.builds"`, `"windowsDefault.deadCharacter"`, `"windowsDefault.dllName"`, `"windowsDefault.enableForSignInAndNewUsers"`, `"windowsDefault.enableForUser"`, `"windowsDefault.kbdVersion"`, `"windowsDefault.keyboardType"`, `"windowsDefault.lrmRlm"`, `"windowsDefault.modNumber"`, `"windowsDefault.modifierBits"`, `"windowsDefault.productCode"`, `"windowsDefault.registration"`, `"windowsDefault.scanCodeFlags"`, `"windowsDefault.scanCodeTableSize"`, `"windowsDefault.shiftLock"`, `"windowsDefault.strings"`, `"windowsDefault.tables"`, `"windowsDefault.uninstallEntry"`, `"windowsDefault.versionInfo"`, `"windowsDefault.vk"`, `"macos.*"`, `"macos.deadKeyEndedByEmptyKey"`, `"macos.deadKeyNoMatchExpanded"`, `"macos.keyCodeDuplicate"`, `"macos.keyCodeMissing"`, `"macos.keyCodeUnknown"`, `"macos.keyMapSetDropped"`, `"macos.lockUnmapped"`, `"macos.malformed"`, `"macos.markerNotCompiled"`, `"macos.modifierUnmapped"`, `"macos.noHardwareLayers"`, `"macos.numLockIgnored"`, `"macos.outputBeyondMaxout"`, `"macos.outputUnencodable"`, `"macos.positionWithoutKey"`, `"macos.rangeActionDropped"`, `"macos.settingNotCompiled"`, `"macos.sideModifierDropped"`, `"macos.sideModifierWidened"`, `"macos.stateNameDuplicate"`, `"macos.stateNotExpressible"`, `"macos.transformNotCompiled"`, `"macos.xmlDetailsIgnored"`, `"macosDefault.*"`, `"macosDefault.bundleId"`, `"macosDefault.bundleName"`, `"macosDefault.bundleVersion"`, `"macosDefault.commandMap"`, `"macosDefault.controlMap"`, `"macosDefault.group"`, `"macosDefault.hardwareRanges"`, `"macosDefault.inputSourceId"`, `"macosDefault.isoKeys"`, `"macosDefault.keyCode"`, `"macosDefault.keyboardId"`, `"macosDefault.language"`, `"macosDefault.layoutName"`, `"macosDefault.localizedNames"`, `"macosDefault.maxout"`, `"macosDefault.standardKeys"`, `"macosDefault.stateName"`, `"xkb.*"`, `"xkb.actionsDropped"`, `"xkb.capsLockNotExpressible"`, `"xkb.capsLockStacks"`, `"xkb.composeBaseNotSingle"`, `"xkb.composeSequenceDropped"`, `"xkb.controlAltLayerDropped"`, `"xkb.customKeyType"`, `"xkb.deadKeyChainCut"`, `"xkb.deadKeyNoCompose"`, `"xkb.deadKeyNoMatchNotCompiled"`, `"xkb.deadKeyStacks"`, `"xkb.deadKeysymDuplicate"`, `"xkb.deadKeysymMissing"`, `"xkb.groupDropped"`, `"xkb.includeUnresolved"`, `"xkb.keyNameDuplicate"`, `"xkb.keyNameMissing"`, `"xkb.keyNameUnknown"`, `"xkb.keyTypeNotExact"`, `"xkb.keyTypeUnknown"`, `"xkb.keysymNotText"`, `"xkb.lockUnmapped"`, `"xkb.malformed"`, `"xkb.markerNotCompiled"`, `"xkb.modifierUnmapped"`, `"xkb.multiCharacterOutput"`, `"xkb.noHardwareLayers"`, `"xkb.numLockKeyReduced"`, `"xkb.outputUnencodable"`, `"xkb.positionWithoutKey"`, `"xkb.settingNotCompiled"`, `"xkb.syntaxDetailsIgnored"`, `"xkb.systemComposeSequences"`, `"xkb.systemLayoutShadowed"`, `"xkb.tooManyLevels"`, `"xkb.transformNotCompiled"`, `"xkb.typeModifierDropped"`, `"xkb.utf8Characters"`, `"xkbDefault.*"`, `"xkbDefault.characters"`, `"xkbDefault.compose"`, `"xkbDefault.deadKeysym"`, `"xkbDefault.description"`, `"xkbDefault.keyName"`, `"xkbDefault.keyType"`, `"xkbDefault.levelThree"`, `"xkbDefault.shortDescription"`, `"xkbDefault.symbolsName"`, `"xkbDefault.variant"`, `"cldr.touchDataDropped"`, `"cldr.valueDropped"`, `"general.deviceClassDerived"`, `"general.rowHeightsMismatch"`, `"android.*"`, `"android.combiningIsDeadKey"`, `"android.deadKeyEntryDiffers"`, `"android.deadKeyNoAccent"`, `"android.kcmFallbackDropped"`, `"android.kcmLabelDropped"`, `"android.kcmModifierDropped"`, `"android.kcmNotOverlay"`, `"android.kcmUsageMapDropped"`, `"android.keyCodeDuplicate"`, `"android.keyCodeMissing"`, `"android.keyCodeUnknown"`, `"android.modifierUnmapped"`, `"android.nameInvalid"`, `"android.noHardwareLayers"`, `"android.numLockKeyReduced"`, `"android.outputMultiCharacter"`, `"android.outputOutsideBmp"`, `"android.outputUnencodable"`, `"android.scanCodeDuplicate"`, `"android.settingNotCompiled"`, `"android.systemKeyKept"`, `"android.transformNotCompiled"`, `"androidDefault.*"`, `"androidDefault.deadKeyAccent"`, `"androidDefault.keyCode"`, `"androidDefault.keyboardLocale"`, `"androidDefault.label"`, `"androidDefault.layoutName"`, `"androidDefault.packageName"`, `"androidDefault.scanCode"`, `"androidime.*"`, `"androidime.flickPathDropped"`, `"androidime.keyCodeMissing"`, `"androidime.layerNotDerived"`, `"androidime.modifierUnmapped"`, `"androidime.nameInvalid"`, `"androidime.noTouchLayout"`, `"androidime.outputUnencodable"`, `"androidime.settingNotCompiled"`, `"androidime.sideModifierWidened"`, `"androidime.tooManyMarkers"`, `"androidime.transformNotCompiled"`, `"androidimeDefault.*"`, `"androidimeDefault.keyCode"`, `"androidimeDefault.language"`, `"androidimeDefault.packageName"`, `"androidimeDefault.physicalKeys"`, `"androidimeDefault.popupColumns"`, `"androidimeDefault.returnKeyLabels"`, `"androidimeDefault.systemRow"`, `"androidimeDefault.touchFromHardware"`, `"ios.*"`, `"ios.flickPathDropped"`, `"ios.functionNotSupported"`, `"ios.hardwareDropped"`, `"ios.layerNotDerived"`, `"ios.noTouchLayout"`, `"ios.outputUnencodable"`, `"ios.tooManyMarkers"`, `"ios.transformNotCompiled"`, `"iosDefault.*"`, `"iosDefault.language"`, `"iosDefault.nextKeyboardKey"`, `"iosDefault.popupColumns"`, `"iosDefault.returnKeyLabels"`, `"iosDefault.systemRow"`, `"iosDefault.touchFromHardware"`, `"chromeos.*"`, `"chromeos.codeDuplicate"`, `"chromeos.codeMissing"`, `"chromeos.controlCharacterDropped"`, `"chromeos.markerNotCompiled"`, `"chromeos.modifierUnmapped"`, `"chromeos.noHardwareLayers"`, `"chromeos.outputUnencodable"`, `"chromeos.positionWithoutCode"`, `"chromeos.reorderNotCompiled"`, `"chromeos.settingNotCompiled"`, `"chromeos.shortcutsFollowSystemLayout"`, `"chromeos.transformNotCompiled"`, `"chromeosDefault.*"`, `"chromeosDefault.code"`, `"chromeosDefault.description"`, `"chromeosDefault.engineId"`, `"chromeosDefault.language"`, `"chromeosDefault.name"`, `"chromeosDefault.systemLayout"`, `"chromeosDefault.version"`, `"keyman.*"`, `"keyman.compilerRejected"`, `"keyman.controlKeyLeftOut"`, `"keyman.desktopOnly"`, `"keyman.kmcVersionUntested"`, `"keyman.noHardwareLayers"`, `"keyman.positionUnreachable"`, `"keyman.touchNotCompiled"`, `"keymanDefault.*"`, `"keymanDefault.copyright"`, `"keymanDefault.form"`, `"keymanDefault.keyboardId"`, `"keymanDefault.kmcVersion"`, `"keymanDefault.languages"`, `"keymanDefault.name"`, `"keymanDefault.packageId"`, `"keymanDefault.route"`, `"keymanDefault.touchFromHardware"`, `"keymanDefault.version"`, `"kbdgen.*"`, `"kbdgen.bundleDataDropped"`, `"kbdgen.deadKeyNotExpressible"`, `"kbdgen.entrySkipped"`, `"kbdgen.geometryDropped"`, `"kbdgen.gestureDropped"`, `"kbdgen.hardwareSectionsDiffer"`, `"kbdgen.layerNotExpressible"`, `"kbdgen.layerUnmapped"`, `"kbdgen.layerUnreachable"`, `"kbdgen.layoutDataDropped"`, `"kbdgen.malformed"`, `"kbdgen.setNotExpressible"`, `"kbdgen.specialKeyDropped"`, `"kbdgen.touchSectionDropped"`, `"kbdgen.transformNotExpressible"`, `"kmn.*"`, `"kmn.beginDropped"`, `"kmn.capsRuleDropped"`, `"kmn.contextRuleAsTransform"`, `"kmn.deadKeyNotExpressible"`, `"kmn.languageUnknown"`, `"kmn.layerNotExpressible"`, `"kmn.malformed"`, `"kmn.mnemonicLayout"`, `"kmn.optionFixed"`, `"kmn.outputNotExpressible"`, `"kmn.passThroughKeys"`, `"kmn.positionNotExpressible"`, `"kmn.ruleNotExpressible"`, `"kmn.settingDropped"`, `"kmn.sourceMissing"`, `"kmn.storeDropped"`, `"kmn.touchLayoutMissing"`, `"kmn.transformNotExpressible"`, `"kmn.transformOrderChanged"`, `"keymantouch.*"`, `"keymantouch.flickPathDropped"`, `"keymantouch.geometryDropped"`, `"keymantouch.keyNotExpressible"`, `"keymantouch.malformed"`, `"keymantouch.modifierOverrideDropped"`, `"keymantouch.noOutput"`, `"keymantouch.outputNeedsRules"`, `"keymantouch.platformDropped"`, `"keymantouch.presentationDropped"`, `"keymantouch.setNotExpressible"`, `"qmk.*"`, `"qmk.boardMissing"`, `"qmk.characterNotTypable"`, `"qmk.deadKeyNotCompiled"`, `"qmk.hostLayoutMissing"`, `"qmk.keycodeMissing"`, `"qmk.keycodeNotImported"`, `"qmk.layerKeyBound"`, `"qmk.layerNotImported"`, `"qmk.malformed"`, `"qmk.matrixMissing"`, `"qmk.noHardwareLayers"`, `"qmk.outputNotOneCharacter"`, `"qmk.positionWithoutBoardKey"`, `"qmk.stateFromHost"`, `"qmk.tooManyLayers"`, `"qmk.transformNotCompiled"`, `"qmk.viaIdMissing"`, `"qmkDefault.*"`, `"qmkDefault.keycode"`, `"qmkDefault.keymap"`, `"qmkDefault.layerCount"`, `"qmkDefault.layers"`, `"qmkDefault.matrix"`, `"qmkDefault.positions"`, `"qmkDefault.viaName"`, `"qmkDefault.vialLayoutOptions"`, `"qmkDefault.vialUid"`, `"kanata.*"`, `"kanata.characterNotTypable"`, `"kanata.deadKeyNotCompiled"`, `"kanata.hostLayoutMissing"`, `"kanata.keyNameDuplicate"`, `"kanata.keyNameMissing"`, `"kanata.layerKeyBound"`, `"kanata.noHardwareLayers"`, `"kanata.outputNotOneCharacter"`, `"kanata.stateFromHost"`, `"kanata.transformNotCompiled"`, `"kanataDefault.*"`, `"kanataDefault.keyName"`, `"kanataDefault.layers"` to `Policy`
+- **Rules:** names: 418 values (listed below)
 - **Required:** no
 - **Values:** `Policy`
 - **Specification:** SPEC §17.2 onLoss policy, SPEC §17.3 Loss kinds
@@ -22284,7 +22284,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 | `kanata.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no Kanata name; one entry per position and layer. In the file: add the character to the host table. Accepted: the binding is left out (`XX` in the base layer, `_` in the others) |
 | `kanata.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker). In the file: bind one character. Accepted: the binding is left out, as for `kanata.characterNotTypable` |
 | `kanata.keyNameMissing` | error | a position the build remaps has no Kanata key name (no pin, no row of `targets/kanata-default-keyname.tsv`). In the file: pin `targets.kanata.keys.<p>.name`. Accepted: the position is left out |
-| `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the second position in `defsrc` order is left out |
+| `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the later position in `defsrc` order is left out |
 | `kanata.deadKeyNotCompiled` | warning | a dead-key binding: the build holds no dead-key state; the binding is left out, as for `kanata.characterNotTypable` |
 | `kanata.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.kanata.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/kanata.md` §3) |
 | `kanata.layerKeyBound` | warning | a position in the `keys` of a `targets.kanata.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |
@@ -22451,13 +22451,12 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 ### Family `kanataDefault`
 
-3 kinds, from targets/kanata.md.
+2 kinds, from targets/kanata.md.
 
 | kind | default | when |
 |---|---|---|
 | `kanataDefault.keyName` | accept | the default rule `keyName` decided: the Kanata key name of a position: its name in `targets/kanata-default-keyname.tsv` |
 | `kanataDefault.layers` | accept | the default rule `layers` decided: no layers above the base layer: every modifier key is the host's own key |
-| `kanataDefault.source` | accept | the default rule `source` decided: the keys of `defsrc`: every position the base layer binds and every key of `layers`, in the order of the position table, then other positions in code-point order of their ids |
 
 # `extensions` and `cldrSpecial` reference
 
@@ -23191,7 +23190,7 @@ A layer built for one modifier state, turned on while one of its keys is held (t
 - **Used by:** `targets.qmk.layers`, `targets.kanata.layers`
 - **Specification:** targets/qmk §4 Layers and modifiers, targets/kanata §3 Layers and modifiers
 
-A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. Positions without a binding in that state fall through to the base layer.
+A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. A position the base layer binds and that state does not types nothing; the other positions fall through to the base layer.
 
 **Examples**
 
@@ -23219,7 +23218,7 @@ The modifier state whose bindings this layer types (SPEC §7.3).
 - **Required:** yes
 - **Specification:** targets/qmk §4 Layers and modifiers, targets/kanata §3 Layers and modifiers
 
-The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). `[]` is not allowed in practice: the state with nothing held is the base layer.
+The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). With `[]` the layer types the bindings of the base layer.
 
 **Examples**
 
@@ -33579,8 +33578,9 @@ for `KC_INT1`) **[VIA]** **[VIAL]**; and `source`.
 A `keymap.json` holds one keycode per key of the board's layout macro, in the order of that macro's key list in the
 board's `info.json` (`layouts.<LAYOUT_name>.layout`, each entry with `matrix`, `x`, `y`, `w`, `h`) **[QMK]**.
 `targets.qmk.keys` is that list: entry *i* is the board's *i*-th key, `position` the position of the file it is,
-`matrix` its `[row, column]`. A position appears at most once; a position bound in a built layer that no entry names
-is left out (`qmk.positionWithoutBoardKey`).
+`matrix` its `[row, column]`. A position may be the position of several board keys (two Space keys of a split board):
+each of them types it. A position bound in a built layer that no entry names is left out
+(`qmk.positionWithoutBoardKey`).
 
 **Rule `positions`** (used only by a tool that fills `keys` from an `info.json`). The board's keys are put in rows by
 their `y` rounded down to a whole number, each row ordered by `x`; the rows are matched from the bottom up to these
@@ -33614,7 +33614,10 @@ the host's Shift does with the same keys, and wrong elsewhere. Every modifier se
 
 - `KC_TRNS` when *P* is one of the layer's keys;
 - the host press of the character that *P*'s binding for the layer's `modifiers` types (SPEC §9.3), when it has one;
-- `KC_TRNS` otherwise, and for a board key without a position: the key falls through to the base layer.
+- `KC_NO` when *P* has no binding for those modifiers and the base layer binds it: the state types nothing there
+  (SPEC §9.3);
+- `KC_TRNS` otherwise (a position the hardware layers never bind, such as Enter or an arrow, and a board key without a
+  position): the key falls through to its base-layer keycode.
 
 A layer key sends nothing to the host: a Shift key that is a layer key sends no Shift, so Shift with the mouse or in
 shortcuts no longer works on it. When keys of several layers are held, the highest-numbered layer types (QMK's layer
@@ -33638,10 +33641,10 @@ order Control, Shift, Alt, GUI:
 
 A press with `altR` uses the right-hand wrapper for every modifier, as a QMK keycode holds modifiers of one side only
 **[QMK]**: `"€": { "position": "KeyE", "modifiers": ["altR"] }` is `RALT(KC_E)`, Shift with AltGr on `KeyE`
-`RSFT(RALT(KC_E))`. The host types the same with a right-hand Shift, Control or GUI on every layout this target was
-checked with (unmeasured beyond them, §10).
+`RSFT(RALT(KC_E))`. That the host types the same with a right-hand Shift, Control or GUI as with the left one is
+unmeasured (§10).
 
-What is left out: a binding of a dead key (`qmk.deadKeyNotCompiled`); a binding of no character, of several, of
+An explicit nothing (`{"output": ""}`, SPEC §9.2) is `KC_NO`, without a loss. What is left out: a binding of a dead key (`qmk.deadKeyNotCompiled`); a binding of no character, of several, of
 CodeUnits or with a marker (`qmk.outputNotOneCharacter`); a character without an entry or whose host key has no row
 (`qmk.characterNotTypable`); every character binding when the file has no `targets.hostLayout`
 (`qmk.hostLayoutMissing`). A left-out binding holds `KC_NO` in the base layer and `KC_TRNS` in a built layer.
@@ -33654,15 +33657,18 @@ wrappers and layer keys of §4–§5. Nothing else is written. Whether a keycode
 `qmk compile` is checked by the verification (§10).
 
 **VIA `.layout.json`** **[VIA]**: a JSON object with `name` (rule `viaName`), `vendorProductId` (the vendor id × 65536
-\+ the product id, as a JSON number), `macros` (an empty array) and `layers`, one array per built layer of
+\+ the product id, as a JSON number) and `layers`, one array per built layer of
 `matrix.rows` × `matrix.cols` keycodes, row by row (the keycode of the board key at `[row, column]` at index
-row × cols + column), in the spelling of the table's `via` column (else `keycode`); places no key uses hold `KC_NO`.
-VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
+row × cols + column), in the spelling of the table's `via` column; in a pinned `keys[].keycode` each name that the
+table's `keycode` or `long` column holds is written in its `via` spelling, the rest as it stands. Places no key uses
+hold `KC_NO`.
+`macros` is not written: VIA compares a present `macros` with the board's macro count and refuses a file whose count
+differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
 needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key (`qmk.matrixMissing`); more built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
 
 **Vial `.vil`** **[VIAL]**: a JSON object with `version` `1`, `uid` (rule `vialUid`, written as a JSON number),
-`layout` (per built layer, per row, per column the keycode, in the VIA spelling; places no key uses hold `-1`),
+`layout` (per built layer, per row, per column the keycode, in the VIA spelling; places no key uses hold `KC_NO`),
 `encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `macro`,
 `tap_dance`, `combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object),
 `vial_protocol` `6` and `via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
@@ -33681,10 +33687,11 @@ two protocol values, are unmeasured (§10).
 - `positions`: each position of `keys`, without scan codes;
 - `targets.qmk`: `keyboard`, `layout` and `keymap` of the input, and `keys`; `targets.hostLayout` as given;
 - `hardware.layers`: one layer for the empty modifier state. For each board key with position *P* and layer-0
-  keycode *k* (in either spelling of the table, wrappers of §5 in any order): when *k* is the keycode of rule
-  `keycode` for *P*, `KC_NO` or `KC_TRNS`, no binding; when *k* is a host press of a character of
-  `targets.hostLayout` (the first character in code-point order when several share the press), *P* is bound to that
-  character; otherwise no binding (`qmk.keycodeNotImported`).
+  keycode *k* (in either spelling of the table, wrappers of §5 in any order), in this order: when *k* is a host
+  press of a character of `targets.hostLayout` (the first character in code-point order when several share the
+  press), *P* is bound to that character; when *k* is the keycode of rule `keycode` for *P*, `KC_NO` or `KC_TRNS`, no
+  binding; otherwise no binding (`qmk.keycodeNotImported`). When several board keys have the position *P*, the first
+  of them decides.
 
 Layers 1 and up are left out (`qmk.layerNotImported`, one entry per layer). A `keymap.json` that is not an object with
 `layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal);
@@ -33693,8 +33700,9 @@ without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read
 ## 8. Pinning
 
 `pin -target qmk` writes every value a rule decided into `targets.qmk`: `keymap`, `keys[].keycode` of every board key
-that rule `keycode` decided, `layerCount`, `matrix`, `via.name` when `via` is given, and `vial.uid` and
-`vial.layoutOptions` when `vial` is given. A pinned file builds the same outputs with any later table and reports no
+that rule `keycode` decided (the table's `keycode` spelling), `layers` (`[]` when rule `layers` decided),
+`layerCount`, `matrix`, `via.name` when `via` is given, and `vial.uid` and `vial.layoutOptions`. Rule `positions` is
+used only when `keys` is filled, never by a build. A pinned file builds the same outputs with any later table and reports no
 `qmkDefault.*`.
 
 ## 9. Carried, not compiled
@@ -33742,7 +33750,6 @@ source, recorded in `CLEAN-ROOM.md`, "QMK, VIA, Vial and Kanata"; no code or tab
 |---|---|---|---|
 | `keyName` | the Kanata key name of a position: its name in `targets/kanata-default-keyname.tsv` | `keys.<p>.name` | 2 |
 | `layers` | no layers above the base layer: every modifier key is the host's own key | `layers` | 3 |
-| `source` | the keys of `defsrc`: every position the base layer binds and every key of `layers`, in the order of the position table, then other positions in code-point order of their ids | a binding, `layers` | 5 |
 
 ## 2. Position table
 
@@ -33763,13 +33770,15 @@ As in the QMK target (`targets/qmk.md` §4), with Kanata's actions:
 - **Base layer** (`deflayer base`): for each key of `defsrc` with position *P*: `(layer-while-held layer<n>)` when *P*
   is a key of the first `layers` entry *n* that lists it; else the host press of the character that *P*'s binding for
   the empty modifier state types (§4); else *P*'s own key name. A left-out binding is `XX` (Kanata's no-op).
-- **Modifiers reach the host** (rule `layers`): without `layers`, the modifier keys are not in `defsrc`, so Kanata
+- **Modifiers reach the host** (rule `layers`): without `layers`, the modifier keys are not in `defsrc` (unless a
+  hardware layer binds them), so Kanata
   leaves them to the host, which types what its layout gives for the held modifiers and the base layer's press. Every
   modifier set of the hardware layers that no `layers` entry builds is reported once as `kanata.stateFromHost` (a
   warning).
 - **Built layers** (`deflayer layer<n>`, entry *n* − 1 of `layers`): while one of its keys is held, each key of
   `defsrc` with position *P* holds `_` (Kanata's transparent key) when *P* is one of the layer's keys, the host press of
-  the character *P*'s binding for the layer's `modifiers` types when it has one, and `_` otherwise. A layer key sends
+  the character *P*'s binding for the layer's `modifiers` types when it has one, `XX` when it has none and the base
+  layer binds *P* (the state types nothing there, SPEC §9.3), and `_` otherwise. A layer key sends
   nothing to the host; a layer key that the base layer binds loses its binding (`kanata.layerKeyBound`). When keys of
   several layers are held, the last one pressed decides (unmeasured).
 
@@ -33780,7 +33789,8 @@ A binding that types exactly one character *c* (as `targets/qmk.md` §5) is sent
 and `M-` (`gui`), in that order, then the Kanata name of the host key: `"€": { "position": "KeyE", "modifiers":
 ["altR"] }` is `RA-e`. What is left out, and how, is as in the QMK target with the Kanata kinds:
 `kanata.deadKeyNotCompiled`, `kanata.outputNotOneCharacter`, `kanata.characterNotTypable`,
-`kanata.hostLayoutMissing`; a left-out binding is `XX` in the base layer and `_` in a built layer.
+`kanata.hostLayoutMissing`; a left-out binding is `XX` in the base layer and `_` in a built layer. An explicit nothing
+(`{"output": ""}`) is `XX`, without a loss.
 
 ## 5. The file
 
@@ -33788,19 +33798,21 @@ One text file, UTF-8, LF line ends **[KAN]**:
 
 ```
 ;; <metadata.name>, for the host layout <targets.hostLayout.name>
-(defsrc <the key names of rule source, separated by spaces>)
+(defsrc <key names, separated by spaces>)
 (deflayer base <one action per key of defsrc>)
 (deflayer layer1 <…>)
 ```
 
-The first line is a comment (`;;`); without `targets.hostLayout.name` it ends after the layout's name. Keys outside
+`defsrc` holds, by their key names, every position that a hardware layer binds and every key of `layers`, in the
+order of the position table's rows, then the other positions in code-point order of their ids (fixed, not a rule:
+the order changes nothing Kanata does). The first line is a comment (`;;`); without `targets.hostLayout.name` it ends after the layout's name. Keys outside
 `defsrc` are not touched by Kanata. No `defcfg` is written. The user starts Kanata with the file; installing Kanata and
 its permissions on the host are the user's.
 
 ## 6. Pinning
 
-`pin -target kanata` writes `keys.<p>.name` of every position of `defsrc`. A pinned file builds the same `.kbd` with
-any later table and reports no `kanataDefault.keyName`.
+`pin -target kanata` writes `keys.<p>.name` of every position of `defsrc` and `layers` (`[]` when rule `layers`
+decided). A pinned file builds the same `.kbd` with any later table and reports no `kanataDefault.*`.
 
 ## 7. Carried, not compiled
 
@@ -33927,7 +33939,8 @@ description of `extensions`.
 
 0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets:
 `targets.hostLayout`, `targets.qmk` and `targets.kanata` (D323 to D325), the families `qmk`, `qmkDefault`, `kanata`
-and `kanataDefault`, and the `metadata.provenance.format` value `qmk` (D326).
+and `kanataDefault`, and the `metadata.provenance.format` value `qmk` (D326): three members, 27 loss kinds (17 `qmk.*`, 10 `kanata.*`)
+and 11 default rules (9 `qmkDefault.*`, 2 `kanataDefault.*`).
 `schema/0.4/` to `schema/0.7/` are byte for byte as they were.
 
 - **Only using a new member or naming a new kind needs 0.8.** Such a file must say `"kbl": "0.8"` and the 0.8

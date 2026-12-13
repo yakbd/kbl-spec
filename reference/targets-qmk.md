@@ -639,7 +639,7 @@ The position of the file this board key is; absent: the board key has none.
 - **Type:** [`PositionId`](types.md#positionid-type)
 - **Required:** no
 
-The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Each position at most once in `keys`, and a position of the file (SPEC §19 item 1).
+The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys); each types it. A position of the file (SPEC §19 item 1).
 
 **Examples**
 
@@ -694,7 +694,7 @@ A QMK keycode written for this key in the base layer as it stands, overriding it
 - **Rules:** matches `^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$`
 - **Required:** no
 
-A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write it as it stands too; the build does not check it.
+A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands; the build does not check it.
 
 **Examples**
 
@@ -731,7 +731,7 @@ The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix
 The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.
 
 - **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.
-- A board whose matrix has places no key uses gets `KC_NO` there (VIA) or `-1` (Vial).
+- Places no key uses hold `KC_NO` in the VIA and Vial outputs.
 
 **Example**
 

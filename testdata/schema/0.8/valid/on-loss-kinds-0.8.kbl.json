@@ -41,7 +41,7 @@
       "qmkDefault.positions": "error",
       "kanata.*": "warning",
       "kanata.keyNameMissing": "accept",
-      "kanataDefault.source": "error"
+      "kanataDefault.keyName": "error"
     }
   }
 }

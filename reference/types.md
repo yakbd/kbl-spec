@@ -579,7 +579,7 @@ A layer built for one modifier state, turned on while one of its keys is held (t
 - **Used by:** [`targets.qmk.layers`](targets-qmk.md#targetsqmklayers), [`targets.kanata.layers`](targets-kanata.md#targetskanatalayers)
 - **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers), [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
 
-A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. Positions without a binding in that state fall through to the base layer.
+A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. A position the base layer binds and that state does not types nothing; the other positions fall through to the base layer.
 
 **Examples**
 
@@ -607,7 +607,7 @@ The modifier state whose bindings this layer types (SPEC §7.3).
 - **Required:** yes
 - **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers), [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
 
-The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). `[]` is not allowed in practice: the state with nothing held is the base layer.
+The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). With `[]` the layer types the bindings of the base layer.
 
 **Examples**
 

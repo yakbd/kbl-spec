@@ -983,8 +983,8 @@ one can be overridden by the field it names, and every use is reported as `qmkDe
 | `vial` | `{ "uid"?: decimal string, "layoutOptions"?: integer 0–4294967295 }` | the Vial output: the board's keyboard id, 0 to 18446744073709551615, and the layout options the file sets (rules `vialUid`, `vialLayoutOptions`) |
 | `onLoss` | OnLoss | loss policy for this target (§17.2) |
 
-A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); a position appears at
-most once in `keys`. The `keymap.json` import (§16.11) reads the board and the host table from these members.
+A position in `keys` and in the `keys` of a RemapLayer is a position of the file (§19 item 1); several board keys may
+have one position. The `keymap.json` import (§16.11) reads the board and the host table from these members.
 
 ### 16.14 `targets.kanata`
 
@@ -1385,7 +1385,7 @@ Reference: [loss kinds by family](reference/on-loss.md#loss-kinds).
 | `kanata.characterNotTypable` | error | a binding types one character that `targets.hostLayout.characters` lacks, or whose host key has no Kanata name; one entry per position and layer. In the file: add the character to the host table. Accepted: the binding is left out (`XX` in the base layer, `_` in the others) |
 | `kanata.outputNotOneCharacter` | error | a binding that types no character or more than one (a string, CodeUnits, a marker). In the file: bind one character. Accepted: the binding is left out, as for `kanata.characterNotTypable` |
 | `kanata.keyNameMissing` | error | a position the build remaps has no Kanata key name (no pin, no row of `targets/kanata-default-keyname.tsv`). In the file: pin `targets.kanata.keys.<p>.name`. Accepted: the position is left out |
-| `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the second position in `defsrc` order is left out |
+| `kanata.keyNameDuplicate` | error | two positions get the same Kanata key name. In the file: pin another `targets.kanata.keys.<p>.name` for one of them. Accepted: the later position in `defsrc` order is left out |
 | `kanata.deadKeyNotCompiled` | warning | a dead-key binding: the build holds no dead-key state; the binding is left out, as for `kanata.characterNotTypable` |
 | `kanata.stateFromHost` | warning | a modifier set of the hardware layers that no `targets.kanata.layers` entry builds: the modifier keys reach the host, which types what its layout gives for them; one entry per set (`targets/kanata.md` §3) |
 | `kanata.layerKeyBound` | warning | a position in the `keys` of a `targets.kanata.layers` entry has a binding in the base layer: the layer key takes its place, the binding is left out |

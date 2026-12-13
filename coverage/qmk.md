@@ -29,7 +29,7 @@ QMK's documentation (`keymap.json`, `info.json`, basic and modifier keycodes, la
 | `name` | `targets.qmk.via.name` (rule `viaName`) |
 | `vendorProductId` | `targets.qmk.via.vendorId` × 65536 + `targets.qmk.via.productId` |
 | `layers` | the built layers, one keycode per place of `targets.qmk.matrix`, row by row, placed by `targets.qmk.keys[].matrix` |
-| `macros` | written empty |
+| `macros` | not written |
 | `encoders` | not written |
 
 ## 4. Vial .vil
@@ -38,7 +38,7 @@ QMK's documentation (`keymap.json`, `info.json`, basic and modifier keycodes, la
 |---|---|
 | `version` | written `1` |
 | `uid` | `targets.qmk.vial.uid` (rule `vialUid`) |
-| `layout` | the built layers, per row and column of `targets.qmk.matrix`; places no key uses hold `-1` |
+| `layout` | the built layers, per row and column of `targets.qmk.matrix`; places no key uses hold `KC_NO` |
 | `layout_options` | `targets.qmk.vial.layoutOptions` (rule `vialLayoutOptions`) |
 | `encoder_layout` | written as one empty array per built layer |
 | `macro`, `tap_dance`, `combo`, `key_override`, `alt_repeat_key` | written empty |

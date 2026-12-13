@@ -107,7 +107,8 @@ description of `extensions`.
 
 0.8 (D322) is 0.7 plus new members of `targets` and the loss kinds and default rules of those targets:
 `targets.hostLayout`, `targets.qmk` and `targets.kanata` (D323 to D325), the families `qmk`, `qmkDefault`, `kanata`
-and `kanataDefault`, and the `metadata.provenance.format` value `qmk` (D326).
+and `kanataDefault`, and the `metadata.provenance.format` value `qmk` (D326): three members, 27 loss kinds (17 `qmk.*`, 10 `kanata.*`)
+and 11 default rules (9 `qmkDefault.*`, 2 `kanataDefault.*`).
 `schema/0.4/` to `schema/0.7/` are byte for byte as they were.
 
 - **Only using a new member or naming a new kind needs 0.8.** Such a file must say `"kbl": "0.8"` and the 0.8

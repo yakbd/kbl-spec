@@ -59,8 +59,9 @@ for `KC_INT1`) **[VIA]** **[VIAL]**; and `source`.
 A `keymap.json` holds one keycode per key of the board's layout macro, in the order of that macro's key list in the
 board's `info.json` (`layouts.<LAYOUT_name>.layout`, each entry with `matrix`, `x`, `y`, `w`, `h`) **[QMK]**.
 `targets.qmk.keys` is that list: entry *i* is the board's *i*-th key, `position` the position of the file it is,
-`matrix` its `[row, column]`. A position appears at most once; a position bound in a built layer that no entry names
-is left out (`qmk.positionWithoutBoardKey`).
+`matrix` its `[row, column]`. A position may be the position of several board keys (two Space keys of a split board):
+each of them types it. A position bound in a built layer that no entry names is left out
+(`qmk.positionWithoutBoardKey`).
 
 **Rule `positions`** (used only by a tool that fills `keys` from an `info.json`). The board's keys are put in rows by
 their `y` rounded down to a whole number, each row ordered by `x`; the rows are matched from the bottom up to these
@@ -94,7 +95,10 @@ the host's Shift does with the same keys, and wrong elsewhere. Every modifier se
 
 - `KC_TRNS` when *P* is one of the layer's keys;
 - the host press of the character that *P*'s binding for the layer's `modifiers` types (SPEC §9.3), when it has one;
-- `KC_TRNS` otherwise, and for a board key without a position: the key falls through to the base layer.
+- `KC_NO` when *P* has no binding for those modifiers and the base layer binds it: the state types nothing there
+  (SPEC §9.3);
+- `KC_TRNS` otherwise (a position the hardware layers never bind, such as Enter or an arrow, and a board key without a
+  position): the key falls through to its base-layer keycode.
 
 A layer key sends nothing to the host: a Shift key that is a layer key sends no Shift, so Shift with the mouse or in
 shortcuts no longer works on it. When keys of several layers are held, the highest-numbered layer types (QMK's layer
@@ -118,10 +122,10 @@ order Control, Shift, Alt, GUI:
 
 A press with `altR` uses the right-hand wrapper for every modifier, as a QMK keycode holds modifiers of one side only
 **[QMK]**: `"€": { "position": "KeyE", "modifiers": ["altR"] }` is `RALT(KC_E)`, Shift with AltGr on `KeyE`
-`RSFT(RALT(KC_E))`. The host types the same with a right-hand Shift, Control or GUI on every layout this target was
-checked with (unmeasured beyond them, §10).
+`RSFT(RALT(KC_E))`. That the host types the same with a right-hand Shift, Control or GUI as with the left one is
+unmeasured (§10).
 
-What is left out: a binding of a dead key (`qmk.deadKeyNotCompiled`); a binding of no character, of several, of
+An explicit nothing (`{"output": ""}`, SPEC §9.2) is `KC_NO`, without a loss. What is left out: a binding of a dead key (`qmk.deadKeyNotCompiled`); a binding of no character, of several, of
 CodeUnits or with a marker (`qmk.outputNotOneCharacter`); a character without an entry or whose host key has no row
 (`qmk.characterNotTypable`); every character binding when the file has no `targets.hostLayout`
 (`qmk.hostLayoutMissing`). A left-out binding holds `KC_NO` in the base layer and `KC_TRNS` in a built layer.
@@ -134,15 +138,18 @@ wrappers and layer keys of §4–§5. Nothing else is written. Whether a keycode
 `qmk compile` is checked by the verification (§10).
 
 **VIA `.layout.json`** **[VIA]**: a JSON object with `name` (rule `viaName`), `vendorProductId` (the vendor id × 65536
-\+ the product id, as a JSON number), `macros` (an empty array) and `layers`, one array per built layer of
+\+ the product id, as a JSON number) and `layers`, one array per built layer of
 `matrix.rows` × `matrix.cols` keycodes, row by row (the keycode of the board key at `[row, column]` at index
-row × cols + column), in the spelling of the table's `via` column (else `keycode`); places no key uses hold `KC_NO`.
-VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
+row × cols + column), in the spelling of the table's `via` column; in a pinned `keys[].keycode` each name that the
+table's `keycode` or `long` column holds is written in its `via` spelling, the rest as it stands. Places no key uses
+hold `KC_NO`.
+`macros` is not written: VIA compares a present `macros` with the board's macro count and refuses a file whose count
+differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
 needs `via` (`qmk.viaIdMissing`) and a `matrix` on every key (`qmk.matrixMissing`); more built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
 
 **Vial `.vil`** **[VIAL]**: a JSON object with `version` `1`, `uid` (rule `vialUid`, written as a JSON number),
-`layout` (per built layer, per row, per column the keycode, in the VIA spelling; places no key uses hold `-1`),
+`layout` (per built layer, per row, per column the keycode, in the VIA spelling; places no key uses hold `KC_NO`),
 `encoder_layout` (one empty array per built layer), `layout_options` (rule `vialLayoutOptions`), `macro`,
 `tap_dance`, `combo`, `key_override` and `alt_repeat_key` (empty arrays), `settings` (an empty object),
 `vial_protocol` `6` and `via_protocol` `9`. Vial asks before it loads a file whose `uid` is not the board's. It
@@ -161,10 +168,11 @@ two protocol values, are unmeasured (§10).
 - `positions`: each position of `keys`, without scan codes;
 - `targets.qmk`: `keyboard`, `layout` and `keymap` of the input, and `keys`; `targets.hostLayout` as given;
 - `hardware.layers`: one layer for the empty modifier state. For each board key with position *P* and layer-0
-  keycode *k* (in either spelling of the table, wrappers of §5 in any order): when *k* is the keycode of rule
-  `keycode` for *P*, `KC_NO` or `KC_TRNS`, no binding; when *k* is a host press of a character of
-  `targets.hostLayout` (the first character in code-point order when several share the press), *P* is bound to that
-  character; otherwise no binding (`qmk.keycodeNotImported`).
+  keycode *k* (in either spelling of the table, wrappers of §5 in any order), in this order: when *k* is a host
+  press of a character of `targets.hostLayout` (the first character in code-point order when several share the
+  press), *P* is bound to that character; when *k* is the keycode of rule `keycode` for *P*, `KC_NO` or `KC_TRNS`, no
+  binding; otherwise no binding (`qmk.keycodeNotImported`). When several board keys have the position *P*, the first
+  of them decides.
 
 Layers 1 and up are left out (`qmk.layerNotImported`, one entry per layer). A `keymap.json` that is not an object with
 `layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal);
@@ -173,8 +181,9 @@ without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read
 ## 8. Pinning
 
 `pin -target qmk` writes every value a rule decided into `targets.qmk`: `keymap`, `keys[].keycode` of every board key
-that rule `keycode` decided, `layerCount`, `matrix`, `via.name` when `via` is given, and `vial.uid` and
-`vial.layoutOptions` when `vial` is given. A pinned file builds the same outputs with any later table and reports no
+that rule `keycode` decided (the table's `keycode` spelling), `layers` (`[]` when rule `layers` decided),
+`layerCount`, `matrix`, `via.name` when `via` is given, and `vial.uid` and `vial.layoutOptions`. Rule `positions` is
+used only when `keys` is filled, never by a build. A pinned file builds the same outputs with any later table and reports no
 `qmkDefault.*`.
 
 ## 9. Carried, not compiled

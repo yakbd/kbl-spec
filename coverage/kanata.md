@@ -14,7 +14,7 @@ or table was copied.
 | element | home in `.kbl.json` |
 |---|---|
 | a `;;` comment | the first line: `metadata.name` and `targets.hostLayout.name` |
-| `defsrc` | the positions of rule `source`, by their key names (`targets.kanata.keys`, rule `keyName`) |
+| `defsrc` | the bound positions and the layer keys (`targets/kanata.md` §5), by their key names (`targets.kanata.keys`, rule `keyName`) |
 | `deflayer base` | the hardware layer for the empty modifier state, as host presses (`targets/kanata.md` §3, §4) |
 | `deflayer layer<n>` | `targets.kanata.layers[n-1]` |
 | `layer-while-held` | the keys of `targets.kanata.layers` |

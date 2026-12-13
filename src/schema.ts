@@ -6334,7 +6334,6 @@ const lossKindsKanata = [
   "kanataDefault.*",
   "kanataDefault.keyName",
   "kanataDefault.layers",
-  "kanataDefault.source",
 ] as const;
 
 /** The loss kinds of 0.8: those of 0.7, then the families 0.8 adds, each a list of its own. */
@@ -6473,7 +6472,7 @@ const RemapLayer = z
   .strictObject({
     modifiers: ModifierSet.meta({
       description: "The modifier state whose bindings this layer types (SPEC §7.3).",
-      doc: "The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). `[]` is not allowed in practice: the state with nothing held is the base layer.",
+      doc: "The modifier state of the hardware layers this layer types: each position types its binding for this state (SPEC §9.3). With `[]` the layer types the bindings of the base layer.",
       examples: [["shift"], ["altR"], ["shift", "altR"]],
       spec: ["targets/qmk.md §4", "targets/kanata.md §3"],
     }),
@@ -6491,7 +6490,7 @@ const RemapLayer = z
   .meta({
     id: "RemapLayer",
     description: "A layer built for one modifier state, turned on while one of its keys is held (targets/qmk.md §4, targets/kanata.md §3).",
-    doc: "A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. Positions without a binding in that state fall through to the base layer.",
+    doc: "A layer of the firmware (QMK, VIA, Vial) or of Kanata that types one modifier state of the hardware layers: while one of `keys` is held, each position types its binding for `modifiers`, sent as the host press of `targets.hostLayout`. A position the base layer binds and that state does not types nothing; the other positions fall through to the base layer.",
     examples: [
       { modifiers: ["altR"], keys: ["AltRight"] },
       { modifiers: ["shift"], keys: ["ShiftLeft", "ShiftRight"] },
@@ -6592,7 +6591,7 @@ const TargetsQmk = z
           .strictObject({
             position: PositionId.meta({
               description: "The position of the file this board key is; absent: the board key has none.",
-              doc: "The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Each position at most once in `keys`, and a position of the file (SPEC §19 item 1).",
+              doc: "The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys); each types it. A position of the file (SPEC §19 item 1).",
               examples: ["KeyQ", "Space"],
             }).optional(),
             matrix: z
@@ -6610,7 +6609,7 @@ const TargetsQmk = z
               .optional(),
             keycode: QmkKeycode.meta({
               description: "A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode.",
-              doc: "A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write it as it stands too; the build does not check it.",
+              doc: "A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands; the build does not check it.",
               examples: ["KC_MUTE", "KC_F13", "LT(1,KC_SPC)"],
               invalidExamples: [{ json: "KC MUTE", error: "a keycode has no spaces" }],
             }).optional(),
@@ -6650,7 +6649,7 @@ const TargetsQmk = z
       })
       .meta({
         description: "The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys).",
-        doc: "The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.\n\n- **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.\n- A board whose matrix has places no key uses gets `KC_NO` there (VIA) or `-1` (Vial).",
+        doc: "The size of the switch matrix: VIA and Vial hold one keycode per place of it, row by row.\n\n- **Default** (rule `matrix`, `qmkDefault.matrix`): one more than the largest row and the largest column of `keys[].matrix`.\n- Places no key uses hold `KC_NO` in the VIA and Vial outputs.",
         examples: [{ rows: 4, cols: 12 }],
         invalidExamples: [{ json: { rows: 0, cols: 12 }, error: "a matrix has at least one row" }],
         spec: ["SPEC.md §16.13", "targets/qmk.md §6", "coverage/qmk.md §3"],

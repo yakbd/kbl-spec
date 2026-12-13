@@ -2035,7 +2035,7 @@ members follow their applications' files (`targets/qmk.md` §6). VIA and Vial ar
 against their file formats, as no simulator exists (owner, 2026-12-13).
 
 **D325 (owner, 2026-12-13). The target `kanata`.** Kanata remaps keys on the host with the same host table: `defsrc`
-holds the positions the layout remaps (rule `source`), the base layer sends host presses as chords (`RA-e`), and
+holds the positions the layout remaps (in a fixed order, not a rule: the order changes nothing), the base layer sends host presses as chords (`RA-e`), and
 `layers` builds layers as in `qmk`. Its own target and family (`kanata.*`) because its file, key names and options are
 its own; its rules and kinds mirror those of `qmk` where the behaviour is the same. There is no importer: a Kanata file
 is a program of actions, not a table of characters.

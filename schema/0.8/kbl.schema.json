@@ -2916,8 +2916,7 @@
               "kanata.transformNotCompiled",
               "kanataDefault.*",
               "kanataDefault.keyName",
-              "kanataDefault.layers",
-              "kanataDefault.source"
+              "kanataDefault.layers"
             ],
             "description": "A loss kind of SPEC §17.3, a prefix wildcard <family>.*, or <target>Default.<rule>."
           },
