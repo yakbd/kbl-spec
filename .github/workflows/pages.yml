@@ -3,8 +3,6 @@ name: pages
 # Publishes only schema/ at https://yakbd.github.io/kbl-spec/ (D106): every schema/<version>/ folder as committed,
 # plus schema/latest/kbl.schema.json, a byte-identical copy of the newest version's schema made here.
 # The repository's other files are not published.
-# Until the withdrawn versions 0.4 to 0.8 are removed after 0.12 is released (D334), their schema folders are
-# published as they are at the tag v0.8.0; that step goes when they are removed.
 
 on:
   push:
@@ -43,8 +41,6 @@ jobs:
           test -n "$newest"
           mkdir -p _site/schema/latest
           cp -R schema/. _site/schema/
-          git archive v0.8.0 schema/0.4 schema/0.5 schema/0.6 schema/0.7 schema/0.8 | tar -x -C _site
-          for v in 0.4 0.5 0.6 0.7 0.8; do test -s "_site/schema/$v/kbl.schema.json"; done
           cp "schema/$newest/kbl.schema.json" _site/schema/latest/kbl.schema.json
           cmp "schema/$newest/kbl.schema.json" _site/schema/latest/kbl.schema.json
           echo "latest = $newest"

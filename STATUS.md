@@ -280,3 +280,5 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `targets.windows.keys.<p>.name`; `metadata.year`/`url` → `targets.dof.year`/`link`; examples and schema cases
   moved to 0.12, each example adds only the outputs it needs.
 - 2026-12-13 (`v0.12.0`): 0.12 released; `schema/0.12/` frozen (hash pinned in `tools/check`).
+- 2026-12-13: the withdrawn versions 0.4 to 0.8 removed (D334): their schema paths are no longer published, and their tags
+  and releases are deleted.
