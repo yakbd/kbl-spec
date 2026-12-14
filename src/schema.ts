@@ -160,7 +160,7 @@ export const MarkedText = z
               .strictObject({
                 marker: Id.meta({
                   description: "The MarkerId of the marker inserted at this point.",
-                  doc: "The id of the marker inserted here. Transforms match it with `\\m{id}` (or any marker with `\\m{.}`); it never reaches the application.",
+                  doc: "The id of the marker inserted here. Transforms match it with `\\m{id}` (or any marker with `\\m{.}`). It never reaches the application.",
                   examples: ["acute", "m1"],
                 }),
               })
@@ -196,7 +196,7 @@ export const MarkedText = z
   .meta({
     id: "MarkedText",
     description: "MarkedText (SPEC §2.3): a Text, or an array of Texts, markers and string variables.",
-    doc: "A Text, or an array whose items are Texts, markers `{\"marker\": id}` (SPEC §13.3) and string variables `{\"variable\": id}` (SPEC §13.1), concatenated in order. The array form exists because CLDR allows markers and variables inside key outputs and displays. An array of only Texts equals their concatenation: write the plain Text then.",
+    doc: "A Text, or an array whose items are Texts, markers `{\"marker\": id}` (SPEC §13.3) and string variables `{\"variable\": id}` (SPEC §13.1), concatenated in order. The array form exists because CLDR allows markers and variables inside key outputs and displays. An array of only Texts equals their concatenation, so write the plain Text instead.",
     examples: ["é", ["e", { marker: "acute" }], [{ variable: "virama" }]],
     invalidExamples: [
       { json: [], error: "the array form has at least one item" },
@@ -221,7 +221,7 @@ export const PositionId = z
   .meta({
     id: "PositionId",
     description: "A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _; W3C UI Events code values are recommended.",
-    doc: "The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them; other names are allowed. Position names are the format's one way to name a physical key.",
+    doc: "The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them. Other names are allowed. Position names are the format's one way to name a physical key.",
     examples: ["KeyA", "IntlBackslash", "Numpad7"],
     invalidExamples: [
       { json: "1Key", error: "a position id starts with a letter" },
@@ -253,7 +253,7 @@ export const ModifierSet = unique(
   id: "ModifierSet",
   description:
     'A modifier set (SPEC §7.1): components active together; [] means none, ["other"] means no other layer matches.',
-  doc: "The modifier components that must be active together; every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active); `[\"other\"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.",
+  doc: "The modifier components that must be active together. Every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active), and `[\"other\"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.",
   examples: [[], ["shift"], ["ctrlR", "altR"], ["caps", "shift"], ["other"]],
   invalidExamples: [
     { json: ["shift", "shift"], error: "a component appears once in a set" },
@@ -316,7 +316,7 @@ export const Binding = z
   .meta({
     id: "Binding",
     description: "What a position does in a layer (SPEC §9.2): text, a Key, a dead key or CodeUnits.",
-    doc: "What a position does in one hardware layer. A non-empty Text is shorthand for `{\"output\": text}`; `{\"output\": MarkedText}` emits text with markers or variables; `{\"key\": KeyId}` behaves as that Key of `keys` (or an implied key, SPEC §8); `{\"deadKey\": DeadKeyId}` is that dead key; CodeUnits emit exact UTF-16 units (Windows only). `{\"output\": \"\"}` is the **explicit nothing**: resolution stops there, so Caps Lock and lock fallback do not apply and a pending dead key is not disturbed; where fallback should apply, leave the position out instead (D64). A text of exactly U+0008 is the backspace action (SPEC §14.3). A position that operates a modifier may not have a binding (`general.bindingOnModifier`).",
+    doc: "What a position does in one hardware layer. A non-empty Text is shorthand for `{\"output\": text}`; `{\"output\": MarkedText}` emits text with markers or variables; `{\"key\": KeyId}` behaves as that Key of `keys` (or an implied key, SPEC §8); `{\"deadKey\": DeadKeyId}` is that dead key; CodeUnits emit exact UTF-16 units (Windows only). `{\"output\": \"\"}` is the **explicit nothing**: resolution stops there, so Caps Lock and lock fallback do not apply and a pending dead key is not disturbed. Where fallback should apply, leave the position out instead (D64). A text of exactly U+0008 is the backspace action (SPEC §14.3). A position that operates a modifier may not have a binding (`general.bindingOnModifier`).",
     examples: ["a", { output: "" }, { key: "a-acute" }, { deadKey: "acute" }, { utf16: ["D800"] }, "\b"],
     invalidExamples: [
       { json: "", error: "the shorthand is non-empty; the explicit nothing is {\"output\": \"\"}" },
@@ -1062,7 +1062,7 @@ const MetadataProvenance =
         )
         .meta({
           description: "CLDR import paths that were inlined (cldr: prefix for base=cldr).",
-          doc: "The CLDR `import` paths whose data an importer inlined into this file (a file is self-contained, SPEC §1); `cldr:` marks an import with `base=\"cldr\"`. Informative only: the data itself is in the file.",
+          doc: "The CLDR `import` paths whose data an importer inlined into this file (a file is self-contained, SPEC §1). `cldr:` marks an import with `base=\"cldr\"`. Informative only: the data itself is in the file.",
           examples: [["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]],
           spec: ["SPEC.md §4"],
         })
@@ -1077,7 +1077,7 @@ const MetadataProvenance =
     .meta({
       id: "Provenance",
       description: "Informative record of where the data came from; never changes behaviour.",
-      doc: "An informative record of where the layout data came from: the source, its format, CLDR details and notes. Importers fill it; it never changes what the file means or what any build does. Outputs without a field for it report `general.metadataDropped`.",
+      doc: "An informative record of where the layout data came from: the source, its format, CLDR details and notes. Importers fill it. It never changes what the file means or what any build does. Outputs without a field for it report `general.metadataDropped`.",
       examples: [{ source: "kbdfr.klc", format: "klc" }, { format: "cldr", cldrConformsTo: 45, cldrImports: ["cldr:45/keys-Zyyy-punctuation.xml"] }],
       invalidExamples: [{ json: { tool: "yakbd" }, error: "provenance has only source, format, cldrConformsTo, cldrImports and notes" }],
       spec: ["SPEC.md §4"],
@@ -1088,7 +1088,7 @@ const Metadata =
     .strictObject({
       id: z.string().min(1).meta({
         description: "BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is the primary locale.",
-        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.\n\n- **Write it as** the language (and region, when it matters) the layout is for, then `-t-k0-` and a name of the layout of at most 8 letters or digits (each BCP 47 subtag is 1–8 characters): `fo-t-k0-extended`, `da-DK-t-k0-mylayout`. Without the extension (`fo`) it is valid but does not tell two layouts of one language apart.\n- **What it drives**: the defaults of many build rules. Windows: `dllName` (`targets/windows.md` §2), `languageName` and `localeName` (the language subtag, and the tag up to its first singleton), and the installer's `productCode` (`targets/windows-install.md` §2). macOS: `bundleId` `org.yakbd.keyboardlayout.<slug>` and `language`; XKB: the symbols file `yakbd-<slug>` and its short description; Android, ChromeOS, iOS and Keyman: package names, engine and keyboard ids and languages (each target's rule index).\n- **`und`** (undetermined) is valid, and importers write `und` or `und-x-<name>` when the source names no language. Replace it with the real language before building: with `und` the built files say `und` where the language belongs, and every layout whose id is a bare `und` gets the same macOS bundle id and XKB symbols name, and, with the default `dllName`, the same DLL name and installer product code.\n- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it): pin `targets.windows.registration.productCode` first (`yakbd pin`) to upgrade the installed layout in place.",
+        doc: "The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`. Its language part is the layout's primary locale. Required.\n\n- **Write it as** the language (and region, when it matters) the layout is for, then `-t-k0-` and a name of the layout of at most 8 letters or digits (each BCP 47 subtag is 1–8 characters): `fo-t-k0-extended`, `da-DK-t-k0-mylayout`. Without the extension (`fo`) it is valid but does not tell two layouts of one language apart.\n- **What it drives**: the defaults of many build rules. Windows: `dllName` (`targets/windows.md` §2), `languageName` and `localeName` (the language subtag, and the tag up to its first singleton), and the installer's `productCode` (`targets/windows-install.md` §2). macOS: `bundleId` `org.yakbd.keyboardlayout.<slug>` and `language`; XKB: the symbols file `yakbd-<slug>` and its short description; Android, ChromeOS, iOS and Keyman: package names, engine and keyboard ids and languages (each target's rule index).\n- **`und`** (undetermined) is valid, and importers write `und` or `und-x-<name>` when the source names no language. Replace it with the real language before building: with `und` the built files say `und` where the language belongs, and every layout whose id is a bare `und` gets the same macOS bundle id and XKB symbols name, and, with the default `dllName`, the same DLL name and installer product code.\n- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it). To upgrade the installed layout in place, pin `targets.windows.registration.productCode` first (`yakbd pin`).",
         examples: ["fr-t-k0-azerty", "pt-t-k0-abnt2", "en"],
         invalidExamples: [{ json: "", error: "the id is not empty" }],
         spec: ["SPEC.md §4"],
@@ -1211,7 +1211,7 @@ const Metadata =
         .string()
         .meta({
           description: "Version of the layout data; Semantic Versioning 2.0.0 recommended (CLDR version/@number).",
-          doc: "The version of the layout data, a string that SHOULD follow Semantic Versioning 2.0.0 (CLDR `version/@number`). It versions the layout, not the format (`kbl`). Targets derive their own version numbers from its leading numbers (for example Windows `versionInfo`, the macOS bundle version); one that cannot hold it reports a loss such as `windows.versionUnrepresentable`.",
+          doc: "The version of the layout data, a string that SHOULD follow Semantic Versioning 2.0.0 (CLDR `version/@number`). It versions the layout, not the format (`kbl`). Targets derive their own version numbers from its leading numbers (for example Windows `versionInfo`, the macOS bundle version). A target that cannot hold it reports a loss such as `windows.versionUnrepresentable`.",
           examples: ["1.0.0", "2.1.0-beta.1"],
           invalidExamples: [{ json: 1, error: "the version is a string" }],
           spec: ["SPEC.md §4"],
@@ -1234,7 +1234,7 @@ const Metadata =
       }).optional(),
       organization: Text.meta({
         description: "Publishing organisation (.klc COMPANY).",
-        doc: "The organisation that publishes the layout (`.klc` `COMPANY`). Targets that name a publisher or company (the Windows version resource and uninstall entry) take it from here; without it they name none.",
+        doc: "The organisation that publishes the layout (`.klc` `COMPANY`). Targets that name a publisher or company (the Windows version resource and uninstall entry) take it from here. Without it, they name none.",
         examples: ["Example Keyboards"],
         spec: ["SPEC.md §4"],
       }).optional(),
@@ -1253,7 +1253,7 @@ const Metadata =
     .meta({
       id: "Metadata",
       description: "Descriptive data (SPEC §4): id, name, authors, licence, version and provenance.",
-      doc: "Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types; targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.",
+      doc: "Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types. Targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.",
       examples: [
         { id: "fr-t-k0-azerty", name: "French (AZERTY)" },
         { id: "fo", name: "Føroyskt", locales: ["da"], version: "1.0.0", license: "MIT-0", authors: [{ name: "Ana Silva" }] },
@@ -1271,7 +1271,7 @@ const Settings = z
       .enum(["enabled", "disabled"])
       .meta({
         description: "CLDR normalisation: enabled (default; NFC output, NFD matching) or disabled (exact code points).",
-        doc: "CLDR `settings/@normalization`. `enabled` (the default): output, matching and context are normalised as CLDR describes (NFC output, NFD matching), using UAX #15 for Unicode 18.0.0. `disabled`: exact code points everywhere. A target that does not normalise while typing normalises each output at build time instead (`general.outputNormalized`, `general.normalizationNotApplied`); CodeUnits are never normalised.",
+        doc: "CLDR `settings/@normalization`. `enabled` (the default): output, matching and context are normalised as CLDR describes (NFC output, NFD matching), using UAX #15 for Unicode 18.0.0. `disabled`: exact code points everywhere. A target that does not normalise while typing normalises each output at build time instead (`general.outputNormalized`, `general.normalizationNotApplied`). CodeUnits are never normalised.",
         examples: ["enabled", "disabled"],
         invalidExamples: [{ json: "NFC", error: "the values are enabled and disabled" }],
         spec: ["SPEC.md §5"],
@@ -1327,7 +1327,7 @@ const PositionsEntry = z
       .regex(/^([0-9A-Fa-f]{2}|[Ee][01][0-9A-Fa-f]{2})$/u)
       .meta({
         description: "PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; unique among positions.",
-        doc: "The key's PC scan code, the set-1 make code: two hexadecimal digits (`\"1E\"`), or four with the prefix `E0` (`\"E01D\"`) or `E1` (`\"E11D\"`, Pause); either case. Two positions may not have the same scan code (`general.duplicateScanCode`, fatal). SPEC Appendix A lists the codes of the recommended position names; a file always states its own.",
+        doc: "The key's PC scan code, the set-1 make code: two hexadecimal digits (`\"1E\"`), or four with the prefix `E0` (`\"E01D\"`) or `E1` (`\"E11D\"`, Pause), in either case. Two positions may not have the same scan code (`general.duplicateScanCode`, fatal). SPEC Appendix A lists the codes of the recommended position names, but a file always states its own.",
         examples: ["1E", "E01D", "E11D", "56"],
         invalidExamples: [
           { json: "0x1E", error: "a scan code is plain hex digits, no 0x" },
@@ -1341,7 +1341,7 @@ const PositionsEntry = z
       .boolean()
       .meta({
         description: "true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default false.",
-        doc: "`true`: a number-pad key subject to Num Lock. With Num Lock on and Shift not held, its binding is resolved as usual; otherwise it is a navigation key that produces no text (SPEC §14.1 step 2). Default `false`.",
+        doc: "`true`: a number-pad key subject to Num Lock. With Num Lock on and Shift not held, its binding is resolved as usual. Otherwise it is a navigation key that produces no text (SPEC §14.1 step 2). Default `false`.",
         examples: [true],
         invalidExamples: [{ json: "on", error: "the value is a JSON boolean" }],
         spec: ["SPEC.md §6.1", "SPEC.md §14.1"],
@@ -1385,7 +1385,7 @@ const Positions = z
   .record(PositionId, PositionsEntry)
   .meta({
     description: "Physical keys by PositionId (SPEC §6.1).",
-    doc: "The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A); other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.",
+    doc: "The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A). Other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.",
     examples: [{ KeyA: { scanCode: "1E" }, IntlBackslash: { scanCode: "56" }, Escape: { scanCode: "01" } }],
     invalidExamples: [{ json: { "1": { scanCode: "02" } }, error: "a position id starts with a letter" }],
     spec: ["SPEC.md §6.1"],
@@ -1537,7 +1537,7 @@ const KeysEntry =
         .literal(true)
         .meta({
           description: "true: the key is empty space of its width (CLDR key/@gap); excludes every member except width.",
-          doc: "`true`: the key is an empty space of `width` in a touch row (CLDR `key/@gap`); it does nothing. A gap key has no member other than `width`. The implied key `gap` is such a key of width 1.",
+          doc: "`true`: the key is an empty space of `width` in a touch row (CLDR `key/@gap`). It does nothing. A gap key has no member other than `width`. The implied key `gap` is such a key of width 1.",
           examples: [true],
           invalidExamples: [{ json: false, error: "gap is true or absent" }],
           spec: ["SPEC.md §8"],
@@ -1549,7 +1549,7 @@ const KeysEntry =
         .max(100)
         .meta({
           description: "Width in key units, 0.01–100, default 1 (CLDR key/@width).",
-          doc: "The key's width in key units, from 0.01 to 100; default 1 (CLDR `key/@width`). In a touch layer the widest row fills the keyboard's width, so one key unit is that width divided by the widest row's total (SPEC §9.4).",
+          doc: "The key's width in key units, from 0.01 to 100, default 1 (CLDR `key/@width`). In a touch layer the widest row fills the keyboard's width, so one key unit is that width divided by the widest row's total (SPEC §9.4).",
           examples: [1.5, 0.5, 5],
           invalidExamples: [
             { json: 0, error: "the width is at least 0.01" },
@@ -1570,7 +1570,7 @@ const KeysEntry =
         .optional(),
       layerId: Id.meta({
         description: "Pressing switches the touch layout to this layer, after the output if any (CLDR key/@layerId).",
-        doc: "Pressing the key switches the touch layout to this layer, after emitting its output if it has one (CLDR `key/@layerId`); ignored on hardware. It must name a layer of the set whose rows place the key; a key placed in several sets needs that layer in each (`general.unresolvedReference`, D266).",
+        doc: "Pressing the key switches the touch layout to this layer, after emitting its output if it has one (CLDR `key/@layerId`). It is ignored on hardware. It must name a layer of the set whose rows place the key, and a key placed in several sets needs that layer in each (`general.unresolvedReference`, D266).",
         examples: ["shift", "base", "symbols"],
         spec: ["SPEC.md §8", "SPEC.md §14.4"],
       }).optional(),
@@ -1585,7 +1585,7 @@ const KeysEntry =
         .min(1)
         .meta({
           description: "Long-press choices, in order (CLDR key/@longPressKeyIds).",
-          doc: "The keys offered on a long press, in order (CLDR `key/@longPressKeyIds`). Releasing on a choice presses that key; the gestures of the keys named here are ignored (SPEC §11.2, §14.4). Each id must be a defined or implied key.",
+          doc: "The keys offered on a long press, in order (CLDR `key/@longPressKeyIds`). Releasing on a choice presses that key. The gestures of the keys named here are ignored (SPEC §11.2, §14.4). Each id must be a defined or implied key.",
           examples: [["a-acute", "a-grave", "a-ring"]],
           invalidExamples: [{ json: [], error: "write no longPressKeyIds rather than an empty list" }],
           spec: ["SPEC.md §8", "SPEC.md §11.2"],
@@ -1636,7 +1636,7 @@ const KeysEntry =
     .meta({
       id: "Key",
       description: "A CLDR key (SPEC §8): an output or dead key with gestures and touch properties.",
-      doc: "An output definition with gestures and touch properties, CLDR's `key`. Touch rows always place keys; hardware bindings may refer to them with `{\"key\": KeyId}`. A key needs at least one of `output`, `deadKey`, `gap`, `layerId` or `function`, and never both `output` and `deadKey`. A `gap` key has no member but `width`. Single characters `0`–`9`, `A`–`Z`, `a`–`z`, and `space` and `gap`, are **implied keys** when used without a definition (SPEC §8); a definition with such an id wins.",
+      doc: "An output definition with gestures and touch properties, CLDR's `key`. Touch rows always place keys, and hardware bindings may refer to them with `{\"key\": KeyId}`. A key needs at least one of `output`, `deadKey`, `gap`, `layerId` or `function`, and never both `output` and `deadKey`. A `gap` key has no member but `width`. Single characters `0`–`9`, `A`–`Z`, `a`–`z`, and `space` and `gap`, are **implied keys** when used without a definition (SPEC §8). A definition with such an id wins.",
       examples: [
         { output: "a", longPressKeyIds: ["a-acute"], longPressDefaultKeyId: "a-acute", hint: "á" },
         { function: "shift", layerId: "shift", multiTapKeyIds: ["capsLock"] },
@@ -1677,7 +1677,7 @@ const HardwareLayers = z
     }).optional(),
     modifiers: Modifiers.meta({
       description: "The modifier sets this layer serves; the layer applies when one of them matches.",
-      doc: "The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). A set matches **exactly**: every component it names is active and every other one is not, Caps Lock included. So `[\"altR\"]` serves AltGr alone, not Shift+AltGr (`[\"shift\", \"altR\"]`) and not AltGr with Caps Lock on (`[\"caps\", \"altR\"]`); each of those needs a set of its own, in this layer or another. `ctrl` and `alt` accept either side, `ctrlL`/`ctrlR`/`altL`/`altR` one side only. No two layers may match the same state (`general.layerOverlap`, fatal).",
+      doc: "The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). A set matches **exactly**: every component it names is active and every other one is not, Caps Lock included. So `[\"altR\"]` serves AltGr alone, not Shift+AltGr (`[\"shift\", \"altR\"]`) and not AltGr with Caps Lock on (`[\"caps\", \"altR\"]`). Each of those needs a set of its own, in this layer or another. `ctrl` and `alt` accept either side, `ctrlL`/`ctrlR`/`altL`/`altR` one side only. No two layers may match the same state (`general.layerOverlap`, fatal).",
       examples: [[[]], [["shift"]], [["ctrl", "alt"], ["altR"]]],
       invalidExamples: [{ json: ["shift"], error: "modifiers is an array of sets: [[\"shift\"]]" }],
       spec: ["SPEC.md §9.1", "SPEC.md §7.3"],
@@ -1686,7 +1686,7 @@ const HardwareLayers = z
       .record(PositionId, Binding)
       .meta({
         description: "Binding per position; an absent position does nothing in this layer.",
-        doc: "What each position does in this layer, an object from PositionId to Binding (SPEC §9.2). A position not listed does nothing in this layer, but Caps Lock and lock fallback may then find a binding in another (SPEC §9.3); `{\"output\": \"\"}` is the explicit nothing that stops the fallback. Each position must be defined in `positions`, and a position that operates a modifier may not be bound (`general.bindingOnModifier`).",
+        doc: "What each position does in this layer, an object from PositionId to Binding (SPEC §9.2). A position not listed does nothing in this layer, but Caps Lock and lock fallback may then find a binding in another (SPEC §9.3). `{\"output\": \"\"}` is the explicit nothing that stops the fallback. Each position must be defined in `positions`, and a position that operates a modifier may not be bound (`general.bindingOnModifier`).",
         examples: [{ KeyA: "a", KeyQ: { deadKey: "circumflex" }, Backspace: "\b" }],
         invalidExamples: [{ json: { KeyA: "" }, error: "an empty text is not a binding; write {\"output\": \"\"}" }],
         spec: ["SPEC.md §9.1", "SPEC.md §9.2"],
@@ -1730,7 +1730,7 @@ const Hardware = z
       .optional(),
     layers: z.array(HardwareLayers).min(1).meta({
       description: "The hardware layers; at least one.",
-      doc: "The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`. A key's output in a state (SPEC §9.3): the binding of the layer that matches the state; if that layer does not list the key, or no layer matches, and Caps Lock is on, the same state without Caps Lock is tried (`settings.capsLockFallback`, default `true`), then without each custom lock that has `fallback`; otherwise the key types nothing (an `[\"other\"]` layer serves states no layer matches). So a Caps Lock layer lists only the keys Caps Lock changes, and `{\"output\": \"\"}` stops the fallback for one key.",
+      doc: "The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`. A key's output in a state (SPEC §9.3) is the binding of the layer that matches the state. If that layer does not list the key, or no layer matches, and Caps Lock is on, the same state without Caps Lock is tried (`settings.capsLockFallback`, default `true`), then without each custom lock that has `fallback`. Otherwise the key types nothing (an `[\"other\"]` layer serves states no layer matches). So a Caps Lock layer lists only the keys Caps Lock changes, and `{\"output\": \"\"}` stops the fallback for one key.",
       examples: [[{ modifiers: [[]], bindings: { KeyA: "a" } }, { modifiers: [["shift"]], bindings: { KeyA: "A" } }]],
       invalidExamples: [{ json: [], error: "hardware has at least one layer; leave hardware out instead" }],
       spec: ["SPEC.md §9.1"],
@@ -1740,7 +1740,7 @@ const Hardware = z
   .meta({
     id: "Hardware",
     description: "The physical keyboard's layers (SPEC §9.1), at most one hardware layer set.",
-    doc: "The layers of the physical keyboard; a file has at most one hardware layer set, as CLDR. A file needs `hardware` or `touch` to describe a usable layout: with neither, every build reports `general.noLayers`.",
+    doc: "The layers of the physical keyboard. A file has at most one hardware layer set, as in CLDR. A file needs `hardware` or `touch` to describe a usable layout: with neither, every build reports `general.noLayers`.",
     examples: [{ formId: "iso", layers: [{ modifiers: [[]], bindings: { KeyA: "a" } }] }],
     invalidExamples: [{ json: { layers: [] }, error: "hardware has at least one layer" }],
     spec: ["SPEC.md §9.1"],
@@ -1758,7 +1758,7 @@ const TouchLayers =
       }),
       modifiers: Modifiers.meta({
         description: "The modifier states the layer stands for; they never change what its keys emit.",
-        doc: "The modifier sets the layer stands for (as in CLDR). They never change what the layer's keys emit, which is always the key's own output; a target may use them to show the layer while a physical modifier is held (SPEC §14.4 step 6).",
+        doc: "The modifier sets the layer stands for (as in CLDR). They never change what the layer's keys emit, which is always the key's own output. A target may use them to show the layer while a physical modifier is held (SPEC §14.4 step 6).",
         examples: [[["shift"]]],
         spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
       }).optional(),
@@ -1772,7 +1772,7 @@ const TouchLayers =
         .min(1)
         .meta({
           description: "The rows, top to bottom, each an array of KeyIds left to right.",
-          doc: "The rows of the layer, top to bottom, each an array of KeyIds left to right; implied keys (`a`, `1`, `space`, `gap`) need no definition. With the set's `systemRow` the rows leave out the bottom row. A key never spans several rows.",
+          doc: "The rows of the layer, top to bottom, each an array of KeyIds left to right. Implied keys (`a`, `1`, `space`, `gap`) need no definition. With the set's `systemRow` the rows leave out the bottom row. A key never spans several rows.",
           examples: [[["q", "w", "e"], ["a", "s", "d"], ["shift", "z", "x", "bksp"], ["space"]]],
           invalidExamples: [
             { json: [], error: "a touch layer has at least one row" },
@@ -1832,7 +1832,7 @@ const Touch =
         .max(999)
         .meta({
           description: "The minimum width of the touch surface in millimetres (1–999) from which the set applies.",
-          doc: "The minimum width of the touch surface, in millimetres (1–999), from which the set applies (CLDR's meaning). Of the sets that fit the current width and orientation, the one with the largest `minDeviceWidth` wins; absent counts as 0 (SPEC §14.4 step 1). No two sets may have the same width (or both none) and the same `orientation` (or both none). Writers that need a device class derive it from this width when `deviceClass` is absent.",
+          doc: "The minimum width of the touch surface, in millimetres (1–999), from which the set applies (CLDR's meaning). Of the sets that fit the current width and orientation, the one with the largest `minDeviceWidth` wins, and an absent width counts as 0 (SPEC §14.4 step 1). No two sets may have the same width (or both none) and the same `orientation` (or both none). Writers that need a device class derive it from this width when `deviceClass` is absent.",
           examples: [90, 150],
           invalidExamples: [{ json: 1000, error: "the width is 1 to 999 mm" }],
           spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
@@ -1850,7 +1850,7 @@ const Touch =
         .enum(["portrait", "landscape"])
         .meta({
           description: "The screen orientation the set is for: portrait or landscape; default both.",
-          doc: "The set is only for this screen orientation. Default: both. Of two candidate sets with the same width, the one that names the current orientation wins; a phone layout that should stay in landscape gives its sets orientations rather than relying on width (SPEC §14.4 step 1). CLDR writers report `cldr.touchDataDropped`.",
+          doc: "The set is only for this screen orientation. Default: both. Of two candidate sets with the same width, the one that names the current orientation wins. A phone layout that should stay in landscape gives its sets orientations rather than relying on width (SPEC §14.4 step 1). CLDR writers report `cldr.touchDataDropped`.",
           examples: ["portrait", "landscape"],
           invalidExamples: [{ json: "both", error: "leave orientation out for both orientations" }],
           spec: ["SPEC.md §9.4", "SPEC.md §14.4"],
@@ -1870,7 +1870,7 @@ const Touch =
         .boolean()
         .meta({
           description: "true: the rows leave out the bottom row and the target adds its own. Default false.",
-          doc: "`true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (what it holds: the target's document). Default `false`: the rows are the whole layout. CLDR writers report `cldr.touchDataDropped`.",
+          doc: "`true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (the target's document says what it holds). Default `false`: the rows are the whole layout. CLDR writers report `cldr.touchDataDropped`.",
           examples: [true, false],
           invalidExamples: [{ json: "auto", error: "systemRow is a JSON boolean" }],
           spec: ["SPEC.md §9.4"],
@@ -1926,7 +1926,7 @@ const DeadKeysEntry = z
           .meta({
             id: "DeadKeyEntry",
             description: "A dead-key table entry (SPEC §10): a base input and its result.",
-            doc: "One composition of a dead key: when `base` is the next input while the dead key is pending, `result` happens. The first entry with a matching base wins; a later entry with the same base is unreachable (`general.duplicateDeadKeyEntry`).",
+            doc: "One composition of a dead key: when `base` is the next input while the dead key is pending, `result` happens. The first entry with a matching base wins, and a later entry with the same base is unreachable (`general.duplicateDeadKeyEntry`).",
             examples: [{ base: "e", result: "é" }, { base: { deadKey: "acute" }, result: "´" }, { base: " ", result: "´" }],
             invalidExamples: [
               { json: { base: "e" }, error: "an entry needs a result" },
@@ -1946,7 +1946,7 @@ const DeadKeysEntry = z
       .enum(["emitBoth", "emitText", "emitSpacing", "emitNothing"])
       .meta({
         description: "What happens when the next input has no entry: emitBoth (default), emitText, emitSpacing or emitNothing.",
-        doc: "What happens when the next input has no entry (SPEC §14.2): `emitBoth` (the default) emits the spacing text, then the input; `emitText` only the input; `emitSpacing` only the spacing text; `emitNothing` nothing. Either way the dead key is no longer pending; a dead key pressed as the input stands for its spacing text and does not become pending.",
+        doc: "What happens when the next input has no entry (SPEC §14.2): `emitBoth` (the default) emits the spacing text, then the input; `emitText` only the input; `emitSpacing` only the spacing text; `emitNothing` nothing. In every case the dead key is no longer pending. A dead key pressed as the input stands for its spacing text and does not become pending.",
         examples: ["emitBoth", "emitNothing"],
         invalidExamples: [{ json: "both", error: "the values are emitBoth, emitText, emitSpacing and emitNothing" }],
         spec: ["SPEC.md §10", "SPEC.md §14.2"],
@@ -1962,7 +1962,7 @@ const DeadKeysEntry = z
   .meta({
     id: "DeadKey",
     description: "A dead key (SPEC §10): its spacing text, composition table and no-match behaviour.",
-    doc: "A dead key: pressing it makes it pending, and the next input is looked up in its `entries` (SPEC §14.2). This model is the only dead-key model of the format; every target builds its native form from it (D110), and a target section adds only what its form needs beyond it (such as the Windows dead character).",
+    doc: "A dead key: pressing it makes it pending, and the next input is looked up in its `entries` (SPEC §14.2). This model is the only dead-key model of the format. Every target builds its native form from it (D110), and a target section adds only what its form needs beyond it (such as the Windows dead character).",
     examples: [
       { spacing: "´", entries: [{ base: "e", result: "é" }, { base: "E", result: "É" }] },
       { spacing: "^", name: "CIRCUMFLEX", entries: [{ base: "a", result: "â" }], noMatch: "emitText" },
@@ -2006,7 +2006,7 @@ const FlicksEntry = z
               }),
             keyId: Id.meta({
               description: "The key a flick along this path emits; its own gestures are ignored.",
-              doc: "The KeyId of the key a flick along this path presses; that key's own gestures are ignored. It must be defined or implied.",
+              doc: "The KeyId of the key a flick along this path presses. That key's own gestures are ignored. It must be defined or implied.",
               examples: ["a-acute", "1"],
               spec: ["SPEC.md §11.1"],
             }),
@@ -2061,7 +2061,7 @@ const Displays = z
             }).optional(),
             keyId: Id.meta({
               description: "The KeyId of the key that gets this cap; excludes output.",
-              doc: "The key that gets the key cap `display`, by KeyId; it must be defined or implied (`general.unresolvedReference`). Exactly one of `output` and `keyId`.",
+              doc: "The key that gets the key cap `display`, by KeyId. It must be defined or implied (`general.unresolvedReference`). Exactly one of `output` and `keyId`.",
               examples: ["bksp", "a-acute"],
               spec: ["SPEC.md §12"],
             }).optional(),
@@ -2104,7 +2104,7 @@ const Displays = z
   .meta({
     id: "Displays",
     description: "Key-cap display data (SPEC §12): display rules and a base for combining marks.",
-    doc: "What key caps show where a key's output is not the right label (combining marks, function keys). Without a rule, a key cap shows the key's output; a function key without either shows the target's own symbol (SPEC §14.4).",
+    doc: "What key caps show where a key's output is not the right label (combining marks, function keys). Without a rule, a key cap shows the key's output, and a function key without either shows the target's own symbol (SPEC §14.4).",
     examples: [{ entries: [{ keyId: "bksp", display: "⌫" }] }, { baseCharacter: "x" }],
     invalidExamples: [{ json: [{ keyId: "bksp", display: "⌫" }], error: "displays is an object with entries" }],
     spec: ["SPEC.md §12"],
@@ -2124,7 +2124,7 @@ const TransformGroup = z
             }),
             to: Pattern.meta({
               description: "The replacement (CLDR transform/@to); absent deletes the match.",
-              doc: "The text that replaces the match, in CLDR syntax; it may insert markers (`\\m{…}`) and groups (`$1`). Absent: the match is deleted.",
+              doc: "The text that replaces the match, in CLDR syntax. It may insert markers (`\\m{…}`) and groups (`$1`). Absent: the match is deleted.",
               examples: ["é", "$1\\u{94D}"],
               spec: ["SPEC.md §13.2", "SPEC.md §2.4"],
             }).optional(),
