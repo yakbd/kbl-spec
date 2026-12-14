@@ -2322,7 +2322,7 @@ const KeyPress = z
       .min(1)
       .meta({
         description: "Flick the key along this path of directions.",
-        doc: "Flick the key along this path; it presses the key of the matching flick segment (SPEC §11.1).",
+        doc: "Flick the key along this path. It presses the key of the matching flick segment (SPEC §11.1).",
         examples: [["n"], ["ne", "s"]],
         invalidExamples: [{ json: [], error: "a flick path has at least one direction" }],
         spec: ["SPEC.md §15", "SPEC.md §11.1"],
@@ -2333,8 +2333,8 @@ const KeyPress = z
       .min(0)
       .max(999)
       .meta({
-        description: "Long-press the key and choose this item, 0 to 999; 0 = the default choice.",
-        doc: "Long-press the key and choose an item of its `longPressKeyIds`; `0` means the default choice (`longPressDefaultKeyId`).",
+        description: "Long-press the key and choose this item, 0 to 999. 0 is the default choice.",
+        doc: "Long-press the key and choose an item of its `longPressKeyIds`. `0` means the default choice (`longPressDefaultKeyId`).",
         examples: [0, 2],
         invalidExamples: [
           { json: -1, error: "the choice is 0 or more" },
@@ -2393,15 +2393,15 @@ const PositionPress = z
     modifiers: unique(
       z.array(
         ModifierComponent.meta({
-          description: "A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one.",
+          description: "A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR, where shift, ctrl and alt mean the left key) or a custom held one.",
           examples: ["shiftR", "altR", "ctrl"],
         }),
       ),
     )
       .meta({
         description:
-          "Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components.",
-        doc: "The modifiers held during the press. Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl` and `alt` mean the left key. `shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`. Each component once.",
+          "Held modifiers by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR, where shift, ctrl and alt mean the left key) and custom held components.",
+        doc: "The modifiers held during the press. Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl` and `alt` mean the left key. `shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`. Each component is listed once.",
         examples: [["shift"], ["ctrlR", "altR"], ["shiftR"]],
         invalidExamples: [{ json: ["shift", "shift"], error: "each modifier is listed once" }],
         spec: ["SPEC.md §15"],
@@ -2413,8 +2413,8 @@ const PositionPress = z
       ),
     )
       .meta({
-        description: "Locks on during the press: caps, custom lock components.",
-        doc: "The locks that are on during this press: `caps` and custom `lock` components. Each once. Each keystroke states its own locks: a lock is not carried from one step to the next, so a test that turns Caps Lock on for several keys lists `caps` on every one of them (a keystroke without `locks` is typed with every lock off).",
+        description: "The locks that are on during the press: caps and custom lock components.",
+        doc: "The locks that are on during this press: `caps` and custom `lock` components, each listed once. Each keystroke states its own locks: a lock is not carried from one step to the next, so a test that turns Caps Lock on for several keys lists `caps` on every one of them. A keystroke without `locks` is typed with every lock off.",
         examples: [["caps"]],
         invalidExamples: [{ json: "caps", error: "locks is an array" }],
         spec: ["SPEC.md §15"],
@@ -2459,7 +2459,7 @@ const Test = z
     }),
     startContext: Text.meta({
       description: "The text before the insertion point when the test starts.",
-      doc: "The text before the insertion point when the test starts; `check` steps include it. Default: empty.",
+      doc: "The text before the insertion point when the test starts. `check` steps include it. Default: empty.",
       examples: ["ab"],
       spec: ["SPEC.md §15"],
     }).optional(),
@@ -2503,7 +2503,7 @@ const Test = z
           .meta({
             id: "TestStep",
             description: "One test step (SPEC §15): a keystroke, emit, backspace or check.",
-            doc: "One step of a test: `{\"keystroke\": …}` presses a key, `{\"emit\": text}` inputs text as if a key produced it, `{\"backspace\": true}` is the backspace action, `{\"check\": text}` checks that the text before the insertion point (including `startContext`) equals `text`.",
+            doc: "One step of a test: `{\"keystroke\": …}` presses a key, `{\"emit\": text}` inputs text as if a key produced it, `{\"backspace\": true}` is the backspace action, and `{\"check\": text}` checks that the text before the insertion point (including `startContext`) equals `text`.",
             examples: [{ keystroke: { key: "a" } }, { emit: "a" }, { backspace: true }, { check: "á" }],
             invalidExamples: [
               { json: { backspace: false }, error: "backspace is always true" },
@@ -2514,7 +2514,7 @@ const Test = z
       )
       .meta({
         description: "The steps, in order, with cumulative effect.",
-        doc: "The steps of the test, run in order with cumulative effect; each test starts fresh.",
+        doc: "The steps of the test, run in order with cumulative effect. Each test starts fresh.",
         examples: [[{ keystroke: { key: "acute" } }, { keystroke: { key: "e" } }, { check: "é" }]],
         spec: ["SPEC.md §15"],
       }),
@@ -2538,7 +2538,7 @@ const TestSuite = z
       spec: ["SPEC.md §15"],
     }),
     tests: z.array(Test).min(1).meta({
-      description: "The suite's tests; at least one.",
+      description: "The suite's tests, at least one.",
       doc: "The tests of the suite, each independent.",
       examples: [[{ name: "a", steps: [{ keystroke: { key: "a" } }, { check: "a" }] }]],
       invalidExamples: [{ json: [], error: "a suite has at least one test" }],
@@ -2575,7 +2575,7 @@ const Tests = z
           .string()
           .meta({
             description: "The file name of the tested keyboard (CLDR info/@keyboard).",
-            doc: "The file name of the keyboard the tests were written for (CLDR `info/@keyboard`); informative, since the tests are held in the file they test.",
+            doc: "The file name of the keyboard the tests were written for (CLDR `info/@keyboard`). It is informative, since the tests are held in the file they test.",
             examples: ["fr-t-k0-azerty.xml"],
             spec: ["SPEC.md §15"],
           })
@@ -2645,7 +2645,7 @@ const Tests = z
   .meta({
     id: "TestFile",
     description: "A test file (SPEC §15): a CLDR keyboard test file held in the layout, plus hardware keystrokes.",
-    doc: "A CLDR keyboard test file, held in the file it tests and extended with hardware keystrokes: `info`, `repertoires` and `suites`. How a key-id keystroke, `startContext`, `emit` and `check` apply on a hardware target: `coverage/cldr-keyboard3.md` §3.7. Outputs without tests report `general.testsDropped`.",
+    doc: "A CLDR keyboard test file, held in the file it tests and extended with hardware keystrokes: `info`, `repertoires` and `suites`. `coverage/cldr-keyboard3.md` §3.7 says how a key-id keystroke, `startContext`, `emit` and `check` apply on a hardware target. Outputs without tests report `general.testsDropped`.",
     examples: [{ info: { name: "smoke" }, suites: [{ name: "letters", tests: [{ name: "a", steps: [{ keystroke: { position: "KeyA" } }, { check: "a" }] }] }] }],
     invalidExamples: [{ json: { suites: [] }, error: "a test file needs info" }],
     spec: ["SPEC.md §15"],
@@ -2665,7 +2665,7 @@ const vkPattern =
 
 /** Documentation of the carried NLS and dispatcher data (targets/windows.md §11): kept as read, never built. */
 const carriedDoc = (what: string, kind: string) =>
-  `Part of ${what}, which is **carried, not compiled**: the format keeps it so that nothing is lost, \`yakbd pin\` keeps it, and a build does not emit it (\`${kind}\`). The value is kept as written; this repository's documents give no further meaning for it.`;
+  `Part of ${what}, which is **carried, not compiled**: the format keeps it so that nothing is lost, \`yakbd pin\` keeps it, and a build does not emit it (\`${kind}\`). The value is kept as written, and this repository's documents give it no further meaning.`;
 
 /** Eight VK_FPARAM entries of zeros, the shape of NLSFEProc and NLSFEProcAlt. */
 const vkFParamsExample = Array.from({ length: 8 }, () => ({ index: 0, param: 0 }));
@@ -2725,7 +2725,7 @@ const TargetsWindowsModifiers = z
               .meta({
                 knownValues: "windowsVk",
                 description: "Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).",
-                doc: `${vkDoc} \`SHIFT\`, \`CONTROL\` and \`MENU\` for the three standard bits; for a custom modifier the VK of its first position (\`keys.<p>.vk\`), which has no default: without it the build reports \`windows.modifierUnmapped\`.`,
+                doc: `${vkDoc} \`SHIFT\`, \`CONTROL\` and \`MENU\` for the three standard bits. For a custom modifier, the VK of its first position (\`keys.<p>.vk\`), which has no default: without it the build reports \`windows.modifierUnmapped\`.`,
                 examples: ["SHIFT", "MENU", "OEM_8"],
                 invalidExamples: [
                   { json: "OEM-8", error: "a VK name has only letters, digits and underscores" },
@@ -2736,7 +2736,7 @@ const TargetsWindowsModifiers = z
               }),
             bit: z.literal([1, 2, 4, 8, 16, 32, 64, 128]).meta({
               description: "The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifierBits).",
-              doc: "The bit of the shift state the key sets. Rule `modifierBits` gives `SHIFT` 1, `CONTROL` 2 and `MENU` 4, then each custom modifier of `kind: held`, in ascending name order, the next of 8, 16, 32 and 128 (hex 08, 10, 20, 80); a fifth custom modifier has no bit (`windows.modifierUnmapped`). An imported DLL keeps its bits as read; bit 64 (hex 40) has no name of its own and becomes a component `bit40`.",
+              doc: "The bit of the shift state the key sets. Rule `modifierBits` gives `SHIFT` 1, `CONTROL` 2 and `MENU` 4, then each custom modifier of `kind: held`, in ascending name order, the next of 8, 16, 32 and 128 (hex 08, 10, 20, 80). A fifth custom modifier has no bit (`windows.modifierUnmapped`). An imported DLL keeps its bits as read, and its bit 64 (hex 40), which has no name of its own, becomes a component `bit40`.",
               examples: [1, 8, 16],
               invalidExamples: [
                 { json: 3, error: "a modifier bit is a single power of two from 1 to 128" },
@@ -2763,7 +2763,7 @@ const TargetsWindowsModifiers = z
       .min(1)
       .meta({
         description: "The VK_TO_BIT entries in order: which virtual key sets which modifier bit (rule modifierBits).",
-        doc: "Pins the `VK_TO_BIT` table. Default (rule `modifierBits`): `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then one entry per custom modifier of `kind: held` in ascending name order with the bits 8, 16, 32, 128. A custom `lock` is not listed here; the Kana lock is `kanaLockComponent`. The `.klc` importer and the DLL importer pin the table as read; a DLL entry with no bit or with several bits is dropped (`dll.unreachableData`, `dll.modifierDropped`).",
+        doc: "Pins the `VK_TO_BIT` table. Default (rule `modifierBits`): `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then one entry per custom modifier of `kind: held` in ascending name order with the bits 8, 16, 32, 128. A custom `lock` is not listed here; the Kana lock is `kanaLockComponent`. The `.klc` importer and the DLL importer pin the table as read. A DLL entry with no bit or with several bits is dropped (`dll.unreachableData`, `dll.modifierDropped`).",
         examples: [
           [
             { vk: "SHIFT", bit: 1, component: "shift" },
@@ -2801,8 +2801,8 @@ const TargetsWindowsModifiers = z
       .min(1)
       .max(256)
       .meta({
-        description: "ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber).",
-        doc: "Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `[\"other\"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pinned entry is kept as written; a state of the layers that the pin does not list (past its end, or `null`) gets a new column after the pinned ones, in ascending state order, so a new layer needs no edit here (D299, `targets/windows.md` §4).",
+        description: "ModNumber: the column for each bit combination (the array index); null means SHFT_INVALID (rule modNumber).",
+        doc: "Index *s* is the bit combination (the OR of the bits of `bits`). The value is the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `[\"other\"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`). More than 15 columns is `windows.tooManyColumns`. A pinned entry is kept as written. A state of the layers that the pin does not list (past its end, or `null`) gets a new column after the pinned ones, in ascending state order, so a new layer needs no edit here (D299, `targets/windows.md` §4).",
         examples: [
           [0, 1, null, null, null, null, 2, 3],
           [0, 1, 2, null, null, null, 3, 4],
@@ -2830,7 +2830,7 @@ const TargetsWindowsModifiers = z
   .meta({
     id: "WindowsModifiers",
     description: "The MODIFIERS table: modifier VKs and bits, and the column of each bit combination (rules modifierBits, modNumber).",
-    doc: "Pins how modifier keys become shift states and columns. Absent members come from rules `modifierBits` and `modNumber`, computed from the hardware layers and `customModifiers`; every use is reported as `windowsDefault.modifierBits` or `windowsDefault.modNumber`.",
+    doc: "Pins how modifier keys become shift states and columns. Absent members come from rules `modifierBits` and `modNumber`, computed from the hardware layers and `customModifiers`. Every use is reported as `windowsDefault.modifierBits` or `windowsDefault.modNumber`.",
     examples: [
       {
         bits: [
@@ -2867,7 +2867,7 @@ const TargetsWindowsKeysEntry = z
       .meta({
         knownValues: "windowsVk",
         description: "The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).",
-        doc: `${vkDoc} Default (rule \`vk\`): the VK Table A (\`targets/windows-default-vk.tsv\`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with \`useTableA: false\` only this pin. A position with a binding and no VK reports \`windows.vkMissing\`. \`_none_\` (VK \`FF\`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (\`windows.sharedVkRowConflict\`), and the same VK on two positions is \`windows.vkDuplicate\` except in the cases of D38, D59 and D86.`,
+        doc: `${vkDoc} Default (rule \`vk\`): the VK Table A (\`targets/windows-default-vk.tsv\`) gives the position's name (or its scan code when the name is not in Table A), otherwise none. With \`useTableA: false\`, only this pin gives it. A position with a binding and no VK reports \`windows.vkMissing\`. \`_none_\` (VK \`FF\`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (\`windows.sharedVkRowConflict\`), and the same VK on two positions is \`windows.vkDuplicate\` except in the cases of D38, D59 and D86.`,
         examples: ["OEM_102", "A", "_none_", "0xC1"],
         invalidExamples: [
           { json: "VK-A", error: "a VK name has only letters, digits and underscores" },
@@ -2905,7 +2905,7 @@ const TargetsWindowsKeysEntry = z
     )
       .meta({
         description: "The attributes of the position's character row, each at most once (rule attributes).",
-        doc: "How Caps Lock and the Kana lock act on the position's row. Default (rule `attributes`), by comparing the Caps Lock layers with the layers without Caps Lock: `CAPLOK` when Caps Lock swaps the base and Shift outputs, `SGCAPS` (with its own Caps Lock row for columns 0 and 1) when it gives other outputs, `CAPLOKALTGR` when it swaps the AltGr and Shift+AltGr outputs, `KANALOK` when the pinned `modifiers.kanaLockComponent` gives the Kana column's output; `GRPSELTAP` is never set by default (no general meaning). What no attribute can say is `windows.capsNotExpressible`. A pin wins; where it contradicts the layers the build reports `windows.pinOverridesModel`. An empty array pins no attributes.",
+        doc: "How Caps Lock and the Kana lock act on the position's row. Default (rule `attributes`), by comparing the Caps Lock layers with the layers without Caps Lock: `CAPLOK` when Caps Lock swaps the base and Shift outputs, `SGCAPS` (with its own Caps Lock row for columns 0 and 1) when it gives other outputs, `CAPLOKALTGR` when it swaps the AltGr and Shift+AltGr outputs, and `KANALOK` when the pinned `modifiers.kanaLockComponent` gives the Kana column's output. `GRPSELTAP` is never set by default (it has no general meaning). What no attribute can say is `windows.capsNotExpressible`. A pin wins. Where it contradicts the layers, the build reports `windows.pinOverridesModel`. An empty array pins no attributes.",
         examples: [[], ["CAPLOK"], ["CAPLOK", "CAPLOKALTGR"], ["SGCAPS"]],
         invalidExamples: [
           { json: ["caplok"], error: "attribute names are upper case" },
@@ -2917,7 +2917,7 @@ const TargetsWindowsKeysEntry = z
       .optional(),
     name: Text.meta({
       description: "The key's name as Windows shows it, such as Esc or Num Enter: the key-name tables of the DLL, .klc KEYNAME.",
-      doc: "The key's name as a Windows user interface shows it (`Esc`, `Num Enter`): the key-name tables `pKeyNames` / `pKeyNamesExt` of the layout DLL, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2). No default: a position without it has no key name. It names the physical key; what the key types is in the layers.",
+      doc: "The key's name as a Windows user interface shows it (`Esc`, `Num Enter`): the key-name tables `pKeyNames` / `pKeyNamesExt` of the layout DLL, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2). No default: a position without it has no key name. It names the physical key, and the layers hold what the key types.",
       examples: ["Esc", "Num Enter", "Backspace"],
       spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §2"],
     }).optional(),
@@ -2925,7 +2925,7 @@ const TargetsWindowsKeysEntry = z
   .meta({
     id: "WindowsKey",
     description: "The Windows data of one position: its virtual key, scan-code flags, row attributes and key name.",
-    doc: "Each of `vk`, `scanCodeFlags` and `attributes` pins one rule for this position; absent ones come from those rules. `name` is the key's name in the key-name tables. The position's scan code is `positions.<p>.scanCode`.",
+    doc: "Each of `vk`, `scanCodeFlags` and `attributes` pins one rule for this position. Absent ones come from those rules. `name` is the key's name in the key-name tables. The position's scan code is `positions.<p>.scanCode`.",
     examples: [
       { vk: "A", attributes: ["CAPLOK"] },
       { vk: "RMENU", scanCodeFlags: ["ext"] },
@@ -2938,7 +2938,7 @@ const TargetsWindowsKeysEntry = z
 
 const TargetsWindowsKeys = z.record(PositionId, TargetsWindowsKeysEntry).meta({
   description: "Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes.",
-  doc: "Pins the rules `vk`, `scanCodeFlags` and `attributes` per position. Every key must be a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`). Positions not listed take the rules; Table A positions the file does not name are added to the scan-code table by rule `vk` unless `useTableA` is `false`. `yakbd pin` writes an entry for every position in the DLL.",
+  doc: "Pins the rules `vk`, `scanCodeFlags` and `attributes` per position. Every key must be a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`). Positions not listed take the rules. Table A positions the file does not name are added to the scan-code table by rule `vk` unless `useTableA` is `false`. `yakbd pin` writes an entry for every position in the DLL.",
   examples: [
     {
       KeyA: { vk: "A", attributes: ["CAPLOK"] },
@@ -3008,7 +3008,7 @@ const TargetsWindowsTables = z
   })
   .meta({
     id: "WindowsTable",
-    doc: "One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row that needs more than its table's `width` moves to a table of the rule after the listed ones (D299).",
+    doc: "One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width. Rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row that needs more than its table's `width` moves to a table of the rule after the listed ones (D299).",
     description: "One character table: its width and its rows in order (rule tables).",
     examples: [
       { width: 2, rows: ["KeyA", "Space"] },
@@ -3025,8 +3025,8 @@ const TargetsWindowsExtraRows = z
       .regex(vkPattern)
       .meta({
         knownValues: "windowsVk",
-        description: "The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.",
-        doc: `${vkDoc} The VK must be one that no position of the file produces; for example a \`.klc\` import keeps the implied row of NumpadDivide's \`DIVIDE\` here when the file maps that scan code to another VK (\`coverage/windows.md\` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule \`tables\`), or where a pinned \`tables\` lists it as \`{\"vk\"}\`.`,
+        description: "The VK of this row (a VK name without VK_ or 0xNN), one that no position of the file produces.",
+        doc: `${vkDoc} The VK must be one that no position of the file produces. For example, a \`.klc\` import keeps the implied row of NumpadDivide's \`DIVIDE\` here when the file maps that scan code to another VK (\`coverage/windows.md\` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule \`tables\`), or where a pinned \`tables\` lists it as \`{\"vk\"}\`.`,
         examples: ["DECIMAL", "SEPARATOR", "DIVIDE"],
         invalidExamples: [{ json: "VK-DECIMAL", error: "a VK name has only letters, digits and underscores" }],
         spec: ["SPEC.md §16.1", "coverage/windows.md §4", "coverage/windows.md §10"],
@@ -3037,8 +3037,8 @@ const TargetsWindowsExtraRows = z
       ),
     )
       .meta({
-        description: "The attributes of this row, each at most once; no default (none).",
-        doc: "The row attributes, as for `keys.<p>.attributes`, but taken as written: no rule computes them for an extra row. The DLL importer writes them as read; a Caps Lock row of an extra row has no home (`dll.capsCellUnexpressed`).",
+        description: "The attributes of this row, each at most once. No default (none).",
+        doc: "The row attributes, as for `keys.<p>.attributes`, but taken as written: no rule computes them for an extra row. The DLL importer writes them as read. A Caps Lock row of an extra row has no home (`dll.capsCellUnexpressed`).",
         examples: [["CAPLOK"]],
         invalidExamples: [
           { json: ["SGCAPS", "SGCAPS"], error: "each attribute appears at most once" },
@@ -3082,8 +3082,8 @@ const TargetsWindowsRegistration = z
       .regex(/^[0-9A-Fa-f]{8}$/u)
       .meta({
         description:
-          "A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5).",
-        doc: "The keyboard layout identifier the installer registers the layout under, 8 hex digits.\n\n- **Absent** (the usual case): no default rule; the installer picks one on the machine at install time, the first free `<high word><langId>` with the high word counting up from `A000`. Nothing is reported or pinned for it, because it cannot be known when the file is built.\n- **Given**: a demand, not a preference. The installer uses exactly this KLID (an existing key with this product's `productCode` is an upgrade) and refuses when the key exists for another product. Fixed values collide on machines that already use them, so most files leave it out.\n- Its low word must equal `langId`; otherwise the build fails with `windows.registrationInvalid` (a cross-field check, not a schema rule). A high word in `A000`–`AFFF` is the recommended range.",
+          "A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId. When it is absent, the installer allocates one on the machine (targets/windows-install.md §5).",
+        doc: "The keyboard layout identifier the installer registers the layout under, 8 hex digits.\n\n- **Absent** (the usual case): no default rule. The installer picks one on the machine at install time, the first free `<high word><langId>` with the high word counting up from `A000`. Nothing is reported or pinned for it, because it cannot be known when the file is built.\n- **Given**: a demand, not a preference. The installer uses exactly this KLID (an existing key with this product's `productCode` is an upgrade) and refuses when the key exists for another product. Fixed values collide on machines that already use them, so most files leave it out.\n- Its low word must equal `langId`. Otherwise the build fails with `windows.registrationInvalid` (a cross-field check, not a schema rule). A high word in `A000`–`AFFF` is the recommended range.",
         examples: ["A0010438", "A0000C00"],
         invalidExamples: [
           { json: "0438", error: "A KLID is 8 hex digits, not a LANGID of 4." },
@@ -3097,8 +3097,8 @@ const TargetsWindowsRegistration = z
       .regex(/^[0-9A-Fa-f]{4}$/u)
       .meta({
         description:
-          "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing).",
-        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` reports the warning `windows.langIdMissing` (`error` in `onLoss` makes it fail), `pin` accepts the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing` (D321).\n- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].\n- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file takes the language the person names for the layout (\"US English\" → `0409`), never one inferred from the letters or the file; when the person names none, it asks, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A DLL import takes it from `-langid`, or from the registry of the machine when that names the DLL under one language; when the registry names it under several, the import warns and lists them (`dll.registrationMissing`), and `-langid auto` takes the lowest of them whose Layout Text is a plain layout name (\"US\", not \"Chinese (Traditional) - US Keyboard\"; D309). A language the list lacks (no LCID) is `0C00` with `localeName`.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
+          "The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call. No default: a build without it fails (windows.langIdMissing).",
+        doc: "The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.\n\n- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1). In that case `validate` reports the warning `windows.langIdMissing` (`error` in `onLoss` makes it fail), `pin` accepts the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing` (D321).\n- Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].\n- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file takes the language the person names for the layout (\"US English\" → `0409`), never one inferred from the letters or the file. When the person names none, the tool asks, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A DLL import takes it from `-langid`, or from the registry of the machine when that names the DLL under one language. When the registry names it under several, the import warns and lists them (`dll.registrationMissing`), and `-langid auto` takes the lowest of them whose Layout Text is a plain layout name (\"US\", not \"Chinese (Traditional) - US Keyboard\"; D309). A language the list lacks (no LCID) is `0C00` with `localeName`.\n- `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.\n- `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.",
         knownValues: "windowsLangId",
         examples: ["0438", "0409", "0C00"],
         invalidExamples: [
@@ -3114,8 +3114,8 @@ const TargetsWindowsRegistration = z
       .regex(/^[0-9A-Fa-f]{4}$/u)
       .meta({
         description:
-          "A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5).",
-        doc: "The `Layout Id` value written under the layout's KLID; only 12 bits of it reach the keyboard layout handle.\n\n- **Absent** (the usual case): no default rule; the installer takes the highest id from `00FF` down to `00C0` that no layout of any language uses. Nothing is reported or pinned.\n- **Given**: a demand. The installer uses it unless another KLID of the same LANGID already has it, and then refuses. Most files leave it out.\n- `0000` and values above `0FFF` fail the build with `windows.registrationInvalid`.\n- Upgrade and repair keep the id that was recorded at the first install.",
+          "A fixed Layout Id registry value, 4 hex digits (0001–0FFF). When it is absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5).",
+        doc: "The `Layout Id` value written under the layout's KLID. Only 12 bits of it reach the keyboard layout handle.\n\n- **Absent** (the usual case): no default rule. The installer takes the highest id from `00FF` down to `00C0` that no layout of any language uses. Nothing is reported or pinned.\n- **Given**: a demand. The installer uses it unless another KLID of the same LANGID already has it, and then refuses. Most files leave it out.\n- `0000` and values above `0FFF` fail the build with `windows.registrationInvalid`.\n- Upgrade and repair keep the id that was recorded at the first install.",
         examples: ["00C5", "00FF"],
         invalidExamples: [
           { json: "C5", error: "A Layout Id is exactly 4 hex digits." },
@@ -3127,7 +3127,7 @@ const TargetsWindowsRegistration = z
     layoutText: Text.meta({
       description:
         "The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name).",
-      doc: "The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. It is not the name Windows shows: the input switcher, Settings and the indicator's flyout show string 1000 of the DLL (`strings.layoutName`, by default `metadata.name`), which `Layout Display Name` points at; `Layout Text` is only a fallback, shown when `Layout Display Name` is missing. To rename a layout, change `metadata.name` or `strings.layoutName` (`targets/windows.md` §2.3).",
+      doc: "The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. It is not the name Windows shows: the input switcher, Settings and the indicator's flyout show string 1000 of the DLL (`strings.layoutName`, by default `metadata.name`), which `Layout Display Name` points at. `Layout Text` is only a fallback, shown when `Layout Display Name` is missing. To rename a layout, change `metadata.name` or `strings.layoutName` (`targets/windows.md` §2.3).",
       examples: ["Faroese (example)", "Reference sample (example)"],
       spec: ["SPEC.md §16.1", "targets/windows.md §9", "targets/windows-install.md §2"],
     }).optional(),
@@ -3153,7 +3153,7 @@ const TargetsWindowsRegistration = z
       .regex(/^\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}$/u)
       .meta({
         description:
-          "Product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: ownership marker, uninstall-entry key, upgrade identity (rule productCode, targets/windows-install.md §2).",
+          "The product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: the ownership marker, the key of the uninstall entry and the upgrade identity (rule productCode, targets/windows-install.md §2).",
         doc: "The product's identity on the machine: the `Layout Product Code` value that marks the KLID as this product's, the key of the uninstall entry, and what an installer looks for to upgrade in place.\n\n- **Default** (rule `productCode`, reported as `windowsDefault.productCode`): a name-based UUID (version 5) of a fixed namespace and `<metadata.id> <dllName>` in lower case, written in upper case in braces. Every rebuild of the same file gets the same code, so a new version upgrades the installed one without a pin, and two layouts whose default DLL names collide get different codes.\n- Changing `metadata.id` or `dllName` therefore makes a new product. A file that renames either and wants to keep upgrading the installed layout pins this value first (`yakbd pin` writes it).",
         examples: ["{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}", "{706CBB9E-9327-5859-A4F1-8241F5A4002A}"],
         invalidExamples: [
@@ -3168,7 +3168,7 @@ const TargetsWindowsRegistration = z
     id: "WindowsRegistration",
     description:
       "The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2).",
-    doc: "What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), `validate` warns (`windows.langIdMissing`) and only a bare DLL build fails with it (D321). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.\n\nThe build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId` (or a `klid` without `langId`), a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.",
+    doc: "What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), `validate` warns (`windows.langIdMissing`) and only a bare DLL build fails with it (D321). `klid` and `layoutId` are normally left out and chosen on the machine at install time. `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, and `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.\n\nThe build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId` (or a `klid` without `langId`), a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.",
     examples: [
       { langId: "0438" },
       { langId: "0438", layoutText: "Faroese (example)", productCode: "{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}" },
@@ -3204,7 +3204,7 @@ const TargetsWindowsInstall = z
       .meta({
         description:
           "Also add the layout to the sign-in screen and to accounts created later (rule enableForSignInAndNewUsers, default false; targets/windows-install.md §7.1).",
-        doc: "Whether the installer also puts the layout on the sign-in screen and into the profile that new accounts are made from. **Default** `false` (rule `enableForSignInAndNewUsers`, reported as `windowsDefault.enableForSignInAndNewUsers`): a layout that fails to load on the sign-in screen is risky, so this is opt-in.\n\n- Independent of `enableForUser`, except that a language those profiles lack must be taken from a user who has it.\n- `true` with `registration.langId` `0C00` fails the build (`windows.registrationInvalid`): a transient LANGID is per user.\n- Not applied on ARM64 machines; the run says so and records the option as off.\n- The field decides a fresh install only; upgrade and repair keep the recorded state unless a run-time override says otherwise. Uninstall always removes the layout from these places.",
+        doc: "Whether the installer also puts the layout on the sign-in screen and into the profile that new accounts are made from. **Default** `false` (rule `enableForSignInAndNewUsers`, reported as `windowsDefault.enableForSignInAndNewUsers`): a layout that fails to load on the sign-in screen is risky, so this is opt-in.\n\n- Independent of `enableForUser`, except that a language those profiles lack must be taken from a user who has it.\n- `true` with `registration.langId` `0C00` fails the build (`windows.registrationInvalid`): a transient LANGID is per user.\n- Not applied on ARM64 machines. The run says so and records the option as off.\n- The field decides a fresh install only. Upgrade and repair keep the recorded state unless a run-time override says otherwise. Uninstall always removes the layout from these places.",
         examples: [false, true],
         invalidExamples: [{ json: "yes", error: "A boolean, not a string." }],
         spec: ["SPEC.md §16.1", "targets/windows-install.md §7.1", "targets/windows-install.md §9"],
@@ -3230,7 +3230,7 @@ const TargetsWindowsInstall = z
       .optional(),
     publisher: Text.meta({
       description: "Publisher of the uninstall entry (rule uninstallEntry: metadata.organization; none when that is absent).",
-      doc: "The publisher the uninstall entry shows. **Default** (rule `uninstallEntry`, `windowsDefault.uninstallEntry`): `metadata.organization`; when that is absent the entry has no publisher (never another vendor's name).",
+      doc: "The publisher the uninstall entry shows. **Default** (rule `uninstallEntry`, `windowsDefault.uninstallEntry`): `metadata.organization`. When that is absent, the entry has no publisher (never another vendor's name).",
       examples: ["Example Keyboards"],
       spec: ["SPEC.md §16.1", "targets/windows-install.md §2", "targets/windows-install.md §8"],
     }).optional(),
@@ -3397,7 +3397,7 @@ const TargetsWindowsNls = z
             )
               .meta({
                 description: "The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at most once.",
-                doc: `The flags stored with the VK, named as in \`keys.<p>.scanCodeFlags\`; only these four occur here. ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
+                doc: `The flags stored with the VK, named as in \`keys.<p>.scanCodeFlags\`. Only these four occur here. ${carriedDoc("`targets.windows.nls`", "windows.nlsNotCompiled")}`,
                 examples: [[], ["numpad", "special"]],
                 invalidExamples: [
                   { json: ["unicode"], error: "only ext, multiVk, special and numpad occur here" },
@@ -3421,7 +3421,7 @@ const TargetsWindowsNls = z
   .meta({
     id: "WindowsNls",
     description: "The KbdNlsLayerDescriptor table of a layout DLL (export 2): carried, not compiled.",
-    doc: "The DLL importer fills this from the table behind the DLL's export 2 (`KbdNlsLayerDescriptor`); a table it cannot read is dropped and the layout still imported (`dll.nlsUnreadable`). The format keeps it so that nothing is lost and `yakbd pin` keeps it, but no build emits it: a build of a file with `nls` reports `windows.nlsNotCompiled` (warning). No default: absent means none.",
+    doc: "The DLL importer fills this from the table behind the DLL's export 2 (`KbdNlsLayerDescriptor`). A table it cannot read is dropped, and the layout is still imported (`dll.nlsUnreadable`). The format keeps it so that nothing is lost and `yakbd pin` keeps it, but no build emits it: a build of a file with `nls` reports `windows.nlsNotCompiled` (warning). No default: absent means none.",
     examples: [{ oemIdentifier: 0, layoutInformation: 0, vkToF: [vkFExample], mouseVKeys: [] }],
     invalidExamples: [{ json: { vkToF: {} }, error: "vkToF is an array of VK_F entries" }],
     spec: ["SPEC.md §16.1", "targets/windows.md §11", "coverage/windows.md §1", "coverage/windows.md §11"],
@@ -3499,8 +3499,8 @@ const TargetsWindowsDispatcher = z
   })
   .meta({
     id: "WindowsDispatcher",
-    description: "Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only.",
-    doc: "Only written by hand: a dispatcher DLL's list sits behind code with no public prototype, so the DLL importer cannot read it (`dll.dispatcherNotRead`) and leaves this absent. The format keeps it and `yakbd pin` keeps it, but no build emits it: a build of a file with `dispatcher` reports `windows.dispatcherNotCompiled` (warning). No default: absent means none.",
+    description: "Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled, and written by hand only.",
+    doc: "Only written by hand: a dispatcher DLL's list sits behind code with no public prototype, so the DLL importer cannot read it (`dll.dispatcherNotRead`) and leaves this absent. The format and `yakbd pin` keep it, but no build emits it: a build of a file with `dispatcher` reports `windows.dispatcherNotCompiled` (warning). No default: absent means none.",
     examples: [{ tables: [{ dllName: "kblref1.dll", type: 4, subType: 0 }], realDllFile: "kblref1.dll" }],
     invalidExamples: [{ json: { tables: [{ dllName: "kblref1.dll" }] }, error: "every entry has dllName, type and subType" }],
     spec: ["SPEC.md §16.1", "targets/windows.md §11", "coverage/windows.md §1"],
@@ -3519,7 +3519,7 @@ const TargetsWindowsIndicatorIcon = z
         description:
           "The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator.",
         doc:
-          "The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).",
+          "The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap. A build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling. A missing size is the warning `icon.sizesMissing`, and a frame that is not square is the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).",
         examples: [exampleIco],
         invalidExamples: [
           { json: "AAABAAEAEBAA AAEAIABXAAAAFgAAAA==", error: "base64 without spaces or line breaks" },
@@ -3532,11 +3532,11 @@ const TargetsWindowsIndicatorIcon = z
       .enum(["dll", "file"])
       .meta({
         description:
-          "Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.",
+          "Where the installed icon lives: dll (the default) is an icon resource of the layout DLL, and file is a .ico file of its own.",
         doc:
           "Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).\n\n" +
-          '- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.\n' +
-          '- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.\n\n' +
+          '- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed. A new icon comes with an upgrade, which replaces a DLL in use only at the next restart.\n' +
+          '- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file. The DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.\n\n' +
           "The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.",
         examples: ["dll", "file"],
         invalidExamples: [
@@ -3549,10 +3549,10 @@ const TargetsWindowsIndicatorIcon = z
   })
   .meta({
     description:
-      "The layout's icon in the taskbar's input indicator and the Windows key + Space list; without it Windows shows the language's abbreviation.",
+      "The layout's icon in the taskbar's input indicator and the Windows key + Space list. Without it, Windows shows the language's abbreviation.",
     doc:
       "The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.\n\n" +
-      '- `ico` is required; `placement` defaults to `"dll"`.',
+      '- `ico` is required, and `placement` defaults to `"dll"`.',
     examples: [{ ico: exampleIco }, { ico: exampleIco, placement: "file" }],
     invalidExamples: [
       { json: { placement: "dll" }, error: "an indicator icon needs its ico data" },
@@ -3592,7 +3592,7 @@ const TargetsWindows =
       )
         .meta({
           description: "The DLL builds to make, each one file, each at most once (rule builds).",
-          doc: "`x86` (32-bit Windows), `x64` (64-bit processes on x64 Windows), `wow64` (32-bit processes on x64 and ARM64 Windows), `arm64x` (native ARM64 and emulated x64 processes on ARM64 Windows); one installer per platform carries every build and installs the ones the machine needs. Default (rule `builds`): every build the tool can make; the ones it cannot make yet are skipped and listed in `windowsDefault.builds`. A listed build the tool cannot make fails with `windows.architectureUnsupported`, so listing `arm64x` demands ARM64 support and leaving it out of the list makes the installer refuse ARM64 Windows. `x64` or `arm64x` without `wow64` reports `windows.wow64Missing`. `yakbd pin` writes the builds as the tool decided them.",
+          doc: "`x86` (32-bit Windows), `x64` (64-bit processes on x64 Windows), `wow64` (32-bit processes on x64 and ARM64 Windows), `arm64x` (native ARM64 and emulated x64 processes on ARM64 Windows). One installer per platform carries every build and installs the ones the machine needs. Default (rule `builds`): every build the tool can make; the ones it cannot make yet are skipped and listed in `windowsDefault.builds`. A listed build the tool cannot make fails with `windows.architectureUnsupported`, so listing `arm64x` demands ARM64 support and leaving it out of the list makes the installer refuse ARM64 Windows. `x64` or `arm64x` without `wow64` reports `windows.wow64Missing`. `yakbd pin` writes the builds as the tool decided them.",
           examples: [
             ["x86", "x64", "wow64", "arm64x"],
             ["x86", "x64", "wow64"],
@@ -3610,8 +3610,8 @@ const TargetsWindows =
         .boolean()
         .meta({
           description:
-            "false: rule vk uses no Table A at all, the file's VKs are exactly its pins (default true; targets/windows.md §5).",
-          doc: "With `true` (the default) rule `vk` takes a position's VK from Table A when it has no `keys.<p>.vk` pin, and adds Table A's rows for the scan codes no position uses (Escape, F1, the arrows, …). With `false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` pin or none, and no row is added, so the DLL holds exactly the file's scan codes; `windows.vkDuplicate` is then not reported (D59). The DLL importer writes `false`. A `.klc` export of such a file reports `klc.notRepresentable` when this changes the tables.",
+            "With false, rule vk uses no Table A at all and the file's VKs are exactly its pins (default true; targets/windows.md §5).",
+          doc: "With `true` (the default) rule `vk` takes a position's VK from Table A when it has no `keys.<p>.vk` pin, and adds Table A's rows for the scan codes no position uses (Escape, F1, the arrows, …). With `false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` pin or none, and no row is added, so the DLL holds exactly the file's scan codes, and `windows.vkDuplicate` is then not reported (D59). The DLL importer writes `false`. A `.klc` export of such a file reports `klc.notRepresentable` when this changes the tables.",
           examples: [true, false],
           invalidExamples: [{ json: "false", error: "useTableA is a boolean, not a string" }],
           spec: ["SPEC.md §16.1", "targets/windows.md §5", "coverage/windows.md §11"],
@@ -3623,7 +3623,7 @@ const TargetsWindows =
             .boolean()
             .meta({
               description: "KLLF_ALTGR: right Alt acts as Ctrl+Alt (rule altGr).",
-              doc: "Default (rule `altGr`): `true` when any modifier set of a hardware layer contains `altR`, else `false`. With the flag, a modifier set with `altR` has the state of Ctrl+Alt (6); without it `altR` is plain Alt and reports `windows.sideModifierWidened`. The `.klc` importer pins `true` when the file has `ATTRIBUTES ALTGR` or a Ctrl+Alt state (D41); a `.klc` export of a Ctrl+Alt column without the flag reports `klc.notRepresentable`.",
+              doc: "Default (rule `altGr`): `true` when any modifier set of a hardware layer contains `altR`, else `false`. With the flag, a modifier set with `altR` has the state of Ctrl+Alt (6); without it, `altR` is plain Alt and reports `windows.sideModifierWidened`. The `.klc` importer pins `true` when the file has `ATTRIBUTES ALTGR` or a Ctrl+Alt state (D41). A `.klc` export of a Ctrl+Alt column without the flag reports `klc.notRepresentable`.",
               examples: [true, false],
               invalidExamples: [{ json: "true", error: "a flag is a boolean" }],
               spec: ["SPEC.md §16.1", "targets/windows.md §3", "targets/windows.md §4", "coverage/windows.md §2"],
@@ -3652,7 +3652,7 @@ const TargetsWindows =
         })
         .meta({
           description: "The low word of fLocaleFlags: KLLF_ALTGR, KLLF_SHIFTLOCK, KLLF_LRM_RLM (rules altGr, shiftLock, lrmRlm).",
-          doc: "Each flag absent here comes from its rule (`altGr`, `shiftLock`, `lrmRlm`), which reads the general data; a pin wins. The DLL importer pins all three as read.",
+          doc: "Each flag absent here comes from its rule (`altGr`, `shiftLock`, `lrmRlm`), which reads the general data. A pin wins. The DLL importer pins all three as read.",
           examples: [{ altGr: true }, { altGr: true, shiftLock: false, lrmRlm: false }],
           invalidExamples: [{ json: { KLLF_ALTGR: true }, error: "unknown member: the members are altGr, shiftLock, lrmRlm" }],
           spec: ["SPEC.md §16.1", "targets/windows.md §3", "coverage/windows.md §2"],
@@ -3704,7 +3704,7 @@ const TargetsWindows =
         })
         .meta({
           description: "dwType and dwSubType, the keyboard type and subtype the layout reports (rule keyboardType).",
-          doc: "Default (rule `keyboardType`): `{\"type\": 0, \"subType\": 0}`. Both members are required when the object is given. The DLL importer does not keep a DLL's values (`dll.keyboardTypeNotTrusted`) unless it is told to; a `.klc` cannot hold them (`klc.notRepresentable`).",
+          doc: "Default (rule `keyboardType`): `{\"type\": 0, \"subType\": 0}`. Both members are required when the object is given. The DLL importer does not keep a DLL's values (`dll.keyboardTypeNotTrusted`) unless it is told to. A `.klc` cannot hold them (`klc.notRepresentable`).",
           examples: [
             { type: 0, subType: 0 },
             { type: 4, subType: 0 },
@@ -3738,7 +3738,7 @@ const TargetsWindows =
         .array(TargetsWindowsTables)
         .meta({
           description: "The character tables in order, each with its width and rows (rule tables).",
-          doc: "Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row that needs more columns than its table moves to a table of the rule after the listed ones (D299). Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).",
+          doc: "Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do. Rows the pin does not list are added by the rule after the listed tables. A listed row that needs more columns than its table moves to a table of the rule after the listed ones (D299). Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).",
           examples: [
             [
               { width: 2, rows: ["Escape", "KeyA", "Space"] },
@@ -3756,7 +3756,7 @@ const TargetsWindows =
         .array(TargetsWindowsExtraRows)
         .meta({
           description: "Character rows for virtual keys that no position of the file produces (no default: none).",
-          doc: "Each entry is one row of the character tables for its `vk`, with its own cells and attributes; the rules compute nothing for it. Absent means none. The `.klc` importer writes an implied MSKLC row here when no position produces its VK, and the DLL importer every row whose VK no scan code gives, in table order. A `.klc` export reports `klc.notRepresentable`.",
+          doc: "Each entry is one row of the character tables for its `vk`, with its own cells and attributes. The rules compute nothing for it. Absent means none. The `.klc` importer writes an implied MSKLC row here when no position produces its VK, and the DLL importer every row whose VK no scan code gives, in table order. A `.klc` export reports `klc.notRepresentable`.",
           examples: [[{ vk: "DECIMAL", cells: [","] }]],
           invalidExamples: [
             { json: [{ vk: "DECIMAL" }], error: "an extra row has cells" },
@@ -3772,7 +3772,7 @@ const TargetsWindows =
             .strictObject({
               character: TextOrUnits.meta({
                 description: "The dead character, one UTF-16 unit, written after WCH_DEAD (rule deadCharacter).",
-                doc: "The character Windows writes in the dead-character row after a `WCH_DEAD` cell, and the dead character that `pKeyNamesDead` and the `DEADKEY` entries use. Default (rule `deadCharacter`): the dead key's `spacing`. It must be exactly one unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`); both are build checks, not schema rules. It is taken as written, without normalisation. `{\"utf16\": [\"0000\"]}` is a dead character of `0000` (nothing pending).",
+                doc: "The character Windows writes in the dead-character row after a `WCH_DEAD` cell, and the dead character that `pKeyNamesDead` and the `DEADKEY` entries use. Default (rule `deadCharacter`): the dead key's `spacing`. It must be exactly one unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`). Both are build checks, not schema rules. It is taken as written, without normalisation. `{\"utf16\": [\"0000\"]}` is a dead character of `0000` (nothing pending).",
                 examples: ["´", "`", { utf16: ["0000"] }],
                 invalidExamples: [
                   { json: { utf16: [] }, error: "CodeUnits has at least one unit" },
@@ -3799,7 +3799,7 @@ const TargetsWindows =
         .strictObject({
           layoutName: LangIdText.meta({
             description: "String 1000 (the layout name) per LANGID.",
-            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build. This is the name Windows shows for the layout in the input switcher (Windows key + Space), the indicator's flyout and Settings; `registration.layoutText` is only a fallback. A new name shows once Windows loads the new DLL: after an upgrade whose installer says a restart is needed, after the restart (`targets/windows.md` §2.3).",
+            doc: "Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`. Without a LANGID, the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build. This is the name Windows shows for the layout in the input switcher (Windows key + Space), the indicator's flyout and Settings. `registration.layoutText` is only a fallback. A new name shows once Windows loads the new DLL: after an upgrade whose installer says a restart is needed, after the restart (`targets/windows.md` §2.3).",
             examples: [{ "0409": "Windows reference example" }, { "0409": "Faroese (example)", "0438": "Føroyskt (dømi)" }],
             invalidExamples: [
               { json: { "409": "Windows reference example" }, error: "a LANGID has four hex digits" },
@@ -3824,7 +3824,7 @@ const TargetsWindows =
         })
         .meta({
           description: "The DLL's string resources 1000, 1100 and 1200 (rule strings).",
-          doc: "Each member absent here comes from rule `strings`; a pin wins. The DLL importer pins every resource language it reads.",
+          doc: "Each member absent here comes from rule `strings`. A pin wins. The DLL importer pins every resource language it reads.",
           examples: [
             {
               layoutName: { "0409": "Windows reference example" },
@@ -3857,7 +3857,7 @@ const TargetsWindows =
           }).optional(),
           companyName: Text.meta({
             description: "CompanyName of the version resource: who makes this file.",
-            doc: "Default (rule `versionInfo`): `metadata.organization`, absent when that is absent; never another vendor's name. The DLL importer does not keep a DLL's CompanyName here but in `metadata.attribution` (D58), so a rebuilt file does not name the original vendor as its maker.",
+            doc: "Default (rule `versionInfo`): `metadata.organization`, absent when that is absent, and never another vendor's name. The DLL importer does not keep a DLL's CompanyName here but in `metadata.attribution` (D58), so a rebuilt file does not name the original vendor as its maker.",
             examples: ["The YAKBD contributors"],
             invalidExamples: [{ json: 42, error: "a Text is a string" }],
             spec: ["SPEC.md §16.1", "targets/windows.md §2", "coverage/windows.md §11"],
@@ -3879,7 +3879,7 @@ const TargetsWindows =
         })
         .meta({
           description: "The DLL's version resource: file and product version, company, copyright, description (rule versionInfo).",
-          doc: "Each member absent here comes from rule `versionInfo`; a pin wins. The product name and the tool's version are the tool's own and have no member.",
+          doc: "Each member absent here comes from rule `versionInfo`. A pin wins. The product name and the tool's version are the tool's own and have no member.",
           examples: [
             {
               fileVersion: "1.4.0.0",
@@ -3938,7 +3938,7 @@ const TargetsWindows =
 const MacosStateName = z
   .string()
   .regex(/^[A-Za-z0-9._:-]{1,64}$/u)
-  .meta({ description: "A .keylayout state name: an XML NMTOKEN of 1–64 characters; none is the base state (macos.stateNameDuplicate)." });
+  .meta({ description: "A .keylayout state name: an XML NMTOKEN of 1–64 characters, where none is the base state (macos.stateNameDuplicate)." });
 
 /** A reverse-DNS name (bundle identifier, input-source id). */
 const MacosReverseDns = z.string().regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/u).max(255);
@@ -3971,7 +3971,7 @@ const TargetsMacos =
       doc:
         "The name of the bundle folder, `<bundleName>.bundle`, and the `CFBundleName` of its `Info.plist`.\n\n" +
         "- Default (rule `bundleName`): the layout name (`layoutName`, pinned or by its rule). Reported as `macosDefault.bundleName`.\n" +
-        "- The same form as `layoutName`: 1–128 characters, no `/`, `:` or control character; written without `.bundle`.",
+        "- The same form as `layoutName`: 1–128 characters, no `/`, `:` or control character. It is written without `.bundle`.",
       examples: ["Nordic Extended", "Nordic Layouts"],
       invalidExamples: [
         { json: "Nordic/Extended", error: "a bundle name is a folder name and holds no slash" },
@@ -4037,7 +4037,7 @@ const TargetsMacos =
         doc:
           "The name the system shows for the layout, per language. Each entry becomes `Resources/<tag>.lproj/InfoPlist.strings` holding the one line `\"<layoutName>\" = \"<name>\";` (UTF-8, `\"` and `\\` escaped).\n\n" +
           "- Default (rule `localizedNames`): `metadata.localizedNames`. Reported as `macosDefault.localizedNames`.\n" +
-          "- Keys are BCP 47 tags; a hyphenated tag (`en-US`) and names with letters outside ASCII were both measured to be used (D130).",
+          "- Keys are BCP 47 tags. A hyphenated tag (`en-US`) and names with letters outside ASCII were both measured to be used (D130).",
         examples: [{ en: "Nordic Extended", de: "Nordisch erweitert" }, { "en-US": "Nordic Extended" }],
         invalidExamples: [
           { json: { en_US: "Nordic Extended" }, error: "a key is a BCP 47 tag with hyphens" },
@@ -4053,7 +4053,7 @@ const TargetsMacos =
         description: "CFBundleShortVersionString and CFBundleVersion of Info.plist: a, a.b or a.b.c in digits (rule bundleVersion).",
         doc:
           "The bundle version, written both as `CFBundleShortVersionString` and as `CFBundleVersion`: one to three dot-separated numbers of up to 9 digits.\n\n" +
-          "- Default (rule `bundleVersion`): the leading `a`, `a.b` or `a.b.c` digits of `metadata.version`; `1.0` when there are none. Reported as `macosDefault.bundleVersion`.",
+          "- Default (rule `bundleVersion`): the leading `a`, `a.b` or `a.b.c` digits of `metadata.version`, or `1.0` when there are none. Reported as `macosDefault.bundleVersion`.",
         examples: ["1.0", "0.2.0", "3"],
         invalidExamples: [
           { json: "1.2.3.4", error: "a bundle version has at most three parts" },
@@ -4071,7 +4071,7 @@ const TargetsMacos =
           .meta({
             description: "The bytes of the .icns file, base64 (RFC 4648 §4, no line breaks), written as Resources/<layoutName>.icns.",
             doc:
-              "The icon file itself, base64-encoded with the standard alphabet and no line breaks; the build decodes it into `Resources/<layoutName>.icns`. The file holds the icon because a `.kbl.json` file is self-contained (SPEC §1, D120).",
+              "The icon file itself, base64-encoded with the standard alphabet and no line breaks. The build decodes it into `Resources/<layoutName>.icns`. The file holds the icon because a `.kbl.json` file is self-contained (SPEC §1, D120).",
             examples: ["aWNucwAAAAg="],
             invalidExamples: [
               { json: "aWNu cwAAAAg=", error: "base64 without spaces or line breaks" },
@@ -4093,10 +4093,10 @@ const TargetsMacos =
           .optional(),
       })
       .meta({
-        description: "The layout's icon, written as Resources/<layoutName>.icns; without it the system shows its generic icon.",
+        description: "The layout's icon, written as Resources/<layoutName>.icns. Without it, the system shows its generic icon.",
         doc:
           "The layout's icon, held in the file. No default rule: without `icon` the bundle has no `.icns` file and the system shows its generic icon.\n\n" +
-          "- `icns` is required in it; `template` defaults to `false`.",
+          "- `icns` is required in it, and `template` defaults to `false`.",
         examples: [{ icns: "aWNucwAAAAg=", template: true }, { icns: "aWNucwAAAAg=" }],
         invalidExamples: [
           { json: { template: true }, error: "an icon needs its icns data" },
@@ -4110,7 +4110,7 @@ const TargetsMacos =
       .min(0)
       .max(32767)
       .meta({
-        description: "keyboard/@group, the script code of the layout, 0–32767; 126 is Unicode (rule group).",
+        description: "keyboard/@group, the script code of the layout, 0–32767, where 126 is Unicode (rule group).",
         doc:
           "The `group` attribute of `<keyboard>`, the layout's script code.\n\n" +
           "- Default (rule `group`): `126` (Unicode). Reported as `macosDefault.group`.\n" +
@@ -4129,7 +4129,7 @@ const TargetsMacos =
       .min(-2147483648)
       .max(2147483647)
       .meta({
-        description: "keyboard/@id, a 32-bit signed integer; Unicode layouts use negative ids (rule keyboardId).",
+        description: "keyboard/@id, a 32-bit signed integer. Unicode layouts use negative ids (rule keyboardId).",
         doc:
           "The `id` attribute of `<keyboard>`, also the `KeyboardLayout ID` of the enabled-input-sources entry an installer writes.\n\n" +
           "- Default (rule `keyboardId`): −2 − (FNV-1a 32 of the UTF-8 input-source id, mod 32767), a number from −32768 to −2, so the same file always gets the same id. Reported as `macosDefault.keyboardId`.\n" +
@@ -4147,7 +4147,7 @@ const TargetsMacos =
       .min(1)
       .max(65535)
       .meta({
-        description: "keyboard/@maxout: the most UTF-16 units of any one output; a terminator and the key output after it count separately (rule maxout).",
+        description: "keyboard/@maxout: the most UTF-16 units of any one output. A terminator and the key output after it count separately (rule maxout).",
         doc:
           "The `maxout` attribute of `<keyboard>`, the longest output of the layout in UTF-16 units.\n\n" +
           "- Default (rule `maxout`): the longest single output (a terminator, a key output or a `when` output), at least 1. Reported as `macosDefault.maxout`.\n" +
@@ -4195,7 +4195,7 @@ const TargetsMacos =
         description: "The <layout> elements, in order, each a range of hardware keyboard types, all selecting the one key map set (rule hardwareRanges).",
         doc:
           "The `<layouts>` element: one `<layout first last>` per entry, in this order. Every range gets the build's one modifier map and one key map set, so the ranges only say which hardware keyboard types the layout claims.\n\n" +
-          "- Default (rule `hardwareRanges`): one range `0`–`255`, so every hardware keyboard type gets the same tables; TN2056 has the first `<layout>` also serve types no range names (measured). Reported as `macosDefault.hardwareRanges`.\n" +
+          "- Default (rule `hardwareRanges`): one range `0`–`255`, so every hardware keyboard type gets the same tables. TN2056 has the first `<layout>` also serve types no range names (measured). Reported as `macosDefault.hardwareRanges`.\n" +
           "- At least one range; both ends 0–255.\n" +
           "- An importer keeps only the first `<layout>`'s key map set (`macos.keyMapSetDropped` for the others).",
         examples: [[{ first: 0, last: 255 }], [{ first: 0, last: 17 }, { first: 18, last: 255 }]],
@@ -4238,7 +4238,7 @@ const TargetsMacos =
         doc:
           "Pins of the key code of positions, by PositionId. A position not listed takes its code from the position table `targets/macos-default-keycode.tsv` (rules `keyCode`, `isoKeys`).\n\n" +
           "- Every key is a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`).\n" +
-          "- A position with bindings and no code: `macos.positionWithoutKey` (a warning) when another target's position table has it, else `macos.keyCodeMissing` (an error); a pin builds it.\n" +
+          "- A position with bindings and no code: `macos.positionWithoutKey` (a warning) when another target's position table has it, else `macos.keyCodeMissing` (an error). A pin builds it.\n" +
           "- Positions that operate Shift, Option, Control, Caps Lock or Command need no code: macOS reads those keys itself.\n" +
           "- `yakbd pin` writes a code for every position of the layout.",
         examples: [
@@ -4257,10 +4257,10 @@ const TargetsMacos =
       .boolean()
       .meta({
         description:
-          "true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true).",
+          "With true, standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true).",
         doc:
           "Whether the build fills in the standard keys. `true` (the default, rule `standardKeys`): in every key map, a key code whose table row has an `output` (Return, Tab, Delete, Escape, Clear, the number pad, Help, Home, End, Page Up, Page Down, Forward Delete, the arrows, the function keys) and to which the key map gives nothing gets that output, whether or not the file has the position. `false`: no such outputs.\n\n" +
-          "- An explicit nothing (`{\"output\": \"\"}`) is not filled; a binding always wins.\n" +
+          "- An explicit nothing (`{\"output\": \"\"}`) is not filled. A binding always wins.\n" +
           "- Reported as `macosDefault.standardKeys` when absent.",
         examples: [true, false],
         invalidExamples: [{ json: "true", error: "standardKeys is a JSON boolean" }],
@@ -4379,7 +4379,7 @@ const TargetsMacos =
       description: "The loss policy of macOS builds, applied before the file-wide onLoss (SPEC §17.2).",
       doc:
         "Policies for the loss kinds and defaulted choices of macOS builds and `.keylayout` imports. A kind is looked up here first, then in the file-wide `onLoss`, then by its `macos.*` wildcard here and there, then the `default`s, then its default policy (SPEC §17.2).\n\n" +
-        "- The kinds are `macos.*` (SPEC §17.3) and `macosDefault.<rule>` (the rule index of `targets/macos.md`, default policy `accept`); `\"macosDefault.*\": \"error\"` makes the file fully explicit.\n" +
+        "- The kinds are `macos.*` (SPEC §17.3) and `macosDefault.<rule>` (the rule index of `targets/macos.md`, default policy `accept`). `\"macosDefault.*\": \"error\"` makes the file fully explicit.\n" +
         "- `macos.malformed` is fatal whatever the file says.",
       examples: [
         { kinds: { "macos.sideModifierWidened": "error", "macos.deadKeyEndedByEmptyKey": "accept" } },
@@ -4396,7 +4396,7 @@ const TargetsMacos =
     id: "TargetsMacos",
     description: "macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.md).",
     doc:
-      "The choices of a macOS build: a `.keylayout` file in a `.bundle`. Every member is optional; where the file is silent a default rule of `targets/macos.md` §1 decides, and each such choice is reported as `macosDefault.<rule>`. `yakbd pin -target macos` writes those choices into the file. Every member is compiled; none is only carried.",
+      "The choices of a macOS build: a `.keylayout` file in a `.bundle`. Every member is optional. Where the file is silent, a default rule of `targets/macos.md` §1 decides, and each such choice is reported as `macosDefault.<rule>`. `yakbd pin -target macos` writes those choices into the file. Every member is compiled; none is only carried.",
     examples: [
       {
         bundleId: "org.example.keyboardlayout.nordic",
@@ -4433,7 +4433,7 @@ const XkbKeyType = z
       .regex(/^YAKBD_[1-8]{8}([1-8]{8})?$/u)
       .meta({
         description:
-          "A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, Lock always consumed (targets/xkb.md §3).",
+          "A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, with Lock always consumed (targets/xkb.md §3).",
       }),
   ])
   .meta({ description: "An XKB key type name: a stock type or a yakbd type YAKBD_<levels> (rule keyType)." });
@@ -4451,7 +4451,7 @@ const TargetsXkb =
         "The name of the symbols file (`xkb/symbols/<symbolsName>`) and of the layout in the registry `rules/evdev.xml`: the name a user selects (`xkb_layout`, `setxkbmap -layout`). It also names the types file and the Compose file of the build and the install blocks.\n\n" +
         "- Default (rule `symbolsName`): `yakbd-` and the slug of `metadata.id`, cut to 64 characters. Reported as `xkbDefault.symbolsName`.\n" +
         "- 1–64 characters: lower-case ASCII letters, digits, `_` and `-`, starting with a letter or digit.\n" +
-        "- A user file with a system file's name hides that file; the `yakbd-` prefix avoids that. A `variant` other than `basic` with a name that does not begin with `yakbd-` reports `xkb.systemLayoutShadowed`.",
+        "- A user file with a system file's name hides that file. The `yakbd-` prefix avoids that. A `variant` other than `basic` with a name that does not begin with `yakbd-` reports `xkb.systemLayoutShadowed`.",
       examples: ["yakbd-fo-t-k0-windows", "yakbd-nordic", "fo"],
       invalidExamples: [
         { json: "Yakbd", error: "a symbols name is lower case" },
@@ -4463,11 +4463,11 @@ const TargetsXkb =
     }).optional(),
     variant: XkbFileName.meta({
       description:
-        "The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant).",
+        "The section name: basic (default) is the file's default section and a layout of its own. Any other name is a variant of the layout symbolsName (rule variant).",
       doc:
         "The name of the one `xkb_symbols` section the build writes.\n\n" +
         "- `basic` (the default, rule `variant`): the section is marked `default`, and the registry lists the layout `symbolsName` itself. Reported as `xkbDefault.variant`.\n" +
-        "- Any other name: the section is the variant `<variant>` of the layout `symbolsName`, which may be a system layout; users select it as `symbolsName(variant)`. With a symbols name that does not begin with `yakbd-` the build reports `xkb.systemLayoutShadowed`.\n" +
+        "- Any other name: the section is the variant `<variant>` of the layout `symbolsName`, which may be a system layout. Users select it as `symbolsName(variant)`. With a symbols name that does not begin with `yakbd-`, the build reports `xkb.systemLayoutShadowed`.\n" +
         "- A build with levels of several keysyms adds the section `<variant>-x11` for X11.\n" +
         "- The same form as `symbolsName`.",
       examples: ["basic", "extended"],
@@ -4511,7 +4511,7 @@ const TargetsXkb =
         .min(1),
     )
       .meta({
-        description: "The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each; no default (no list is written).",
+        description: "The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each. No default (no list is written).",
         doc:
           "The languages of the registry entry, each written as an `iso639Id` element of its `languageList`. Codes are ISO 639-2 or 639-3, three lower-case letters, at least one, each once.\n\n" +
           "- No default rule: without `languages` no list is written.",
@@ -4532,8 +4532,8 @@ const TargetsXkb =
           "How characters are written in the symbols file: keysym names and Uxxxx (any libxkbcommon, xkbcomp) or UTF-8 strings (libxkbcommon 1.9 and later only) (rule characters).",
         doc:
           "How the symbols file spells a level's characters.\n\n" +
-          "- `keysyms` (the default, rule `characters`): the keysym libxkbcommon itself gives each character, a name of `keysymdef.h` or `U` + hex (`oe`, `U1E9E`); every libxkbcommon and `xkbcomp` read it. Reported as `xkbDefault.characters`.\n" +
-          "- `utf8`: each level of printable characters as a UTF-8 string (`\"æ\"`), which only libxkbcommon 1.9 and later read; reports `xkb.utf8Characters`.\n" +
+          "- `keysyms` (the default, rule `characters`): the keysym libxkbcommon itself gives each character, a name of `keysymdef.h` or `U` + hex (`oe`, `U1E9E`). Every libxkbcommon and `xkbcomp` read it. Reported as `xkbDefault.characters`.\n" +
+          "- `utf8`: each level of printable characters as a UTF-8 string (`\"æ\"`), which only libxkbcommon 1.9 and later read. It reports `xkb.utf8Characters`.\n" +
           "- The Compose file always uses keysyms.",
         examples: ["keysyms", "utf8"],
         invalidExamples: [
@@ -4591,7 +4591,7 @@ const TargetsXkb =
         doc:
           "Pins of the key name and key type of positions, by PositionId. A member left out is decided by its rule (`keyName`, `keyType`).\n\n" +
           "- Every key is a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`).\n" +
-          "- A position with bindings and no key name: `xkb.positionWithoutKey` (a warning) when another target's position table has it, else `xkb.keyNameMissing` (an error); a pinned `keyName` builds it.\n" +
+          "- A position with bindings and no key name: `xkb.positionWithoutKey` (a warning) when another target's position table has it, else `xkb.keyNameMissing` (an error). A pinned `keyName` builds it.\n" +
           "- `yakbd pin` writes the key name of every position the build writes and the type of every key.",
         examples: [
           { KeyA: { keyName: "AC01", type: "FOUR_LEVEL_ALPHABETIC" }, KeyT: { keyName: "AD05", type: "YAKBD_12213434" } },
@@ -4609,11 +4609,11 @@ const TargetsXkb =
       .boolean()
       .meta({
         description:
-          "true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11); default false (rule keyType).",
+          "With true, a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11). Default false (rule keyType).",
         doc:
           "What rule `keyType` does for a key no stock type fits.\n\n" +
           "- `false` (the default): the stock type that gives the most states their output, and `xkb.capsLockNotExpressible`.\n" +
-          "- `true`: a yakbd type, written to `xkb/types/<symbolsName>-types` with a `rules/evdev.post` rule set; reports `xkb.customKeyType`. libxkbcommon reads `.post` rules since 1.13; older versions and `xkbcomp` without the types fall back to another type. More than 8 levels: `xkb.tooManyLevels`.\n" +
+          "- `true`: a yakbd type, written to `xkb/types/<symbolsName>-types` with a `rules/evdev.post` rule set. It reports `xkb.customKeyType`. libxkbcommon reads `.post` rules since 1.13; older versions and `xkbcomp` without the types fall back to another type. More than 8 levels: `xkb.tooManyLevels`.\n" +
           "- A pinned yakbd type in `keys.<p>.type` is written whatever this says.",
         examples: [true, false],
         invalidExamples: [{ json: "true", error: "customTypes is a JSON boolean" }],
@@ -4638,7 +4638,7 @@ const TargetsXkb =
           spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §3", "SPEC.md §19"],
         }).optional(),
         levelFive: XkbLevelComponent.meta({
-          description: "The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5.",
+          description: "The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component. No default: without it, no level 5.",
           doc:
             "The component (SPEC §7) whose keys type `ISO_Level5_Shift`, which works like the level-3 shift.\n\n" +
             "- No default rule: without it the build has no LevelFive and at most 8 states.\n" +
@@ -4655,7 +4655,7 @@ const TargetsXkb =
       .meta({
         description: "Which components shift XKB levels: levelThree (ISO_Level3_Shift) and levelFive (ISO_Level5_Shift).",
         doc:
-          "Which components (SPEC §7) are XKB's level shifts. A layer that needs a custom `held` component other than these two reports `xkb.modifierUnmapped`; one that needs Control, or an Alt component that is not the level-3 shift, is left out (`xkb.controlAltLayerDropped`).",
+          "Which components (SPEC §7) are XKB's level shifts. A layer that needs a custom `held` component other than these two reports `xkb.modifierUnmapped`. A layer that needs Control, or an Alt component that is not the level-3 shift, is left out (`xkb.controlAltLayerDropped`).",
         examples: [{ levelThree: "altR" }, { levelThree: "altR", levelFive: "lvl5" }],
         invalidExamples: [
           { json: { levelFour: "altR" }, error: "modifiers has only levelThree and levelFive" },
@@ -4693,7 +4693,7 @@ const TargetsXkb =
       .meta({
         description: "The dead_* keysym per dead key, by dead-key id (rule deadKeysym).",
         doc:
-          "Pins of the keysyms of dead keys, by dead-key id. A dead key not listed gets its keysym by rule `deadKeysym`; only dead keys that a key types need one.\n\n" +
+          "Pins of the keysyms of dead keys, by dead-key id. A dead key not listed gets its keysym by rule `deadKeysym`. Only dead keys that a key types need one.\n\n" +
           "- Every key is a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`).",
         examples: [{ acute: { keysym: "dead_acute" }, ring: { keysym: "dead_abovering" } }],
         invalidExamples: [
@@ -4709,9 +4709,9 @@ const TargetsXkb =
         write: z
           .boolean()
           .meta({
-            description: "Whether the build writes a Compose file with the dead-key sequences; default: when the file has dead keys.",
+            description: "Whether the build writes a Compose file with the dead-key sequences. Default: when the file has dead keys.",
             doc:
-              "`true`: the build writes `compose/<symbolsName>.XCompose` with the sequences of the dead keys. Default (rule `compose`): `true` when the file has dead keys, else `false`; reported as `xkbDefault.compose`.",
+              "`true`: the build writes `compose/<symbolsName>.XCompose` with the sequences of the dead keys. Default (rule `compose`): `true` when the file has dead keys, else `false`. Reported as `xkbDefault.compose`.",
             examples: [true, false],
             invalidExamples: [{ json: 1, error: "write is a JSON boolean" }],
             spec: ["SPEC.md §16.5", "targets/xkb.md §1", "targets/xkb.md §4"],
@@ -4720,7 +4720,7 @@ const TargetsXkb =
         includeLocale: z
           .boolean()
           .meta({
-            description: 'Whether the Compose file starts with include "%L", which keeps the system\'s sequences for the locale; default true.',
+            description: 'Whether the Compose file starts with include "%L", which keeps the system\'s sequences for the locale. Default true.',
             doc:
               "`true` (the default, rule `compose`): the Compose file starts with `include \"%L\"`. A user Compose file replaces the system's file for the locale, so without the include every other layout of the user loses its dead keys. With it, the system's sequences for the same dead keysyms also apply (`xkb.systemComposeSequences`).",
             examples: [true, false],
@@ -4747,7 +4747,7 @@ const TargetsXkb =
       description: "The loss policy of XKB builds, applied before the file-wide onLoss (SPEC §17.2).",
       doc:
         "Policies for the loss kinds and defaulted choices of XKB builds and imports. A kind is looked up here first, then in the file-wide `onLoss`, then by its `xkb.*` wildcard here and there, then the `default`s, then its default policy (SPEC §17.2).\n\n" +
-        "- The kinds are `xkb.*` (SPEC §17.3) and `xkbDefault.<rule>` (the rule index of `targets/xkb.md`, default policy `accept`); `\"xkbDefault.*\": \"error\"` makes the file fully explicit.\n" +
+        "- The kinds are `xkb.*` (SPEC §17.3) and `xkbDefault.<rule>` (the rule index of `targets/xkb.md`, default policy `accept`). `\"xkbDefault.*\": \"error\"` makes the file fully explicit.\n" +
         "- `xkb.malformed` is fatal whatever the file says.",
       examples: [
         { kinds: { "xkb.customKeyType": "accept", "xkb.deadKeyStacks": "accept" } },
@@ -4764,7 +4764,7 @@ const TargetsXkb =
     id: "TargetsXkb",
     description: "Linux XKB build choices: the symbols file, its registry entry and the Compose file (SPEC §16.5, targets/xkb.md).",
     doc:
-      "The choices of a Linux build for Wayland and X11: an XKB symbols file, an entry of the registry `rules/evdev.xml`, a Compose file for the dead keys and, with yakbd types, a types file. Every member is optional; where the file is silent a default rule of `targets/xkb.md` §1 decides, and each such choice is reported as `xkbDefault.<rule>`. `yakbd pin -target xkb` writes those choices into the file. Every member is compiled; none is only carried.",
+      "The choices of a Linux build for Wayland and X11: an XKB symbols file, an entry of the registry `rules/evdev.xml`, a Compose file for the dead keys and, with yakbd types, a types file. Every member is optional. Where the file is silent, a default rule of `targets/xkb.md` §1 decides, and each such choice is reported as `xkbDefault.<rule>`. `yakbd pin -target xkb` writes those choices into the file. Every member is compiled; none is only carried.",
     examples: [
       {
         symbolsName: "yakbd-nordic",
