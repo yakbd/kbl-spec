@@ -100,7 +100,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    `targets.windows.dllName` (`kbdda` for Danish). Give a changed layout a new name (a letter, then up to 7 letters,
    digits or underscores) that no Windows layout uses: an installer never overwrites a file of that name that is not
    its own, so it refuses (and installs nothing) when the name is that of a DLL Windows ships in its system folder,
-   such as the layouts `kbdda` or `kbdus`, and so it also refuses the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
+   such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
    yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use).
    The names Windows ships are listed on [Known values](reference/known-values.md#layout-dll-names-windows-ships). A new `metadata.id`
    or `dllName` makes a new installer product, installed beside the old one.
