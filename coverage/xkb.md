@@ -74,7 +74,7 @@ importer reads; the build direction is `targets/xkb.md`. Sources are cited as th
   position, its binding the Num Lock level; the navigation level is the position table's `keypad` keysym and is not
   imported (`xkb.typeModifierDropped` when it differs from the table).
 - **Pins.** The importer pins `keys.<p>.type` when the key's type is a type of `targets/xkb.md` §3 (stock or
-  yakbd), so that a build gives it the same type; for another type it writes no pin, and the build's rule `keyType`
+  yakbd), so that a build gives it the same type. For another type it writes no pin, and the build's rule `keyType`
   chooses one for the imported layers.
 
 ## 4. Compose
@@ -120,13 +120,13 @@ importer reads; the build direction is `targets/xkb.md`. Sources are cited as th
    cut to 8 characters; `metadata.provenance.format` is `xkb`.
 3. The importer writes `settings.normalization: "disabled"`: XKB types its keysyms exactly.
 4. Includes are resolved against the files the importer was given (a copy of xkeyboard-config's symbols for the
-   corpus) and inlined (`general.importInlined`); the result is the layout as libxkbcommon would compile it, minus
+   corpus) and inlined (`general.importInlined`). The result is the layout as libxkbcommon would compile it, minus
    `symbols/pc`, which every keymap has anyway.
 5. The importer pins what the build would otherwise decide from defaults: `symbolsName`, `variant`,
    `description`, `keys.<p>.type` (§3), `keys.<p>.keyName` for positions named `Xkb…`, `modifiers.levelThree` when
    it is not `altR`, `modifiers.levelFive`, `deadKeys.<id>.keysym`, and `compose.includeLocale` when a Compose file
    was read. `characters` is not pinned: the spelling of keysyms is not layout data.
-6. Positions get no `scanCode` (a symbols file has none); a Windows build of the imported file needs them added.
+6. Positions get no `scanCode` (a symbols file has none). A Windows build of the imported file needs them added.
 7. A file the importer writes and the build then turns back into a symbols file gives the same levels per state
    for every key it imported, up to `xkb.syntaxDetailsIgnored`, except what the import reported as a loss and
    except Caps Lock states that a stock type then cannot hold (`xkb.capsLockNotExpressible`).

@@ -144,7 +144,7 @@ the specification follow in §3.
 | `check/@result` | expected text | the step's value |
 | `special` | extension content | `cldrSpecial` of the TestFile, Suite or Test |
 
-The test format is the basis of the format's own test vectors; `.kbl.json` adds hardware keystrokes
+The test format is the basis of the format's own test vectors. `.kbl.json` adds hardware keystrokes
 (`{"keystroke": {"position", "modifiers", "locks"}}`) so that Windows-derived files without CLDR key ids can carry
 tests too (SPEC §15).
 
@@ -188,10 +188,10 @@ transforms unchanged (both are full members of the format):
 
 A set form is expanded into one (member, result) pair per member of `v` in set order (set variables inside `v`
 expanded in place): `$1` + literal gives member + literal, `$[1:w]` the member of `w` at the same index. The dead key
-gets id `m`, `entries` = the (literal, to) pairs in transform order, a pair whose literal an earlier pair already has
-left out (CLDR takes the first transform that matches, so it could never match), `spacing` = the `display` of `\m{m}` when the
-file has one, else the marker id; `noMatch` = `emitText` (a CLDR marker that matches nothing disappears and leaves
-only the next key's text, D12); keys with output `\m{m}` become `{"deadKey": "m"}`. The CLDR writer does the
+gets id `m` and `entries` = the (literal, to) pairs in transform order. A pair whose literal an earlier pair already has is
+left out (CLDR takes the first transform that matches, so it could never match). Its `spacing` = the `display` of `\m{m}` when the
+file has one, else the marker id, and `noMatch` = `emitText` (a CLDR marker that matches nothing disappears and leaves
+only the next key's text, D12). Keys with output `\m{m}` become `{"deadKey": "m"}`. The CLDR writer does the
 reverse: `deadKey` → key output `\m{id}`, `entries` → one group of transforms, and for `noMatch` `emitBoth` an extra
 transform `\m{id}(.)` → spacing + `$1` at the end of that group (`emitSpacing`: → spacing; `emitNothing`: → nothing).
 
@@ -205,7 +205,7 @@ importer: the build's NFC step (SPEC §13.3, D72, D73) turns `e\u{301}` into `é
 - A keystroke `{"key": k}` presses one position that binds `k` in a hardware layer the target can type, with that
   layer's modifier set held: the first such layer in `hardware.layers` order, its first modifier set, and the first
   such position in PositionId order (code-unit order of the ids; JSON object order is not kept, D95). Any other binding position gives the same text by definition, so a runner
-  that picks another is not wrong; this choice makes runs comparable. A key bound on no typeable hardware layer
+  that picks another is not wrong. This choice makes runs comparable. A key bound on no typeable hardware layer
   makes the test not runnable on that target (skipped and listed, not failed).
 - `startContext` is text already before the insertion point. A runner either places it there (pasted, not typed) or,
   on a target whose typing never reads the existing text (Windows: no transform runs, a dead key looks only at the
@@ -237,8 +237,8 @@ What CLDR elements cannot hold is written, when `targets.cldr.carryInSpecial` is
 concerned (`settings.capsLockOffBy`, `settings.bidiMarksOnShiftBackspace`, `customModifiers` and the layers that use
 them, CodeUnits bindings, `positions` names and `numLock`, `metadata` fields beyond `info`, `targets`,
 `extensions`, and the touch data of `cldr.touchDataDropped`: `function`, `hint`, `rowHeights`, `returnLayerId`,
-`orientation`, `deviceClass`, `systemRow`); a reader of `.kbl.json`-written CLDR files restores them. Every key with
-a `function`, whatever its value, is one `cldr.touchDataDropped` entry (D267); a key with
+`orientation`, `deviceClass`, `systemRow`). A reader of `.kbl.json`-written CLDR files restores them. Every key with
+a `function`, whatever its value, is one `cldr.touchDataDropped` entry (D267). A key with
 none of `output`, `deadKey`, `gap`, `layerId` (a Backspace key that only has its function) is written as a `gap` of
 its width, since CLDR requires one of them. Report kinds:
 `cldr.touchDataDropped`, `cldr.windowsOnlyDropped`,

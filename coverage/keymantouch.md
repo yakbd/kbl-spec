@@ -1,9 +1,9 @@
 # Coverage: Keyman touch layouts (`.keyman-touch-layout`) → `.kbl.json`
 
 Every member of a Keyman touch-layout file, with its home in `.kbl.json` or the loss kind that reports it (format
-`keymantouch`, SPEC §16.11). A touch layout describes the on-screen keys of one Keyman keyboard; what most keys type
-is decided by the keyboard's `.kmn` rules (`coverage/kmn.md`), so the two are normally imported together, the touch
-layout giving `touch` and `keys`, the `.kmn` the outputs. This page says what the touch layout alone gives and where
+`keymantouch`, SPEC §16.11). A touch layout describes the on-screen keys of one Keyman keyboard. The keyboard's `.kmn` rules
+decide what most keys type (`coverage/kmn.md`), so the two are normally imported together: the touch
+layout gives `touch` and `keys`, the `.kmn` the outputs. This page says what the touch layout alone gives and where
 the rules take over.
 
 ## 1. Sources
@@ -71,8 +71,8 @@ layer (§3, `nextlayer`): each set gets none of them.
 `convert -to keymantouch` (and the `keyman` target when it writes a `.kmn`) writes one platform per touch set. A file
 without touch sets gets one from its hardware layers for `convert -to keymantouch` (rule `touchFromHardware` of
 `targets/keyman.md`, reported as `keymanDefault.touchFromHardware`, whose `detail` lists the
-hardware layers it does not take, D312); with neither, there is nothing to
-write, and the conversion fails with an error entry that says so (SPEC §17.1).
+hardware layers it does not take, D312). With neither, there is nothing to
+write and the conversion fails with an error entry that says so (SPEC §17.1).
 
 | `.kbl.json` | touch layout | loss |
 |---|---|---|

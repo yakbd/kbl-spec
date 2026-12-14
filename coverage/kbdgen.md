@@ -1,7 +1,7 @@
 # Coverage: kbdgen bundles (`.kbdgen`) → `.kbl.json`
 
 Every part of a kbdgen bundle, with its home in `.kbl.json` or the loss kind that reports it (format `kbdgen`,
-SPEC §16.11). Importer and writer: `yakbd convert -from kbdgen` / `-to kbdgen`. A bundle may hold several layouts; one
+SPEC §16.11). Importer and writer: `yakbd convert -from kbdgen` / `-to kbdgen`. A bundle may hold several layouts. One
 `.kbl.json` holds one, so an import writes one file and one loss report per `layouts/<tag>.yaml`, and an export writes
 a bundle with exactly that one layout (D150, D207).
 
@@ -37,7 +37,7 @@ A bundle is a folder `<name>.kbdgen` with `project.yaml`, `targets/<target>.yaml
 | `targets/windows.yaml`, `targets/chrome.yaml` (`appName`, `version`, `url`, `uuid`, `build`, `appId`) | none (installer data of kbdgen's own builds) | `kbdgen.bundleDataDropped` |
 | `resources/` (icons, readme, background) | none | `kbdgen.bundleDataDropped` |
 
-The import adds `targets.kbdgen` and no other output (SPEC §16, D338); bundle data for another platform goes into
+The import adds `targets.kbdgen` and no other output (SPEC §16, D338). Bundle data for another platform goes into
 `targets.kbdgen`, never into that platform's member. Bundle-level data is copied into every layout's file where it has a home, and reported in every layout's report
 where it has none (`kbdgen.bundleDataDropped`, `detail` naming the file and member, never the value).
 
@@ -90,12 +90,12 @@ A touch layer is a string of rows (one per line) of whitespace-separated keys: a
 Every set gets `systemRow: true`: kbdgen's templates add the bottom row (next keyboard, symbols, space, return), the
 bundle never holds it. When a layout has both `iOS` and `android` sections, the `iOS` sections become the touch sets
 (they hold widths and more layers) and the `android` sections, where they type differently, report
-`kbdgen.touchSectionDropped`; with only one of them, its sections become the sets.
+`kbdgen.touchSectionDropped`. With only one of them, its sections become the sets.
 
 Layer names → touch layers, written in this order: `default` → `base`; `shift` → `shift` (`returnLayerId: base`);
 `caps` → `caps`; `symbols-1`, `symbols-2` → `symbols1`, `symbols2`; `alt`, `alt+shift` → `alt`, `altShift`. So the
 layer-switch key of the system row (`targets/androidime.md` §2.1) reaches `symbols1`. kbdgen's iOS app reaches `alt`
-with a key of its own template that the bundle does not hold; a layer that no key of the set and no system-row key
+with a key of its own template that the bundle does not hold. A layer that no key of the set and no system-row key
 switches to is kept (for export) and reported as `kbdgen.layerUnreachable`.
 
 | key | Key (SPEC §8) |
@@ -118,9 +118,9 @@ switches to is kept (for export) and reported as `kbdgen.layerUnreachable`.
 
 ### 3.3 Transforms and dead keys
 
-`transforms` is a tree: its first level is the dead key's text (its `spacing`), each level below one further input;
-a string leaf is the result, a deeper map a chained dead key. Each first-level entry becomes a dead key (id
-`dk` + the hex code points of its text) with `entries` in the tree's order and `noMatch` `emitBoth`; the entry for
+`transforms` is a tree: its first level is the dead key's text (its `spacing`), each level below one further input.
+A string leaf is the result, a deeper map a chained dead key. Each first-level entry becomes a dead key (id
+`dk` + the hex code points of its text) with `entries` in the tree's order and `noMatch` `emitBoth`. The entry for
 `" "` is an ordinary entry. A first-level entry that no layer marks as dead (on touch) is still imported as a dead
 key and the keys typing its text become dead keys.
 
@@ -155,7 +155,7 @@ key and the keys typing its text become dead keys.
 (from `metadata`), `targets/*.yaml` for the members of `targets.kbdgen` that are given (`android` from
 `targets.kbdgen.android.packageId`, with `version` `1.0.0` and `build` 1; `macos` from `targets.kbdgen.macos`; no
 `ios`, whose app data `.kbl.json` does not hold, D277), and
-one `layouts/<tag>.yaml`. Adding it to an existing multi-layout bundle is the author's step.
+one `layouts/<tag>.yaml`. The author adds it to an existing multi-layout bundle.
 
 | `.kbl.json` | bundle | loss |
 |---|---|---|
@@ -169,11 +169,11 @@ one `layouts/<tag>.yaml`. Adding it to an existing multi-layout bundle is the au
 | `systemRow: false` sets | the rows as they are; kbdgen's templates add their own bottom row below | `kbdgen.geometryDropped` |
 | everything else (`tests`, `displays` other than space/return, `variables`, `extensions`) | none | the `general.*` kinds of SPEC §17.3 |
 
-Notes on the writer: a bundle always gets `resources/` (kbdgen needs it, even empty; its macOS build needs
-`resources/macos`); a touch set that only Android sections can hold comes back on re-import through `iPad-9in`
-(`minDeviceWidth` 95 becomes 100); kbdgen's `.klc` writer fails on characters outside the BMP, so the `windows`
+The writer always gives a bundle `resources/` (kbdgen needs it, even empty; its macOS build needs
+`resources/macos`). A touch set that only Android sections can hold comes back on re-import through `iPad-9in`
+(`minDeviceWidth` 95 becomes 100). kbdgen's `.klc` writer fails on characters outside the BMP, so the `windows`
 section gets `\u{0}` for them and the export reports `kbdgen.layerNotExpressible`.
 
-A pinned kbdgen (this page's commit, unmodified) building the Android APK from an exported bundle in CI is the check
-of this page (`yakbd/yakbd-cli`, `docs/kbdgen.md`; run 46178184373 of 2026-11-28 passed). At this commit kbdgen's
+This page is checked in CI: a pinned kbdgen (this page's commit, unmodified) builds the Android APK from an
+exported bundle (`yakbd/yakbd-cli`, `docs/kbdgen.md`; run 46178184373 of 2026-11-28 passed). At this commit kbdgen's
 `svg` step writes nothing, so SVG previews cannot be checked; its `chromeos` step fails on the corpus's own bundles.

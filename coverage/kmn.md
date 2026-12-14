@@ -2,7 +2,7 @@
 
 Every construct of the Keyman keyboard language, with its home in `.kbl.json` or the loss kind that reports it
 (format `kmn`, SPEC §16.11; target `keyman`, route `kmn`, `targets/keyman.md` §9). The touch layout a source names
-(`&LAYOUTFILE`) is read with it, by `coverage/keymantouch.md`; its keys take their outputs from the rules below.
+(`&LAYOUTFILE`) is read with it, by `coverage/keymantouch.md`. Its keys take their outputs from the rules below.
 
 **How much of the language the format holds (D250).** Exactly what maps onto hardware layers, dead keys and
 transforms: rules without context (bindings), rules whose context is one dead key (dead-key entries), rules whose
@@ -47,8 +47,8 @@ source is listed in `CLEAN-ROOM.md` ("Keyman sources").
 ## 3. Groups and rules
 
 Rules of a group are tried as Keyman tries them: longest context first, then in file order. The importer evaluates
-every key event — each key of the table of §6 in every modifier state the rules name (plus none and Shift), Caps
-Lock off and on, and each key of the touch layout on its layer — against them.
+every key event against them: each key of the table of §6 in every modifier state the rules name (plus none and Shift), Caps
+Lock off and on, and each key of the touch layout on its layer.
 
 | construct | home in `.kbl.json` | loss |
 |---|---|---|
@@ -79,7 +79,7 @@ Lock off and on, and each key of the touch layout on its layer — against them.
 4. Touch keys: `coverage/keymantouch.md` §3, outputs by the rules of §3 for the key's layer and platform.
 5. **Packages.** A package source (`.kps`) holding several keyboards imports as one `.kbl.json` and one loss report
    per keyboard (SPEC §16.11, D150): each `<Keyboard>` is found as `<ID>.kmn` in the `.kps` folder or a folder the
-   command names; its first `<Language>` is `metadata.id`, the others `metadata.locales`. A keyboard whose source
+   command names. Its first `<Language>` is `metadata.id`, the others `metadata.locales`. A keyboard whose source
    is not found fails alone (`kmn.sourceMissing`). A compiled package (`.kmp`) holds no source and is not read (D253).
 
 ## 5. Writing `.kmn`

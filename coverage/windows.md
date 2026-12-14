@@ -1,7 +1,7 @@
 # Coverage: Windows layout DLLs and `.klc` files → `.kbl.json`
 
 Everything a Windows keyboard-layout DLL and an MSKLC `.klc` file can express, and its home in `.kbl.json`. Facts are
-from the reference specification, tag revision 10 (`CLEAN-ROOM.md`); "dll §4.2" means `spec/dll-format/README.md`
+from the reference specification, tag revision 10 (`CLEAN-ROOM.md`). "dll §4.2" means `spec/dll-format/README.md`
 §4.2, likewise "wb" (`windows-behaviour`), "klc" (`klc-format`) and "inst" (`installation`). "General" means the
 target-neutral part of the file; "pin" means a field of `targets.windows` (SPEC §16.1). The default rule that fills a
 field when the file is silent is named in `targets/windows.md`.
@@ -158,7 +158,7 @@ that the tool does not build (reported as a loss when building).
 
 Ctrl+letter fallback, Alt+number-pad entry, Alt stripping, the number-pad Num Lock rule, `VK_PACKET`, the 16
 `WM_CHAR` cap, per-HKL dead-key state, `ToAsciiEx` code pages: these are what Windows does with any table. The format
-does not hold them; where they make a build differ from the general model, `targets/windows.md` names the loss kind.
+does not hold them. Where they make a build differ from the general model, `targets/windows.md` names the loss kind.
 
 ## 10. Importer conventions (`.klc` → `.kbl.json`)
 
@@ -173,9 +173,9 @@ So that two importers produce the same file (D28):
 2. **Layers**: one per `SHIFTSTATE` value, in file order, with `id` `s<value>` (`s0`, `s6`) and one modifier set:
    bit 1 → `shift`, bit 2 → `ctrl`, bit 4 → `alt`. **AltGr** (D41): a file with `ATTRIBUTES ALTGR` **or** a
    `SHIFTSTATE` value 6 or 7 is imported with `targets.windows.localeFlags.altGr: true` pinned (dll §4.8: the new
-   tool sets `KLLF_ALTGR` when a Ctrl+Alt column exists or the source asks for it); then the value 6 gets the two
+   tool sets `KLLF_ALTGR` when a Ctrl+Alt column exists or the source asks for it). In that case the value 6 gets the two
    sets `["altR"]` and `["ctrl", "alt"]` (7: the same with `shift`), because on Windows both reach the column, and
-   Alt-only values (4, 5) use `altL` instead of `alt` so that the layers do not overlap; bits from `MODIFIERS` →
+   Alt-only values (4, 5) use `altL` instead of `alt` so that the layers do not overlap. Bits from `MODIFIERS` become
    custom `held` components named after the bit name
    in lower camel case (`kana`, `roya`, `loya`, `grpSelTap`). `targets.windows.modifiers.modNumber` and `.bits` are
    pinned from the file, and every pin the default rules give anyway is then left out (§11 item 0, D296).
@@ -233,9 +233,9 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
 
 1. **Which files**: x64, x86 and WOW64 builds (dll §1, §2: 8-byte or 4-byte pointer slots, told apart by Machine and
    the descriptor shape), and ARM64 / ARM64X files (Machine AA64), read in their native ARM64 view as the file lies
-   on disk; the x64 view of an ARM64X file is not read (`dll.containerIgnored`). Whether the tables of the two views
+   on disk. The x64 view of an ARM64X file is not read (`dll.containerIgnored`). Whether the tables of the two views
    are the same in every ARM64X file is not established (dll §1.7 and §6.5: the ARM64 view's tables were not walked,
-   **[INF]**); in files the tool writes they are the same by construction (the tool's `docs/arm64x.md`).
+   **[INF]**). In files the tool writes, they are the same by construction (the tool's `docs/arm64x.md`).
    Other Machines (IA64, ARM32) are `dll.architectureUnsupported` (fatal: no tables to read, D314). `builds` is not pinned (the imported file gets the
    default builds). `metadata.provenance` = `{ "format": "windowsDll", "source": <file name> }`.
 2. **Positions**: one per scan code whose VK is not `FF` in `pusVSCtoVK`, `pVSCtoVK_E0`, `pVSCtoVK_E1`, and one per
@@ -301,10 +301,10 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     `metadata.id` = string 1200 when it is a well-formed BCP 47 tag, else the tag of the LANGID the importer was
     given or took from the registry (item 14), as the `windowsLangId` list of known values gives it (`0406` →
     `da-DK`, D287), else `und`, for which `dll.registrationMissing` asks the person (the id names the built files and the
-    language of the strings); `CompanyName` goes to
+    language of the strings). `CompanyName` goes to
     `metadata.attribution` (the originating entity of the design), never to `metadata.organization` or
     `versionInfo.companyName`, so a rebuilt file does not name the original vendor as its maker (dll §1.6: a false
-    statement of origin; D58); `LegalCopyright` to `metadata.copyright` and `versionInfo.legalCopyright` (a statement
+    statement of origin; D58). `LegalCopyright` goes to `metadata.copyright` and `versionInfo.legalCopyright` (a statement
     about the data, kept). `ProductName`, `InternalName` and `OriginalFilename` are not carried and not reported: every build writes its own
     (the file's name and yakbd's product name, as for `CompanyName`; D298). Other resources and version fields:
     `dll.resourceDropped`.
@@ -316,7 +316,7 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     the person for it (and for `metadata.id` when that stays `und`, item 12); the values the installer and the rules
     give every layout (`klid`, `layoutId`, `layoutText`, `productCode`, the custom-language values) are not listed
     (D298). With it, the tool says where it came from in an informative diagnostic (SPEC §17.1). The defaults of
-    `targets/windows.md` §9 and `targets/windows-install.md` then apply; without `langId` an installer chooses the
+    `targets/windows.md` §9 and `targets/windows-install.md` then apply. Without `langId`, an installer chooses the
     LANGID on the machine (`targets/windows-install.md` §6.1).
 
     **Registry lookup** (D286). A tool running on Windows MAY read the keys under
@@ -336,8 +336,8 @@ same bytes, D53). Conventions, so that two importers write the same file (as §1
     different LANGIDs (`kbdus.dll` alone under six: `0404`, `0409`, `0804`, `0C04`, `1004`, `1404`, plus the KLID `00010402`;
     also `kbdbr`, `kbdcr` (`041A`/`0424`), `kbdnso` (`0432`/`046C`), `kbdsf` (`046E`/`100C`), `kbdmaori`
     (`0481`/`1409`)); for those the importer takes nothing.
-15. **Carried data**: `KbdNlsLayerDescriptor` → `targets.windows.nls` (carried, not compiled, §1); a table behind
-    export 2 that cannot be read is dropped and the layout still imported (`dll.nlsUnreadable`). The dispatcher
+15. **Carried data**: `KbdNlsLayerDescriptor` → `targets.windows.nls` (carried, not compiled, §1). A table behind
+    export 2 that cannot be read is dropped, and the layout is still imported (`dll.nlsUnreadable`). The dispatcher
     exports (3, 5, 6, dll §6.3) are code, not tables, so the importer cannot fill `targets.windows.dispatcher` from
     them: `dll.dispatcherNotRead` (the field stays for hand-written files).
 16. **Container**: header values, sections, alignment, padding, time stamp, linker version, debug data, relocations,

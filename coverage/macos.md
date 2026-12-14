@@ -44,7 +44,7 @@ Every element and attribute of the `.keylayout` format and of a keyboard-layout 
 
 - **One set.** A `.kbl.json` file has one hardware layer set. The importer takes the modifier map and key map set of
   the first `<layout>` element (TN2056: it also serves hardware types no range names) and pins as
-  `hardwareRanges` every `<layout>` that selects both of them; every other `<layout>` reports
+  `hardwareRanges` every `<layout>` that selects both of them. Every other `<layout>` reports
   `macos.keyMapSetDropped` (typically a JIS set).
 - **States.** The importer evaluates the modifier map over every combination of TN2056's eight keys (left and
   right Shift, Option and Control, Command, Caps Lock): a `modifier` matches as TN2056 says (a word: pressed; no
@@ -57,8 +57,8 @@ Every element and attribute of the `.keylayout` format and of a keyboard-layout 
   writes that value and no Command layers. Otherwise it declares the
   custom `held` component `cmd` on `MetaLeft` and `MetaRight`, sets `modifiers.command` to it and imports the
   Command states as layers.
-- **Control.** Likewise: `controlMap` is always pinned; when every state with Control has the key map that rule
-  gives it, the importer writes that value and no Control layers; otherwise Control states become layers.
+- **Control.** Likewise, the importer always pins `controlMap`. When every state with Control has the key map that rule
+  gives it, the importer writes that value and no Control layers. Otherwise Control states become layers.
 - **Layers.** One hardware layer per key map that some remaining state uses, in key-map order; its `modifiers` are
   those states as kbl sets (Shift `shift`, Option `alt`, Control `ctrl`, Caps Lock `caps`, Command the `cmd`
   component), and its `bindings` the key map's keys. The importer writes `settings.capsLockFallback: false`, so
@@ -106,7 +106,7 @@ Every element and attribute of the `.keylayout` format and of a keyboard-layout 
 | `Resources/<name>.icns` | `targets.macos.icon.icns` |
 | `Resources/<tag>.lproj/InfoPlist.strings` | `targets.macos.localizedNames.<tag>` (and `metadata.localizedNames`) |
 
-A bundle may hold several layouts (TN2056); a `.kbl.json` file is one layout, so a bundle imports as one file per
+A bundle may hold several layouts (TN2056). A `.kbl.json` file is one layout, so a bundle imports as one file per
 `.keylayout`. Other `Info.plist` keys and `version.plist` have no home (`general.metadataDropped`).
 
 ## 6. Importer conventions (`.keylayout` → `.kbl.json`)
@@ -121,6 +121,6 @@ A bundle may hold several layouts (TN2056); a `.kbl.json` file is one layout, so
    `hardwareRanges`, `commandMap`, `controlMap`, `deadKeys.<id>.state`, and `maxout` when the file's value is at
    least what rule `maxout` gives (macOS applies `maxout` to each output separately, `targets/macos.md` §5; a
    smaller value would make the build report `macos.outputBeyondMaxout`, so it is not pinned).
-4. Positions get no `scanCode` (a `.keylayout` has none); a Windows build of the imported file needs them added.
+4. Positions get no `scanCode` (a `.keylayout` has none). A Windows build of the imported file needs them added.
 5. A file the importer writes and the build then turns back into a `.keylayout` gives the same key maps, actions and
    terminators up to the details of `macos.xmlDetailsIgnored`, except what the import reported as a loss.
