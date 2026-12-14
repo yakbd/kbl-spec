@@ -31,8 +31,8 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 - The schema checks structure only; the cross-field rules of SPEC §19 live in prose and partly in `tools/check`.
 - `src/schema.ts` is the only edited schema source; every `schema/<version>/kbl.schema.json` is generated from it
   and committed.
-- Versions (SPEC §1.1, D334): the source writes **0.12** only (tag `v0.12.0`), a reset; 0.4 to 0.8 and the previews
-  0.1–0.3 were withdrawn (D281, D334). A released version is frozen: the checker pins the hash of its schema file
+- Versions (SPEC §1.1, D334): the source writes **0.12** only (tag `v0.12.1`, D339), a reset; 0.4 to 0.8 and the
+  previews 0.1–0.3 were withdrawn (D281, D334). A released version is frozen: the checker pins the hash of its schema file
   (`frozen`, set at release). Pages publishes `main`, and `schema/latest/` is the newest `schema/<version>/` there,
   so a next minor version goes to `main` only when the owner says so.
 - Record every format design decision as the next numbered entry of `DECISIONS.md`, with its reason; a later
@@ -95,9 +95,10 @@ one by hand with `gh workflow run validate.yml --ref <branch>`. Push in batches.
 ## Repository rules
 
 - No Python, anywhere. Tooling is TypeScript here and Go in the tool repository.
-- Visibility and GitHub Pages are the owner's: never change them. From `v0.12.0` on, the specification's tags and
-  releases are never moved or deleted; the release agent tags a version and makes its release as `RELEASES.md` says
-  (the previews before 0.4 were withdrawn with their tags and releases, D281; 0.4 to 0.8 with 0.12, D334).
+- Visibility and GitHub Pages are the owner's: never change them. From `v0.12.1` on, the specification's tags and
+  releases are never moved or deleted (`v0.12.0` was withdrawn, D339); the release agent tags a version and makes its
+  release as `RELEASES.md` says (the previews before 0.4 were withdrawn with their tags and releases, D281; 0.4 to
+  0.8 with 0.12, D334).
 - Licence MIT-0 (`LICENSE`). Third-party material keeps its licence and gets an entry in `NOTICE`; CLDR fixtures
   stay unmodified in `testdata/third_party/` with the Unicode License v3 text.
 - Windows tests run on disposable VMs outside this repository; their results are recorded in

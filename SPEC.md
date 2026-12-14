@@ -1,6 +1,6 @@
 # The `.kbl.json` keyboard-layout format, version 0.12
 
-Status: **0.12** (tag `v0.12.0`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). What stays stable in
+Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). What stays stable in
 0.x is in `COMPATIBILITY.md`. Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD,
 SHOULD NOT and MAY are used as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" =
 decision 7); questions put to the owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schema

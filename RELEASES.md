@@ -1,6 +1,6 @@
 # Releases of the specification
 
-Every version tag from `v0.12.0` on (`v0.12.0`, then `v0.12.1`, …; `COMPATIBILITY.md`) has a GitHub release,
+Every version tag from `v0.12.1` on (`v0.12.1`, then `v0.12.2`, …; `COMPATIBILITY.md`) has a GitHub release,
 for people who want to self-host the schema or pin its bytes.
 
 ## What a release holds
@@ -18,11 +18,12 @@ validator that resolves `$schema` by `$id` finds the same schema). Only the rele
 latest. There is no build workflow and no attestation: the files are committed, the schema's hash is pinned by
 `tools/check` (`frozen`), and every hash is listed in `SHA256SUMS`.
 
-**From `v0.12.0` on, the specification's tags and releases are never moved or deleted** (unlike the releases of the
+**From `v0.12.1` on, the specification's tags and releases are never moved or deleted** (unlike the releases of the
 tool and the editor, which replace each other). A layout file names its schema version for good, so the file of
 every version stays downloadable from its release as well as from its `$id`. The previews before 0.4 were withdrawn
 with their tags and releases (D281), and so are the versions 0.4 to 0.8 with 0.12 (D334): their tags, releases and
-schema paths are removed after `v0.12.0` is released.
+schema paths are removed after `v0.12.0` is released. `v0.12.0` itself was withdrawn with its tag and release when
+`v0.12.1` re-issued 0.12 with reworded descriptions and the same validation (D339).
 
 ## Making the next one
 

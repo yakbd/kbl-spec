@@ -2168,3 +2168,12 @@ adds `windows` and `klc`; `cldr`, `keylayout`, `xkb`, `kcm`, `kbdgen`, `qmk`, `d
 `xkb`, `android`, `kbdgen`, `qmk`, `dof` and `akl`; `kmn`, `keymantouch` and `kps` add `keyman`. The imported file
 then builds or writes the format it came from, and any other output is added by the person (D335). What the source
 holds for that format goes into that member, the rest into the core or into the report.
+
+**D339 (2026-12-14). 0.12 is re-issued in `v0.12.1` with reworded descriptions; `v0.12.0` is withdrawn.** The
+owner asked for plainer field descriptions in the schema. They are part of the released file, so 0.12 is re-issued
+as the patch release `v0.12.1`: only the `description` strings of `schema/0.12/kbl.schema.json` are reworded, and
+every other byte of the file is the same, so validation is unchanged and a valid 0.12 file stays valid with the same
+meaning. `kbl` stays `"0.12"` and the `$id` and schema path stay the same. The `doc` texts of `src/schema.ts`, from
+which most of `reference/` is generated, are reworded the same way; normative text keeps its meaning. `frozen` in
+`tools/check` pins the new hash. The `v0.12.0` release and tag are deleted, because their schema file is no longer
+the one its `$id` serves. From `v0.12.1` on, the specification's tags and releases are never moved or deleted.

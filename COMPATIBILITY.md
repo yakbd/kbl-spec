@@ -1,6 +1,6 @@
 # Compatibility of `.kbl.json` 0.x
 
-The format is released as **0.12** (tag `v0.12.0`). Its core defines a layout. Its outputs, the members of
+The format is released as **0.12** (tag `v0.12.1`). Its core defines a layout. Its outputs, the members of
 `targets`, translate it into Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, QMK, VIA, Vial, Kanata,
 `.klc`, CLDR, `.dof`, akl.gg and kbdgen files (`SPEC.md` §16). It is complete enough to implement and to write
 layouts in, and it is not frozen. This page says what you can rely on before 1.0.
@@ -31,7 +31,8 @@ moved members.
 - **The schema at `schema/0.12/` changes only to fix bugs and to add loss kinds.** A bug fix makes the schema agree
   with `SPEC.md` (see below), so it can reject a file that the specification already forbade. New loss kinds may be
   added to the list in `SPEC.md` §17.3; an existing kind keeps its meaning. The repository's checker pins the hash
-  of the released schema file, so no other change slips in.
+  of the released schema file, so no other change slips in. `v0.12.1` reworded the schema's descriptions and
+  changed no other byte of it, so validation is the same as in `v0.12.0` (D339).
 - **Default rules are part of 0.12.** The default rules in `targets/*.md` and the position tables they name (Table A,
   `targets/windows-default-vk.tsv`, and the tables of the other targets) keep their names and results within 0.12,
   except to fix a bug (a rule that does not do what its text says), recorded in `DECISIONS.md` and the changelog.
@@ -57,10 +58,10 @@ moved members.
   `kbl` value differs. A tool that supports several versions says so.
 - Additions are preferred to changes. When a minor version has to change something, the changelog says what, and
   how to update a file.
-- A patch release (`v0.12.1`, …) is a recorded bug fix of 0.12, or a change that leaves the schema file as it is and
-  every valid file valid with the same meaning (a relaxed tool requirement, documentation, data), and keeps `kbl`
-  `"0.12"`. The lists of known values (`schema/0.12/kbl.known-values.json`) are data beside the schema, not part
-  of it. The format's version changes only when the format changes.
+- A patch release (`v0.12.1`, …) is a recorded bug fix of 0.12, or a change that leaves every valid file valid with
+  the same meaning and the schema file as it is (a relaxed tool requirement, documentation, data) or changes only its
+  descriptions (`v0.12.1`, D339). It keeps `kbl` `"0.12"`. The lists of known values
+  (`schema/0.12/kbl.known-values.json`) are data beside the schema, not part of it. The format's version changes only when the format changes.
 
 ## Tools
 
@@ -72,8 +73,9 @@ withdrawn versions. `yakbd version -check` says whether a newer release exists.
 - Every change to the shape of the format (schema, `targets.*`, loss kinds, default rules) gets a line in the
   changelog at the end of [`STATUS.md`](STATUS.md), naming the commit.
 - The reason for each change is a numbered entry in [`DECISIONS.md`](DECISIONS.md).
-- Versions are marked by git tags (`v0.12.0`, then `v0.12.1`, …). From `v0.12.0` on, each tag has a GitHub
-  release with its `kbl.schema.json` and `SHA256SUMS`, and tags and releases are never moved or deleted
+- Versions are marked by git tags (`v0.12.1`, then `v0.12.2`, …). From `v0.12.1` on, each tag has a GitHub
+  release with its `kbl.schema.json` and `SHA256SUMS`, and tags and releases are never moved or deleted. `v0.12.0`
+  was withdrawn with its tag and release when `v0.12.1` re-issued 0.12 with reworded descriptions (D339)
   ([`RELEASES.md`](RELEASES.md)).
 
 ## When 1.0 comes
