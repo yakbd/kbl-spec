@@ -63,7 +63,7 @@ layer (§3, `nextlayer`): each set gets none of them.
 2. KeyIds are made from the Keyman id; a Keyman id that types differently on two layers gets one key per layer
    (the layer id in front), so every KeyId has one meaning.
 3. A key without `id` and without `sp` 9 or 10 is a gap of its width (it can type nothing).
-. `keymantouch.noOutput` and `keymantouch.modifierOverrideDropped` are reported once per platform and layer, the keys
+4. `keymantouch.noOutput` and `keymantouch.modifierOverrideDropped` are reported once per platform and layer, the keys
    listed in `detail`, not once per key.
 
 ## 5. Writing a touch layout

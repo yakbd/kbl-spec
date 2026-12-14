@@ -189,8 +189,8 @@ transforms unchanged (both are full members of the format):
 A set form is expanded into one (member, result) pair per member of `v` in set order (set variables inside `v`
 expanded in place): `$1` + literal gives member + literal, `$[1:w]` the member of `w` at the same index. The dead key
 gets id `m` and `entries` = the (literal, to) pairs in transform order. A pair whose literal an earlier pair already has is
-left out (CLDR takes the first transform that matches, so it could never match). Its `spacing` = the `display` of `\m{m}` when the
-file has one, else the marker id, and `noMatch` = `emitText` (a CLDR marker that matches nothing disappears and leaves
+left out (CLDR takes the first transform that matches, so it could never match). The dead key's `spacing` = the `display` of
+`\m{m}` when the file has one, else the marker id, and its `noMatch` = `emitText` (a CLDR marker that matches nothing disappears and leaves
 only the next key's text, D12). Keys with output `\m{m}` become `{"deadKey": "m"}`. The CLDR writer does the
 reverse: `deadKey` → key output `\m{id}`, `entries` → one group of transforms, and for `noMatch` `emitBoth` an extra
 transform `\m{id}(.)` → spacing + `$1` at the end of that group (`emitSpacing`: → spacing; `emitNothing`: → nothing).
