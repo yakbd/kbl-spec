@@ -29,8 +29,8 @@ file is written and read as a file: no tool reads or writes it over a network.
 
 A `.dof` layer is a grid: rows of cells, each row a string of whitespace-separated keys. The grid sits on a board at
 the **anchor**: layer cell (row, column) is board cell (row + anchor row, column + anchor column). The anchor is
-`targets.dof.anchor` (written as the `.dof` member `anchor`, `[column, row]` as libdof gives it); without it, the
-board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for every other board.
+`targets.dof.anchor` (written as the `.dof` member `anchor`, `[column, row]` as libdof gives it). Without it, the anchor
+is the board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for every other board.
 
 Each board has a position table: tab-separated, columns `position`, `cell` (`"<row> <column>"` of the board), `finger`
 and `source` (SPEC §16, "Position tables").
@@ -74,7 +74,7 @@ each cell a finger `LP` … `RP` or `0` … `9`).
   length of its written row, rounded up, and `RI` otherwise (rule `finger`; a row of 10 cells: columns 0 to 4 `LI`,
   5 to 9 `RI`).
 - **Reading**: a named fingering goes to `targets.dof.fingering` and gives no position a `finger` (the name is
-  libdof's, not this format's); a conversion to another format, such as `akl`, then uses its own rule `finger` and
+  libdof's, not this format's). A conversion to another format, such as `akl`, then uses its own rule `finger` and
   reports it. A fingering given cell by cell goes to the `finger` of each position (a cell of the grid with no key
   gives no finger).
 
@@ -82,7 +82,7 @@ each cell a finger `LP` … `RP` or `0` … `9`).
 
 A hardware layer with the modifier set `[]` is the dof layer `main`; with `["shift"]`, the layer `shift`. A layer
 whose set is one component `c` (a custom component of `customModifiers`, or `altR`) is a dof layer reached by holding
-the positions that operate `c` (`AltRight` for `altR`): `@<name>` on those positions in `main`; one whose set is
+the positions that operate `c` (`AltRight` for `altR`): `@<name>` on those positions in `main`. A layer whose set is
 `shift` and such a `c` is reached by `@<name>` on those positions in `shift`. A layer's dof name is its `id` when the
 `id` is a valid name (not `main` or `shift`, no whitespace), else the rule `layerNames`. Every other modifier set
 (Control, Alt other than `altR`, Caps Lock, two custom components, …) has no dof layer (`dof.layerNotExpressible`).

@@ -18,7 +18,7 @@ harness). Nothing here is taken from Apple's own layouts.
    explicit.
 4. **`pin`** (§6) writes the result of every rule into the file.
 5. What the general data says is compiled as far as a `.keylayout` can express it (SPEC §14 is the meaning to
-   keep); everything else is a loss of a kind of SPEC §17.3.
+   keep). Everything else is a loss of a kind of SPEC §17.3.
 
 ## 1. Rule index
 
@@ -52,7 +52,7 @@ No rule exists for `icon` and `modifiers.command`: absent unless given.
 
 The default table from position names to the target's key codes: `targets/macos-default-keycode.tsv` (SPEC §16,
 "Position tables"). Its key codes are the Mac column of Chromium's table of W3C code values, checked against the
-`kVK_*` constants of Apple's `Events.h` **[pub]**; every row says so in its `source` column. Its `output` column holds
+`kVK_*` constants of Apple's `Events.h` **[pub]**. Every row says so in its `source` column. Its `output` column holds
 the standard output of the keys that have one (rule `standardKeys`, §3).
 
 - **`keyCode`**: a position's key code is `keys.<p>.keyCode`; otherwise the table's code for the position's name;
@@ -86,7 +86,7 @@ left Alt (`alt`), Control → left Control (`ctrl`), Caps Lock → `caps`, Comma
 **Tables.** For each state *s* and each position P with a key code, the output is `resolve(P, s)` (SPEC §9.3). States
 whose outputs are equal for every key code share one key map. Key maps are numbered in the order of the lowest
 state that uses them (state 0, the base, is key map 0). Each `keyMapSelect` lists every state that uses its key map
-as one `<modifier keys="…">` naming exactly the words of that state, without `?`; `defaultIndex` is 0. This writes
+as one `<modifier keys="…">` naming exactly the words of that state, without `?`. `defaultIndex` is 0. This writes
 every combination explicitly, so the order of `keyMapSelect` elements (later ones win, TN2056) never matters.
 
 - **Caps Lock** selects a whole key map (TN2056), and each Caps Lock state has its own key map filled per key from
@@ -122,7 +122,7 @@ control characters without output.
 (the default): the state's key map is that of the same state without Command (Command-Option-E types what Option-E
 types; programs read shortcuts from it). `base`: the key map of state 0.
 
-**`controlMap`.** Every state with Control that is not served; for a state with Command too, `commandMap` first
+**`controlMap`.** Every state with Control that is not served. For a state with Command too, `commandMap` first
 takes the state without Command, which this rule then builds if it is not served. `controlCharacters` (the default): the key
 map of the same state without Control, where each output that is exactly one letter `A`–`Z` or `a`–`z` becomes the
 control character U+0001–U+001A of that letter (Control-C types U+0003 for programs that read it, as Windows does,
@@ -162,12 +162,12 @@ the key acts as in `none` (TN2056, its dead-key example).
 | the backspace action (U+0008) | the Delete key's output U+0008 is input like any other; `noMatch` applies to it |
 
 - An entry's base matches the text a key event produced (§14.2), so one action serves every key code and every key
-  map whose output is that text; action ids are the writer's choice. A base that no key produces is written
+  map whose output is that text. Action ids are the writer's choice. A base that no key produces is written
   nowhere.
 - The rows that give keys extra `when` elements for `noMatch` (`emitSpacing`, `emitNothing`, a dead key pressed
   while another is pending) report one `macos.deadKeyNoMatchExpanded` per build, the dead keys in `detail`.
-- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`;
-  accepted, a dead key named `none`, and of dead keys with one name every one but the first by id in code-point order,
+- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`.
+  When the kind is accepted, a dead key named `none`, and of dead keys with one name every one but the first by id in code-point order,
   gets a name by rule `stateName` (D316).
 - **Empty outputs.** Every empty output of a `when` (`emitNothing`, an empty spacing or result) is written as
   `output=""`. A `when` with only `next="none"`, or with only a `next` that names a state no `when` or terminator
@@ -175,7 +175,7 @@ the key acts as in `none` (TN2056, its dead-key example).
 - **A key with no output while a state is pending** (a key code without a key in that key map, as a position without
   a binding or an explicit nothing gives): macOS emits D's terminator and returns to `none` **[MAC run 46126097229]**,
   while the model leaves D pending (§14.2, "nothing"). The build writes nothing for such a key and so differs from
-  the model there (D130); it reports this once per build as `macos.deadKeyEndedByEmptyKey` (a warning, D131) when
+  the model there (D130). It reports this once per build as `macos.deadKeyEndedByEmptyKey` (a warning, D131) when
   a dead key is reached and some key code of the position table (not a modifier) or a pinned code has no output in
   some key map. The form `<when state="D" next="D"/>` for such keys keeps D pending for a dead key without a
   terminator **[MAC run 46129926577]**; with a terminator it is unmeasured, and the build does not write it (§8 item 8).
@@ -192,8 +192,8 @@ Return, Tab, the arrows and Control-letter outputs are numeric character referen
 1.1 allows; the file of **[MAC run 46105185134]** is XML 1.1), then
 `<!DOCTYPE keyboard SYSTEM "file://localhost/System/Library/DTDs/KeyboardLayout.dtd">`, then
 `<keyboard group id name maxout>` with `<layouts>`, one `<modifierMap>`, one `<keyMapSet>`, `<actions>` and
-`<terminators>` when there are dead keys. Outputs are UTF-16 strings of at least one unit; a character outside the
-BMP is one numeric character reference; `<`, `&`, `"` and every C0 control are written as numeric character
+`<terminators>` when there are dead keys. Outputs are UTF-16 strings of at least one unit. A character outside the
+BMP is one numeric character reference. The characters `<`, `&`, `"` and every C0 control are written as numeric character
 references (TN2056). U+0000 and CodeUnits that are not well-formed UTF-16 cannot be written:
 `macos.outputUnencodable`. An output longer than a pinned `maxout`: `macos.outputBeyondMaxout`.
 
@@ -220,7 +220,7 @@ references (TN2056). U+0000 and CodeUnits that are not well-formed UTF-16 cannot
 `CFBundleShortVersionString` and `CFBundleVersion` = `bundleVersion`, and `KLInfo_<layoutName>`, a dictionary
 with `TISInputSourceID` = `inputSourceId`, `TISIntendedLanguage` = `language`, and `TISIconIsTemplate` =
 `icon.template` when there is an icon. Each `InfoPlist.strings` holds the one line
-`"<layoutName>" = "<localised name>";` (TN2056), with `"` and `\` escaped by `\`; the file is written in UTF-8. Both a
+`"<layoutName>" = "<localised name>";` (TN2056), with `"` and `\` escaped by `\`. The file is written in UTF-8. Both a
 hyphenated tag folder (`en-US.lproj`) and a UTF-8 `InfoPlist.strings` with letters outside ASCII are used for the
 shown name **[MAC run 46117765009]** (session language `en-US`; D130). The `.icns` file is `icon.icns` decoded.
 
@@ -236,7 +236,7 @@ shown name **[MAC run 46117765009]** (session language `en-US`; D130). The `.icn
   (run 46104372309). `TISEnableInputSource` alone did not enable a bundle in `~/Library` (runs 46102612485,
   46102900903). TN2056's "log out and in again" was not needed for this scripted path.
 - **By hand** the user copies the bundle into one of the folders and adds the layout in System Settings ›
-  Keyboard › Text Input (Edit, +). That path is **unmeasured**; a user who does not see the layout signs out and
+  Keyboard › Text Input (Edit, +). That path is **unmeasured**. A user who does not see the layout signs out and
   in again, as TN2056 says.
 - **Unsigned.** A layout bundle holds no code. An unsigned bundle carrying a `com.apple.quarantine` attribute was
   listed, compiled, selected and typed; `spctl --assess` rejects it ("no usable signature") but nothing enforced
@@ -260,7 +260,7 @@ as decided) and `deadKeys.<id>.state`. It never changes other general data. Afte
 Nothing: every member of `targets.macos` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not
 part of a `.keylayout` (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the names and the version reports `general.metadataDropped`. A file
-without hardware layers reports `macos.noHardwareLayers` (error); accepted, the layout holds only the standard keys
+without hardware layers reports `macos.noHardwareLayers` (error). When the kind is accepted, the layout holds only the standard keys
 (rule `standardKeys`, D312).
 
 ## 8. Measured and unmeasured (informative)

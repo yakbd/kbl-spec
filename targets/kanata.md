@@ -62,7 +62,7 @@ A binding that types exactly one character *c* (as `targets/qmk.md` §5) is sent
 and `M-` (`gui`), in that order, then the Kanata name of the host key: `"€": { "position": "KeyE", "modifiers":
 ["altR"] }` is `RA-e`. What is left out, and how, is as in the QMK target with the Kanata kinds:
 `kanata.deadKeyNotCompiled`, `kanata.outputNotOneCharacter`, `kanata.characterNotTypable`,
-`kanata.hostLayoutMissing`; a left-out binding is `XX` in the base layer and `_` in a built layer. An explicit nothing
+`kanata.hostLayoutMissing`. A left-out binding is `XX` in the base layer and `_` in a built layer. An explicit nothing
 (`{"output": ""}`) is `XX`, without a loss.
 
 ## 5. The file
@@ -92,7 +92,7 @@ decided). A pinned file builds the same `.kbd` with any later table and reports 
 Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `displays` (`general.displayDropped`);
 `tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata other than the
 name (`general.metadataDropped`); transforms and reorders (`kanata.transformNotCompiled`); dead keys
-(`kanata.deadKeyNotCompiled`); `settings`. A file without hardware layers reports `kanata.noHardwareLayers`; accepted,
+(`kanata.deadKeyNotCompiled`); `settings`. A file without hardware layers reports `kanata.noHardwareLayers`. When the kind is accepted,
 `defsrc` lists every row of the position table and the base layer sends each key itself. There is no importer.
 
 ## 8. Measured and unmeasured (informative)

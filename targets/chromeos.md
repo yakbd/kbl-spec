@@ -48,7 +48,7 @@ the key it is published with); `engineId` is the `id` of the one entry of `input
 
 The default table from position names to DOM `KeyboardEvent.code` values: `targets/chromeos-default-code.tsv`
 (SPEC §16, "Position tables"). Position names are W3C code values (SPEC §6.1), so the table is the identity on the
-positions it lists; it says which positions ChromeOS reports a code for.
+positions it lists. It says which positions ChromeOS reports a code for.
 
 - **`code`**: every key of `keys` names a position of the file (SPEC §19 item 1, `general.unresolvedReference`). A position's code is `keys.<p>.code`; otherwise the table's code for the position's name; otherwise it
   has none. A position with a binding and no code is left out: when another target's position table has a row for
@@ -60,9 +60,9 @@ positions it lists; it says which positions ChromeOS reports a code for.
 
 **System layout** (rule `systemLayout`). ChromeOS keeps a system keyboard layout under an input method, the
 `layouts` entry of its input component ("ChromeOS only supports one layout per input method") **[CRX]**. The runtime
-types every key the layout owns itself; the system layout gives only what the runtime passes through (below): the
+types every key the layout owns itself. The system layout gives only what the runtime passes through (below): the
 keys the layout leaves alone, and every Control and Alt shortcut. The default `us` gives the US letters to
-shortcuts. A builder whose users expect shortcuts on other letters pins another value; its spelling is ChromeOS's
+shortcuts. A builder whose users expect shortcuts on other letters pins another value. The value's spelling is ChromeOS's
 own and is written as given (unmeasured beyond `us`).
 
 **States.** The runtime computes the modifier state of SPEC §7.3 for each key press from the event's flags and from
@@ -70,7 +70,7 @@ the modifier keys it has seen go down and up: Shift from `shiftKey`; Caps Lock f
 Control and Alt from the `ControlLeft`, `ControlRight`, `AltLeft` and `AltRight` presses it has seen, where `ctrlKey`
 with neither seen counts as left Control, `altgrKey` as right Alt, and `altKey` with neither seen as left Alt
 **[CRX]** (the flags; that `AltRight` reaches the input method with `us` is unmeasured). A custom `held` component
-(SPEC §7.2) is active while one of its positions is held, a custom `lock` toggles on each press of one; the runtime
+(SPEC §7.2) is active while one of its positions is held, a custom `lock` toggles on each press of one. The runtime
 swallows those presses. A build compiles at most four custom components; the layers of a modifier set with a
 further one are left out (`chromeos.modifierUnmapped`). Then the binding is `resolve(P, S)` (SPEC §9.3): Control
 and Alt layers of the file are compiled like any other, since `commitText` types in every state.
@@ -155,11 +155,11 @@ A build writes one folder, named `engineId`, and the installer the same files as
   `layouts` = [`systemLayout`] **[CRX]**.
 - `background.js`: the runtime, the same file for every layout of one tool version. It loads the layout
   synchronously and registers its listeners at its top level, since a Manifest V3 service worker stops after 30
-  seconds without events and starts again for the next one, losing its globals **[CRX]**; it keeps the focused
+  seconds without events and starts again for the next one, losing its globals **[CRX]**. It keeps the focused
   field's context id, the pending dead key, the context and the custom locks in `chrome.storage.session` and
   handles each key event after reading them, answering with `keyEventHandled` **[CRX]**.
 - `layout.js`: the layout as data (per code and state the value of `resolve`, the dead keys, the expanded
-  transforms, the settings); its form is the tool's, not part of this specification.
+  transforms, the settings). Its form is the tool's, not part of this specification.
 
 **Install routes.** (1) Unpacked: `chrome://extensions`, developer mode on, "Load unpacked", the folder; then the
 input method is added in the ChromeOS settings (Keyboard and inputs, Add input methods) and selected (unmeasured: the
@@ -178,7 +178,7 @@ Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`): an 
 (`input_components` `input_view`) is not built. `displays` (`general.displayDropped`), `tests`
 (`general.testsDropped`), extensions and CLDR `special` (`general.extensionDropped`), and metadata beyond the name,
 description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used. A file without
-hardware layers reports `chromeos.noHardwareLayers` (error); accepted, the input method has no key handlers, so its
+hardware layers reports `chromeos.noHardwareLayers` (error). When the kind is accepted, the input method has no key handlers, so its
 `systemLayout` types every key (D312).
 
 ## 8. Measured and unmeasured (informative)

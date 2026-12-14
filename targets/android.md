@@ -17,14 +17,14 @@ measured; §8).
 2. **Every rule can be overridden** by the field named in its row; the field always wins.
 3. **Every use of a rule is reported** as `androidDefault.<rule>` (SPEC §17.1) with what it decided in
    `detail.value`; policy `accept` by default, `"androidDefault.*": "error"` makes a file fully explicit.
-4. **One layout, one keyboard layout** (D150): every build takes one `.kbl.json` file and writes one keyboard layout;
-   the app that carries it, its application id, name, version and signing are the developer's (D277).
-5. What the hardware layers say (SPEC §9.3, §14) is compiled as far as a `.kcm` can express it; the rest is a loss of a
+4. **One layout, one keyboard layout** (D150): every build takes one `.kbl.json` file and writes one keyboard layout.
+   The app that carries it, its application id, name, version and signing are the developer's (D277).
+5. What the hardware layers say (SPEC §9.3, §14) is compiled as far as a `.kcm` can express it. The rest is a loss of a
    kind of SPEC §17.3. A `.kcm` types **one UTF-16 unit** per key and modifier state: no strings, nothing outside the
    BMP, and dead keys only through Android's own accents (§4).
 6. **The written file must parse.** Android drops a `.kcm` file with a single token it refuses (an unknown key code
    name, a duplicate block, property or `map key` line, a character literal that is not printable ASCII or an
-   escape) as a whole and silently keeps the generic map **[AOSP]**; a UTF-8 character inside quotes is such a token
+   escape) as a whole and silently keeps the generic map **[AOSP]**. A UTF-8 character inside quotes is such a token
    **[AND run 46135619206]**. A build writes every character outside printable ASCII as `\uXXXX` and only names of
    Android 15.
 
@@ -62,10 +62,10 @@ that scan code, and a class. Android reads a hardware key as scan code → key c
   position with bindings and no key code is left out (`android.keyCodeMissing`). A pinned name that Android 15 does not
   know is `android.keyCodeUnknown` (an error: the system would refuse the whole file; accepted, the position is left out).
   Two positions with the same key code report `android.keyCodeDuplicate` (accepted, the second is left out, D316).
-- **`scanCode`**: a position's scan code is `keys.<p>.scanCode`, otherwise the table's; two positions with the same
+- **`scanCode`**: a position's scan code is `keys.<p>.scanCode`, otherwise the table's. Two positions with the same
   scan code report `android.scanCodeDuplicate` (accepted, the second is left out).
 - **`map key` lines** (no rule; decided by the two above). A position with bindings or a pin, whose key code is not the
-  key code the generic key layout gives its scan code, gets the line `map key <scanCode> <keyCode>`; so does one whose
+  key code the generic key layout gives its scan code, gets the line `map key <scanCode> <keyCode>`. So does one whose
   scan code is not in the table. The table's one row whose key code differs from the generic one is `IntlBackslash`:
   the generic key layout gives its scan code 86 the same key code as `Backslash` (`BACKSLASH`), so the table gives it
   `PLUS`, as 36 of AOSP's 50 layouts do, and a layout that binds `IntlBackslash` gets `map key 86 PLUS` **[AOSP]**. A
@@ -76,7 +76,7 @@ that scan code, and a class. Android reads a hardware key as scan code → key c
 - **System keys.** The table's class `system` (modifiers, Enter, Backspace, Tab, Escape, navigation, function, media
   and language keys) marks keys the build never writes a block for: Android keeps their own behaviour. A binding there
   that is the control character the key types anyway (U+0008, U+0009, U+000A, U+000D, U+001B, U+007F) reports
-  nothing; any other binding reports `android.systemKeyKept`. A pinned key code is a system key when the table gives
+  nothing. Any other binding there reports `android.systemKeyKept`. A pinned key code is a system key when the table gives
   it to a `system` row.
 
 ## 3. Modifiers and layers
@@ -89,7 +89,7 @@ AltGr). For each position with a block and each state the character is `resolve(
 turn it into one UTF-16 unit, with one exception: in a state with Control or left Alt held, the `["other"]` layer
 does not apply (as `targets/androidime.md` §3: shortcuts reach the application).
 
-**Lookup.** Android tries a key's behaviours from the last written to the first and takes the first that matches; a
+**Lookup.** Android tries a key's behaviours from the last written to the first and takes the first that matches. A
 behaviour matches when the event has at least its modifiers and exactly its Control, Alt and Meta keys (a behaviour
 naming `ctrl` or `alt` covers either side; one naming a side, only that side) **[AOSP]**. A key with a block types only
 what its block says: the block replaces the generic map's block for that key code as a whole **[AOSP]**.
@@ -110,7 +110,7 @@ Fn held the key types nothing, as in the generic map; Num Lock and Scroll Lock d
 - **Custom components** cannot be Android modifiers: `android.modifierUnmapped` for each layer whose modifier sets
   need one (those sets never match a build state).
 - **Number pad.** A `numLock` position (SPEC §14.1) is built with Num Lock only: `base: fallback <navigation key>` of
-  the generic map and `numlock: <its base binding>`; with Num Lock on Shift gives that binding too. Other layers of
+  the generic map and `numlock: <its base binding>`. With Num Lock on, Shift gives that binding too. Other layers of
   it: `android.numLockKeyReduced`.
 - **`capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace`**: `android.settingNotCompiled`.
 
@@ -154,7 +154,7 @@ a dead key is pending, and the composition itself, are the work of the applicati
     `android:label` = `label`, `android:keyboardLayout` = `@raw/<layoutName>`, `android:keyboardLocale` = the tags of
     `keyboardLocale` joined by `|`, and `android:keyboardLayoutType` when given **[AOSP]**;
   - `src/main/java/<package>/Layouts.java`: an empty `BroadcastReceiver` `<package>.Layouts`. The system never runs
-    it, it reads only its meta-data; the class exists so that the receiver the developer's manifest declares names a
+    it and reads only its meta-data. The class exists so that the receiver the developer's manifest declares names a
     real class;
   - `receiver.xml`: the `<receiver>` element the developer pastes into `<application>` of their manifest (exported,
     with an intent filter for `android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS` and the meta-data
@@ -181,7 +181,7 @@ Touch layer sets and flicks (`general.touchDropped`: target `androidime` builds 
 `transforms` (`android.transformNotCompiled`); with normalisation enabled, outputs are normalised at build time only
 (`general.normalizationNotApplied`). The `label` of each key block is derived, not carried: the spacing accent of a
 dead key, else the upper case of the base character. A file without hardware layers reports `android.noHardwareLayers`
-(error); accepted, the key character map is an overlay with no keys, so the system's map types every key (D312).
+(error). When the kind is accepted, the key character map is an overlay with no keys, so the system's map types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
 

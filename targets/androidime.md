@@ -2,9 +2,9 @@
 
 How a `.kbl.json` file becomes an Android on-screen keyboard: the sources of one input method for this one layout
 (SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout and writes it, with the Kotlin
-sources of the YAKBD input method that the tool carries, into a folder that a developer builds into their own app (D277): the app, its application id, name, version and
+sources of the YAKBD input method that the tool carries, into a folder that a developer builds into their own app (D277). The app, its application id, name, version and
 signing are the developer's, never the file's. This target has no position table:
-touch keys are KeyIds; its physical-key mode uses the table of `android` (SPEC §16, D151). Android facts are cited
+touch keys are KeyIds. Its physical-key mode uses the table of `android` (SPEC §16, D151). Android facts are cited
 as **[AOSP]** (Android's public developer documentation and AOSP source, recorded in `CLEAN-ROOM.md`, "Android") or
 **unmeasured** (this specification's choice, the Android behaviour behind it not yet measured; §8).
 
@@ -17,7 +17,7 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
    `detail.value`; policy `accept` by default, `"androidimeDefault.*": "error"` makes a file fully explicit.
 4. **One layout, one keyboard** (D150): every build takes one `.kbl.json` file and writes the sources of one input
    method with one subtype. Two layouts give two folders with two package names, which one app can carry side by side.
-5. What the touch model says (SPEC §9.4, §14.4) is compiled as §2 to §4 say; the rest is a loss of a kind of
+5. What the touch model says (SPEC §9.4, §14.4) is compiled as §2 to §4 say. The rest is a loss of a kind of
    SPEC §17.3. The form in which the build stores the compiled layout (the touch runtime file) is build output, an
    internal contract between the tool and the keyboard sources it writes, and not part of this format (D280; the
    tool's `docs/touch-runtime.md` in `yakbd/yakbd-cli`).
@@ -40,14 +40,14 @@ replaced by one `_`, leading and trailing `_` removed, `layout` if nothing is le
 starts with a digit, and `_` put after it when it is a Java or Kotlin keyword (`is` → `is_`): `fo-t-k0-windows` →
 `org.yakbd.keyboard.fo_t_k0_windows.ime`. The package name is the Kotlin package of the sources: segments of
 `a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a pinned `packageName` with
-such a segment is `androidime.nameInvalid`; accepted, the rule's value is used, D315); a hyphen is not allowed, so the slug of
+such a segment is `androidime.nameInvalid`; accepted, the rule's value is used, D315). A hyphen is not allowed, so the slug of
 `targets/macos.md` does not fit. The package also names the input method's resources and asset (§5), so one app can
-hold several keyboards; the suffix `.ime` keeps it apart from the receiver package of the same layout's
+hold several keyboards. The suffix `.ime` keeps it apart from the receiver package of the same layout's
 physical-keyboard build (`targets/android.md`), so one app can hold both.
 
 ## 2. Touch layout
 
-The touch layer sets of the file are compiled as SPEC §9.4 and §14.4 say, with the choices of §2.4; the keyboard
+The touch layer sets of the file are compiled as SPEC §9.4 and §14.4 say, with the choices of §2.4. The keyboard
 chooses the set for its screen at run time.
 
 ### 2.1 System row (rule `systemRow`)
@@ -90,7 +90,7 @@ layer, the digits always in the first row.
 ### 2.3 Return key, popups, special keys
 
 - The Return key's label is `returnKeyLabels` for the action the field asks for (`EditorInfo` `IME_ACTION_*`;
-  `default` for `IME_ACTION_NONE` and `IME_ACTION_UNSPECIFIED`) **[AOSP]** (the `EditorInfo` reference); the runtime performs that action, or types a newline where the
+  `default` for `IME_ACTION_NONE` and `IME_ACTION_UNSPECIFIED`) **[AOSP]** (the `EditorInfo` reference). The runtime performs that action, or types a newline where the
   field is multi-line or asks for no action (`IME_FLAG_NO_ENTER_ACTION`).
 - Long-press popups show `popupColumns` choices per row, inside the keyboard's own window.
 
@@ -100,13 +100,13 @@ These hold for `androidime` and `ios` alike (D200, D201, D265).
 
 - **Choosing the set** (SPEC §14.4 step 1). W, the keyboard's width in millimetres, is reckoned as its width in
   density-independent pixels (Android) or points (iOS) × 25.4 / 160. This is exact for Android's nominal density and
-  for iPhones to a few per cent; it makes iPads about a fifth narrower than they are (iOS reports no physical size).
+  for iPhones to a few per cent. It makes iPads about a fifth narrower than they are (iOS reports no physical size).
   With no candidate set, the keyboard takes the first set of the file. The keyboard's height is the platform's usual
-  keyboard height for the device and orientation; the rows share it as `rowHeights` say.
+  keyboard height for the device and orientation. The rows share it as `rowHeights` say.
 - **Ids.** KeyIds and layer ids are those of the file. Keys the build makes have ids beginning with `@`, so they
   never meet the file's: the system row's `@layerSwitch.<layer>`, `@nextKeyboard`, `@space`, `@enter`; rule
   `nextKeyboardKey` (`ios`) `@nextKeyboard`; rule `touchFromHardware` `@` + the ids that pinning writes (§6). A KeyId
-  of the file that begins with `@` gets one more `@` in front; pinned keys are the file's keys and keep their ids
+  of the file that begins with `@` gets one more `@` in front. Pinned keys are the file's keys and keep their ids
   without `@`. Each placed key has a placement id, its KeyId, and `<KeyId>#2`, `<KeyId>#3`, … for the second, third,
   … placement of the same key in one layer. Placement ids name keys to test harnesses: the iOS keyboard uses them as
   accessibility identifiers, the Android keyboard in the key-rectangle report of a debug build.
@@ -121,12 +121,12 @@ These hold for `androidime` and `ios` alike (D200, D201, D265).
   else to its right neighbour, else to its left neighbour.
 - **Gestures** (SPEC §14.4 steps 4 and 5). A long press opens its choices after the platform's long-press delay.
   Taps within 400 ms of each other on the same key, or after a layer switch on a key at the same place, form one
-  multi-tap sequence; past the end of `multiTapKeyIds` the sequence starts again with the first key. A touch that
+  multi-tap sequence. Past the end of `multiTapKeyIds` the sequence starts again with the first key. A touch that
   moves away from its key by more than half the key's height, and ends there, is a flick in the nearest of the eight
-  directions; a direction without a flick is a plain tap. A flick path of more than one direction is left out
+  directions. A direction without a flick is a plain tap. A flick path of more than one direction is left out
   (`androidime.flickPathDropped`, `ios.flickPathDropped`).
 - **Keys without output.** `enter`, `escape` and `nextKeyboard` first end a pending dead key as its `noMatch` with
-  nothing typed after it (`emitBoth` and `emitSpacing` emit `spacing`), then act; a pending dead key shows nothing in
+  nothing typed after it (`emitBoth` and `emitSpacing` emit `spacing`), then act. A pending dead key shows nothing in
   the text field. `tab` types U+0009.
 - **What cannot be built.** A file whose touch key names in `layerId` a layer that is not in the set where the key
   is placed, or whose target `systemRow` names a key that does not exist, is not built: `general.unresolvedReference`
@@ -138,7 +138,7 @@ With `physicalKeys` (default: when the file has hardware layers), the keyboard a
 physical keyboard is used while this input method is active: the runtime receives the key events before the
 application and types what the file's layers say (SPEC §9.3, resolved at build time for every combination of the
 modifiers below). This lifts the limits of a `.kcm` (strings, every dead key, characters outside the
-BMP) for users who install the input method; the physical-keyboard layout chosen in the system settings still
+BMP) for users who install the input method. The physical-keyboard layout chosen in the system settings still
 decides what reaches applications whose keys the runtime passes on.
 
 - **Key codes** (rule `keyCode`, D151): a position's Android key code is its pin `targets.android.keys.<p>`, else the
@@ -210,9 +210,9 @@ the presses a and U+0301.
     `android.view.im` naming the declaration) **[AOSP]**;
   - `README.md`: those steps. The sources need Kotlin and minSdk 35 in the app module.
   The input method asks for no permission: no network, no data collection. The `<service>` has no label of its own, so the
-  system settings name the input method by the app's label (**unmeasured**); the app's application id, name,
+  system settings name the input method by the app's label (**unmeasured**). The app's application id, name,
   version and signing are the developer's.
-- **Install**: the developer's app, built and installed as they choose; the measured runs of §8 used `adb install`.
+- **Install**: the developer's app, built and installed as they choose. The measured runs of §8 used `adb install`.
 - **Enable and select**: Settings → System → Keyboard → On-screen keyboard, switch it on, then choose
   it with the keyboard switch key or the system's keyboard picker; headless: `adb shell ime enable
   <applicationId>/<package>.YakbdIme` and `adb shell ime set …` (the headless commands measured, §8; the Settings path
@@ -222,8 +222,8 @@ the presses a and U+0301.
 
 `yakbd pin -target androidime` writes into `targets.androidime` the value of every rule that has a field:
 `packageName`, `language`, `systemRow`, `returnKeyLabels`, `popupColumns`,
-`physicalKeys`; the `keyCode` rule pins into `targets.android.keys` when the file adds `android` (a pin never adds
-an output, SPEC §16), and stays a rule otherwise; rule `touchFromHardware` pins by writing the
+`physicalKeys`. The `keyCode` rule pins into `targets.android.keys` when the file adds `android` (a pin never adds
+an output, SPEC §16), and stays a rule otherwise. Rule `touchFromHardware` pins by writing the
 derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`,
 `hw.backspace`; §2.2).
 

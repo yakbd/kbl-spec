@@ -9,7 +9,7 @@ not repeated here. The DLL itself is `targets/windows.md`.
 ## 0. Principles
 
 1. **Container-neutral.** Nothing here depends on how an installer is packaged (a self-contained program, an MSI
-   package, …) or whether it is signed; those are tool choices (yakbd's: an unsigned `.exe` that behaves like
+   package, …) or whether it is signed. Those are tool choices (yakbd's: an unsigned `.exe` that behaves like
    `msiexec`, D76). "Installer" means
    whatever a tool produces from one `.kbl.json` file that installs and uninstalls the layout on Windows.
 2. **One installer per platform with every build** (D18): an installer carries the builds of `targets.windows.builds`
@@ -37,7 +37,7 @@ not repeated here. The DLL itself is `targets/windows.md`.
 | `uninstallEntry` | product name, version and publisher of the uninstall entry | `install.productName`, `install.productVersion`, `install.publisher` | 8 |
 
 The registry values `Layout Text` and the custom-language values come from rule `registration` of
-`targets/windows.md` §9; `langId` has no default rule (D30): an installer built without it chooses it on the machine
+`targets/windows.md` §9. `langId` has no default rule (D30): an installer built without it chooses it on the machine
 (§6.1, D284).
 
 ## 2. What a file says
@@ -61,7 +61,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `indicatorIcon` | the layout's icon in the input indicator, registered for every account the installer adds the layout to (§7.2) | no icon, and no registration: Windows shows the language's abbreviation. No default rule; `placement` defaults to `"dll"` |
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
-(REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
+(REG_EXPAND_SZ), as inst §3.2 and §10. They have no field.
 `Layout Display Name` points at string 1000, `strings.layoutName`: the name Windows shows (`targets/windows.md` §2.3).
 
 **Rule `productCode`**: the name-based UUID (version 5, SHA-1, RFC 9562 §5.5) of the namespace
@@ -72,7 +72,7 @@ one space (U+0020) and the resolved `dllName` in lower case, written in upper ca
 file, so a new version upgrades the installed one in place (inst §7, §10) without a pin; and two different layouts
 whose default DLL names collide after the 8-character cut (`fr-t-k0-azerty`, `fr-t-k0-azertyx` → `frtk0aze`) get
 different codes, so the second installer finds the file name taken and refuses (inst §2.3) instead of upgrading over
-the first. Changing `metadata.id` or `dllName` therefore makes a new product; a file that renames either and wants
+the first. Changing `metadata.id` or `dllName` therefore makes a new product. A file that renames either and wants
 to upgrade pins `registration.productCode` first (`yakbd pin` writes it).
 
 **Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`, or a `klid`
@@ -106,11 +106,11 @@ ARM64 without `arm64x`: that the layout has no build for Windows on ARM yet).
 machine kinds are not looked at) for the expected Machine and shape: `x86` 014C with 4-byte pointers, `x64` 8664,
 `wow64` 014C with the 8-byte slots, `arm64x` AA64 with ARM64X metadata (inst §10 step 1, §2.4); an ARM64
 `System32` never gets a file whose Machine is not AA64 (inst §2.4). For `arm64x` the shape is one that passed the gate
-of `targets/windows.md` §2.1 for the tool that wrote the file (D44, D66); for yakbd that is `arm64x-x64` only, so
+of `targets/windows.md` §2.1 for the tool that wrote the file (D44, D66). For yakbd that is `arm64x-x64` only, so
 an `arm64x-ec` file is refused (VM-6 covered it for loading, not after sign-in). A file that fails makes a **damaged
-installer**: the run fails before any change and says so (§0 item 5); it is neither a refusal of this section nor
+installer**: the run fails before any change and says so (§0 item 5). It is neither a refusal of this section nor
 an enabling failure (§7), and its exit code is the container's (§0 item 1). The tool runs the same check on every
-file when it makes the installer and makes none when one fails; that is a tool error, not a loss kind, so no
+file when it makes the installer and makes none when one fails. That is a tool error, not a loss kind, so no
 `onLoss` policy can accept it.
 
 **ARM64 without `arm64x`: refuse** (D46). The reference rules out every other choice: an x64 file in an ARM64
@@ -130,7 +130,7 @@ inst §10 `INSTALL`:
 2. **Files** (inst §2.1, §3.4, §10 step 1): copy each build of §3 to its directory under `<dllName>.dll`. A file of
    that name that does not belong to this product (not recorded in this product's uninstall entry) is never
    overwritten: refuse (inst §2.3). A target file that an earlier uninstall scheduled for deletion at the next
-   restart (inst §5, §10) is a refusal too: the user restarts first (D62); the installer never edits the list of
+   restart (inst §5, §10) is a refusal too: the user restarts first (D62). The installer never edits the list of
    pending deletions.
 3. **Registration** (inst §3, §10 step 2): KLID and Layout Id by §5; values `Layout File` first, then `Layout Text`,
    `Layout Display Name`, `Layout Id`, `Layout Product Code` = the product code, and for the LANGID `0C00` the
@@ -172,7 +172,7 @@ inst §10 `INSTALL`:
   cannot see it: the removed HKL had left the list. The new KLID and Layout Id do not make the new layout usable in
   that session: it is a second new layout in one sign-in (§4 step 7, VM-L12), offered after a restart (in one
   reading also after signing out and in, D289). A shut-down
-  with fast startup may keep the record; that only costs one KLID and one Layout Id until the next restart.
+  with fast startup may keep the record. That only costs one KLID and one Layout Id until the next restart.
 - Range decision (D47): inst §3.3 calls ids above `00FF` the safest place for a new tool but recommends counting down
   from `00FF`, and the sequence of inst §10 scans `00FF` down to `00C0`. The installer follows the sequence: tools that
   scan only `00C0`–`00FF` still see the id, and Windows allocates upward from `00A0`.
@@ -181,7 +181,7 @@ inst §10 `INSTALL`:
   allocates a new one by the rule above (a fixed `registration.layoutId`: refuse) and re-enables the layout (D69):
   - **Who**: the user who runs the repair, when that user's hive named the KLID before the repair; the call is made
     as in §7 (that user's own process, never from another account). Every user's `Preload`, `Substitutes` and
-    `User Profile` entries name the KLID, which stays, so they are still right (inst §4.1, §4.2); what holds the old
+    `User Profile` entries name the KLID, which stays, so they are still right (inst §4.1, §4.2). What holds the old
     HKL is the CTF state (inst §4.5 [I]). Other users, loaded or offline, are not changed: Windows rebuilds the CTF
     state from `User Profile` at sign-in (inst §4.1 [S], not measured after a Layout Id change), and
     `InstallLayoutOrTipUserReg` writes only `Preload`/`Substitutes`, which need no change (inst §4.3 **[VM]**). The
@@ -195,10 +195,10 @@ inst §10 `INSTALL`:
     method removes the language, and adding brings it back (inst §6 item 4). Afterwards the installer reads
     `User Profile` back and looks for the new HKL in `GetKeyboardLayoutList` of a process started after the calls;
     a missing HKL is reported ("sign out and sign in again"), not an enabling failure.
-  - Re-enabling restores what the user had, so it does not depend on rule `enableForUser`; a run-time switch that
+  - Re-enabling restores what the user had, so it does not depend on rule `enableForUser`. A run-time switch that
     turns enabling off (§7) turns it off too.
 - A fixed `klid` or `layoutId` in a file is therefore a demand, not a preference: an installer never picks another
-  value for it. Fixed values collide on machines that already use them (inst §8, "Patterns to avoid"); most files
+  value for it. Fixed values collide on machines that already use them (inst §8, "Patterns to avoid"). Most files
   should leave both out.
 
 ## 6. Languages
@@ -281,10 +281,10 @@ step 3, the question says that it is the current keyboard language and that swit
 installs the layout for that language. The installer offers no list of languages to choose from (D284). The end
 message names the language again. Silent runs (no interface) follow the same rule and show nothing.
 
-A file with `install.enableForSignInAndNewUsers` `true` and no `langId` builds; when the LANGID chosen is `0C00` or a
+A file with `install.enableForSignInAndNewUsers` `true` and no `langId` builds. When the LANGID chosen is `0C00` or a
 transient one, §7.1 is not applied, as for a `0C00` file at run time (§7.1), and that is not a failure.
 
-**Records**: the uninstall entry records the LANGID and where it came from (command line, file, keyboard); the log
+**Records**: the uninstall entry records the LANGID and where it came from (command line, file, keyboard). The log
 names the LANGID, its tag, its name and its source.
 
 ## 7. Enabling (rule `enableForUser`)
@@ -341,7 +341,7 @@ the same entries for its own KLID only. In each place, as the elevated process:
    value (VM-18, VM-23 **[VM]**); the layout with it stayed and the sign-in screen listed it.
 
 `<tag>` is the subkey of that hive's `User Profile` that already holds a `<LLLL>:` value (a layout of the same
-language); with several such subkeys, the first in enumeration order (D94). If the hive has none (the language is not
+language). With several such subkeys, it is the first in enumeration order (D94). If the hive has none (the language is not
 in that profile, the usual case for a layout of another language than Windows'), the installer writes the whole shape
 Windows' own copy wrote in that case (VM-19 **[VM]**), or nothing in that place (D97):
 
@@ -416,7 +416,7 @@ measured**: the missing-language shape written by the installer (only Windows' c
 A file with `targets.windows.indicatorIcon` (`targets/windows.md` §2.2, D304) makes the installer register the icon
 wherever it adds the layout to an account's list. **Microsoft does not document this registration** (no page of its
 documentation names the key; VM-N1): it is what Windows 11 was measured to read, so the icon is **best effort**. A
-Windows version that stops reading it shows the language's abbreviation, as without an icon; nothing else depends on it.
+Windows version that stops reading it shows the language's abbreviation, as without an icon. Nothing else depends on it.
 
 **The key.** `Software\Microsoft\CTF\LayoutIcon\<LANGID>\<KLID>` in a user's registry, where `<LANGID>` is the
 LANGID the layout is enabled under (four hex digits, §7) and `<KLID>` its KLID (eight), with two values:
@@ -435,28 +435,28 @@ VM-N4 **[VM]**) and `.DEFAULT` (the lock screen's process reads the key there, a
 Not `S-1-5-19` and `S-1-5-20`, where nobody signs in. A place where the layout is not added gets no key.
 
 **Placement `file`**: the installer writes the `.ico` as a file of its own, per machine, at a path that an upgrade
-and a repair keep and an uninstall deletes; the path is the tool's (yakbd's is in its installer documentation). The
+and a repair keep and an uninstall deletes. The path is the tool's (yakbd's is in its installer documentation). The
 path is absolute and unquoted: a quoted path and a relative path with a folder were refused, spaces and non-ASCII
 letters work (VM-N3 **[VM]**).
 
 **When it shows** (VM-N4 **[VM]**). Explorer reads the key when it starts, not later: a new or changed key shows after
 the user signs out and in (or after explorer restarts); a layout switch, `WM_SETTINGCHANGE` or restarting
-`ctfmon.exe` does not show it. The installer does not restart explorer; its end message says that the icon shows after
+`ctfmon.exe` does not show it. The installer does not restart explorer. Its end message says that the icon shows after
 signing out and in (§4 step 7). Explorer opens `IconFile` again at every switch to the layout, so a new `.ico` written
-over the same path (placement `file`) shows at the next switch, without signing out; for an icon in a new DLL that
+over the same path (placement `file`) shows at the next switch, without signing out. For an icon in a new DLL that
 replaces one in use, see §8 (not measured).
 
 **Upgrade and repair** (§8): the key is written again in every place the version installs into, with the new version's
 values (a change of `placement` changes `IconFile`, and the `.ico` file of placement `file` is written or deleted to
-match); a version without `indicatorIcon` deletes the key. A repair restores a key or file that is missing.
+match). A version without `indicatorIcon` deletes the key. A repair restores a key or file that is missing.
 
 **Uninstall** (§9): the `<KLID>` key is deleted in every place the uninstall removes the layout from, and the
-`<LANGID>` key when that leaves it empty; the `.ico` file of placement `file` is deleted with the other files. After
+`<LANGID>` key when that leaves it empty. The `.ico` file of placement `file` is deleted with the other files. After
 the next sign-in the indicator shows text again (VM-N4).
 
-**Failure**: a key or file of this section that cannot be written is logged and named in the end message; it does not
+**Failure**: a key or file of this section that cannot be written is logged and named in the end message. It does not
 fail the install, which is complete without the icon (best effort). A key that cannot be deleted at uninstall is
-logged; it names a file that is gone, and Windows then shows text (VM-N3).
+logged. It names a file that is gone, and Windows then shows text (VM-N3).
 
 **Measured** (`targets/windows-vm-tests.md` VM-N1 to VM-N6, Windows 11 x64; the key written by the test, the layout
 installed by yakbd's installer): which values explorer reads and when, what it draws, the frame per scaling, the file
@@ -483,7 +483,7 @@ screen; several monitors.
   (VM-S2). Changed key tables type only after the user signs out and in, whichever way the file was replaced: the
   session keeps the tables it loaded (inst §5, VM-S4).
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
-  to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
+  to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id. When
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.
 
 ## 9. Uninstall
@@ -509,7 +509,7 @@ this product's `Layout Product Code`, and the recorded one.
      the Default profile it is removed without that check (D94): they may have had no keyboard list before the
      install, which would make every later uninstall refuse.
    - The Default profile cannot be loaded: the uninstall goes on and says so (stale entries there are ignored at
-     sign-in and by accounts made from it, inst §4.7 **[VM]**); every other failure in a place that was loaded is a
+     sign-in and by accounts made from it, inst §4.7 **[VM]**). Every other failure in a place that was loaded is a
      failure of the uninstall (§0 item 5).
 2. **Users**: removed from the current user (`InstallLayoutOrTip` with `ILOT_UNINSTALL`) and from the other **loaded**
    user hives (`InstallLayoutOrTipUserReg` plus the `User Profile` value, inst §4.3 **[VM]**). The uninstaller refuses
@@ -526,7 +526,7 @@ Every refusal is checked before anything is removed, so a refused uninstall chan
 ## 10. yakbd's installers (container, informative)
 
 The format stays container-neutral (§0 item 1). yakbd's installers are unsigned `.exe` programs, never MSI (D76),
-that take `msiexec`'s command line and return Windows Installer's exit codes; the contract is the tool's
+that take `msiexec`'s command line and return Windows Installer's exit codes. The contract is the tool's
 `docs/installer-cli.md` (tool commit 191900f). In its terms: install and upgrade in place (§4, §8) are `/i`, repair
 (§8) is `/f`, uninstall (§9) is `/x`; a refusal or failure of §0 item 5, §5 or §9 is 1603, a machine kind the
 installer does not carry (§3) 1633, a damaged installer (§3) 1620, a newer installed version (D80) 1638, a file left

@@ -33142,7 +33142,7 @@ summarises §4, §6, §7 and §8.
    it decided. Its policy defaults to `accept`; `"onLoss": {"kinds": {"windowsDefault.*": "error"}}` makes a file
    fully explicit.
 4. **`pin`** (§10) writes the result of every rule into the file, as a starting point for editing.
-5. What the general data says is compiled as far as Windows can express it; everything else is a loss of a kind
+5. What the general data says is compiled as far as Windows can express it. Everything else is a loss of a kind
    listed in SPEC §17.3.
 
 ## 1. Rule index
@@ -33170,8 +33170,8 @@ No rule exists for `registration.langId` (Q2, D284: an installer built without i
 `targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
-`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (§2.2): without it the layout has no icon;
-its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
+`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (§2.2): without it the layout has no icon.
+Its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
 
 ## 2. Files and strings
 
@@ -33184,7 +33184,7 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   The names are listed on Known values.
 - **`builds`**: every build the tool can make, out of `["x86", "x64", "wow64", "arm64x"]` (D39). One installer per
   platform carries all builds and installs the ones the machine needs (D18, `targets/windows-install.md`). Builds the
-  tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`); only a build
+  tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`). Only a build
   the **file lists** in `builds` and the tool cannot make reports `windows.architectureUnsupported` (error). `x64` or
   `arm64x` without `wow64` reports `windows.wow64Missing` (inst §2.1). What each build is and where it goes: §2.1.
 - **`strings`** (dll §1.6, written into every build):
@@ -33236,7 +33236,7 @@ and the pointer width differ (dll §1, §2).
 - **Asking for or leaving out ARM64X, per file**: the default (no `builds`) gives every build the tool can make,
   `arm64x` included once the tool can make it. A file that must have ARM64X lists it
   (`["x86", "x64", "wow64", "arm64x"]`): a tool that cannot make it fails instead of producing an installer without
-  ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`); its installer then
+  ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`). Its installer then
   refuses to install on ARM64 Windows (`targets/windows-install.md` §3). There is no separate switch (D45).
 
 ### 2.2 Indicator icon
@@ -33244,7 +33244,7 @@ and the pointer width differ (dll §1, §2).
 `targets.windows.indicatorIcon` (D304) gives the layout an icon in the taskbar's input
 indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation (§2.3).
 Windows reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md`
-§7.2); Microsoft does not document that registration, so the icon is best effort. What the build does:
+§7.2). Microsoft does not document that registration, so the icon is best effort. What the build does:
 
 - **`placement` `"dll"`** (default, D305): every build of §2.1 (`x86`, `x64`, `wow64`, `arm64x`) carries the
   `.ico` as icon resources: one icon resource (`RT_ICON`) per frame, with the frame's bytes as they are in the file,
@@ -33284,7 +33284,7 @@ would take instead of 56, 64 and 80 and shrink by a factor of 6 or more.
 `yakbd icon <image> -into <layout.kbl.json> [-placement dll|file]` puts it into `targets.windows.indicatorIcon`. It
 reads only `.png` and `.ico`. A PNG (any colour type and bit depth,
 with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
-frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
+frame a 32-bit PNG image. An image that is not square is centred on a transparent square (`icon.notSquare`), one
 smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
 
 ### 2.3 The name and the indicator text (informative)
@@ -33294,7 +33294,7 @@ What Windows 11 shows for a layout, measured (VM-S1 to VM-S4 **[VM]**, `targets/
 - **The name** in the input switcher (Windows key + Space), the indicator's flyout, Settings and the desktop language
   bar is string 1000 of the DLL: `strings.layoutName`, by default `metadata.name`. Windows reaches it through
   `Layout Display Name` (`targets/windows-install.md` §2). `registration.layoutText` (the `Layout Text` value) is only
-  a fallback, shown when `Layout Display Name` is missing; changing it does not rename the layout. To rename a layout,
+  a fallback, shown when `Layout Display Name` is missing. Changing it does not rename the layout. To rename a layout,
   change `metadata.name` (or pin `strings.layoutName`).
 - **A new name after an upgrade** shows once the new DLL is in place and `ctfmon.exe` has started again. An installer
   that renames the loaded DLL aside, writes the new one in its place and restarts `ctfmon.exe` shows the new name at
@@ -33328,7 +33328,7 @@ What Windows 11 shows for a layout, measured (VM-S1 to VM-S4 **[VM]**, `targets/
 
 **`modifierBits`**: `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then each custom modifier of
 `kind: held`, in ascending name order, gets the next of the bits 8, 10, 20, 80 (hex). Its VK is
-`keys.<p>.vk` of its first position; there is no default (the VK table of §5 gives Shift/Ctrl/Alt VKs only), so
+`keys.<p>.vk` of its first position. There is no default (the VK table of §5 gives Shift/Ctrl/Alt VKs only), so
 without a pin the build reports `windows.modifierUnmapped`. A fifth custom modifier: `windows.modifierUnmapped`.
 A custom `lock` is the Kana lock only if pinned as `modifiers.kanaLockComponent`; otherwise `windows.lockUnmapped`.
 
@@ -33338,23 +33338,23 @@ add nothing (they are handled by §6). A set with `ctrlL`, `ctrlR` or `altL`, or
 `windows.sideModifierWidened`. A set whose state has 4 without 2 reports `windows.altOnlyLayer` (wb §4.2).
 
 **`modNumber`**: the columns are the distinct states of all modifier sets of all hardware layers except `["other"]`
-and except sets containing `caps` or a lock, in ascending order; column *i* is the *i*-th. `wMaxModBits` = the
+and except sets containing `caps` or a lock, in ascending order. Column *i* is the *i*-th. `wMaxModBits` = the
 highest such state. `ModNumber[s]` = the column of `s`, or `SHFT_INVALID` (null in the pin). If an `["other"]`
 layer exists, it gets one more column, and every `s` ≤ `wMaxModBits` that is still invalid and has not 4 without 2
-gets that column. More than 15 columns: `windows.tooManyColumns`; accepted, `ModNumber` gives `SHFT_INVALID` to every
+gets that column. More than 15 columns: `windows.tooManyColumns`. When the kind is accepted, `ModNumber` gives `SHFT_INVALID` to every
 state past the 15th column, whose layers are left out, and `pin` writes that `modNumber` (D315).
 
 **States and columns** are different numbers. A *state* `s` is an index of `ModNumber` (the OR of the bits above:
 Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
 `ModNumber[s]`. Several states may share a column, and a pinned `modNumber` may put them in any order (state 6 in
 column 2, say). Everything this document writes as `out(s)`, `capsOut(s)` or "state 6" means a state; "column"
-means a column. A pinned `modNumber` keeps every entry it gives; a state of the layers that it does not list (past
+means a column. A pinned `modNumber` keeps every entry it gives. A state of the layers that it does not list (past
 its end, or `null` in it) gets a new column after the pinned ones, in ascending state order, as rule `modNumber`
 would number the rest (D299; Alt-only states stay invalid, `windows.altOnlyLayer`). A state that would get a column past the
 15th stays invalid and is `windows.tooManyColumns`, not a new column (D318): a file `pin` wrote after an accepted
 `windows.tooManyColumns` rebuilds with that kind again and no `windowsDefault.modNumber`. The build reports the added
 columns as `windowsDefault.modNumber`, and `pin` writes them. So a layer added to a pinned file is built without
-editing the pin; a pinned entry that puts a state in a column is never moved.
+editing the pin. A pinned entry that puts a state in a column is never moved.
 
 **Representative state of a column**: the lowest `s` with `ModNumber[s]` = column, turned into a modifier state
 (SPEC §7.3): bit 1 → Shift; bits 2+4 with `altGr` → right Alt alone; otherwise bit 2 → left Control, bit 4 → left
@@ -33376,7 +33376,7 @@ layer matches, so the format's tests (SPEC §14) and the targets that read the s
 ## 5. Scan codes and virtual keys (dll §4.5, §4.6)
 
 **`vk`**: with `useTableA: false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` or none,
-and no Table A row is added; the rest of this paragraph then applies without Table A. Otherwise:
+and no Table A row is added. The rest of this paragraph then applies without Table A. Otherwise:
 a position's VK is `keys.<p>.vk`; otherwise the VK of Table A below for the position's name (matched by name, or by scan code when the file's id is not a Table A name); otherwise it
 has none. A position that has a binding, is named in `customModifiers` or in `tables`, and has no VK reports
 `windows.vkMissing`. The scan-code tables of the DLL hold every position of the file that has a `scanCode` and a VK,
@@ -33392,13 +33392,13 @@ scan code, and if the others' cells differ the build reports `windows.sharedVkRo
 than `E11D`, `windows.scanCodeUnsupported`.
 
 Table A is the fixed default table of this target: **`targets/windows-default-vk.tsv`** (position, scan code, VK,
-flags, source), 135 rows. It is the one table for every tool; the tool generates its own table from that file (or
+flags, source), 135 rows. It is the one table for every tool. The tool generates its own table from that file (or
 checks against it) and never adds rows of its own. Its rows come from two kinds of source (D29): **[PUB]** public
 Microsoft documentation, the scan-code table of "About Keyboard Input" joined by key with "Virtual-Key Codes"
 (which names the US ANSI or ISO key of each `VK_OEM_*`), cited by URL in the file, facts only; and **wb** the
 standard uses the reference specification measured (wb §3.1, §3.2; dll §4.5, §4.6). Positions without a row,
 because no public source names their VK, have no default: `IntlRo`, `IntlYen`, `NumpadComma`, `NumpadEqual`,
-`KanaMode`, `Convert`, `NonConvert` and the `Lang` keys; a file that binds them gives `keys.<p>.vk`.
+`KanaMode`, `Convert`, `NonConvert` and the `Lang` keys. A file that binds them gives `keys.<p>.vk`.
 
 Summary of Table A (the file is normative):
 
@@ -33424,13 +33424,13 @@ positions by default (their `positions.<p>.numLock` default is `true` when they 
 and Scroll Lock (46) sends Break (`CANCEL`); for 37 (`NumpadMultiply`) a public Microsoft sample names Print Screen
 with Shift or Alt (wb §3.1, not verified there). Measured: with AltGr, 37 stays `MULTIPLY` and types the key's AltGr
 cell (VM-28, `targets/windows-vm-tests.md`); Shift+`NumpadMultiply` was not measured (`OPEN-QUESTIONS.md` Q21).
-Windows' own layouts carry these flags (wb §3.1); an imported pin of them is the default and can stay.
+Windows' own layouts carry these flags (wb §3.1). An imported pin of them is the default and can stay.
 
 **`scanCodeTableSize`**: `7F`, or one more than the highest unprefixed scan code if that is higher (dll §4.5).
 
 **Number pad** (wb §3.2): the bindings of a `numLock` position are compiled into the row of the VK that Num Lock
 turns its VK into (HOME→NUMPAD7, UP→NUMPAD8, PRIOR→NUMPAD9, LEFT→NUMPAD4, CLEAR→NUMPAD5, RIGHT→NUMPAD6,
-END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
+END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL). Its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
 `windows.numpadShiftUnreachable` (Windows turns Shift+number pad into the navigation key); a Shift cell equal to it,
 as Windows' own layouts hold it, asks for nothing the key does not already type and is not reported (D297).
 
@@ -33518,7 +33518,7 @@ listed order and its stated width, even when two entries have the same width or 
 (Windows' own files group rows that way, dll §8); a listed row that gives nothing (an extra row of `null` cells) is
 kept. Rows the pin does not list are added by the rule above after the listed tables. A listed row that needs more
 columns than its table's width leaves that table and is built like an unlisted row, in a table of the rule after
-the listed tables (D299), so no cell is cut and the listed order is still searched first (wb §14); the build
+the listed tables (D299), so no cell is cut and the listed order is still searched first (wb §14). The build
 reports such rows as `windowsDefault.tables`, and `pin` writes the tables as built.
 
 ## 8. Dead keys (dll §4.3, wb §6, §8)
@@ -33553,7 +33553,7 @@ tables, such as Ctrl+letter, still give both). `emitSpacing`, `emitNothing`: `wi
 `pKeyNames` and `pKeyNamesExt` hold `targets.windows.keys.<p>.name` at the entry of the scan code Windows reports for the key
 (`coverage/windows.md` §2): the position's own `scanCode`, except that the Num Lock key (`45`) is `pKeyNamesExt` 45
 and the Pause key (`E11D`) is `pKeyNames` 45 (D291). A position `E045` with a name and a named `45` would fill the
-same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only; accepted, the name of
+same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only. When the kind is accepted, the name of
 the position `45` is written.
 
 **Markers and transforms are not compiled**: a Windows build compiles `deadKeys` only. Every `transforms` group
@@ -33566,7 +33566,7 @@ reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `
 `localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `klid` and `layoutId` are
 allocated on the machine when absent, `productCode` comes from its own rule; none of them is part of the DLL
 (`targets/windows-install.md`). `layoutText` is not the name Windows shows: that is string 1000
-(`strings.layoutName`); `Layout Text` is only shown when `Layout Display Name` is missing (§2.3).
+(`strings.layoutName`). `Layout Text` is only shown when `Layout Display Name` is missing (§2.3).
 
 `langId` has no default rule (Q2). A file without it (D284):
 
@@ -33580,7 +33580,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
 carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
 (`targets/windows-install.md` §6.1). A `klid` without `langId` fails the build with `windows.registrationInvalid`
-(a fixed KLID needs the LANGID that is its low word; accepted, the installer allocates the KLID); a `layoutId` without `langId` is allowed.
+(a fixed KLID needs the LANGID that is its low word; accepted, the installer allocates the KLID). A `layoutId` without `langId` is allowed.
 
 A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
 wants every choice in the file.
@@ -33639,7 +33639,7 @@ not repeated here. The DLL itself is `targets/windows.md`.
 ## 0. Principles
 
 1. **Container-neutral.** Nothing here depends on how an installer is packaged (a self-contained program, an MSI
-   package, …) or whether it is signed; those are tool choices (yakbd's: an unsigned `.exe` that behaves like
+   package, …) or whether it is signed. Those are tool choices (yakbd's: an unsigned `.exe` that behaves like
    `msiexec`, D76). "Installer" means
    whatever a tool produces from one `.kbl.json` file that installs and uninstalls the layout on Windows.
 2. **One installer per platform with every build** (D18): an installer carries the builds of `targets.windows.builds`
@@ -33667,7 +33667,7 @@ not repeated here. The DLL itself is `targets/windows.md`.
 | `uninstallEntry` | product name, version and publisher of the uninstall entry | `install.productName`, `install.productVersion`, `install.publisher` | 8 |
 
 The registry values `Layout Text` and the custom-language values come from rule `registration` of
-`targets/windows.md` §9; `langId` has no default rule (D30): an installer built without it chooses it on the machine
+`targets/windows.md` §9. `langId` has no default rule (D30): an installer built without it chooses it on the machine
 (§6.1, D284).
 
 ## 2. What a file says
@@ -33691,7 +33691,7 @@ All fields are in `targets.windows` (SPEC §16.1). Every one is optional.
 | `indicatorIcon` | the layout's icon in the input indicator, registered for every account the installer adds the layout to (§7.2) | no icon, and no registration: Windows shows the language's abbreviation. No default rule; `placement` defaults to `"dll"` |
 
 `Layout File` is `dllName` + `.dll`, `Layout Display Name` is `@%SystemRoot%\system32\<dllName>.dll,-1000`
-(REG_EXPAND_SZ), as inst §3.2 and §10; they have no field.
+(REG_EXPAND_SZ), as inst §3.2 and §10. They have no field.
 `Layout Display Name` points at string 1000, `strings.layoutName`: the name Windows shows (`targets/windows.md` §2.3).
 
 **Rule `productCode`**: the name-based UUID (version 5, SHA-1, RFC 9562 §5.5) of the namespace
@@ -33702,7 +33702,7 @@ one space (U+0020) and the resolved `dllName` in lower case, written in upper ca
 file, so a new version upgrades the installed one in place (inst §7, §10) without a pin; and two different layouts
 whose default DLL names collide after the 8-character cut (`fr-t-k0-azerty`, `fr-t-k0-azertyx` → `frtk0aze`) get
 different codes, so the second installer finds the file name taken and refuses (inst §2.3) instead of upgrading over
-the first. Changing `metadata.id` or `dllName` therefore makes a new product; a file that renames either and wants
+the first. Changing `metadata.id` or `dllName` therefore makes a new product. A file that renames either and wants
 to upgrade pins `registration.productCode` first (`yakbd pin` writes it).
 
 **Checks when building** (`windows.registrationInvalid`, error): `klid` whose low word is not `langId`, or a `klid`
@@ -33736,11 +33736,11 @@ ARM64 without `arm64x`: that the layout has no build for Windows on ARM yet).
 machine kinds are not looked at) for the expected Machine and shape: `x86` 014C with 4-byte pointers, `x64` 8664,
 `wow64` 014C with the 8-byte slots, `arm64x` AA64 with ARM64X metadata (inst §10 step 1, §2.4); an ARM64
 `System32` never gets a file whose Machine is not AA64 (inst §2.4). For `arm64x` the shape is one that passed the gate
-of `targets/windows.md` §2.1 for the tool that wrote the file (D44, D66); for yakbd that is `arm64x-x64` only, so
+of `targets/windows.md` §2.1 for the tool that wrote the file (D44, D66). For yakbd that is `arm64x-x64` only, so
 an `arm64x-ec` file is refused (VM-6 covered it for loading, not after sign-in). A file that fails makes a **damaged
-installer**: the run fails before any change and says so (§0 item 5); it is neither a refusal of this section nor
+installer**: the run fails before any change and says so (§0 item 5). It is neither a refusal of this section nor
 an enabling failure (§7), and its exit code is the container's (§0 item 1). The tool runs the same check on every
-file when it makes the installer and makes none when one fails; that is a tool error, not a loss kind, so no
+file when it makes the installer and makes none when one fails. That is a tool error, not a loss kind, so no
 `onLoss` policy can accept it.
 
 **ARM64 without `arm64x`: refuse** (D46). The reference rules out every other choice: an x64 file in an ARM64
@@ -33760,7 +33760,7 @@ inst §10 `INSTALL`:
 2. **Files** (inst §2.1, §3.4, §10 step 1): copy each build of §3 to its directory under `<dllName>.dll`. A file of
    that name that does not belong to this product (not recorded in this product's uninstall entry) is never
    overwritten: refuse (inst §2.3). A target file that an earlier uninstall scheduled for deletion at the next
-   restart (inst §5, §10) is a refusal too: the user restarts first (D62); the installer never edits the list of
+   restart (inst §5, §10) is a refusal too: the user restarts first (D62). The installer never edits the list of
    pending deletions.
 3. **Registration** (inst §3, §10 step 2): KLID and Layout Id by §5; values `Layout File` first, then `Layout Text`,
    `Layout Display Name`, `Layout Id`, `Layout Product Code` = the product code, and for the LANGID `0C00` the
@@ -33802,7 +33802,7 @@ inst §10 `INSTALL`:
   cannot see it: the removed HKL had left the list. The new KLID and Layout Id do not make the new layout usable in
   that session: it is a second new layout in one sign-in (§4 step 7, VM-L12), offered after a restart (in one
   reading also after signing out and in, D289). A shut-down
-  with fast startup may keep the record; that only costs one KLID and one Layout Id until the next restart.
+  with fast startup may keep the record. That only costs one KLID and one Layout Id until the next restart.
 - Range decision (D47): inst §3.3 calls ids above `00FF` the safest place for a new tool but recommends counting down
   from `00FF`, and the sequence of inst §10 scans `00FF` down to `00C0`. The installer follows the sequence: tools that
   scan only `00C0`–`00FF` still see the id, and Windows allocates upward from `00A0`.
@@ -33811,7 +33811,7 @@ inst §10 `INSTALL`:
   allocates a new one by the rule above (a fixed `registration.layoutId`: refuse) and re-enables the layout (D69):
   - **Who**: the user who runs the repair, when that user's hive named the KLID before the repair; the call is made
     as in §7 (that user's own process, never from another account). Every user's `Preload`, `Substitutes` and
-    `User Profile` entries name the KLID, which stays, so they are still right (inst §4.1, §4.2); what holds the old
+    `User Profile` entries name the KLID, which stays, so they are still right (inst §4.1, §4.2). What holds the old
     HKL is the CTF state (inst §4.5 [I]). Other users, loaded or offline, are not changed: Windows rebuilds the CTF
     state from `User Profile` at sign-in (inst §4.1 [S], not measured after a Layout Id change), and
     `InstallLayoutOrTipUserReg` writes only `Preload`/`Substitutes`, which need no change (inst §4.3 **[VM]**). The
@@ -33825,10 +33825,10 @@ inst §10 `INSTALL`:
     method removes the language, and adding brings it back (inst §6 item 4). Afterwards the installer reads
     `User Profile` back and looks for the new HKL in `GetKeyboardLayoutList` of a process started after the calls;
     a missing HKL is reported ("sign out and sign in again"), not an enabling failure.
-  - Re-enabling restores what the user had, so it does not depend on rule `enableForUser`; a run-time switch that
+  - Re-enabling restores what the user had, so it does not depend on rule `enableForUser`. A run-time switch that
     turns enabling off (§7) turns it off too.
 - A fixed `klid` or `layoutId` in a file is therefore a demand, not a preference: an installer never picks another
-  value for it. Fixed values collide on machines that already use them (inst §8, "Patterns to avoid"); most files
+  value for it. Fixed values collide on machines that already use them (inst §8, "Patterns to avoid"). Most files
   should leave both out.
 
 ## 6. Languages
@@ -33911,10 +33911,10 @@ step 3, the question says that it is the current keyboard language and that swit
 installs the layout for that language. The installer offers no list of languages to choose from (D284). The end
 message names the language again. Silent runs (no interface) follow the same rule and show nothing.
 
-A file with `install.enableForSignInAndNewUsers` `true` and no `langId` builds; when the LANGID chosen is `0C00` or a
+A file with `install.enableForSignInAndNewUsers` `true` and no `langId` builds. When the LANGID chosen is `0C00` or a
 transient one, §7.1 is not applied, as for a `0C00` file at run time (§7.1), and that is not a failure.
 
-**Records**: the uninstall entry records the LANGID and where it came from (command line, file, keyboard); the log
+**Records**: the uninstall entry records the LANGID and where it came from (command line, file, keyboard). The log
 names the LANGID, its tag, its name and its source.
 
 ## 7. Enabling (rule `enableForUser`)
@@ -33971,7 +33971,7 @@ the same entries for its own KLID only. In each place, as the elevated process:
    value (VM-18, VM-23 **[VM]**); the layout with it stayed and the sign-in screen listed it.
 
 `<tag>` is the subkey of that hive's `User Profile` that already holds a `<LLLL>:` value (a layout of the same
-language); with several such subkeys, the first in enumeration order (D94). If the hive has none (the language is not
+language). With several such subkeys, it is the first in enumeration order (D94). If the hive has none (the language is not
 in that profile, the usual case for a layout of another language than Windows'), the installer writes the whole shape
 Windows' own copy wrote in that case (VM-19 **[VM]**), or nothing in that place (D97):
 
@@ -34046,7 +34046,7 @@ measured**: the missing-language shape written by the installer (only Windows' c
 A file with `targets.windows.indicatorIcon` (`targets/windows.md` §2.2, D304) makes the installer register the icon
 wherever it adds the layout to an account's list. **Microsoft does not document this registration** (no page of its
 documentation names the key; VM-N1): it is what Windows 11 was measured to read, so the icon is **best effort**. A
-Windows version that stops reading it shows the language's abbreviation, as without an icon; nothing else depends on it.
+Windows version that stops reading it shows the language's abbreviation, as without an icon. Nothing else depends on it.
 
 **The key.** `Software\Microsoft\CTF\LayoutIcon\<LANGID>\<KLID>` in a user's registry, where `<LANGID>` is the
 LANGID the layout is enabled under (four hex digits, §7) and `<KLID>` its KLID (eight), with two values:
@@ -34065,28 +34065,28 @@ VM-N4 **[VM]**) and `.DEFAULT` (the lock screen's process reads the key there, a
 Not `S-1-5-19` and `S-1-5-20`, where nobody signs in. A place where the layout is not added gets no key.
 
 **Placement `file`**: the installer writes the `.ico` as a file of its own, per machine, at a path that an upgrade
-and a repair keep and an uninstall deletes; the path is the tool's (yakbd's is in its installer documentation). The
+and a repair keep and an uninstall deletes. The path is the tool's (yakbd's is in its installer documentation). The
 path is absolute and unquoted: a quoted path and a relative path with a folder were refused, spaces and non-ASCII
 letters work (VM-N3 **[VM]**).
 
 **When it shows** (VM-N4 **[VM]**). Explorer reads the key when it starts, not later: a new or changed key shows after
 the user signs out and in (or after explorer restarts); a layout switch, `WM_SETTINGCHANGE` or restarting
-`ctfmon.exe` does not show it. The installer does not restart explorer; its end message says that the icon shows after
+`ctfmon.exe` does not show it. The installer does not restart explorer. Its end message says that the icon shows after
 signing out and in (§4 step 7). Explorer opens `IconFile` again at every switch to the layout, so a new `.ico` written
-over the same path (placement `file`) shows at the next switch, without signing out; for an icon in a new DLL that
+over the same path (placement `file`) shows at the next switch, without signing out. For an icon in a new DLL that
 replaces one in use, see §8 (not measured).
 
 **Upgrade and repair** (§8): the key is written again in every place the version installs into, with the new version's
 values (a change of `placement` changes `IconFile`, and the `.ico` file of placement `file` is written or deleted to
-match); a version without `indicatorIcon` deletes the key. A repair restores a key or file that is missing.
+match). A version without `indicatorIcon` deletes the key. A repair restores a key or file that is missing.
 
 **Uninstall** (§9): the `<KLID>` key is deleted in every place the uninstall removes the layout from, and the
-`<LANGID>` key when that leaves it empty; the `.ico` file of placement `file` is deleted with the other files. After
+`<LANGID>` key when that leaves it empty. The `.ico` file of placement `file` is deleted with the other files. After
 the next sign-in the indicator shows text again (VM-N4).
 
-**Failure**: a key or file of this section that cannot be written is logged and named in the end message; it does not
+**Failure**: a key or file of this section that cannot be written is logged and named in the end message. It does not
 fail the install, which is complete without the icon (best effort). A key that cannot be deleted at uninstall is
-logged; it names a file that is gone, and Windows then shows text (VM-N3).
+logged. It names a file that is gone, and Windows then shows text (VM-N3).
 
 **Measured** (`targets/windows-vm-tests.md` VM-N1 to VM-N6, Windows 11 x64; the key written by the test, the layout
 installed by yakbd's installer): which values explorer reads and when, what it draws, the frame per scaling, the file
@@ -34113,7 +34113,7 @@ screen; several monitors.
   (VM-S2). Changed key tables type only after the user signs out and in, whichever way the file was replaced: the
   session keeps the tables it loaded (inst §5, VM-S4).
 - **Repair** is the same as an upgrade with the same files. If the KLID key is missing (feature updates are reported
-  to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id; when
+  to drop it, inst §4.6, §7 M7), it is recreated from the uninstall entry with the recorded KLID and Layout Id. When
   that Layout Id is taken, §5 gives the new one and the re-enabling, and the uninstall entry records the new id.
 
 ## 9. Uninstall
@@ -34139,7 +34139,7 @@ this product's `Layout Product Code`, and the recorded one.
      the Default profile it is removed without that check (D94): they may have had no keyboard list before the
      install, which would make every later uninstall refuse.
    - The Default profile cannot be loaded: the uninstall goes on and says so (stale entries there are ignored at
-     sign-in and by accounts made from it, inst §4.7 **[VM]**); every other failure in a place that was loaded is a
+     sign-in and by accounts made from it, inst §4.7 **[VM]**). Every other failure in a place that was loaded is a
      failure of the uninstall (§0 item 5).
 2. **Users**: removed from the current user (`InstallLayoutOrTip` with `ILOT_UNINSTALL`) and from the other **loaded**
    user hives (`InstallLayoutOrTipUserReg` plus the `User Profile` value, inst §4.3 **[VM]**). The uninstaller refuses
@@ -34156,7 +34156,7 @@ Every refusal is checked before anything is removed, so a refused uninstall chan
 ## 10. yakbd's installers (container, informative)
 
 The format stays container-neutral (§0 item 1). yakbd's installers are unsigned `.exe` programs, never MSI (D76),
-that take `msiexec`'s command line and return Windows Installer's exit codes; the contract is the tool's
+that take `msiexec`'s command line and return Windows Installer's exit codes. The contract is the tool's
 `docs/installer-cli.md` (tool commit 191900f). In its terms: install and upgrade in place (§4, §8) are `/i`, repair
 (§8) is `/f`, uninstall (§9) is `/x`; a refusal or failure of §0 item 5, §5 or §9 is 1603, a machine kind the
 installer does not carry (§3) 1633, a damaged installer (§3) 1620, a newer installed version (D80) 1638, a file left
@@ -34196,7 +34196,7 @@ harness). Nothing here is taken from Apple's own layouts.
    explicit.
 4. **`pin`** (§6) writes the result of every rule into the file.
 5. What the general data says is compiled as far as a `.keylayout` can express it (SPEC §14 is the meaning to
-   keep); everything else is a loss of a kind of SPEC §17.3.
+   keep). Everything else is a loss of a kind of SPEC §17.3.
 
 ## 1. Rule index
 
@@ -34230,7 +34230,7 @@ No rule exists for `icon` and `modifiers.command`: absent unless given.
 
 The default table from position names to the target's key codes: `targets/macos-default-keycode.tsv` (SPEC §16,
 "Position tables"). Its key codes are the Mac column of Chromium's table of W3C code values, checked against the
-`kVK_*` constants of Apple's `Events.h` **[pub]**; every row says so in its `source` column. Its `output` column holds
+`kVK_*` constants of Apple's `Events.h` **[pub]**. Every row says so in its `source` column. Its `output` column holds
 the standard output of the keys that have one (rule `standardKeys`, §3).
 
 - **`keyCode`**: a position's key code is `keys.<p>.keyCode`; otherwise the table's code for the position's name;
@@ -34264,7 +34264,7 @@ left Alt (`alt`), Control → left Control (`ctrl`), Caps Lock → `caps`, Comma
 **Tables.** For each state *s* and each position P with a key code, the output is `resolve(P, s)` (SPEC §9.3). States
 whose outputs are equal for every key code share one key map. Key maps are numbered in the order of the lowest
 state that uses them (state 0, the base, is key map 0). Each `keyMapSelect` lists every state that uses its key map
-as one `<modifier keys="…">` naming exactly the words of that state, without `?`; `defaultIndex` is 0. This writes
+as one `<modifier keys="…">` naming exactly the words of that state, without `?`. `defaultIndex` is 0. This writes
 every combination explicitly, so the order of `keyMapSelect` elements (later ones win, TN2056) never matters.
 
 - **Caps Lock** selects a whole key map (TN2056), and each Caps Lock state has its own key map filled per key from
@@ -34300,7 +34300,7 @@ control characters without output.
 (the default): the state's key map is that of the same state without Command (Command-Option-E types what Option-E
 types; programs read shortcuts from it). `base`: the key map of state 0.
 
-**`controlMap`.** Every state with Control that is not served; for a state with Command too, `commandMap` first
+**`controlMap`.** Every state with Control that is not served. For a state with Command too, `commandMap` first
 takes the state without Command, which this rule then builds if it is not served. `controlCharacters` (the default): the key
 map of the same state without Control, where each output that is exactly one letter `A`–`Z` or `a`–`z` becomes the
 control character U+0001–U+001A of that letter (Control-C types U+0003 for programs that read it, as Windows does,
@@ -34340,12 +34340,12 @@ the key acts as in `none` (TN2056, its dead-key example).
 | the backspace action (U+0008) | the Delete key's output U+0008 is input like any other; `noMatch` applies to it |
 
 - An entry's base matches the text a key event produced (§14.2), so one action serves every key code and every key
-  map whose output is that text; action ids are the writer's choice. A base that no key produces is written
+  map whose output is that text. Action ids are the writer's choice. A base that no key produces is written
   nowhere.
 - The rows that give keys extra `when` elements for `noMatch` (`emitSpacing`, `emitNothing`, a dead key pressed
   while another is pending) report one `macos.deadKeyNoMatchExpanded` per build, the dead keys in `detail`.
-- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`;
-  accepted, a dead key named `none`, and of dead keys with one name every one but the first by id in code-point order,
+- Two dead keys with the same state name, or a pinned state name `none` (the base state): `macos.stateNameDuplicate`.
+  When the kind is accepted, a dead key named `none`, and of dead keys with one name every one but the first by id in code-point order,
   gets a name by rule `stateName` (D316).
 - **Empty outputs.** Every empty output of a `when` (`emitNothing`, an empty spacing or result) is written as
   `output=""`. A `when` with only `next="none"`, or with only a `next` that names a state no `when` or terminator
@@ -34353,7 +34353,7 @@ the key acts as in `none` (TN2056, its dead-key example).
 - **A key with no output while a state is pending** (a key code without a key in that key map, as a position without
   a binding or an explicit nothing gives): macOS emits D's terminator and returns to `none` **[MAC run 46126097229]**,
   while the model leaves D pending (§14.2, "nothing"). The build writes nothing for such a key and so differs from
-  the model there (D130); it reports this once per build as `macos.deadKeyEndedByEmptyKey` (a warning, D131) when
+  the model there (D130). It reports this once per build as `macos.deadKeyEndedByEmptyKey` (a warning, D131) when
   a dead key is reached and some key code of the position table (not a modifier) or a pinned code has no output in
   some key map. The form `<when state="D" next="D"/>` for such keys keeps D pending for a dead key without a
   terminator **[MAC run 46129926577]**; with a terminator it is unmeasured, and the build does not write it (§8 item 8).
@@ -34370,8 +34370,8 @@ Return, Tab, the arrows and Control-letter outputs are numeric character referen
 1.1 allows; the file of **[MAC run 46105185134]** is XML 1.1), then
 `<!DOCTYPE keyboard SYSTEM "file://localhost/System/Library/DTDs/KeyboardLayout.dtd">`, then
 `<keyboard group id name maxout>` with `<layouts>`, one `<modifierMap>`, one `<keyMapSet>`, `<actions>` and
-`<terminators>` when there are dead keys. Outputs are UTF-16 strings of at least one unit; a character outside the
-BMP is one numeric character reference; `<`, `&`, `"` and every C0 control are written as numeric character
+`<terminators>` when there are dead keys. Outputs are UTF-16 strings of at least one unit. A character outside the
+BMP is one numeric character reference. The characters `<`, `&`, `"` and every C0 control are written as numeric character
 references (TN2056). U+0000 and CodeUnits that are not well-formed UTF-16 cannot be written:
 `macos.outputUnencodable`. An output longer than a pinned `maxout`: `macos.outputBeyondMaxout`.
 
@@ -34398,7 +34398,7 @@ references (TN2056). U+0000 and CodeUnits that are not well-formed UTF-16 cannot
 `CFBundleShortVersionString` and `CFBundleVersion` = `bundleVersion`, and `KLInfo_<layoutName>`, a dictionary
 with `TISInputSourceID` = `inputSourceId`, `TISIntendedLanguage` = `language`, and `TISIconIsTemplate` =
 `icon.template` when there is an icon. Each `InfoPlist.strings` holds the one line
-`"<layoutName>" = "<localised name>";` (TN2056), with `"` and `\` escaped by `\`; the file is written in UTF-8. Both a
+`"<layoutName>" = "<localised name>";` (TN2056), with `"` and `\` escaped by `\`. The file is written in UTF-8. Both a
 hyphenated tag folder (`en-US.lproj`) and a UTF-8 `InfoPlist.strings` with letters outside ASCII are used for the
 shown name **[MAC run 46117765009]** (session language `en-US`; D130). The `.icns` file is `icon.icns` decoded.
 
@@ -34414,7 +34414,7 @@ shown name **[MAC run 46117765009]** (session language `en-US`; D130). The `.icn
   (run 46104372309). `TISEnableInputSource` alone did not enable a bundle in `~/Library` (runs 46102612485,
   46102900903). TN2056's "log out and in again" was not needed for this scripted path.
 - **By hand** the user copies the bundle into one of the folders and adds the layout in System Settings ›
-  Keyboard › Text Input (Edit, +). That path is **unmeasured**; a user who does not see the layout signs out and
+  Keyboard › Text Input (Edit, +). That path is **unmeasured**. A user who does not see the layout signs out and
   in again, as TN2056 says.
 - **Unsigned.** A layout bundle holds no code. An unsigned bundle carrying a `com.apple.quarantine` attribute was
   listed, compiled, selected and typed; `spctl --assess` rejects it ("no usable signature") but nothing enforced
@@ -34438,7 +34438,7 @@ as decided) and `deadKeys.<id>.state`. It never changes other general data. Afte
 Nothing: every member of `targets.macos` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not
 part of a `.keylayout` (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the names and the version reports `general.metadataDropped`. A file
-without hardware layers reports `macos.noHardwareLayers` (error); accepted, the layout holds only the standard keys
+without hardware layers reports `macos.noHardwareLayers` (error). When the kind is accepted, the layout holds only the standard keys
 (rule `standardKeys`, D312).
 
 ## 8. Measured and unmeasured (informative)
@@ -34488,7 +34488,7 @@ distribution's own layouts.
    decided (`detail.value`). Its policy defaults to `accept`; `"xkbDefault.*": "error"` makes a file fully explicit.
 4. **`pin`** (§6) writes the result of every rule into the file.
 5. What the general data says is compiled as far as XKB and a Compose file can express it on every supported stack
-   (SPEC §14 is the meaning to keep); everything else is a loss of a kind of SPEC §17.3. Where stacks differ, the
+   (SPEC §14 is the meaning to keep). Everything else is a loss of a kind of SPEC §17.3. Where stacks differ, the
    build writes the form that works on the most of them and reports the rest.
 
 ## 1. Rule index
@@ -34507,7 +34507,7 @@ distribution's own layouts.
 | `compose` | a Compose file when the file has dead keys, beginning with `include "%L"` | `compose` | 4 |
 
 **Slug** (rule `symbolsName`): as in `targets/macos.md` §1 (lower case, every run of characters outside `a`–`z`,
-`0`–`9` replaced by one `-`, leading and trailing `-` removed, `layout` if nothing is left); the name is cut to 64
+`0`–`9` replaced by one `-`, leading and trailing `-` removed, `layout` if nothing is left). The name is cut to 64
 characters (`fo-t-k0-windows` → `yakbd-fo-t-k0-windows`). The prefix keeps the name apart from every symbols file of
 xkeyboard-config: a user file with a system file's name hides that file, and before libxkbcommon 1.9 a hidden file
 without a default section breaks the system layout **[LXC]** (`doc/custom-configuration.md`).
@@ -34518,7 +34518,7 @@ No rule exists for `languages` and `modifiers.levelFive`: absent unless given.
 
 The default table from position names to XKB key names: `targets/xkb-default-keyname.tsv` (SPEC §16, "Position
 tables"). Its key names are those that xkeyboard-config's evdev keycodes give the X keycode (Linux evdev code + 8)
-that Chromium's table of W3C code values lists for the position **[XKC]**; every row says so in its `source`
+that Chromium's table of W3C code values lists for the position **[XKC]**. Every row says so in its `source`
 column. The column `aliases` lists the other names xkeyboard-config's evdev keycodes and `aliases(qwerty)` give the
 same key (`AC12` for `BKSL`, `LatQ` for `AD01`): an importer reads them (`coverage/xkb.md` §2), a build never writes
 them. The column `keypad` holds the navigation keysym of the number-pad keys (§3, `numLock` positions).
@@ -34529,7 +34529,7 @@ them. The column `keypad` holds the navigation keysym of the number-pad keys (§
   otherwise `xkb.keyNameMissing` (an error). Two positions with one key name report `xkb.keyNameDuplicate`.
 - `SysRq` and `Break` have no row: XKB gives them no key of their own (they are levels of `<PRSC>` and `<PAUS>` in
   xkeyboard-config's `symbols/pc` **[XKC]**). A file converted from a `.klc` file binds `Break` (the row MSKLC adds
-  to every layout, `coverage/windows.md` §10 item 6); the build leaves it out with `xkb.positionWithoutKey` (D145).
+  to every layout, `coverage/windows.md` §10 item 6). The build leaves it out with `xkb.positionWithoutKey` (D145).
   A file that wants such a binding built pins a key name.
 - Positions that operate Shift, Caps Lock or a component that is not a level shift (§3) need no key: the
   system's `symbols/pc`, which the rules always put before the layout, gives them their keysyms **[XKC]**
@@ -34555,7 +34555,7 @@ compiled layer uses the component.
 
 **Layers the build leaves out.** A modifier set that needs Control (`ctrl`, `ctrlL`, `ctrlR`) or an Alt component
 that is not the level-3 component (`alt`, `altL`, and `altR` when the level-3 component is another one) is not
-compiled; a layer left with no compiled set is left out (`xkb.controlAltLayerDropped`). Programs on Linux read
+compiled. A layer left with no compiled set is left out (`xkb.controlAltLayerDropped`). Programs on Linux read
 Control and Alt shortcuts themselves from the level without those modifiers, so a layout needs no such layers. A
 set that needs a custom `held` component other than the two level components reports `xkb.modifierUnmapped`, one
 that needs a custom `lock` `xkb.lockUnmapped`; the layer is left out.
@@ -34598,14 +34598,14 @@ fifth level for Control+Alt, which no build state reaches.
 - `customTypes` `true`: a **yakbd type**, named `YAKBD_` followed by one digit per state, the level of that state
   (8 digits for the states 0 to 7, or 16 with LevelFive). A state with a modifier the build does not use (LevelThree
   in a build without it) gets the digit of the same state without that modifier. Levels are numbered in the order
-  of the states that first need them, state 0 being level 1; states with equal output share a level. Its modifiers
+  of the states that first need them, state 0 being level 1. States with equal output share a level. Its modifiers
   are Shift, Lock and LevelThree (and LevelFive with 16 digits), every one consumed in every state, so the level
   holds the output exactly. The same
   name always means the same type, whichever layout writes it. More than 8 levels: `xkb.tooManyLevels`
   (accepted, the key gets the best stock type, as with `customTypes` `false`, D316). Every build
   that writes one reports `xkb.customKeyType` (installation, §5).
 
-A pinned type gives each level the output of the lowest state that selects it; a state it then does not give its
+A pinned type gives each level the output of the lowest state that selects it. A state it then does not give its
 output reports `xkb.keyTypeNotExact`. A pinned yakbd type is written with the key's levels in the same way.
 
 **Caps Lock and GTK 4 on X11.** A key whose output with Caps Lock alone (state 2) has a character that is not
@@ -34615,15 +34615,15 @@ and its upper case in GTK 4 on X11, whatever the key type: `FOUR_LEVEL_PLUS_LOCK
 the build reports it (`xkb.capsLockStacks`, one entry per build listing the positions; D148).
 
 **Number-pad keys.** A `numLock` position whose row has a `keypad` keysym is written with xkeyboard-config's
-`KEYPAD` type: level 1 the navigation keysym, level 2 (Num Lock on) its base binding; `keys.<p>.type` does not apply
+`KEYPAD` type: level 1 the navigation keysym, level 2 (Num Lock on) its base binding. `keys.<p>.type` does not apply
 to it. The `KEYPAD` type that `types/complete` brings (`types/numpad`, section `numlock_only_base`, the same in
-release 2.49 and commit `f4d3ed8` **[XKC]**) uses Num Lock alone; with Num Lock on, Shift types the binding with xkeyboard-config 2.48 and 2.49 and the
+release 2.49 and commit `f4d3ed8` **[XKC]**) uses Num Lock alone. With Num Lock on, Shift types the binding with xkeyboard-config 2.48 and 2.49 and the
 navigation keysym (no text) with 2.42 and 2.46 **[LNX]**. Its other layers are left out (`xkb.numLockKeyReduced`, one entry per
 build listing the positions). A `numLock` position without a `keypad`
 keysym is built like any other key.
 
 **Keysyms** (rule `characters`). Every level is a list of keysyms: none (`VoidSymbol`, below), one, or several for a text of
-several characters (`{ a, b }`), which libxkbcommon and Qt type and GTK 4 types nothing for **[LNX]**; an X11 server
+several characters (`{ a, b }`), which libxkbcommon and Qt type and GTK 4 types nothing for **[LNX]**. An X11 server
 refuses the whole keymap when one level has several keysyms (Xvfb 21.1, `XkbSetMap` fails **[LNX]**), so such a
 build also writes the **X11 section** (below) (`xkb.multiCharacterOutput`, one entry per build listing the levels). A dead key is its
 `dead_*` keysym (§4). A character c is written, in the symbols file and in the Compose file alike, as:
@@ -34641,7 +34641,7 @@ build also writes the **X11 section** (below) (`xkb.multiCharacterOutput`, one e
    2026.1: `NoSymbol` with libxkbcommon 1.7.0 and 1.13.1 **[LNX]**), while every version reads `U2039` (D147).
 
 These are the keysyms libxkbcommon itself gives a character (`xkb_utf32_to_keysym`) **[LXC]**, so the symbols file,
-a UTF-8 string and the Compose file all mean the same keysym; Compose sequences match keysyms by value, so a `U`
+a UTF-8 string and the Compose file all mean the same keysym. Compose sequences match keysyms by value, so a `U`
 spelling of a character that has a named keysym would not match the system's sequences. U+0000, other C0 and C1
 control characters, and CodeUnits that are not well-formed UTF-16 have no keysym: `xkb.outputUnencodable`.
 `characters` `utf8` writes each level of one or more printable characters as a UTF-8 string instead (`"æ"`),
@@ -34670,17 +34670,17 @@ One section, named `variant` (rule `variant`, default `basic`), marked `default`
 includes no other symbols, so a position the file does not bind types nothing, as the model says; the system's
 `symbols/pc` still gives the keys it defines (Escape, Return, Backspace, Tab, the arrows, the function keys, Space)
 **[XKC]**. Keys are written in the order of the position table, then the other positions in ascending order of
-their names; a key is written when some state gives it an output, with every level of its type. A level whose
+their names. A key is written when some state gives it an output, with every level of its type. A level whose
 output is nothing is `VoidSymbol`, never `NoSymbol`: libxkbcommon merges the layout's key with the key of the same
 name that `symbols/pc` and the rules' other files define, and fills a `NoSymbol` level from it (Numpad1 bound in the
-base layer only: Shift typed `KP_1`; `<LSGT>` has four levels there) **[LNX]**; only level 5 of `CTRL+ALT` stays
+base layer only: Shift typed `KP_1`; `<LSGT>` has four levels there) **[LNX]**. Only level 5 of `CTRL+ALT` stays
 `NoSymbol`, so that the system's Control+Alt action of the key stays (D146). The text of `description` is a string literal with `"` and `\` escaped by `\`.
 
 **The X11 section** (D143). When some level has several keysyms, the symbols file gets a second section after the
 first, named V + `-x11` (`basic-x11` for the default), never `default`, the same as the first except that each level
 of several keysyms is `VoidSymbol`. Wayland sessions select the first section and type everything; X11 sessions load
 the X11 section (§5) and type nothing on those levels instead of refusing the layout. The registry does not list the
-X11 section. X11 loads it **[LNX]** (Xvfb 21.1); with `NoSymbol` on those levels it did not, because a key whose
+X11 section. X11 loads it **[LNX]** (Xvfb 21.1). With `NoSymbol` on those levels it did not, because a key whose
 levels are all `NoSymbol` keeps a type of several levels and the server refuses the keymap (D146).
 
 ## 4. Dead keys
@@ -34705,7 +34705,7 @@ the user's other layouts.
 | the backspace action (U+0008) as base | `<kD> <BackSpace>` |
 | `noMatch` (any value), `spacing` | not compiled: when a key has no sequence, the input method cancels the dead key and decides what the key types (`xkb.deadKeyNoMatchNotCompiled`; libxkbcommon reports the cancel and leaves the rest to the program **[LXC]**); **unmeasured** per stack (§8) |
 
-- **The result** is written as a string with `"` and `\` escaped by `\`; an empty result `""` types nothing
+- **The result** is written as a string with `"` and `\` escaped by `\`. An empty result `""` types nothing
   **[LAB]**. A base E that no key types cannot be pressed, and its entry is not written.
 - **`deadKeysym`.** The dead keys a key types, in ascending order of their ids, get their keysym from the first of
   these that another dead key has not already taken: (1) `dead_` + the id, when that is one of the dead keysyms
@@ -34784,7 +34784,7 @@ compose/N.XCompose            only with a Compose file (§4)
   `xkbcomp` 1.5.0 uses `TWO_LEVEL`, which loses levels 3 and up **[LAB]** (`xkb.customKeyType`).
 
 **Per user, no root** (the release form; Wayland sessions): `~/.config/xkb/` (or `$XDG_CONFIG_HOME/xkb/`) is the
-first path libxkbcommon searches **[LXC]** (`doc/custom-configuration.md`, "XKB data locations"); the layout loads
+first path libxkbcommon searches **[LXC]** (`doc/custom-configuration.md`, "XKB data locations"). The layout loads
 from it in every stack **[LNX]** measured (libxkbcommon 1.7 and 1.13, sway, weston, KWin, mutter). The settings apps
 list a layout only through `rules/evdev.xml` **[LXC]**. Several layouts share the user's `rules/evdev.xml`,
 `rules/evdev.post` and Compose file, and the variants of one layout N share the symbols file N, so an **install
@@ -34824,13 +34824,13 @@ sway `input type:keyboard xkb_layout N` (and `xkb_variant V`) **[LNX]**.
 **X11 sessions** do not read the user path: the X server's tools have fixed paths **[LXC]**. The layout is loaded
 for the running session with `setxkbmap -I$HOME/.config/xkb -layout N [-variant V] -print | xkbcomp
 -I$HOME/.config/xkb - $DISPLAY` **[LNX]**, adding `-types complete+N-types` with yakbd types **[LAB]** (compiled
-only, no display); a session start script repeats it. `xkbcomp` rejects UTF-8 strings, and the X server refuses a
+only, no display). A session start script repeats it. `xkbcomp` rejects UTF-8 strings, and the X server refuses a
 keymap with a level of several keysyms **[LNX]**: a build with such levels loads its X11 section instead
 (`-variant basic-x11`, `-variant V-x11`; §3). X11 programs read `~/.XCompose`.
 
 **System-wide** (later packages, informative): since libxkbcommon 1.13 a package installs its files into
 `/usr/share/xkeyboard-config.d/<package>/` (`symbols/`, `types/`, `rules/evdev.xml`, `rules/evdev.post`) and touches
-no file of xkeyboard-config; the directory is searched after the user and `/etc/xkb` paths and before the system
+no file of xkeyboard-config. The directory is searched after the user and `/etc/xkb` paths and before the system
 data **[LXC]** (`doc/packaging-keyboard-layouts.md`). Compose sequences have no package directory: the user path
 (step 3) is still needed for dead keys. X11 sessions need the files in the X server's own path.
 
@@ -34863,7 +34863,7 @@ data. After pinning, a build reports no `xkbDefault.*` entry and gives the same 
 Nothing: every member of `targets.xkb` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not part
 of an XKB layout (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the name and the id reports `general.metadataDropped`. A file
-without hardware layers reports `xkb.noHardwareLayers` (error); accepted, the symbols section holds only its name,
+without hardware layers reports `xkb.noHardwareLayers` (error). When the kind is accepted, the symbols section holds only its name,
 with its registry entry and no Compose file (D312).
 
 ## 8. Unmeasured (informative)
@@ -34912,14 +34912,14 @@ measured; §8).
 2. **Every rule can be overridden** by the field named in its row; the field always wins.
 3. **Every use of a rule is reported** as `androidDefault.<rule>` (SPEC §17.1) with what it decided in
    `detail.value`; policy `accept` by default, `"androidDefault.*": "error"` makes a file fully explicit.
-4. **One layout, one keyboard layout** (D150): every build takes one `.kbl.json` file and writes one keyboard layout;
-   the app that carries it, its application id, name, version and signing are the developer's (D277).
-5. What the hardware layers say (SPEC §9.3, §14) is compiled as far as a `.kcm` can express it; the rest is a loss of a
+4. **One layout, one keyboard layout** (D150): every build takes one `.kbl.json` file and writes one keyboard layout.
+   The app that carries it, its application id, name, version and signing are the developer's (D277).
+5. What the hardware layers say (SPEC §9.3, §14) is compiled as far as a `.kcm` can express it. The rest is a loss of a
    kind of SPEC §17.3. A `.kcm` types **one UTF-16 unit** per key and modifier state: no strings, nothing outside the
    BMP, and dead keys only through Android's own accents (§4).
 6. **The written file must parse.** Android drops a `.kcm` file with a single token it refuses (an unknown key code
    name, a duplicate block, property or `map key` line, a character literal that is not printable ASCII or an
-   escape) as a whole and silently keeps the generic map **[AOSP]**; a UTF-8 character inside quotes is such a token
+   escape) as a whole and silently keeps the generic map **[AOSP]**. A UTF-8 character inside quotes is such a token
    **[AND run 46135619206]**. A build writes every character outside printable ASCII as `\uXXXX` and only names of
    Android 15.
 
@@ -34957,10 +34957,10 @@ that scan code, and a class. Android reads a hardware key as scan code → key c
   position with bindings and no key code is left out (`android.keyCodeMissing`). A pinned name that Android 15 does not
   know is `android.keyCodeUnknown` (an error: the system would refuse the whole file; accepted, the position is left out).
   Two positions with the same key code report `android.keyCodeDuplicate` (accepted, the second is left out, D316).
-- **`scanCode`**: a position's scan code is `keys.<p>.scanCode`, otherwise the table's; two positions with the same
+- **`scanCode`**: a position's scan code is `keys.<p>.scanCode`, otherwise the table's. Two positions with the same
   scan code report `android.scanCodeDuplicate` (accepted, the second is left out).
 - **`map key` lines** (no rule; decided by the two above). A position with bindings or a pin, whose key code is not the
-  key code the generic key layout gives its scan code, gets the line `map key <scanCode> <keyCode>`; so does one whose
+  key code the generic key layout gives its scan code, gets the line `map key <scanCode> <keyCode>`. So does one whose
   scan code is not in the table. The table's one row whose key code differs from the generic one is `IntlBackslash`:
   the generic key layout gives its scan code 86 the same key code as `Backslash` (`BACKSLASH`), so the table gives it
   `PLUS`, as 36 of AOSP's 50 layouts do, and a layout that binds `IntlBackslash` gets `map key 86 PLUS` **[AOSP]**. A
@@ -34971,7 +34971,7 @@ that scan code, and a class. Android reads a hardware key as scan code → key c
 - **System keys.** The table's class `system` (modifiers, Enter, Backspace, Tab, Escape, navigation, function, media
   and language keys) marks keys the build never writes a block for: Android keeps their own behaviour. A binding there
   that is the control character the key types anyway (U+0008, U+0009, U+000A, U+000D, U+001B, U+007F) reports
-  nothing; any other binding reports `android.systemKeyKept`. A pinned key code is a system key when the table gives
+  nothing. Any other binding there reports `android.systemKeyKept`. A pinned key code is a system key when the table gives
   it to a `system` row.
 
 ## 3. Modifiers and layers
@@ -34984,7 +34984,7 @@ AltGr). For each position with a block and each state the character is `resolve(
 turn it into one UTF-16 unit, with one exception: in a state with Control or left Alt held, the `["other"]` layer
 does not apply (as `targets/androidime.md` §3: shortcuts reach the application).
 
-**Lookup.** Android tries a key's behaviours from the last written to the first and takes the first that matches; a
+**Lookup.** Android tries a key's behaviours from the last written to the first and takes the first that matches. A
 behaviour matches when the event has at least its modifiers and exactly its Control, Alt and Meta keys (a behaviour
 naming `ctrl` or `alt` covers either side; one naming a side, only that side) **[AOSP]**. A key with a block types only
 what its block says: the block replaces the generic map's block for that key code as a whole **[AOSP]**.
@@ -35005,7 +35005,7 @@ Fn held the key types nothing, as in the generic map; Num Lock and Scroll Lock d
 - **Custom components** cannot be Android modifiers: `android.modifierUnmapped` for each layer whose modifier sets
   need one (those sets never match a build state).
 - **Number pad.** A `numLock` position (SPEC §14.1) is built with Num Lock only: `base: fallback <navigation key>` of
-  the generic map and `numlock: <its base binding>`; with Num Lock on Shift gives that binding too. Other layers of
+  the generic map and `numlock: <its base binding>`. With Num Lock on, Shift gives that binding too. Other layers of
   it: `android.numLockKeyReduced`.
 - **`capsLockOffBy` `shift`, `bidiMarksOnShiftBackspace`**: `android.settingNotCompiled`.
 
@@ -35049,7 +35049,7 @@ a dead key is pending, and the composition itself, are the work of the applicati
     `android:label` = `label`, `android:keyboardLayout` = `@raw/<layoutName>`, `android:keyboardLocale` = the tags of
     `keyboardLocale` joined by `|`, and `android:keyboardLayoutType` when given **[AOSP]**;
   - `src/main/java/<package>/Layouts.java`: an empty `BroadcastReceiver` `<package>.Layouts`. The system never runs
-    it, it reads only its meta-data; the class exists so that the receiver the developer's manifest declares names a
+    it and reads only its meta-data. The class exists so that the receiver the developer's manifest declares names a
     real class;
   - `receiver.xml`: the `<receiver>` element the developer pastes into `<application>` of their manifest (exported,
     with an intent filter for `android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS` and the meta-data
@@ -35076,7 +35076,7 @@ Touch layer sets and flicks (`general.touchDropped`: target `androidime` builds 
 `transforms` (`android.transformNotCompiled`); with normalisation enabled, outputs are normalised at build time only
 (`general.normalizationNotApplied`). The `label` of each key block is derived, not carried: the spacing accent of a
 dead key, else the upper case of the base character. A file without hardware layers reports `android.noHardwareLayers`
-(error); accepted, the key character map is an overlay with no keys, so the system's map types every key (D312).
+(error). When the kind is accepted, the key character map is an overlay with no keys, so the system's map types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
 
@@ -35111,9 +35111,9 @@ Source: https://yakbd.github.io/spec/androidime
 
 How a `.kbl.json` file becomes an Android on-screen keyboard: the sources of one input method for this one layout
 (SPEC §16.7), when `targets.androidime` is silent. The build compiles the layout and writes it, with the Kotlin
-sources of the YAKBD input method that the tool carries, into a folder that a developer builds into their own app (D277): the app, its application id, name, version and
+sources of the YAKBD input method that the tool carries, into a folder that a developer builds into their own app (D277). The app, its application id, name, version and
 signing are the developer's, never the file's. This target has no position table:
-touch keys are KeyIds; its physical-key mode uses the table of `android` (SPEC §16, D151). Android facts are cited
+touch keys are KeyIds. Its physical-key mode uses the table of `android` (SPEC §16, D151). Android facts are cited
 as **[AOSP]** (Android's public developer documentation and AOSP source, recorded in `CLEAN-ROOM.md`, "Android") or
 **unmeasured** (this specification's choice, the Android behaviour behind it not yet measured; §8).
 
@@ -35126,7 +35126,7 @@ as **[AOSP]** (Android's public developer documentation and AOSP source, recorde
    `detail.value`; policy `accept` by default, `"androidimeDefault.*": "error"` makes a file fully explicit.
 4. **One layout, one keyboard** (D150): every build takes one `.kbl.json` file and writes the sources of one input
    method with one subtype. Two layouts give two folders with two package names, which one app can carry side by side.
-5. What the touch model says (SPEC §9.4, §14.4) is compiled as §2 to §4 say; the rest is a loss of a kind of
+5. What the touch model says (SPEC §9.4, §14.4) is compiled as §2 to §4 say. The rest is a loss of a kind of
    SPEC §17.3. The form in which the build stores the compiled layout (the touch runtime file) is build output, an
    internal contract between the tool and the keyboard sources it writes, and not part of this format (D280; the
    tool's `docs/touch-runtime.md` in `yakbd/yakbd-cli`).
@@ -35149,14 +35149,14 @@ replaced by one `_`, leading and trailing `_` removed, `layout` if nothing is le
 starts with a digit, and `_` put after it when it is a Java or Kotlin keyword (`is` → `is_`): `fo-t-k0-windows` →
 `org.yakbd.keyboard.fo_t_k0_windows.ime`. The package name is the Kotlin package of the sources: segments of
 `a`–`z`, `A`–`Z`, `0`–`9` and `_`, each starting with a letter, none a Java or Kotlin keyword (a pinned `packageName` with
-such a segment is `androidime.nameInvalid`; accepted, the rule's value is used, D315); a hyphen is not allowed, so the slug of
+such a segment is `androidime.nameInvalid`; accepted, the rule's value is used, D315). A hyphen is not allowed, so the slug of
 `targets/macos.md` does not fit. The package also names the input method's resources and asset (§5), so one app can
-hold several keyboards; the suffix `.ime` keeps it apart from the receiver package of the same layout's
+hold several keyboards. The suffix `.ime` keeps it apart from the receiver package of the same layout's
 physical-keyboard build (`targets/android.md`), so one app can hold both.
 
 ## 2. Touch layout
 
-The touch layer sets of the file are compiled as SPEC §9.4 and §14.4 say, with the choices of §2.4; the keyboard
+The touch layer sets of the file are compiled as SPEC §9.4 and §14.4 say, with the choices of §2.4. The keyboard
 chooses the set for its screen at run time.
 
 ### 2.1 System row (rule `systemRow`)
@@ -35199,7 +35199,7 @@ layer, the digits always in the first row.
 ### 2.3 Return key, popups, special keys
 
 - The Return key's label is `returnKeyLabels` for the action the field asks for (`EditorInfo` `IME_ACTION_*`;
-  `default` for `IME_ACTION_NONE` and `IME_ACTION_UNSPECIFIED`) **[AOSP]** (the `EditorInfo` reference); the runtime performs that action, or types a newline where the
+  `default` for `IME_ACTION_NONE` and `IME_ACTION_UNSPECIFIED`) **[AOSP]** (the `EditorInfo` reference). The runtime performs that action, or types a newline where the
   field is multi-line or asks for no action (`IME_FLAG_NO_ENTER_ACTION`).
 - Long-press popups show `popupColumns` choices per row, inside the keyboard's own window.
 
@@ -35209,13 +35209,13 @@ These hold for `androidime` and `ios` alike (D200, D201, D265).
 
 - **Choosing the set** (SPEC §14.4 step 1). W, the keyboard's width in millimetres, is reckoned as its width in
   density-independent pixels (Android) or points (iOS) × 25.4 / 160. This is exact for Android's nominal density and
-  for iPhones to a few per cent; it makes iPads about a fifth narrower than they are (iOS reports no physical size).
+  for iPhones to a few per cent. It makes iPads about a fifth narrower than they are (iOS reports no physical size).
   With no candidate set, the keyboard takes the first set of the file. The keyboard's height is the platform's usual
-  keyboard height for the device and orientation; the rows share it as `rowHeights` say.
+  keyboard height for the device and orientation. The rows share it as `rowHeights` say.
 - **Ids.** KeyIds and layer ids are those of the file. Keys the build makes have ids beginning with `@`, so they
   never meet the file's: the system row's `@layerSwitch.<layer>`, `@nextKeyboard`, `@space`, `@enter`; rule
   `nextKeyboardKey` (`ios`) `@nextKeyboard`; rule `touchFromHardware` `@` + the ids that pinning writes (§6). A KeyId
-  of the file that begins with `@` gets one more `@` in front; pinned keys are the file's keys and keep their ids
+  of the file that begins with `@` gets one more `@` in front. Pinned keys are the file's keys and keep their ids
   without `@`. Each placed key has a placement id, its KeyId, and `<KeyId>#2`, `<KeyId>#3`, … for the second, third,
   … placement of the same key in one layer. Placement ids name keys to test harnesses: the iOS keyboard uses them as
   accessibility identifiers, the Android keyboard in the key-rectangle report of a debug build.
@@ -35230,12 +35230,12 @@ These hold for `androidime` and `ios` alike (D200, D201, D265).
   else to its right neighbour, else to its left neighbour.
 - **Gestures** (SPEC §14.4 steps 4 and 5). A long press opens its choices after the platform's long-press delay.
   Taps within 400 ms of each other on the same key, or after a layer switch on a key at the same place, form one
-  multi-tap sequence; past the end of `multiTapKeyIds` the sequence starts again with the first key. A touch that
+  multi-tap sequence. Past the end of `multiTapKeyIds` the sequence starts again with the first key. A touch that
   moves away from its key by more than half the key's height, and ends there, is a flick in the nearest of the eight
-  directions; a direction without a flick is a plain tap. A flick path of more than one direction is left out
+  directions. A direction without a flick is a plain tap. A flick path of more than one direction is left out
   (`androidime.flickPathDropped`, `ios.flickPathDropped`).
 - **Keys without output.** `enter`, `escape` and `nextKeyboard` first end a pending dead key as its `noMatch` with
-  nothing typed after it (`emitBoth` and `emitSpacing` emit `spacing`), then act; a pending dead key shows nothing in
+  nothing typed after it (`emitBoth` and `emitSpacing` emit `spacing`), then act. A pending dead key shows nothing in
   the text field. `tab` types U+0009.
 - **What cannot be built.** A file whose touch key names in `layerId` a layer that is not in the set where the key
   is placed, or whose target `systemRow` names a key that does not exist, is not built: `general.unresolvedReference`
@@ -35247,7 +35247,7 @@ With `physicalKeys` (default: when the file has hardware layers), the keyboard a
 physical keyboard is used while this input method is active: the runtime receives the key events before the
 application and types what the file's layers say (SPEC §9.3, resolved at build time for every combination of the
 modifiers below). This lifts the limits of a `.kcm` (strings, every dead key, characters outside the
-BMP) for users who install the input method; the physical-keyboard layout chosen in the system settings still
+BMP) for users who install the input method. The physical-keyboard layout chosen in the system settings still
 decides what reaches applications whose keys the runtime passes on.
 
 - **Key codes** (rule `keyCode`, D151): a position's Android key code is its pin `targets.android.keys.<p>`, else the
@@ -35319,9 +35319,9 @@ the presses a and U+0301.
     `android.view.im` naming the declaration) **[AOSP]**;
   - `README.md`: those steps. The sources need Kotlin and minSdk 35 in the app module.
   The input method asks for no permission: no network, no data collection. The `<service>` has no label of its own, so the
-  system settings name the input method by the app's label (**unmeasured**); the app's application id, name,
+  system settings name the input method by the app's label (**unmeasured**). The app's application id, name,
   version and signing are the developer's.
-- **Install**: the developer's app, built and installed as they choose; the measured runs of §8 used `adb install`.
+- **Install**: the developer's app, built and installed as they choose. The measured runs of §8 used `adb install`.
 - **Enable and select**: Settings → System → Keyboard → On-screen keyboard, switch it on, then choose
   it with the keyboard switch key or the system's keyboard picker; headless: `adb shell ime enable
   <applicationId>/<package>.YakbdIme` and `adb shell ime set …` (the headless commands measured, §8; the Settings path
@@ -35331,8 +35331,8 @@ the presses a and U+0301.
 
 `yakbd pin -target androidime` writes into `targets.androidime` the value of every rule that has a field:
 `packageName`, `language`, `systemRow`, `returnKeyLabels`, `popupColumns`,
-`physicalKeys`; the `keyCode` rule pins into `targets.android.keys` when the file adds `android` (a pin never adds
-an output, SPEC §16), and stays a rule otherwise; rule `touchFromHardware` pins by writing the
+`physicalKeys`. The `keyCode` rule pins into `targets.android.keys` when the file adds `android` (a pin never adds
+an output, SPEC §16), and stays a rule otherwise. Rule `touchFromHardware` pins by writing the
 derived set into `touch` and its keys into `keys` (ids `hw.<layer>.<position>`, `hw.shift`, `hw.unshift`,
 `hw.backspace`; §2.2).
 
@@ -35389,7 +35389,7 @@ Source: https://yakbd.github.io/spec/ios
 
 How a `.kbl.json` file becomes an iOS on-screen keyboard: the sources of one keyboard extension for this one layout
 (SPEC §16.8), when `targets.ios` is silent. The build compiles the layout and writes a folder with it, the Swift
-sources of the YAKBD keyboard that the tool carries and the extension's `Info.plist`; a developer adds them as a
+sources of the YAKBD keyboard that the tool carries and the extension's `Info.plist`. A developer adds them as a
 keyboard extension target to their own app (D277). The app, its bundle ids, version and signing are the
 developer's, never the file's. This target
 has no position table: touch keys are KeyIds (SPEC §16), and it compiles only the touch layers. iOS facts are cited
@@ -35398,14 +35398,14 @@ specification's choice, the iOS behaviour behind it not yet measured; §7).
 
 ## 0. Principles
 
-1. **The rules are few, fixed and mechanical** (D16), knowingly wrong for many layouts; a layout that needs anything
+1. **The rules are few, fixed and mechanical** (D16), knowingly wrong for many layouts. A layout that needs anything
    else says it in `targets.ios`.
 2. **Every rule can be overridden** by the field named in its row; the field always wins.
 3. **Every use of a rule is reported** as `iosDefault.<rule>` (SPEC §17.1) with its value in `detail.value`; policy
    `accept` by default, `"iosDefault.*": "error"` makes a file fully explicit.
 4. **One layout, one keyboard** (D150): every build takes one `.kbl.json` file and writes the sources of one keyboard
    extension, the layout embedded in it. The extension does not ask for full access.
-5. What the touch model says is compiled as §2 and §3 say; the rest is a loss of SPEC §17.3. How the build stores
+5. What the touch model says is compiled as §2 and §3 say. The rest is a loss of SPEC §17.3. How the build stores
    the compiled layout (the touch runtime file) is build output, not part of this format (`targets/androidime.md`
    §0 item 5, D280).
 
@@ -35422,14 +35422,14 @@ specification's choice, the iOS behaviour behind it not yet measured; §7).
 
 ## 2. Touch layout
 
-The touch layer sets are compiled as SPEC §9.4 and §14.4 say, with the choices of `targets/androidime.md` §2.4; the
+The touch layer sets are compiled as SPEC §9.4 and §14.4 say, with the choices of `targets/androidime.md` §2.4. The
 keyboard chooses the set by width and orientation (an iPad counts about a fifth narrower than it is, §2.4 there: a set meant for iPads only should use a
 `minDeviceWidth` of at most 100).
 
 - **System row** (rule `systemRow`): as `targets/androidime.md` §2.1.
 - **Next-keyboard key** (rule `nextKeyboardKey`). Every custom keyboard must offer a way to switch to the next keyboard, and
   shows a next-keyboard key when `needsInputModeSwitchKey` is true **[APL]** (Custom Keyboard guide). A layer of a set without
-  `systemRow` that has none gets one at the start of its last row; the runtime hides it when the system does not ask
+  `systemRow` that has none gets one at the start of its last row. The runtime hides it when the system does not ask
   for it (`targets/androidime.md` §2.4; measured for `needsInputModeSwitchKey` false, §7).
 - **A touch layout from the hardware layers** (rule `touchFromHardware`): as `targets/androidime.md` §2.2, with
   `ios.layerNotDerived` and `ios.noTouchLayout`. A file with touch sets and hardware layers builds its touch sets
@@ -35441,13 +35441,13 @@ keyboard chooses the set by width and orientation (an iPad counts about a fifth 
 - **Escape**: a keyboard extension cannot send Escape; a key with `function` `escape` and no output does nothing
   (`ios.functionNotSupported`).
 - **Fields iOS keeps for its own keyboard**: secure text fields and phone-pad fields always get the system keyboard
-  (**unmeasured** here); nothing the file can change.
+  (**unmeasured** here). The file cannot change this.
 
 ## 3. Dead keys and transforms
 
 `deadKeys` and the machine of SPEC §14.2 are compiled unchanged and run by the keyboard on the text it inserts
 through the text document proxy (`insertText`, `deleteBackward`; `targets/androidime.md` §2.4).
-Every part of the model is kept; a pending dead key shows nothing in the field. Transforms run as literal rules on
+Every part of the model is kept. A pending dead key shows nothing in the field. Transforms run as literal rules on
 the keyboard's own context, seeded from the proxy's text before the insertion point (`targets/androidime.md` §4.1):
 `ios.transformNotCompiled`, `ios.tooManyMarkers` as for Android. With normalisation enabled, outputs are normalised
 at build time only (`general.normalizationNotApplied`).
@@ -35480,8 +35480,8 @@ at build time only (`general.normalizationNotApplied`).
 
 ## 5. Pinning
 
-`yakbd pin -target ios` writes into `targets.ios` the value of every rule that has a field: `language`, `systemRow`, `returnKeyLabels`, `popupColumns`; rule
-`touchFromHardware` pins as on Android (`targets/androidime.md` §6); rule `nextKeyboardKey` pins by writing the key
+`yakbd pin -target ios` writes into `targets.ios` the value of every rule that has a field: `language`, `systemRow`, `returnKeyLabels`, `popupColumns`. Rule
+`touchFromHardware` pins as on Android (`targets/androidime.md` §6). Rule `nextKeyboardKey` pins by writing the key
 (id `hw.nextKeyboard`, `function` `nextKeyboard`) into the layers' rows.
 
 ## 6. Carried, not compiled
@@ -35579,7 +35579,7 @@ the key it is published with); `engineId` is the `id` of the one entry of `input
 
 The default table from position names to DOM `KeyboardEvent.code` values: `targets/chromeos-default-code.tsv`
 (SPEC §16, "Position tables"). Position names are W3C code values (SPEC §6.1), so the table is the identity on the
-positions it lists; it says which positions ChromeOS reports a code for.
+positions it lists. It says which positions ChromeOS reports a code for.
 
 - **`code`**: every key of `keys` names a position of the file (SPEC §19 item 1, `general.unresolvedReference`). A position's code is `keys.<p>.code`; otherwise the table's code for the position's name; otherwise it
   has none. A position with a binding and no code is left out: when another target's position table has a row for
@@ -35591,9 +35591,9 @@ positions it lists; it says which positions ChromeOS reports a code for.
 
 **System layout** (rule `systemLayout`). ChromeOS keeps a system keyboard layout under an input method, the
 `layouts` entry of its input component ("ChromeOS only supports one layout per input method") **[CRX]**. The runtime
-types every key the layout owns itself; the system layout gives only what the runtime passes through (below): the
+types every key the layout owns itself. The system layout gives only what the runtime passes through (below): the
 keys the layout leaves alone, and every Control and Alt shortcut. The default `us` gives the US letters to
-shortcuts. A builder whose users expect shortcuts on other letters pins another value; its spelling is ChromeOS's
+shortcuts. A builder whose users expect shortcuts on other letters pins another value. The value's spelling is ChromeOS's
 own and is written as given (unmeasured beyond `us`).
 
 **States.** The runtime computes the modifier state of SPEC §7.3 for each key press from the event's flags and from
@@ -35601,7 +35601,7 @@ the modifier keys it has seen go down and up: Shift from `shiftKey`; Caps Lock f
 Control and Alt from the `ControlLeft`, `ControlRight`, `AltLeft` and `AltRight` presses it has seen, where `ctrlKey`
 with neither seen counts as left Control, `altgrKey` as right Alt, and `altKey` with neither seen as left Alt
 **[CRX]** (the flags; that `AltRight` reaches the input method with `us` is unmeasured). A custom `held` component
-(SPEC §7.2) is active while one of its positions is held, a custom `lock` toggles on each press of one; the runtime
+(SPEC §7.2) is active while one of its positions is held, a custom `lock` toggles on each press of one. The runtime
 swallows those presses. A build compiles at most four custom components; the layers of a modifier set with a
 further one are left out (`chromeos.modifierUnmapped`). Then the binding is `resolve(P, S)` (SPEC §9.3): Control
 and Alt layers of the file are compiled like any other, since `commitText` types in every state.
@@ -35686,11 +35686,11 @@ A build writes one folder, named `engineId`, and the installer the same files as
   `layouts` = [`systemLayout`] **[CRX]**.
 - `background.js`: the runtime, the same file for every layout of one tool version. It loads the layout
   synchronously and registers its listeners at its top level, since a Manifest V3 service worker stops after 30
-  seconds without events and starts again for the next one, losing its globals **[CRX]**; it keeps the focused
+  seconds without events and starts again for the next one, losing its globals **[CRX]**. It keeps the focused
   field's context id, the pending dead key, the context and the custom locks in `chrome.storage.session` and
   handles each key event after reading them, answering with `keyEventHandled` **[CRX]**.
 - `layout.js`: the layout as data (per code and state the value of `resolve`, the dead keys, the expanded
-  transforms, the settings); its form is the tool's, not part of this specification.
+  transforms, the settings). Its form is the tool's, not part of this specification.
 
 **Install routes.** (1) Unpacked: `chrome://extensions`, developer mode on, "Load unpacked", the folder; then the
 input method is added in the ChromeOS settings (Keyboard and inputs, Add input methods) and selected (unmeasured: the
@@ -35709,7 +35709,7 @@ Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`): an 
 (`input_components` `input_view`) is not built. `displays` (`general.displayDropped`), `tests`
 (`general.testsDropped`), extensions and CLDR `special` (`general.extensionDropped`), and metadata beyond the name,
 description and version (`general.metadataDropped`). Scan codes and the positions' `name` are not used. A file without
-hardware layers reports `chromeos.noHardwareLayers` (error); accepted, the input method has no key handlers, so its
+hardware layers reports `chromeos.noHardwareLayers` (error). When the kind is accepted, the input method has no key handlers, so its
 `systemLayout` types every key (D312).
 
 ## 8. Measured and unmeasured (informative)
@@ -35754,7 +35754,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
    keyboard.
 5. **The source is the CLDR writer's** (D190). The keyboard source is what the CLDR conversion of SPEC §16.3 writes
    for a Keyman copy of the layout (§3), so the CLDR losses of that conversion are this build's losses too, with
-   their `cldr.*` kinds; `targets.keyman.onLoss` decides them for this build (SPEC §17.2, rule 1).
+   their `cldr.*` kinds. `targets.keyman.onLoss` decides them for this build (SPEC §17.2, rule 1).
 6. **Desktop Keyman only** (D193). `kmc` 18 compiles a CLDR keyboard into a `.kmx` and a `.kvk` and writes no
    KeymanWeb keyboard (`.js`) **[KMC]** **[CHECK]**, which Keyman for Android, iOS and the web load. So the package
    runs on Keyman for Windows, macOS and Linux, and every build says so (`keyman.desktopOnly`, accept). The touch
@@ -35779,7 +35779,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 **Slug.** `fo-FO` gives `yakbd_fo_fo`, `und-Latn-t-k0-kbldemo` gives `yakbd_und_latn_t_k0_kbldemo`. The prefix keeps
 the keyboard clear of the ids of Keyman's own keyboard repository, under which an installed keyboard is known.
 **Ids.** `kmc` warns about a package whose name is not lower case letters, digits and `_` or starts with a digit
-(KM0400E) **[KMC]**; the keyboard id is the base name of the `.kmx`, which Keyman installs and lists the keyboard by
+(KM0400E) **[KMC]**. The keyboard id is the base name of the `.kmx`, which Keyman installs and lists the keyboard by
 **[CHECK]**. Both fields follow that pattern (SPEC §16.10).
 **Integers** of `version` are written without leading zeros (`01.2` gives `1.2.0`).
 
@@ -35828,7 +35828,7 @@ layout, which differs from the layout as follows (D191). The layout itself is no
 
 The other CLDR losses (custom modifiers, the Windows-only settings, generated key ids, …) are reported by the CLDR
 writer with their `cldr.*` kinds and their default policies (SPEC §17.3), under this target's policy (§0, item 5).
-A file without hardware layers reports `keyman.noHardwareLayers` (error); `route` `kmn` in the file builds it, and so
+A file without hardware layers reports `keyman.noHardwareLayers` (error). `route` `kmn` in the file builds it, and so
 does accepting the kind, which makes the build take route `kmn` (D312).
 
 Messages `kmc` gives for a correct source and that are not errors: KM00001 (normalisation disabled is not
@@ -35872,7 +35872,7 @@ the package then has none). `kmcVersion` names the `kmc` a layout was tested wit
 
 - Touch layer sets, flicks, long-press and multi-tap: not in the package (`keyman.touchNotCompiled`). Keyman's own
   keyboard language (`.kmn`) with a touch layout (`.keyman-touch-layout`), which `kmc` compiles to the KeymanWeb
-  keyboard of Keyman for Android, iOS and the web, is the second source kind (format `kmn`, SPEC §16.11); when this
+  keyboard of Keyman for Android, iOS and the web, is the second source kind (format `kmn`, SPEC §16.11). When this
   target builds from it, the package holds that keyboard too. Keyman announces CLDR keyboards on those platforms for
   a later Keyman version (19 is in beta; unmeasured).
 - The kbl data of the CLDR `<special>` element (`targets.*`, `onLoss`, the touch members of SPEC §8 and §9.4) is not carried; the
@@ -35904,7 +35904,7 @@ a keyboard source in Keyman's own language and, with touch sets, its touch layou
 losses). `kmc` compiles the source to a `.kmx` (desktop Keyman) and, with a touch layout, to a KeymanWeb `.js`
 (Keyman for Android, iOS and the web); the package holds both, one keyboard (D150). A touch layout written alone
 (`convert -to keymantouch`) for a file without touch sets is derived from its hardware layers (rule
-`touchFromHardware`, as `targets/androidime.md` §2.2; `coverage/keymantouch.md` §5); this build writes a touch
+`touchFromHardware`, as `targets/androidime.md` §2.2; `coverage/keymantouch.md` §5). This build writes a touch
 layout only for touch sets. `keyman.desktopOnly` and
 `keyman.touchNotCompiled` are not reported on this route; `keyman.noHardwareLayers` is not either (a touch-only layout
 is a mobile keyboard; on a hardware keyboard Keyman types US English, `kmn.passThroughKeys`). The package rules of
@@ -35942,7 +35942,7 @@ Source: https://yakbd.github.io/spec/qmk
 How a `.kbl.json` file becomes the keymap of a programmable keyboard, when its member is silent: a QMK
 `keymap.json` (`targets.qmk`, SPEC §16.13), a VIA `.layout.json` (`targets.via`, §16.17) or a Vial `.vil`
 (`targets.vial`, §16.18) for one board (coverage `coverage/qmk.md`), and how a `keymap.json` is read back. Each
-output is written only when the file adds its member (SPEC §16); the VIA and Vial outputs read the board and the
+output is written only when the file adds its member (SPEC §16). The VIA and Vial outputs read the board and the
 layers from `targets.qmk`. These outputs are data files; building and flashing the firmware are the user's. Facts
 about QMK, VIA and Vial are cited as **[QMK]** (QMK's public documentation, docs.qmk.fm: `keymap.json`, `info.json`,
 basic keycodes, modifier keycodes, layers; and its schema `data/schemas/keymap.jsonschema`), **[VIA]** (the VIA
@@ -35962,7 +35962,7 @@ board was used: the target is checked by firmware builds and host tests only.
    `hostLayout` gives for it (SPEC §16.12): the output types the file's layout only while the host has that
    layout selected. A character the host layout cannot type in one press is a loss (`qmk.characterNotTypable`).
 5. **The board is the file's, not a rule's.** `keyboard`, `layout` and `keys` have no default in a build
-   (`qmk.boardMissing`); a tool fills them from the board's `info.json` (rule `positions`, §3).
+   (`qmk.boardMissing`). A tool fills them from the board's `info.json` (rule `positions`, §3).
 
 ## 1. Rule index
 
@@ -36005,7 +36005,7 @@ each of them types it. A position bound in a built layer that no entry names is 
 (`qmk.positionWithoutBoardKey`).
 
 **Rule `positions`** (used only by a tool that fills `keys` from an `info.json`). The board's keys are put in rows by
-their `y` rounded down to a whole number, each row ordered by `x`; the rows are matched from the bottom up to these
+their `y` rounded down to a whole number, each row ordered by `x`. The rows are matched from the bottom up to these
 six rows of positions, bottom row first, and the *k*-th key of a board row gets the *k*-th position of its row:
 
 1. `ControlLeft MetaLeft AltLeft Space AltRight MetaRight ContextMenu ControlRight`
@@ -36016,10 +36016,10 @@ six rows of positions, bottom row first, and the *k*-th key of a board row gets 
 6. `Escape F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12`
 
 A board key past the end of its row, and every key of a board row above the sixth, gets no position. The rule knows
-nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them; every key it assigns is listed in
+nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them. Every key it assigns is listed in
 `qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`. A position the rule gives a key that
 the file does not have is added to `positions` (with no scan code, so the file stays valid, SPEC §19), and each added
-position is reported (yakbd: the info diagnostic `board.positionAdded`, one entry per position, D332); the rule never
+position is reported (yakbd: the info diagnostic `board.positionAdded`, one entry per position, D332). The rule never
 removes a position.
 
 ## 4. Layers and modifiers
@@ -36046,7 +36046,7 @@ the host's Shift does with the same keys, and wrong elsewhere. Every modifier se
 
 A layer key sends nothing to the host: a Shift key that is a layer key sends no Shift, so Shift with the mouse or in
 shortcuts no longer works on it. When keys of several layers are held, the highest-numbered layer types (QMK's layer
-order) **[QMK]**; a state such as Shift with AltGr is typed only by a layer built for it, and a layer is reached by its
+order) **[QMK]**. A state such as Shift with AltGr is typed only by a layer built for it, and a layer is reached by its
 own keys only. A layer key that the base layer binds loses its binding (`qmk.layerKeyBound`).
 
 ## 5. Characters: the host press
@@ -36084,12 +36084,12 @@ wrappers and layer keys of §4–§5. Nothing else is written. Whether a keycode
 **VIA `.layout.json`** **[VIA]**: a JSON object with `name` (rule `viaName`), `vendorProductId` (the vendor id × 65536
 \+ the product id, as a JSON number) and `layers`, one array per built layer of
 `matrix.rows` × `matrix.cols` keycodes, row by row (the keycode of the board key at `[row, column]` at index
-row × cols + column), in the spelling of the table's `via` column; in a pinned `keys[].keycode` each name that the
+row × cols + column), in the spelling of the table's `via` column. In a pinned `keys[].keycode` each name that the
 table's `keycode` or `long` column holds is written in its `via` spelling, the rest as it stands. Places no key uses
 hold `KC_NO`.
 `macros` is not written: VIA compares a present `macros` with the board's macro count and refuses a file whose count
 differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
-needs `targets.via.vendorId` and `productId` (`qmk.viaIdMissing`) and a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`); more built layers than
+needs `targets.via.vendorId` and `productId` (`qmk.viaIdMissing`) and a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`). More built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
 A file with fewer layers than the board changes only the board's first layers, and VIA fails on a file with more
 layers than the board (from VIA's loader source). VIA loads a name it does not know as `KC_NO`, without a message.
@@ -36128,8 +36128,8 @@ written as it stands (with the respelling above).
   of them decides.
 
 Layers 1 and up are left out (`qmk.layerNotImported`, one entry per layer). A `keymap.json` that is not an object with
-`layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal);
-without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read.
+`layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal).
+Without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read.
 
 ## 8. Pinning
 
@@ -36146,7 +36146,7 @@ Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `di
 `tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata
 (`general.metadataDropped`); transforms and reorders (`qmk.transformNotCompiled`); dead keys
 (`qmk.deadKeyNotCompiled`); `settings` (the host's Caps Lock and Num Lock apply). Scan codes and position names are not
-used. A file without hardware layers reports `qmk.noHardwareLayers`; accepted, the base layer holds rule `keycode` for
+used. A file without hardware layers reports `qmk.noHardwareLayers`. When the kind is accepted, the base layer holds rule `keycode` for
 every key.
 
 ## 10. Measured and unmeasured (informative)
@@ -36225,7 +36225,7 @@ A binding that types exactly one character *c* (as `targets/qmk.md` §5) is sent
 and `M-` (`gui`), in that order, then the Kanata name of the host key: `"€": { "position": "KeyE", "modifiers":
 ["altR"] }` is `RA-e`. What is left out, and how, is as in the QMK target with the Kanata kinds:
 `kanata.deadKeyNotCompiled`, `kanata.outputNotOneCharacter`, `kanata.characterNotTypable`,
-`kanata.hostLayoutMissing`; a left-out binding is `XX` in the base layer and `_` in a built layer. An explicit nothing
+`kanata.hostLayoutMissing`. A left-out binding is `XX` in the base layer and `_` in a built layer. An explicit nothing
 (`{"output": ""}`) is `XX`, without a loss.
 
 ## 5. The file
@@ -36255,7 +36255,7 @@ decided). A pinned file builds the same `.kbd` with any later table and reports 
 Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `displays` (`general.displayDropped`);
 `tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata other than the
 name (`general.metadataDropped`); transforms and reorders (`kanata.transformNotCompiled`); dead keys
-(`kanata.deadKeyNotCompiled`); `settings`. A file without hardware layers reports `kanata.noHardwareLayers`; accepted,
+(`kanata.deadKeyNotCompiled`); `settings`. A file without hardware layers reports `kanata.noHardwareLayers`. When the kind is accepted,
 `defsrc` lists every row of the position table and the base layer sends each key itself. There is no importer.
 
 ## 8. Measured and unmeasured (informative)

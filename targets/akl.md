@@ -50,7 +50,7 @@ and `rightThumb <n>`, n counted from 0 in the string, and are the positions `Thu
 ## 3. Board and fingers
 
 The `board` member describes the physical board for akl.gg's analysis; it changes no position. `targets.akl.board`
-is written as it is; without it, rule `board`. The `fingermap` member gives one finger digit (`0` = `LP` … `9` =
+is written as it is. Without it, rule `board` applies. The `fingermap` member gives one finger digit (`0` = `LP` … `9` =
 `RP`, SPEC §6.1) for each cell of `layout.fingers`: the `finger` of the cell's position, or rule `finger` (also for
 a `skip` cell, from the table). A cell the table has no position for (a pinned position, `Akl<Row><n>`) and with no
 `finger` takes `LI` when its column is less than half the length of its written row, rounded up, and `RI` otherwise

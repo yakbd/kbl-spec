@@ -19,7 +19,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
    keyboard.
 5. **The source is the CLDR writer's** (D190). The keyboard source is what the CLDR conversion of SPEC §16.3 writes
    for a Keyman copy of the layout (§3), so the CLDR losses of that conversion are this build's losses too, with
-   their `cldr.*` kinds; `targets.keyman.onLoss` decides them for this build (SPEC §17.2, rule 1).
+   their `cldr.*` kinds. `targets.keyman.onLoss` decides them for this build (SPEC §17.2, rule 1).
 6. **Desktop Keyman only** (D193). `kmc` 18 compiles a CLDR keyboard into a `.kmx` and a `.kvk` and writes no
    KeymanWeb keyboard (`.js`) **[KMC]** **[CHECK]**, which Keyman for Android, iOS and the web load. So the package
    runs on Keyman for Windows, macOS and Linux, and every build says so (`keyman.desktopOnly`, accept). The touch
@@ -44,7 +44,7 @@ Core's LDML test runner and ibus-keyman 18.0.235 on Linux, in containers) or **u
 **Slug.** `fo-FO` gives `yakbd_fo_fo`, `und-Latn-t-k0-kbldemo` gives `yakbd_und_latn_t_k0_kbldemo`. The prefix keeps
 the keyboard clear of the ids of Keyman's own keyboard repository, under which an installed keyboard is known.
 **Ids.** `kmc` warns about a package whose name is not lower case letters, digits and `_` or starts with a digit
-(KM0400E) **[KMC]**; the keyboard id is the base name of the `.kmx`, which Keyman installs and lists the keyboard by
+(KM0400E) **[KMC]**. The keyboard id is the base name of the `.kmx`, which Keyman installs and lists the keyboard by
 **[CHECK]**. Both fields follow that pattern (SPEC §16.10).
 **Integers** of `version` are written without leading zeros (`01.2` gives `1.2.0`).
 
@@ -93,7 +93,7 @@ layout, which differs from the layout as follows (D191). The layout itself is no
 
 The other CLDR losses (custom modifiers, the Windows-only settings, generated key ids, …) are reported by the CLDR
 writer with their `cldr.*` kinds and their default policies (SPEC §17.3), under this target's policy (§0, item 5).
-A file without hardware layers reports `keyman.noHardwareLayers` (error); `route` `kmn` in the file builds it, and so
+A file without hardware layers reports `keyman.noHardwareLayers` (error). `route` `kmn` in the file builds it, and so
 does accepting the kind, which makes the build take route `kmn` (D312).
 
 Messages `kmc` gives for a correct source and that are not errors: KM00001 (normalisation disabled is not
@@ -137,7 +137,7 @@ the package then has none). `kmcVersion` names the `kmc` a layout was tested wit
 
 - Touch layer sets, flicks, long-press and multi-tap: not in the package (`keyman.touchNotCompiled`). Keyman's own
   keyboard language (`.kmn`) with a touch layout (`.keyman-touch-layout`), which `kmc` compiles to the KeymanWeb
-  keyboard of Keyman for Android, iOS and the web, is the second source kind (format `kmn`, SPEC §16.11); when this
+  keyboard of Keyman for Android, iOS and the web, is the second source kind (format `kmn`, SPEC §16.11). When this
   target builds from it, the package holds that keyboard too. Keyman announces CLDR keyboards on those platforms for
   a later Keyman version (19 is in beta; unmeasured).
 - The kbl data of the CLDR `<special>` element (`targets.*`, `onLoss`, the touch members of SPEC §8 and §9.4) is not carried; the
@@ -169,7 +169,7 @@ a keyboard source in Keyman's own language and, with touch sets, its touch layou
 losses). `kmc` compiles the source to a `.kmx` (desktop Keyman) and, with a touch layout, to a KeymanWeb `.js`
 (Keyman for Android, iOS and the web); the package holds both, one keyboard (D150). A touch layout written alone
 (`convert -to keymantouch`) for a file without touch sets is derived from its hardware layers (rule
-`touchFromHardware`, as `targets/androidime.md` §2.2; `coverage/keymantouch.md` §5); this build writes a touch
+`touchFromHardware`, as `targets/androidime.md` §2.2; `coverage/keymantouch.md` §5). This build writes a touch
 layout only for touch sets. `keyman.desktopOnly` and
 `keyman.touchNotCompiled` are not reported on this route; `keyman.noHardwareLayers` is not either (a touch-only layout
 is a mobile keyboard; on a hardware keyboard Keyman types US English, `kmn.passThroughKeys`). The package rules of

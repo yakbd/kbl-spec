@@ -20,7 +20,7 @@ summarises §4, §6, §7 and §8.
    it decided. Its policy defaults to `accept`; `"onLoss": {"kinds": {"windowsDefault.*": "error"}}` makes a file
    fully explicit.
 4. **`pin`** (§10) writes the result of every rule into the file, as a starting point for editing.
-5. What the general data says is compiled as far as Windows can express it; everything else is a loss of a kind
+5. What the general data says is compiled as far as Windows can express it. Everything else is a loss of a kind
    listed in SPEC §17.3.
 
 ## 1. Rule index
@@ -48,8 +48,8 @@ No rule exists for `registration.langId` (Q2, D284: an installer built without i
 `targets/windows-install.md` §6.1; a DLL build needs it), `registration.klid` and `registration.layoutId` (allocated by the
 installer on the machine, `targets/windows-install.md` §5, D47), `nls`, `dispatcher` and `extraRows` (absent unless
 given). The installer's rules (`productCode`, `enableForUser`, `enableForSignInAndNewUsers`, `uninstallEntry`) are in
-`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (§2.2): without it the layout has no icon;
-its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
+`targets/windows-install.md` §1. No rule exists for `indicatorIcon` (§2.2): without it the layout has no icon.
+Its `placement` defaults to `"dll"` as a plain value of the field, which is not reported (D305).
 
 ## 2. Files and strings
 
@@ -62,7 +62,7 @@ its `placement` defaults to `"dll"` as a plain value of the field, which is not 
   The names are listed on [Known values](../reference/known-values.md#layout-dll-names-windows-ships).
 - **`builds`**: every build the tool can make, out of `["x86", "x64", "wow64", "arm64x"]` (D39). One installer per
   platform carries all builds and installs the ones the machine needs (D18, `targets/windows-install.md`). Builds the
-  tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`); only a build
+  tool cannot make yet are skipped and listed in the `windowsDefault.builds` entry (`detail.skipped`). Only a build
   the **file lists** in `builds` and the tool cannot make reports `windows.architectureUnsupported` (error). `x64` or
   `arm64x` without `wow64` reports `windows.wow64Missing` (inst §2.1). What each build is and where it goes: §2.1.
 - **`strings`** (dll §1.6, written into every build):
@@ -114,7 +114,7 @@ and the pointer width differ (dll §1, §2).
 - **Asking for or leaving out ARM64X, per file**: the default (no `builds`) gives every build the tool can make,
   `arm64x` included once the tool can make it. A file that must have ARM64X lists it
   (`["x86", "x64", "wow64", "arm64x"]`): a tool that cannot make it fails instead of producing an installer without
-  ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`); its installer then
+  ARM64 support. A file that must not have ARM64X lists the others (`["x86", "x64", "wow64"]`). Its installer then
   refuses to install on ARM64 Windows (`targets/windows-install.md` §3). There is no separate switch (D45).
 
 ### 2.2 Indicator icon
@@ -122,7 +122,7 @@ and the pointer width differ (dll §1, §2).
 `targets.windows.indicatorIcon` (D304) gives the layout an icon in the taskbar's input
 indicator and in the Windows key + Space list, where Windows otherwise shows the language's abbreviation (§2.3).
 Windows reads it from a registration in each user's registry that the installer writes (`targets/windows-install.md`
-§7.2); Microsoft does not document that registration, so the icon is best effort. What the build does:
+§7.2). Microsoft does not document that registration, so the icon is best effort. What the build does:
 
 - **`placement` `"dll"`** (default, D305): every build of §2.1 (`x86`, `x64`, `wow64`, `arm64x`) carries the
   `.ico` as icon resources: one icon resource (`RT_ICON`) per frame, with the frame's bytes as they are in the file,
@@ -162,7 +162,7 @@ would take instead of 56, 64 and 80 and shrink by a factor of 6 or more.
 `yakbd icon <image> -into <layout.kbl.json> [-placement dll|file]` puts it into `targets.windows.indicatorIcon`. It
 reads only `.png` and `.ico`. A PNG (any colour type and bit depth,
 with or without alpha) is resampled with a Lanczos filter (a = 3) on premultiplied alpha into the frame set, each
-frame a 32-bit PNG image; an image that is not square is centred on a transparent square (`icon.notSquare`), one
+frame a 32-bit PNG image. An image that is not square is centred on a transparent square (`icon.notSquare`), one
 smaller than 80 pixels is enlarged (`icon.small`, warning). A `.ico` is checked as above and kept byte for byte.
 
 ### 2.3 The name and the indicator text (informative)
@@ -172,7 +172,7 @@ What Windows 11 shows for a layout, measured (VM-S1 to VM-S4 **[VM]**, `targets/
 - **The name** in the input switcher (Windows key + Space), the indicator's flyout, Settings and the desktop language
   bar is string 1000 of the DLL: `strings.layoutName`, by default `metadata.name`. Windows reaches it through
   `Layout Display Name` (`targets/windows-install.md` §2). `registration.layoutText` (the `Layout Text` value) is only
-  a fallback, shown when `Layout Display Name` is missing; changing it does not rename the layout. To rename a layout,
+  a fallback, shown when `Layout Display Name` is missing. Changing it does not rename the layout. To rename a layout,
   change `metadata.name` (or pin `strings.layoutName`).
 - **A new name after an upgrade** shows once the new DLL is in place and `ctfmon.exe` has started again. An installer
   that renames the loaded DLL aside, writes the new one in its place and restarts `ctfmon.exe` shows the new name at
@@ -206,7 +206,7 @@ What Windows 11 shows for a layout, measured (VM-S1 to VM-S4 **[VM]**, `targets/
 
 **`modifierBits`**: `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then each custom modifier of
 `kind: held`, in ascending name order, gets the next of the bits 8, 10, 20, 80 (hex). Its VK is
-`keys.<p>.vk` of its first position; there is no default (the VK table of §5 gives Shift/Ctrl/Alt VKs only), so
+`keys.<p>.vk` of its first position. There is no default (the VK table of §5 gives Shift/Ctrl/Alt VKs only), so
 without a pin the build reports `windows.modifierUnmapped`. A fifth custom modifier: `windows.modifierUnmapped`.
 A custom `lock` is the Kana lock only if pinned as `modifiers.kanaLockComponent`; otherwise `windows.lockUnmapped`.
 
@@ -216,23 +216,23 @@ add nothing (they are handled by §6). A set with `ctrlL`, `ctrlR` or `altL`, or
 `windows.sideModifierWidened`. A set whose state has 4 without 2 reports `windows.altOnlyLayer` (wb §4.2).
 
 **`modNumber`**: the columns are the distinct states of all modifier sets of all hardware layers except `["other"]`
-and except sets containing `caps` or a lock, in ascending order; column *i* is the *i*-th. `wMaxModBits` = the
+and except sets containing `caps` or a lock, in ascending order. Column *i* is the *i*-th. `wMaxModBits` = the
 highest such state. `ModNumber[s]` = the column of `s`, or `SHFT_INVALID` (null in the pin). If an `["other"]`
 layer exists, it gets one more column, and every `s` ≤ `wMaxModBits` that is still invalid and has not 4 without 2
-gets that column. More than 15 columns: `windows.tooManyColumns`; accepted, `ModNumber` gives `SHFT_INVALID` to every
+gets that column. More than 15 columns: `windows.tooManyColumns`. When the kind is accepted, `ModNumber` gives `SHFT_INVALID` to every
 state past the 15th column, whose layers are left out, and `pin` writes that `modNumber` (D315).
 
 **States and columns** are different numbers. A *state* `s` is an index of `ModNumber` (the OR of the bits above:
 Shift+AltGr with `altGr` is 7); a *column* is the place of a cell in a row of the character tables, the value
 `ModNumber[s]`. Several states may share a column, and a pinned `modNumber` may put them in any order (state 6 in
 column 2, say). Everything this document writes as `out(s)`, `capsOut(s)` or "state 6" means a state; "column"
-means a column. A pinned `modNumber` keeps every entry it gives; a state of the layers that it does not list (past
+means a column. A pinned `modNumber` keeps every entry it gives. A state of the layers that it does not list (past
 its end, or `null` in it) gets a new column after the pinned ones, in ascending state order, as rule `modNumber`
 would number the rest (D299; Alt-only states stay invalid, `windows.altOnlyLayer`). A state that would get a column past the
 15th stays invalid and is `windows.tooManyColumns`, not a new column (D318): a file `pin` wrote after an accepted
 `windows.tooManyColumns` rebuilds with that kind again and no `windowsDefault.modNumber`. The build reports the added
 columns as `windowsDefault.modNumber`, and `pin` writes them. So a layer added to a pinned file is built without
-editing the pin; a pinned entry that puts a state in a column is never moved.
+editing the pin. A pinned entry that puts a state in a column is never moved.
 
 **Representative state of a column**: the lowest `s` with `ModNumber[s]` = column, turned into a modifier state
 (SPEC §7.3): bit 1 → Shift; bits 2+4 with `altGr` → right Alt alone; otherwise bit 2 → left Control, bit 4 → left
@@ -254,7 +254,7 @@ layer matches, so the format's tests (SPEC §14) and the targets that read the s
 ## 5. Scan codes and virtual keys (dll §4.5, §4.6)
 
 **`vk`**: with `useTableA: false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` or none,
-and no Table A row is added; the rest of this paragraph then applies without Table A. Otherwise:
+and no Table A row is added. The rest of this paragraph then applies without Table A. Otherwise:
 a position's VK is `keys.<p>.vk`; otherwise the VK of Table A below for the position's name (matched by name, or by scan code when the file's id is not a Table A name); otherwise it
 has none. A position that has a binding, is named in `customModifiers` or in `tables`, and has no VK reports
 `windows.vkMissing`. The scan-code tables of the DLL hold every position of the file that has a `scanCode` and a VK,
@@ -270,13 +270,13 @@ scan code, and if the others' cells differ the build reports `windows.sharedVkRo
 than `E11D`, `windows.scanCodeUnsupported`.
 
 Table A is the fixed default table of this target: **`targets/windows-default-vk.tsv`** (position, scan code, VK,
-flags, source), 135 rows. It is the one table for every tool; the tool generates its own table from that file (or
+flags, source), 135 rows. It is the one table for every tool. The tool generates its own table from that file (or
 checks against it) and never adds rows of its own. Its rows come from two kinds of source (D29): **[PUB]** public
 Microsoft documentation, the scan-code table of "About Keyboard Input" joined by key with "Virtual-Key Codes"
 (which names the US ANSI or ISO key of each `VK_OEM_*`), cited by URL in the file, facts only; and **wb** the
 standard uses the reference specification measured (wb §3.1, §3.2; dll §4.5, §4.6). Positions without a row,
 because no public source names their VK, have no default: `IntlRo`, `IntlYen`, `NumpadComma`, `NumpadEqual`,
-`KanaMode`, `Convert`, `NonConvert` and the `Lang` keys; a file that binds them gives `keys.<p>.vk`.
+`KanaMode`, `Convert`, `NonConvert` and the `Lang` keys. A file that binds them gives `keys.<p>.vk`.
 
 Summary of Table A (the file is normative):
 
@@ -302,13 +302,13 @@ positions by default (their `positions.<p>.numLock` default is `true` when they 
 and Scroll Lock (46) sends Break (`CANCEL`); for 37 (`NumpadMultiply`) a public Microsoft sample names Print Screen
 with Shift or Alt (wb §3.1, not verified there). Measured: with AltGr, 37 stays `MULTIPLY` and types the key's AltGr
 cell (VM-28, `targets/windows-vm-tests.md`); Shift+`NumpadMultiply` was not measured (`OPEN-QUESTIONS.md` Q21).
-Windows' own layouts carry these flags (wb §3.1); an imported pin of them is the default and can stay.
+Windows' own layouts carry these flags (wb §3.1). An imported pin of them is the default and can stay.
 
 **`scanCodeTableSize`**: `7F`, or one more than the highest unprefixed scan code if that is higher (dll §4.5).
 
 **Number pad** (wb §3.2): the bindings of a `numLock` position are compiled into the row of the VK that Num Lock
 turns its VK into (HOME→NUMPAD7, UP→NUMPAD8, PRIOR→NUMPAD9, LEFT→NUMPAD4, CLEAR→NUMPAD5, RIGHT→NUMPAD6,
-END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL); its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
+END→NUMPAD1, DOWN→NUMPAD2, NEXT→NUMPAD3, INSERT→NUMPAD0, DELETE→DECIMAL). Its own VK gets no row. A Shift column whose cell differs from the cell of the same state without Shift reports
 `windows.numpadShiftUnreachable` (Windows turns Shift+number pad into the navigation key); a Shift cell equal to it,
 as Windows' own layouts hold it, asks for nothing the key does not already type and is not reported (D297).
 
@@ -396,7 +396,7 @@ listed order and its stated width, even when two entries have the same width or 
 (Windows' own files group rows that way, dll §8); a listed row that gives nothing (an extra row of `null` cells) is
 kept. Rows the pin does not list are added by the rule above after the listed tables. A listed row that needs more
 columns than its table's width leaves that table and is built like an unlisted row, in a table of the rule after
-the listed tables (D299), so no cell is cut and the listed order is still searched first (wb §14); the build
+the listed tables (D299), so no cell is cut and the listed order is still searched first (wb §14). The build
 reports such rows as `windowsDefault.tables`, and `pin` writes the tables as built.
 
 ## 8. Dead keys (dll §4.3, wb §6, §8)
@@ -431,7 +431,7 @@ tables, such as Ctrl+letter, still give both). `emitSpacing`, `emitNothing`: `wi
 `pKeyNames` and `pKeyNamesExt` hold `targets.windows.keys.<p>.name` at the entry of the scan code Windows reports for the key
 (`coverage/windows.md` §2): the position's own `scanCode`, except that the Num Lock key (`45`) is `pKeyNamesExt` 45
 and the Pause key (`E11D`) is `pKeyNames` 45 (D291). A position `E045` with a name and a named `45` would fill the
-same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only; accepted, the name of
+same entry: `windows.keyNameShared` (error, D315). Put Num Lock's name on the position `45` only. When the kind is accepted, the name of
 the position `45` is written.
 
 **Markers and transforms are not compiled**: a Windows build compiles `deadKeys` only. Every `transforms` group
@@ -444,7 +444,7 @@ reports `windows.transformNotCompiled`. (Converting CLDR marker dead keys into `
 `localeName` = `strings.localeName`, `customLanguageName` = the `languageName` string. `klid` and `layoutId` are
 allocated on the machine when absent, `productCode` comes from its own rule; none of them is part of the DLL
 (`targets/windows-install.md`). `layoutText` is not the name Windows shows: that is string 1000
-(`strings.layoutName`); `Layout Text` is only shown when `Layout Display Name` is missing (§2.3).
+(`strings.layoutName`). `Layout Text` is only shown when `Layout Display Name` is missing (§2.3).
 
 `langId` has no default rule (Q2). A file without it (D284):
 
@@ -458,7 +458,7 @@ allocated on the machine when absent, `productCode` comes from its own rule; non
 The custom-language values (`localeName`, `customLanguageName`) are then resolved by this rule as for `0C00` and
 carried by the installer: they are used only when the LANGID chosen on the machine is `0C00` or a transient one
 (`targets/windows-install.md` §6.1). A `klid` without `langId` fails the build with `windows.registrationInvalid`
-(a fixed KLID needs the LANGID that is its low word; accepted, the installer allocates the KLID); a `layoutId` without `langId` is allowed.
+(a fixed KLID needs the LANGID that is its low word; accepted, the installer allocates the KLID). A `layoutId` without `langId` is allowed.
 
 A file that makes `windowsDefault.*` an `error` (fully explicit, §0) fails the installer build without `langId`: it
 wants every choice in the file.

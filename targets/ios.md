@@ -2,7 +2,7 @@
 
 How a `.kbl.json` file becomes an iOS on-screen keyboard: the sources of one keyboard extension for this one layout
 (SPEC §16.8), when `targets.ios` is silent. The build compiles the layout and writes a folder with it, the Swift
-sources of the YAKBD keyboard that the tool carries and the extension's `Info.plist`; a developer adds them as a
+sources of the YAKBD keyboard that the tool carries and the extension's `Info.plist`. A developer adds them as a
 keyboard extension target to their own app (D277). The app, its bundle ids, version and signing are the
 developer's, never the file's. This target
 has no position table: touch keys are KeyIds (SPEC §16), and it compiles only the touch layers. iOS facts are cited
@@ -11,14 +11,14 @@ specification's choice, the iOS behaviour behind it not yet measured; §7).
 
 ## 0. Principles
 
-1. **The rules are few, fixed and mechanical** (D16), knowingly wrong for many layouts; a layout that needs anything
+1. **The rules are few, fixed and mechanical** (D16), knowingly wrong for many layouts. A layout that needs anything
    else says it in `targets.ios`.
 2. **Every rule can be overridden** by the field named in its row; the field always wins.
 3. **Every use of a rule is reported** as `iosDefault.<rule>` (SPEC §17.1) with its value in `detail.value`; policy
    `accept` by default, `"iosDefault.*": "error"` makes a file fully explicit.
 4. **One layout, one keyboard** (D150): every build takes one `.kbl.json` file and writes the sources of one keyboard
    extension, the layout embedded in it. The extension does not ask for full access.
-5. What the touch model says is compiled as §2 and §3 say; the rest is a loss of SPEC §17.3. How the build stores
+5. What the touch model says is compiled as §2 and §3 say. The rest is a loss of SPEC §17.3. How the build stores
    the compiled layout (the touch runtime file) is build output, not part of this format (`targets/androidime.md`
    §0 item 5, D280).
 
@@ -35,14 +35,14 @@ specification's choice, the iOS behaviour behind it not yet measured; §7).
 
 ## 2. Touch layout
 
-The touch layer sets are compiled as SPEC §9.4 and §14.4 say, with the choices of `targets/androidime.md` §2.4; the
+The touch layer sets are compiled as SPEC §9.4 and §14.4 say, with the choices of `targets/androidime.md` §2.4. The
 keyboard chooses the set by width and orientation (an iPad counts about a fifth narrower than it is, §2.4 there: a set meant for iPads only should use a
 `minDeviceWidth` of at most 100).
 
 - **System row** (rule `systemRow`): as `targets/androidime.md` §2.1.
 - **Next-keyboard key** (rule `nextKeyboardKey`). Every custom keyboard must offer a way to switch to the next keyboard, and
   shows a next-keyboard key when `needsInputModeSwitchKey` is true **[APL]** (Custom Keyboard guide). A layer of a set without
-  `systemRow` that has none gets one at the start of its last row; the runtime hides it when the system does not ask
+  `systemRow` that has none gets one at the start of its last row. The runtime hides it when the system does not ask
   for it (`targets/androidime.md` §2.4; measured for `needsInputModeSwitchKey` false, §7).
 - **A touch layout from the hardware layers** (rule `touchFromHardware`): as `targets/androidime.md` §2.2, with
   `ios.layerNotDerived` and `ios.noTouchLayout`. A file with touch sets and hardware layers builds its touch sets
@@ -54,13 +54,13 @@ keyboard chooses the set by width and orientation (an iPad counts about a fifth 
 - **Escape**: a keyboard extension cannot send Escape; a key with `function` `escape` and no output does nothing
   (`ios.functionNotSupported`).
 - **Fields iOS keeps for its own keyboard**: secure text fields and phone-pad fields always get the system keyboard
-  (**unmeasured** here); nothing the file can change.
+  (**unmeasured** here). The file cannot change this.
 
 ## 3. Dead keys and transforms
 
 `deadKeys` and the machine of SPEC §14.2 are compiled unchanged and run by the keyboard on the text it inserts
 through the text document proxy (`insertText`, `deleteBackward`; `targets/androidime.md` §2.4).
-Every part of the model is kept; a pending dead key shows nothing in the field. Transforms run as literal rules on
+Every part of the model is kept. A pending dead key shows nothing in the field. Transforms run as literal rules on
 the keyboard's own context, seeded from the proxy's text before the insertion point (`targets/androidime.md` §4.1):
 `ios.transformNotCompiled`, `ios.tooManyMarkers` as for Android. With normalisation enabled, outputs are normalised
 at build time only (`general.normalizationNotApplied`).
@@ -93,8 +93,8 @@ at build time only (`general.normalizationNotApplied`).
 
 ## 5. Pinning
 
-`yakbd pin -target ios` writes into `targets.ios` the value of every rule that has a field: `language`, `systemRow`, `returnKeyLabels`, `popupColumns`; rule
-`touchFromHardware` pins as on Android (`targets/androidime.md` §6); rule `nextKeyboardKey` pins by writing the key
+`yakbd pin -target ios` writes into `targets.ios` the value of every rule that has a field: `language`, `systemRow`, `returnKeyLabels`, `popupColumns`. Rule
+`touchFromHardware` pins as on Android (`targets/androidime.md` §6). Rule `nextKeyboardKey` pins by writing the key
 (id `hw.nextKeyboard`, `function` `nextKeyboard`) into the layers' rows.
 
 ## 6. Carried, not compiled

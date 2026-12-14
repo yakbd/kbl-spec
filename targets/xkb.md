@@ -20,7 +20,7 @@ distribution's own layouts.
    decided (`detail.value`). Its policy defaults to `accept`; `"xkbDefault.*": "error"` makes a file fully explicit.
 4. **`pin`** (§6) writes the result of every rule into the file.
 5. What the general data says is compiled as far as XKB and a Compose file can express it on every supported stack
-   (SPEC §14 is the meaning to keep); everything else is a loss of a kind of SPEC §17.3. Where stacks differ, the
+   (SPEC §14 is the meaning to keep). Everything else is a loss of a kind of SPEC §17.3. Where stacks differ, the
    build writes the form that works on the most of them and reports the rest.
 
 ## 1. Rule index
@@ -39,7 +39,7 @@ distribution's own layouts.
 | `compose` | a Compose file when the file has dead keys, beginning with `include "%L"` | `compose` | 4 |
 
 **Slug** (rule `symbolsName`): as in `targets/macos.md` §1 (lower case, every run of characters outside `a`–`z`,
-`0`–`9` replaced by one `-`, leading and trailing `-` removed, `layout` if nothing is left); the name is cut to 64
+`0`–`9` replaced by one `-`, leading and trailing `-` removed, `layout` if nothing is left). The name is cut to 64
 characters (`fo-t-k0-windows` → `yakbd-fo-t-k0-windows`). The prefix keeps the name apart from every symbols file of
 xkeyboard-config: a user file with a system file's name hides that file, and before libxkbcommon 1.9 a hidden file
 without a default section breaks the system layout **[LXC]** (`doc/custom-configuration.md`).
@@ -50,7 +50,7 @@ No rule exists for `languages` and `modifiers.levelFive`: absent unless given.
 
 The default table from position names to XKB key names: `targets/xkb-default-keyname.tsv` (SPEC §16, "Position
 tables"). Its key names are those that xkeyboard-config's evdev keycodes give the X keycode (Linux evdev code + 8)
-that Chromium's table of W3C code values lists for the position **[XKC]**; every row says so in its `source`
+that Chromium's table of W3C code values lists for the position **[XKC]**. Every row says so in its `source`
 column. The column `aliases` lists the other names xkeyboard-config's evdev keycodes and `aliases(qwerty)` give the
 same key (`AC12` for `BKSL`, `LatQ` for `AD01`): an importer reads them (`coverage/xkb.md` §2), a build never writes
 them. The column `keypad` holds the navigation keysym of the number-pad keys (§3, `numLock` positions).
@@ -61,7 +61,7 @@ them. The column `keypad` holds the navigation keysym of the number-pad keys (§
   otherwise `xkb.keyNameMissing` (an error). Two positions with one key name report `xkb.keyNameDuplicate`.
 - `SysRq` and `Break` have no row: XKB gives them no key of their own (they are levels of `<PRSC>` and `<PAUS>` in
   xkeyboard-config's `symbols/pc` **[XKC]**). A file converted from a `.klc` file binds `Break` (the row MSKLC adds
-  to every layout, `coverage/windows.md` §10 item 6); the build leaves it out with `xkb.positionWithoutKey` (D145).
+  to every layout, `coverage/windows.md` §10 item 6). The build leaves it out with `xkb.positionWithoutKey` (D145).
   A file that wants such a binding built pins a key name.
 - Positions that operate Shift, Caps Lock or a component that is not a level shift (§3) need no key: the
   system's `symbols/pc`, which the rules always put before the layout, gives them their keysyms **[XKC]**
@@ -87,7 +87,7 @@ compiled layer uses the component.
 
 **Layers the build leaves out.** A modifier set that needs Control (`ctrl`, `ctrlL`, `ctrlR`) or an Alt component
 that is not the level-3 component (`alt`, `altL`, and `altR` when the level-3 component is another one) is not
-compiled; a layer left with no compiled set is left out (`xkb.controlAltLayerDropped`). Programs on Linux read
+compiled. A layer left with no compiled set is left out (`xkb.controlAltLayerDropped`). Programs on Linux read
 Control and Alt shortcuts themselves from the level without those modifiers, so a layout needs no such layers. A
 set that needs a custom `held` component other than the two level components reports `xkb.modifierUnmapped`, one
 that needs a custom `lock` `xkb.lockUnmapped`; the layer is left out.
@@ -130,14 +130,14 @@ fifth level for Control+Alt, which no build state reaches.
 - `customTypes` `true`: a **yakbd type**, named `YAKBD_` followed by one digit per state, the level of that state
   (8 digits for the states 0 to 7, or 16 with LevelFive). A state with a modifier the build does not use (LevelThree
   in a build without it) gets the digit of the same state without that modifier. Levels are numbered in the order
-  of the states that first need them, state 0 being level 1; states with equal output share a level. Its modifiers
+  of the states that first need them, state 0 being level 1. States with equal output share a level. Its modifiers
   are Shift, Lock and LevelThree (and LevelFive with 16 digits), every one consumed in every state, so the level
   holds the output exactly. The same
   name always means the same type, whichever layout writes it. More than 8 levels: `xkb.tooManyLevels`
   (accepted, the key gets the best stock type, as with `customTypes` `false`, D316). Every build
   that writes one reports `xkb.customKeyType` (installation, §5).
 
-A pinned type gives each level the output of the lowest state that selects it; a state it then does not give its
+A pinned type gives each level the output of the lowest state that selects it. A state it then does not give its
 output reports `xkb.keyTypeNotExact`. A pinned yakbd type is written with the key's levels in the same way.
 
 **Caps Lock and GTK 4 on X11.** A key whose output with Caps Lock alone (state 2) has a character that is not
@@ -147,15 +147,15 @@ and its upper case in GTK 4 on X11, whatever the key type: `FOUR_LEVEL_PLUS_LOCK
 the build reports it (`xkb.capsLockStacks`, one entry per build listing the positions; D148).
 
 **Number-pad keys.** A `numLock` position whose row has a `keypad` keysym is written with xkeyboard-config's
-`KEYPAD` type: level 1 the navigation keysym, level 2 (Num Lock on) its base binding; `keys.<p>.type` does not apply
+`KEYPAD` type: level 1 the navigation keysym, level 2 (Num Lock on) its base binding. `keys.<p>.type` does not apply
 to it. The `KEYPAD` type that `types/complete` brings (`types/numpad`, section `numlock_only_base`, the same in
-release 2.49 and commit `f4d3ed8` **[XKC]**) uses Num Lock alone; with Num Lock on, Shift types the binding with xkeyboard-config 2.48 and 2.49 and the
+release 2.49 and commit `f4d3ed8` **[XKC]**) uses Num Lock alone. With Num Lock on, Shift types the binding with xkeyboard-config 2.48 and 2.49 and the
 navigation keysym (no text) with 2.42 and 2.46 **[LNX]**. Its other layers are left out (`xkb.numLockKeyReduced`, one entry per
 build listing the positions). A `numLock` position without a `keypad`
 keysym is built like any other key.
 
 **Keysyms** (rule `characters`). Every level is a list of keysyms: none (`VoidSymbol`, below), one, or several for a text of
-several characters (`{ a, b }`), which libxkbcommon and Qt type and GTK 4 types nothing for **[LNX]**; an X11 server
+several characters (`{ a, b }`), which libxkbcommon and Qt type and GTK 4 types nothing for **[LNX]**. An X11 server
 refuses the whole keymap when one level has several keysyms (Xvfb 21.1, `XkbSetMap` fails **[LNX]**), so such a
 build also writes the **X11 section** (below) (`xkb.multiCharacterOutput`, one entry per build listing the levels). A dead key is its
 `dead_*` keysym (§4). A character c is written, in the symbols file and in the Compose file alike, as:
@@ -173,7 +173,7 @@ build also writes the **X11 section** (below) (`xkb.multiCharacterOutput`, one e
    2026.1: `NoSymbol` with libxkbcommon 1.7.0 and 1.13.1 **[LNX]**), while every version reads `U2039` (D147).
 
 These are the keysyms libxkbcommon itself gives a character (`xkb_utf32_to_keysym`) **[LXC]**, so the symbols file,
-a UTF-8 string and the Compose file all mean the same keysym; Compose sequences match keysyms by value, so a `U`
+a UTF-8 string and the Compose file all mean the same keysym. Compose sequences match keysyms by value, so a `U`
 spelling of a character that has a named keysym would not match the system's sequences. U+0000, other C0 and C1
 control characters, and CodeUnits that are not well-formed UTF-16 have no keysym: `xkb.outputUnencodable`.
 `characters` `utf8` writes each level of one or more printable characters as a UTF-8 string instead (`"æ"`),
@@ -202,17 +202,17 @@ One section, named `variant` (rule `variant`, default `basic`), marked `default`
 includes no other symbols, so a position the file does not bind types nothing, as the model says; the system's
 `symbols/pc` still gives the keys it defines (Escape, Return, Backspace, Tab, the arrows, the function keys, Space)
 **[XKC]**. Keys are written in the order of the position table, then the other positions in ascending order of
-their names; a key is written when some state gives it an output, with every level of its type. A level whose
+their names. A key is written when some state gives it an output, with every level of its type. A level whose
 output is nothing is `VoidSymbol`, never `NoSymbol`: libxkbcommon merges the layout's key with the key of the same
 name that `symbols/pc` and the rules' other files define, and fills a `NoSymbol` level from it (Numpad1 bound in the
-base layer only: Shift typed `KP_1`; `<LSGT>` has four levels there) **[LNX]**; only level 5 of `CTRL+ALT` stays
+base layer only: Shift typed `KP_1`; `<LSGT>` has four levels there) **[LNX]**. Only level 5 of `CTRL+ALT` stays
 `NoSymbol`, so that the system's Control+Alt action of the key stays (D146). The text of `description` is a string literal with `"` and `\` escaped by `\`.
 
 **The X11 section** (D143). When some level has several keysyms, the symbols file gets a second section after the
 first, named V + `-x11` (`basic-x11` for the default), never `default`, the same as the first except that each level
 of several keysyms is `VoidSymbol`. Wayland sessions select the first section and type everything; X11 sessions load
 the X11 section (§5) and type nothing on those levels instead of refusing the layout. The registry does not list the
-X11 section. X11 loads it **[LNX]** (Xvfb 21.1); with `NoSymbol` on those levels it did not, because a key whose
+X11 section. X11 loads it **[LNX]** (Xvfb 21.1). With `NoSymbol` on those levels it did not, because a key whose
 levels are all `NoSymbol` keeps a type of several levels and the server refuses the keymap (D146).
 
 ## 4. Dead keys
@@ -237,7 +237,7 @@ the user's other layouts.
 | the backspace action (U+0008) as base | `<kD> <BackSpace>` |
 | `noMatch` (any value), `spacing` | not compiled: when a key has no sequence, the input method cancels the dead key and decides what the key types (`xkb.deadKeyNoMatchNotCompiled`; libxkbcommon reports the cancel and leaves the rest to the program **[LXC]**); **unmeasured** per stack (§8) |
 
-- **The result** is written as a string with `"` and `\` escaped by `\`; an empty result `""` types nothing
+- **The result** is written as a string with `"` and `\` escaped by `\`. An empty result `""` types nothing
   **[LAB]**. A base E that no key types cannot be pressed, and its entry is not written.
 - **`deadKeysym`.** The dead keys a key types, in ascending order of their ids, get their keysym from the first of
   these that another dead key has not already taken: (1) `dead_` + the id, when that is one of the dead keysyms
@@ -316,7 +316,7 @@ compose/N.XCompose            only with a Compose file (§4)
   `xkbcomp` 1.5.0 uses `TWO_LEVEL`, which loses levels 3 and up **[LAB]** (`xkb.customKeyType`).
 
 **Per user, no root** (the release form; Wayland sessions): `~/.config/xkb/` (or `$XDG_CONFIG_HOME/xkb/`) is the
-first path libxkbcommon searches **[LXC]** (`doc/custom-configuration.md`, "XKB data locations"); the layout loads
+first path libxkbcommon searches **[LXC]** (`doc/custom-configuration.md`, "XKB data locations"). The layout loads
 from it in every stack **[LNX]** measured (libxkbcommon 1.7 and 1.13, sway, weston, KWin, mutter). The settings apps
 list a layout only through `rules/evdev.xml` **[LXC]**. Several layouts share the user's `rules/evdev.xml`,
 `rules/evdev.post` and Compose file, and the variants of one layout N share the symbols file N, so an **install
@@ -356,13 +356,13 @@ sway `input type:keyboard xkb_layout N` (and `xkb_variant V`) **[LNX]**.
 **X11 sessions** do not read the user path: the X server's tools have fixed paths **[LXC]**. The layout is loaded
 for the running session with `setxkbmap -I$HOME/.config/xkb -layout N [-variant V] -print | xkbcomp
 -I$HOME/.config/xkb - $DISPLAY` **[LNX]**, adding `-types complete+N-types` with yakbd types **[LAB]** (compiled
-only, no display); a session start script repeats it. `xkbcomp` rejects UTF-8 strings, and the X server refuses a
+only, no display). A session start script repeats it. `xkbcomp` rejects UTF-8 strings, and the X server refuses a
 keymap with a level of several keysyms **[LNX]**: a build with such levels loads its X11 section instead
 (`-variant basic-x11`, `-variant V-x11`; §3). X11 programs read `~/.XCompose`.
 
 **System-wide** (later packages, informative): since libxkbcommon 1.13 a package installs its files into
 `/usr/share/xkeyboard-config.d/<package>/` (`symbols/`, `types/`, `rules/evdev.xml`, `rules/evdev.post`) and touches
-no file of xkeyboard-config; the directory is searched after the user and `/etc/xkb` paths and before the system
+no file of xkeyboard-config. The directory is searched after the user and `/etc/xkb` paths and before the system
 data **[LXC]** (`doc/packaging-keyboard-layouts.md`). Compose sequences have no package directory: the user path
 (step 3) is still needed for dead keys. X11 sessions need the files in the X server's own path.
 
@@ -395,7 +395,7 @@ data. After pinning, a build reports no `xkbDefault.*` entry and gives the same 
 Nothing: every member of `targets.xkb` is compiled. Touch layouts, `displays`, `tests` and `extensions` are not part
 of an XKB layout (`general.touchDropped`, `general.displayDropped`, `general.testsDropped`,
 `general.extensionDropped`); `metadata` beyond the name and the id reports `general.metadataDropped`. A file
-without hardware layers reports `xkb.noHardwareLayers` (error); accepted, the symbols section holds only its name,
+without hardware layers reports `xkb.noHardwareLayers` (error). When the kind is accepted, the symbols section holds only its name,
 with its registry entry and no Compose file (D312).
 
 ## 8. Unmeasured (informative)

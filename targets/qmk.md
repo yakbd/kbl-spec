@@ -3,7 +3,7 @@
 How a `.kbl.json` file becomes the keymap of a programmable keyboard, when its member is silent: a QMK
 `keymap.json` (`targets.qmk`, SPEC §16.13), a VIA `.layout.json` (`targets.via`, §16.17) or a Vial `.vil`
 (`targets.vial`, §16.18) for one board (coverage `coverage/qmk.md`), and how a `keymap.json` is read back. Each
-output is written only when the file adds its member (SPEC §16); the VIA and Vial outputs read the board and the
+output is written only when the file adds its member (SPEC §16). The VIA and Vial outputs read the board and the
 layers from `targets.qmk`. These outputs are data files; building and flashing the firmware are the user's. Facts
 about QMK, VIA and Vial are cited as **[QMK]** (QMK's public documentation, docs.qmk.fm: `keymap.json`, `info.json`,
 basic keycodes, modifier keycodes, layers; and its schema `data/schemas/keymap.jsonschema`), **[VIA]** (the VIA
@@ -23,7 +23,7 @@ board was used: the target is checked by firmware builds and host tests only.
    `hostLayout` gives for it (SPEC §16.12): the output types the file's layout only while the host has that
    layout selected. A character the host layout cannot type in one press is a loss (`qmk.characterNotTypable`).
 5. **The board is the file's, not a rule's.** `keyboard`, `layout` and `keys` have no default in a build
-   (`qmk.boardMissing`); a tool fills them from the board's `info.json` (rule `positions`, §3).
+   (`qmk.boardMissing`). A tool fills them from the board's `info.json` (rule `positions`, §3).
 
 ## 1. Rule index
 
@@ -66,7 +66,7 @@ each of them types it. A position bound in a built layer that no entry names is 
 (`qmk.positionWithoutBoardKey`).
 
 **Rule `positions`** (used only by a tool that fills `keys` from an `info.json`). The board's keys are put in rows by
-their `y` rounded down to a whole number, each row ordered by `x`; the rows are matched from the bottom up to these
+their `y` rounded down to a whole number, each row ordered by `x`. The rows are matched from the bottom up to these
 six rows of positions, bottom row first, and the *k*-th key of a board row gets the *k*-th position of its row:
 
 1. `ControlLeft MetaLeft AltLeft Space AltRight MetaRight ContextMenu ControlRight`
@@ -77,10 +77,10 @@ six rows of positions, bottom row first, and the *k*-th key of a board row gets 
 6. `Escape F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12`
 
 A board key past the end of its row, and every key of a board row above the sixth, gets no position. The rule knows
-nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them; every key it assigns is listed in
+nothing of split, ortholinear, ISO or 40 % boards and is wrong for most of them. Every key it assigns is listed in
 `qmkDefault.positions`. The `matrix` of each key is copied from the `info.json`. A position the rule gives a key that
 the file does not have is added to `positions` (with no scan code, so the file stays valid, SPEC §19), and each added
-position is reported (yakbd: the info diagnostic `board.positionAdded`, one entry per position, D332); the rule never
+position is reported (yakbd: the info diagnostic `board.positionAdded`, one entry per position, D332). The rule never
 removes a position.
 
 ## 4. Layers and modifiers
@@ -107,7 +107,7 @@ the host's Shift does with the same keys, and wrong elsewhere. Every modifier se
 
 A layer key sends nothing to the host: a Shift key that is a layer key sends no Shift, so Shift with the mouse or in
 shortcuts no longer works on it. When keys of several layers are held, the highest-numbered layer types (QMK's layer
-order) **[QMK]**; a state such as Shift with AltGr is typed only by a layer built for it, and a layer is reached by its
+order) **[QMK]**. A state such as Shift with AltGr is typed only by a layer built for it, and a layer is reached by its
 own keys only. A layer key that the base layer binds loses its binding (`qmk.layerKeyBound`).
 
 ## 5. Characters: the host press
@@ -145,12 +145,12 @@ wrappers and layer keys of §4–§5. Nothing else is written. Whether a keycode
 **VIA `.layout.json`** **[VIA]**: a JSON object with `name` (rule `viaName`), `vendorProductId` (the vendor id × 65536
 \+ the product id, as a JSON number) and `layers`, one array per built layer of
 `matrix.rows` × `matrix.cols` keycodes, row by row (the keycode of the board key at `[row, column]` at index
-row × cols + column), in the spelling of the table's `via` column; in a pinned `keys[].keycode` each name that the
+row × cols + column), in the spelling of the table's `via` column. In a pinned `keys[].keycode` each name that the
 table's `keycode` or `long` column holds is written in its `via` spelling, the rest as it stands. Places no key uses
 hold `KC_NO`.
 `macros` is not written: VIA compares a present `macros` with the board's macro count and refuses a file whose count
 differs. VIA loads the file only on the board with these ids and only when each layer has the board's number of places. It
-needs `targets.via.vendorId` and `productId` (`qmk.viaIdMissing`) and a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`); more built layers than
+needs `targets.via.vendorId` and `productId` (`qmk.viaIdMissing`) and a `matrix` on every key, inside `matrix` when that is given (`qmk.matrixMissing`). More built layers than
 `layerCount` (rule `layerCount`: 4, QMK's `DYNAMIC_KEYMAP_LAYER_COUNT` default **[QMK]**) is `qmk.tooManyLayers`.
 A file with fewer layers than the board changes only the board's first layers, and VIA fails on a file with more
 layers than the board (from VIA's loader source). VIA loads a name it does not know as `KC_NO`, without a message.
@@ -189,8 +189,8 @@ written as it stands (with the respelling above).
   of them decides.
 
 Layers 1 and up are left out (`qmk.layerNotImported`, one entry per layer). A `keymap.json` that is not an object with
-`layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal);
-without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read.
+`layers` of string arrays, or whose layers do not have one keycode per entry of `keys`, is `qmk.malformed` (fatal).
+Without `keys` the import is `qmk.boardMissing`. VIA and Vial files are not read.
 
 ## 8. Pinning
 
@@ -207,7 +207,7 @@ Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `di
 `tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata
 (`general.metadataDropped`); transforms and reorders (`qmk.transformNotCompiled`); dead keys
 (`qmk.deadKeyNotCompiled`); `settings` (the host's Caps Lock and Num Lock apply). Scan codes and position names are not
-used. A file without hardware layers reports `qmk.noHardwareLayers`; accepted, the base layer holds rule `keycode` for
+used. A file without hardware layers reports `qmk.noHardwareLayers`. When the kind is accepted, the base layer holds rule `keycode` for
 every key.
 
 ## 10. Measured and unmeasured (informative)
