@@ -4,7 +4,7 @@ Status: **0.12** (tag `v0.12.0`), a reset: the versions 0.4 to 0.8 are withdrawn
 0.x is in `COMPATIBILITY.md`. Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD,
 SHOULD NOT and MAY are used as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" =
 decision 7); questions put to the owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schema
-`schema/0.12/kbl.schema.json` checks the structure of a file (§1.1); this document also states the rules a schema
+`schema/0.12/kbl.schema.json` checks the structure of a file (§1.1). This document also states the rules a schema
 cannot check (§17). When this document and the schema accept different files, this document wins (D101).
 
 A `.kbl.json` file holds one keyboard layout in two parts (D335, D336):
@@ -14,7 +14,7 @@ A `.kbl.json` file holds one keyboard layout in two parts (D335, D336):
   every piece of data a CLDR Keyboard 3.0 keyboard holds.
 - **The outputs** are the members of `targets` (§16). Each adds one build target or file format to the file. An
   output is a translation of the core into its native format: it loses what that format cannot express, reports each
-  loss (§17), and has settings of its own that only it reads. Only an output the file adds is built or written; a
+  loss (§17), and has settings of its own that only it reads. Only an output the file adds is built or written. A
   file without `targets` holds the core only.
 
 This version defines ten build targets, Windows (`targets.windows`, `targets/windows.md`), macOS
@@ -214,7 +214,7 @@ in `forms` (self-containment), with the rows of CLDR's `scanCodes-implied.xml` t
 gives the translation. The id `touch` is reserved and MUST NOT be a form id.
 
 A form is optional (informative): it says where keys sit, not what they type, so the layout DLL, `.keylayout` and
-XKB builds do not read it, and a layout that binds `IntlBackslash` serves ISO keyboards without one. Editors draw it,
+XKB builds do not read it. A layout that binds `IntlBackslash` serves ISO keyboards without one. Editors draw it,
 and the CLDR XML and Keyman LDML outputs name it (without `hardware.formId` and with no single form, both pick the
 implied form holding the ISO, JIS and ABNT2 keys the layout binds: `iso` when `IntlBackslash` is bound).
 
@@ -403,7 +403,7 @@ set), and the rows share it in proportion to `rowHeights`. A key never spans sev
 
 **Device class**. Where a writer needs a device class and the set has no `deviceClass`, it takes `tablet`
 when `minDeviceWidth` is 90 or more, otherwise `phone` (90 mm is about the narrow side of a 7-inch tablet), and
-reports `general.deviceClassDerived`. The rule is knowingly simple; a file that cares sets `deviceClass`.
+reports `general.deviceClassDerived`. The rule is knowingly simple. A file that cares sets `deviceClass`.
 
 ## 10. `deadKeys`
 
@@ -616,8 +616,8 @@ A key-id keystroke on a hardware target, `startContext`, `emit` and `check` on s
 
 Informative: this section says what a test means, not which tool runs it. `yakbd validate` (with or without a
 target) runs a file's tests on the format's model (§14: resolution, the dead-key machine,
-`transforms.simple`), not on a target build; the build's own losses say what a target types differently. A check that
-does not hold is the error `kbl.testFailed` at that step; a test that needs something the tool does not model is
+`transforms.simple`), not on a target build. The build's own losses say what a target types differently. A check that
+does not hold is the error `kbl.testFailed` at that step. A test that needs something the tool does not model is
 `kbl.testNotRun` (info, never counted as passed), and `kbl.tests` (info) gives the counts. These are diagnostics of
 the tool (§17.1), not loss kinds: `onLoss` does not reach them, so a failing test cannot be accepted (D287). A file
 that validates is not a tested file until a tool has run its tests.
@@ -718,7 +718,7 @@ Reference: [`targets.windows`](reference/targets-windows.md#targetswindows).
 The default rules are deliberately few and mechanical (a fixed table and one-line rules, D16): they are knowingly
 wrong for many layouts, and a layout that needs something else says so here. **Any** default rule can be overridden
 by the field it names. Every build lists each choice that came from a default rule as a report entry of kind
-`windowsDefault.<rule>` (§17.1), so an author sees what to make explicit; a file that wants to be fully explicit sets
+`windowsDefault.<rule>` (§17.1), so an author sees what to make explicit. A file that wants to be fully explicit sets
 `"onLoss": {"kinds": {"windowsDefault.*": "error"}}`.
 
 | property | type | meaning (default rule in `targets/windows.md`) |
@@ -939,7 +939,7 @@ loses data, a loss-kind family of its own (§17.3).
 | `dof` | `.dof` layout file of libdof (written and read) | `dof` | `coverage/dof.md` | `dof` |
 | `akl` | layout `.jsonc` of akl.gg (written and read) | `akl` | `coverage/akl.md` | `akl` |
 
-A format is written only when the file adds its member (§16); a format that is read adds its member to the file it
+A format is written only when the file adds its member (§16). A format that is read adds its member to the file it
 writes, as the table of §16 says (D338).
 
 An importer of a file or bundle that holds several layouts (a kbdgen bundle, a Keyman package with several keyboards)
@@ -951,9 +951,9 @@ Reference: [`hostLayout`](reference/targets-qmk.md#hostlayout).
 
 The **host table** (D323), a top-level member of the file (D336): the keyboard layout of the computer a programmable
 keyboard is plugged into or that runs Kanata, as a map from character to the key press that types it there. A QMK,
-VIA, Vial or Kanata output sends keys, not characters; it types a character by sending the press this table gives,
+VIA, Vial or Kanata output sends keys, not characters. It types a character by sending the press this table gives,
 so its output types the file's layout only while the host has this layout selected. The table is held in the file
-(§1); a tool fills it from a layout file of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file).
+(§1). A tool fills it from a layout file of the host (a `.klc`, a layout DLL, a `.keylayout`, an XKB symbols file).
 The `qmk`, `via`, `vial` and `kanata` outputs read it. It is not an output, so it adds none (§16).
 
 | property | type | meaning |

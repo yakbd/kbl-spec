@@ -1,6 +1,6 @@
 # `targets.kanata` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata)) is the normative text: where the two differ, the specification wins.
 
 The Kanata configuration build options of a layout. The target's build rules: [targets/kanata.md](../targets/kanata.md).
 

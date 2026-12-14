@@ -1,6 +1,6 @@
 # Compatibility of `.kbl.json` 0.x
 
-The format is released as **0.12** (tag `v0.12.0`). Its core defines a layout; its outputs, the members of
+The format is released as **0.12** (tag `v0.12.0`). Its core defines a layout. Its outputs, the members of
 `targets`, translate it into Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, QMK, VIA, Vial, Kanata,
 `.klc`, CLDR, `.dof`, akl.gg and kbdgen files (`SPEC.md` §16). It is complete enough to implement and to write
 layouts in, and it is not frozen. This page says what you can rely on before 1.0.
@@ -9,7 +9,7 @@ layouts in, and it is not frozen. This page says what you can rely on before 1.0
 
 0.12 replaces the versions 0.4 to 0.8, which are withdrawn, as 0.4 replaced the previews 0.1 to 0.3 (D281, D334):
 a reader of 0.12 does not read them, and their schemas, tags and releases are removed once 0.12 is released. The
-version numbers 0.9 to 0.11 are not used; 0.12 has the number of the tools that read it. What changed:
+version numbers 0.9 to 0.11 are not used. 0.12 has the number of the tools that read it. What changed:
 
 - **An output is built only when the file adds it** (D335). A file builds or writes only the outputs whose member
   is under `targets`; `{}` adds one with its default rules. Any other build is refused with the fatal kind
@@ -20,7 +20,7 @@ version numbers 0.9 to 0.11 are not used; 0.12 has the number of the tools that 
   `targets.windows.keys.<p>.name`, the year and link of `.dof` in `targets.dof.year` and `targets.dof.link`.
 - **An import adds the member of its source format and no other** (D338).
 
-There is no conversion tool. A file of an earlier version is brought to 0.12 by hand (`RECIPES.md`, "Files from
+There is no conversion tool. You bring a file of an earlier version to 0.12 by hand (`RECIPES.md`, "Files from
 before 0.12"): the two strings `"kbl": "0.12"` and the 0.12 `$schema`, a member for each output it builds, and the
 moved members.
 
@@ -41,7 +41,7 @@ moved members.
   (`SPEC.md` §16) and the formats `kbl`, `cldr`, `klc`, `dll`, `keylayout`, `xkb`, `kcm`, `kbdgen`, `kmn`,
   `keymantouch`, `kps`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl` (`SPEC.md` §16.11).
 - The touch runtime file that the tool writes for the on-screen targets is not part of the format and makes no
-  promise (D280); what a layout means on those targets is in their documents.
+  promise (D280). What a layout means on those targets is in their documents.
 
 ## What may change in 0.x
 
@@ -64,7 +64,7 @@ moved members.
 
 ## Tools
 
-yakbd and the YAKBD Editor read 0.12 files from their version 0.12.0 on; earlier versions of them read only the
+yakbd and the YAKBD Editor read 0.12 files from their version 0.12.0 on. Earlier versions of them read only the
 withdrawn versions. `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced

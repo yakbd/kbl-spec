@@ -214,7 +214,7 @@ function tree(es: Entry[], from: string, a: Anchors | undefined, depth = 0): str
 }
 
 const note = (p: PageDef) =>
-  `> Reference of the \`.kbl.json\` format, version ${latest}, generated from the schema source (\`src/schema.ts\`) by \`tools/gen-docs.ts\`; every example on this page is checked against the schema. The specification${p.spec.length ? ` (${p.spec.map((s) => specLink(s)).join(", ")})` : ", [SPEC.md](../SPEC.md),"} is the normative text: where the two differ, the specification wins.`;
+  `> Reference of the \`.kbl.json\` format, version ${latest}, generated from the schema source (\`src/schema.ts\`) by \`tools/gen-docs.ts\`. Every example on this page is checked against the schema. The specification${p.spec.length ? ` (${p.spec.map((s) => specLink(s)).join(", ")})` : ", [SPEC.md](../SPEC.md),"} is the normative text: where the two differ, the specification wins.`;
 
 /** The text of one reference page, and the anchors of its entries. */
 export function renderPage(p: PageDef, model: Model, a: Anchors | undefined, losses: LossKind[]): { text: string; errors: string[]; anchors: Map<Entry, string>; families: Map<string, string> } {
@@ -235,7 +235,7 @@ export function renderPage(p: PageDef, model: Model, a: Anchors | undefined, los
     w.heading(2, "Pages");
     w.block(pages.filter((q) => q.id !== "index").map((q) => `- [${q.title}](${q.id}.md) — ${q.intro}`).join("\n"));
     w.heading(2, "The whole file");
-    w.block("Every member of a file, in the order of the specification. `[]` is an item of an array, `.*` the value of any key of a map; a type documented once under its own name is linked where it is used.");
+    w.block("Every member of a file, in the order of the specification. `[]` is an item of an array, `.*` the value of any key of a map. A type documented once under its own name is linked where it is used.");
     const top = model.entries.filter((e) => !e.parent && e.kind !== "type");
     const named = model.entries.filter((e) => e.kind === "type");
     w.block(tree(top, "index", a).join("\n"));
@@ -294,7 +294,7 @@ export function renderPage(p: PageDef, model: Model, a: Anchors | undefined, los
   if (p.id === "on-loss") {
     w.heading(2, "Loss kinds");
     w.block(
-      `Every kind a build or a conversion reports, with its default policy: SPEC §17.3 (${specLink("SPEC.md §17.3")}) is the normative table; the \`<target>Default.<rule>\` kinds come from the rule index of each target's document. \`onLoss.kinds\` also takes \`<family>.*\` for a whole family. A **fatal** kind is always \`error\`, whatever the file says.`,
+      `Every kind a build or a conversion reports, with its default policy: SPEC §17.3 (${specLink("SPEC.md §17.3")}) is the normative table. The \`<target>Default.<rule>\` kinds come from the rule index of each target's document. \`onLoss.kinds\` also takes \`<family>.*\` for a whole family. A **fatal** kind is always \`error\`, whatever the file says.`,
     );
     const fams = [...new Set(losses.map((l) => l.family))];
     for (const f of fams) {

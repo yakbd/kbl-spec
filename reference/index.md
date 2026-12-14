@@ -1,6 +1,6 @@
 # The `.kbl.json` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -42,7 +42,7 @@ A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks struct
 
 ## The whole file
 
-Every member of a file, in the order of the specification. `[]` is an item of an array, `.*` the value of any key of a map; a type documented once under its own name is linked where it is used.
+Every member of a file, in the order of the specification. `[]` is an item of an array, `.*` the value of any key of a map. A type documented once under its own name is linked where it is used.
 
 - [`$schema`](#schema)
 - [`kbl`](#kbl)

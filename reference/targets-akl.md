@@ -1,6 +1,6 @@
 # `targets.akl` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)) is the normative text: where the two differ, the specification wins.
 
 The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targets/akl.md](../targets/akl.md); what each member becomes: [coverage/akl.md](../coverage/akl.md).
 

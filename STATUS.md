@@ -11,7 +11,7 @@ withdrawn. Last update: 2026-12-13.
   with `targets.via`, `targets.vial` and `targets.kbdgen` new and the host table at the top level as `hostLayout`
   (D336); data only one output reads is in its member (D337); an import adds the member of its source (D338). The
   specification (`SPEC.md`), the target documents, the JSON Schema `schema/0.12/` and the examples are complete and
-  agree with each other; `npm test` checks that.
+  agree with each other. `npm test` checks that.
 - **What you can rely on**: within 0.12 a valid file stays valid and keeps its meaning. New minor versions get their
   own schema path. The rules, and when 1.0 comes, are in [`COMPATIBILITY.md`](COMPATIBILITY.md).
 - **Targets**: Windows (layout DLLs for x86, x64, WOW64 and ARM64X, and their installation), macOS

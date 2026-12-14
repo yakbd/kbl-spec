@@ -1,6 +1,6 @@
 # `onLoss` and loss kinds reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)) is the normative text: where the two differ, the specification wins.
 
 What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 
@@ -244,7 +244,7 @@ Rejected as a name: a wildcard names its family: <family>.*.
 
 ## Loss kinds
 
-Every kind a build or a conversion reports, with its default policy: SPEC §17.3 ([SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)) is the normative table; the `<target>Default.<rule>` kinds come from the rule index of each target's document. `onLoss.kinds` also takes `<family>.*` for a whole family. A **fatal** kind is always `error`, whatever the file says.
+Every kind a build or a conversion reports, with its default policy: SPEC §17.3 ([SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)) is the normative table. The `<target>Default.<rule>` kinds come from the rule index of each target's document. `onLoss.kinds` also takes `<family>.*` for a whole family. A **fatal** kind is always `error`, whatever the file says.
 
 ### Family `general`
 

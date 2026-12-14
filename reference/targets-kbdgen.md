@@ -1,6 +1,6 @@
 # `targets.kbdgen` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §16.19 targets.kbdgen](../SPEC.md#1619-targetskbdgen)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.19 targets.kbdgen](../SPEC.md#1619-targetskbdgen)) is the normative text: where the two differ, the specification wins.
 
 The kbdgen bundle build options of a layout. What each part of a bundle becomes: [coverage/kbdgen.md](../coverage/kbdgen.md).
 

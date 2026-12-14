@@ -1,10 +1,10 @@
 # `positions` and `forms` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`; every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
-A form is optional, and a layout needs none to serve a keyboard: one that binds `IntlBackslash` (the extra key left of Z) already works on ISO keyboards, whatever its form. A form changes no Windows, macOS, Linux (XKB), Android, ChromeOS or iOS build; it is read by the YAKBD Editor (which keyboard it draws; without one it draws ISO when `IntlBackslash` is bound, else US), by the CLDR Keyboard 3.0 XML export and the Keyman LDML build (the form they name; without `formId` the file's only form, else the one the ISO, JIS and ABNT2 keys bound need: `iso` when `IntlBackslash` is bound). A file that names one of the implied forms in `hardware.formId` still carries its rows in full in `forms` (SPEC §6.2).
+A form is optional, and a layout needs none to serve a keyboard: one that binds `IntlBackslash` (the extra key left of Z) already works on ISO keyboards, whatever its form. A form changes no Windows, macOS, Linux (XKB), Android, ChromeOS or iOS build. It is read by the YAKBD Editor (which keyboard it draws; without one it draws ISO when `IntlBackslash` is bound, else US), by the CLDR Keyboard 3.0 XML export and the Keyman LDML build (the form they name; without `formId` the file's only form, else the one the ISO, JIS and ABNT2 keys bound need: `iso` when `IntlBackslash` is bound). A file that names one of the implied forms in `hardware.formId` still carries its rows in full in `forms` (SPEC §6.2).
 
 ## Example
 

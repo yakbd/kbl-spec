@@ -1,15 +1,15 @@
 # Editing recipes
 
 Short, checked procedures for writing or changing a `.kbl.json` file for a person. They say what to read, what to ask the person, and how to check the result. The rules themselves are in the
-[specification](SPEC.md) and the [reference](reference/index.md); where a recipe and those differ, they win.
+[specification](SPEC.md) and the [reference](reference/index.md). Where a recipe and those differ, they win.
 
 ## Start here: the pages to read before you edit a layout
 
-These pages hold what most edits need. Read them before you touch a file; the large one-file documentation holds
+These pages hold what most edits need. Read them before you touch a file. The large one-file documentation holds
 all of them in one file. A small edit can skip the pages whose "skip" applies.
 The build rules of a target ([Windows builds](targets/windows.md) and the others) are not on this list: this page
-summarises what an edit needs from them ([layers in brief](#layers-in-brief), [Windows in brief](#windows-in-brief));
-open them at the section a build's diagnostic names.
+summarises what an edit needs from them ([layers in brief](#layers-in-brief), [Windows in brief](#windows-in-brief)).
+Open them at the section a build's diagnostic names.
 
 1. This page.
 2. [Compatibility](COMPATIBILITY.md): which version a file is, and what 0.12 promises. Skip when the file says
@@ -37,7 +37,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    ([Compatibility](COMPATIBILITY.md)); see [Files from before 0.12](#files-from-before-012).
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    A file builds only the outputs its `targets` adds ([SPEC §16](SPEC.md#16-targets)): add a missing one as `{}`
-   (`"targets": {"macos": {}}`); without it a build is refused with `target.notAdded`. Run
+   (`"targets": {"macos": {}}`). Without it, a build is refused with `target.notAdded`. Run
    `yakbd validate -target <target>` on the unchanged file for each of them, so that you know which errors the file had
    before your change. A file imported from a Windows DLL adds `targets.windows` only, and can fail on macOS or Linux
    once you add those.
@@ -55,7 +55,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    extra key left of Z) already serves ISO keyboards. `hardware.formId` and `forms` are optional and change no
    Windows, macOS or Linux build, only the editor's drawing and the CLDR and Keyman LDML outputs, which
    without a form pick it from the keys bound (`iso` when `IntlBackslash` is bound;
-   [`forms`](reference/positions-forms.md)); a file that names a form carries its rows in full.
+   [`forms`](reference/positions-forms.md)). A file that names a form carries its rows in full.
 
    Letters on a new layer need their capitals on Shift and, for Caps Lock, layers of their own
    ([`hardware`](reference/hardware.md) has an example with AltGr letters, Shift and Caps Lock). Dead keys are in [`deadKeys`](reference/dead-keys.md),
@@ -73,7 +73,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
      the keys whose Caps Lock layers you change.
 
    Imports by yakbd 0.7.0 and later leave out every pin the default rules reproduce (no `attributes` unless the DLL
-   differs from the rule); what remains is a real difference, typically the column and table order of Windows' own
+   differs from the rule). What remains is a real difference, typically the column and table order of Windows' own
    DLLs (`modNumber`, `tables`), which stays. Imports by older versions pin every `attributes`: delete them, and
    any other pin the build flags (`windows.pinOverridesModel`, `windows.capsNotExpressible`). Then run
    `yakbd pin -target windows` on a copy and compare it with the file: it writes what the build does, so its `modNumber`, `attributes` and `tables` show any key that changed besides yours.
@@ -85,11 +85,11 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 7. **`targets.windows.registration.langId`** (Windows only) is never invented. Take it from the
    [list of Windows LANGIDs](reference/known-values.md#windowslangid-windows-langids) for the language the person
    names for the layout ("US English" → `0409`, `0438` Faroese, `0406` Danish), never from the letters the layout
-   types. An imported file may already have it; a DLL import that the registry names under several languages has
+   types. An imported file may already have it. A DLL import that the registry names under several languages has
    none and lists them in its warning: set the one the person means. If the person names no language, ask, or
    leave `langId` out and say so: an
    installer (`yakbd installer`) then installs the layout for the keyboard language the user has switched to when
-   installing; only a bare DLL (`yakbd compile -target windows`) needs it.
+   installing. Only a bare DLL (`yakbd compile -target windows`) needs it.
 8. **A derived layout names its new author.** Put the person in `metadata.authors`, keep the maker of the original
    in `metadata.attribution`, and do not keep another vendor's copyright line as if the new layout were theirs:
    `metadata.copyright` (and a pinned `targets.windows.versionInfo.legalCopyright`) names the new author, for
@@ -100,7 +100,7 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
    `targets.windows.dllName` (`kbdda` for Danish). Give a changed layout a new name (a letter, then up to 7 letters,
    digits or underscores) that no Windows layout uses: an installer never overwrites a file of that name that is not
    its own, so it refuses (and installs nothing) when the name is that of a DLL Windows ships in its system folder,
-   such as the layouts `kbdda` or `kbdus`, and so the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
+   such as the layouts `kbdda` or `kbdus`, and so it also refuses the name the import kept. Make the name your own (`kbdusdev`, not `kbdus`).
    yakbd 0.7.1 and later report such a name at `validate -target windows` (`installer.dllNameTaken`, with a free name to use).
    The names Windows ships are listed on [Known values](reference/known-values.md#layout-dll-names-windows-ships). A new `metadata.id`
    or `dllName` makes a new installer product, installed beside the old one.
@@ -118,7 +118,7 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   component it names is active and every other component is not, Caps Lock included. `["altR"]` serves AltGr
   alone: Shift+AltGr needs `["shift", "altR"]`, AltGr with Caps Lock on `["caps", "altR"]`, both
   `["caps", "shift", "altR"]`, each in some layer. `ctrl` and `alt` accept either side; `altR`, `ctrlL` and the
-  like one side only. A layer may list several sets; when the file's AltGr layer also lists `["ctrl", "alt"]` (an
+  like one side only. A layer may list several sets. When the file's AltGr layer also lists `["ctrl", "alt"]` (an
   import of a Windows layout with AltGr does), give your new AltGr layers the matching sets in the same layer
   (`["shift", "altR"]` with `["shift", "ctrl", "alt"]`, …); a file whose AltGr layer lists `["altR"]` alone, like the
   [`hardware` example](reference/hardware.md#examples), needs no twins. Leaving twins out changes no Windows build
@@ -130,7 +130,7 @@ A summary of [SPEC §7.3](SPEC.md#73-matching) and [§9.3](SPEC.md#93-resolution
   (`general.layerOverlap`).
 - **Caps Lock falls back.** A key's output is the binding of the layer that matches the state. If that layer does
   not list the key (or no layer matches) and Caps Lock is on, the state without Caps Lock is tried, as long as
-  `settings.capsLockFallback` is `true` (the default). So a Caps Lock layer lists only the keys Caps Lock changes;
+  `settings.capsLockFallback` is `true` (the default). So a Caps Lock layer lists only the keys Caps Lock changes.
   `{"output": ""}` makes one key type nothing instead.
 - **Letters on AltGr** with capitals: the capitals go in a `["shift", "altR"]` layer; for Caps Lock to give them, a
   `["caps", "altR"]` layer with the capitals and a `["caps", "shift", "altR"]` layer with the small letters, each
@@ -158,7 +158,7 @@ where a rule comes from.
 
 ## Files from before 0.12
 
-The versions 0.4 to 0.8 and the previews before them are withdrawn; 0.12 does not read them and there is no
+The versions 0.4 to 0.8 and the previews before them are withdrawn. 0.12 does not read them, and there is no
 conversion tool ([Compatibility](COMPATIBILITY.md)). To bring such a file to 0.12 by hand:
 
 - `"kbl": "0.12"` and `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`;
