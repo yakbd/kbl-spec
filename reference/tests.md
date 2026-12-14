@@ -230,7 +230,7 @@ A test file (SPEC §15): a CLDR keyboard test file held in the layout, plus hard
 - **Members:** [`info`](#testsinfo), [`repertoires`](#testsrepertoires), [`suites`](#testssuites), [`cldrSpecial`](#testscldrspecial)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-A CLDR keyboard test file, held in the file it tests and extended with hardware keystrokes: `info`, `repertoires` and `suites`. How a key-id keystroke, `startContext`, `emit` and `check` apply on a hardware target: `coverage/cldr-keyboard3.md` §3.7. Outputs without tests report `general.testsDropped`.
+A CLDR keyboard test file, held in the file it tests and extended with hardware keystrokes: `info`, `repertoires` and `suites`. `coverage/cldr-keyboard3.md` §3.7 says how a key-id keystroke, `startContext`, `emit` and `check` apply on a hardware target. Outputs without tests report `general.testsDropped`.
 
 **Example**
 
@@ -319,7 +319,7 @@ The file name of the tested keyboard (CLDR info/@keyboard).
 - **Required:** no
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-The file name of the keyboard the tests were written for (CLDR `info/@keyboard`); informative, since the tests are held in the file they test.
+The file name of the keyboard the tests were written for (CLDR `info/@keyboard`). It is informative, since the tests are held in the file they test.
 
 **Example**
 
@@ -499,7 +499,7 @@ The name of the suite.
 
 ### `tests[].suites[].tests`
 
-The suite's tests; at least one.
+The suite's tests, at least one.
 
 - **Type:** array of object
 - **Rules:** at least 1 item
@@ -578,7 +578,7 @@ The text before the insertion point when the test starts.
 - **Required:** no
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-The text before the insertion point when the test starts; `check` steps include it. Default: empty.
+The text before the insertion point when the test starts. `check` steps include it. Default: empty.
 
 **Example**
 
@@ -595,7 +595,7 @@ The steps, in order, with cumulative effect.
 - **Each item:** [`[]`](#testssuitestestssteps-each-item)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-The steps of the test, run in order with cumulative effect; each test starts fresh.
+The steps of the test, run in order with cumulative effect. Each test starts fresh.
 
 **Example**
 
@@ -616,7 +616,7 @@ One test step (SPEC §15): a keystroke, emit, backspace or check.
 - **Members:** [`keystroke`](#testssuitestestsstepskeystroke), [`emit`](#testssuitestestsstepsemit), [`backspace`](#testssuitestestsstepsbackspace), [`check`](#testssuitestestsstepscheck)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-One step of a test: `{"keystroke": …}` presses a key, `{"emit": text}` inputs text as if a key produced it, `{"backspace": true}` is the backspace action, `{"check": text}` checks that the text before the insertion point (including `startContext`) equals `text`.
+One step of a test: `{"keystroke": …}` presses a key, `{"emit": text}` inputs text as if a key produced it, `{"backspace": true}` is the backspace action, and `{"check": text}` checks that the text before the insertion point (including `startContext`) equals `text`.
 
 **Examples**
 
@@ -778,7 +778,7 @@ Flick the key along this path of directions.
 - **Each item:** [`[]`](#testssuitestestsstepskeystrokeflick-each-item)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests), [SPEC §11.1 flicks](../SPEC.md#111-flicks)
 
-Flick the key along this path; it presses the key of the matching flick segment (SPEC §11.1).
+Flick the key along this path. It presses the key of the matching flick segment (SPEC §11.1).
 
 **Examples**
 
@@ -812,14 +812,14 @@ A direction: n, e, s, w, ne, nw, se or sw.
 
 ### `tests[].suites[].tests[].steps[].keystroke.longPress`
 
-Long-press the key and choose this item, 0 to 999; 0 = the default choice.
+Long-press the key and choose this item, 0 to 999. 0 is the default choice.
 
 - **Type:** integer
 - **Rules:** from 0 to 999
 - **Required:** no
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-Long-press the key and choose an item of its `longPressKeyIds`; `0` means the default choice (`longPressDefaultKeyId`).
+Long-press the key and choose an item of its `longPressKeyIds`. `0` means the default choice (`longPressDefaultKeyId`).
 
 **Examples**
 
@@ -908,7 +908,7 @@ The physical key pressed, a PositionId of `positions`.
 
 ### `tests[].suites[].tests[].steps[].keystroke.modifiers`
 
-Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components.
+Held modifiers by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR, where shift, ctrl and alt mean the left key) and custom held components.
 
 - **Type:** array of string
 - **Rules:** no item twice
@@ -916,7 +916,7 @@ Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, 
 - **Each item:** [`[]`](#testssuitestestsstepskeystrokemodifiers-each-item)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-The modifiers held during the press. Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl` and `alt` mean the left key. `shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`. Each component once.
+The modifiers held during the press. Held modifiers name a side: `shiftL`, `shiftR`, `ctrlL`, `ctrlR`, `altL`, `altR`, or a custom `held` component; `shift`, `ctrl` and `alt` mean the left key. `shiftL`/`shiftR` exist only here, for `bidiMarksOnShiftBackspace`. Each component is listed once.
 
 **Examples**
 
@@ -942,7 +942,7 @@ Rejected: each modifier is listed once.
 
 ### `tests[].suites[].tests[].steps[].keystroke.modifiers[]` (each item)
 
-A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one.
+A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR, where shift, ctrl and alt mean the left key) or a custom held one.
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9]{0,31}$`
@@ -966,7 +966,7 @@ A modifier component: one of the built-in components `shift`, `ctrl`, `ctrlL`, `
 
 ### `tests[].suites[].tests[].steps[].keystroke.locks`
 
-Locks on during the press: caps, custom lock components.
+The locks that are on during the press: caps and custom lock components.
 
 - **Type:** array of string
 - **Rules:** no item twice
@@ -974,7 +974,7 @@ Locks on during the press: caps, custom lock components.
 - **Each item:** [`[]`](#testssuitestestsstepskeystrokelocks-each-item)
 - **Specification:** [SPEC §15 tests](../SPEC.md#15-tests)
 
-The locks that are on during this press: `caps` and custom `lock` components. Each once. Each keystroke states its own locks: a lock is not carried from one step to the next, so a test that turns Caps Lock on for several keys lists `caps` on every one of them (a keystroke without `locks` is typed with every lock off).
+The locks that are on during this press: `caps` and custom `lock` components, each listed once. Each keystroke states its own locks: a lock is not carried from one step to the next, so a test that turns Caps Lock on for several keys lists `caps` on every one of them. A keystroke without `locks` is typed with every lock off.
 
 **Example**
 

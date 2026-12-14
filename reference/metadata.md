@@ -105,7 +105,7 @@ Descriptive data (SPEC §4): id, name, authors, licence, version and provenance.
 - **Members:** [`id`](#metadataid), [`locales`](#metadatalocales), [`name`](#metadataname), [`localizedNames`](#metadatalocalizednames), [`description`](#metadatadescription), [`authors`](#metadataauthors), [`attribution`](#metadataattribution), [`layoutPattern`](#metadatalayoutpattern), [`indicator`](#metadataindicator), [`version`](#metadataversion), [`license`](#metadatalicense), [`copyright`](#metadatacopyright), [`organization`](#metadataorganization), [`draft`](#metadatadraft), [`provenance`](#metadataprovenance)
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types; targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.
+Descriptive data about the layout. Required: `id` (the BCP 47 tag) and `name`. Nothing here changes what a key types. Targets use it for names, versions and package data. An output with no field for a member reports `general.metadataDropped`.
 
 **Examples**
 
@@ -147,12 +147,12 @@ BCP 47 tag identifying this keyboard (CLDR keyboard3/@locale); its language is t
 - **Required:** yes
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`; its language part is the layout's primary locale. Required.
+The BCP 47 language tag that identifies this keyboard, as CLDR's `keyboard3/@locale`. Its language part is the layout's primary locale. Required.
 
 - **Write it as** the language (and region, when it matters) the layout is for, then `-t-k0-` and a name of the layout of at most 8 letters or digits (each BCP 47 subtag is 1–8 characters): `fo-t-k0-extended`, `da-DK-t-k0-mylayout`. Without the extension (`fo`) it is valid but does not tell two layouts of one language apart.
 - **What it drives**: the defaults of many build rules. Windows: `dllName` (`targets/windows.md` §2), `languageName` and `localeName` (the language subtag, and the tag up to its first singleton), and the installer's `productCode` (`targets/windows-install.md` §2). macOS: `bundleId` `org.yakbd.keyboardlayout.<slug>` and `language`; XKB: the symbols file `yakbd-<slug>` and its short description; Android, ChromeOS, iOS and Keyman: package names, engine and keyboard ids and languages (each target's rule index).
 - **`und`** (undetermined) is valid, and importers write `und` or `und-x-<name>` when the source names no language. Replace it with the real language before building: with `und` the built files say `und` where the language belongs, and every layout whose id is a bare `und` gets the same macOS bundle id and XKB symbols name, and, with the default `dllName`, the same DLL name and installer product code.
-- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it): pin `targets.windows.registration.productCode` first (`yakbd pin`) to upgrade the installed layout in place.
+- **Changing it** in a layout that is already installed makes a new Windows product (the default `productCode` comes from it). To upgrade the installed layout in place, pin `targets.windows.registration.productCode` first (`yakbd pin`).
 
 **Examples**
 
@@ -492,7 +492,7 @@ Version of the layout data; Semantic Versioning 2.0.0 recommended (CLDR version/
 - **Required:** no
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The version of the layout data, a string that SHOULD follow Semantic Versioning 2.0.0 (CLDR `version/@number`). It versions the layout, not the format (`kbl`). Targets derive their own version numbers from its leading numbers (for example Windows `versionInfo`, the macOS bundle version); one that cannot hold it reports a loss such as `windows.versionUnrepresentable`.
+The version of the layout data, a string that SHOULD follow Semantic Versioning 2.0.0 (CLDR `version/@number`). It versions the layout, not the format (`kbl`). Targets derive their own version numbers from its leading numbers (for example Windows `versionInfo`, the macOS bundle version). A target that cannot hold it reports a loss such as `windows.versionUnrepresentable`.
 
 **Examples**
 
@@ -560,7 +560,7 @@ Publishing organisation (.klc COMPANY).
 - **Required:** no
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The organisation that publishes the layout (`.klc` `COMPANY`). Targets that name a publisher or company (the Windows version resource and uninstall entry) take it from here; without it they name none.
+The organisation that publishes the layout (`.klc` `COMPANY`). Targets that name a publisher or company (the Windows version resource and uninstall entry) take it from here. Without it, they name none.
 
 **Example**
 
@@ -601,7 +601,7 @@ Informative record of where the data came from; never changes behaviour.
 - **Members:** [`source`](#metadataprovenancesource), [`format`](#metadataprovenanceformat), [`cldrConformsTo`](#metadataprovenancecldrconformsto), [`cldrImports`](#metadataprovenancecldrimports), [`notes`](#metadataprovenancenotes)
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-An informative record of where the layout data came from: the source, its format, CLDR details and notes. Importers fill it; it never changes what the file means or what any build does. Outputs without a field for it report `general.metadataDropped`.
+An informative record of where the layout data came from: the source, its format, CLDR details and notes. Importers fill it. It never changes what the file means or what any build does. Outputs without a field for it report `general.metadataDropped`.
 
 **Examples**
 
@@ -735,7 +735,7 @@ CLDR import paths that were inlined (cldr: prefix for base=cldr).
 - **Each item:** [`[]`](#metadataprovenancecldrimports-each-item)
 - **Specification:** [SPEC §4 metadata](../SPEC.md#4-metadata)
 
-The CLDR `import` paths whose data an importer inlined into this file (a file is self-contained, SPEC §1); `cldr:` marks an import with `base="cldr"`. Informative only: the data itself is in the file.
+The CLDR `import` paths whose data an importer inlined into this file (a file is self-contained, SPEC §1). `cldr:` marks an import with `base="cldr"`. Informative only: the data itself is in the file.
 
 **Example**
 

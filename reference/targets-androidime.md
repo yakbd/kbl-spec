@@ -435,7 +435,7 @@ Android on-screen keyboard build choices: the sources of one input method for th
 - **Members:** [`packageName`](#targetsandroidimepackagename), [`language`](#targetsandroidimelanguage), [`physicalKeys`](#targetsandroidimephysicalkeys), [`returnKeyLabels`](#targetsandroidimereturnkeylabels), [`popupColumns`](#targetsandroidimepopupcolumns), [`systemRow`](#targetsandroidimesystemrow), [`onLoss`](#targetsandroidimeonloss)
 - **Specification:** [SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime), [targets/androidime §1 Rule index](../targets/androidime.md#1-rule-index)
 
-An Android on-screen keyboard: the sources of one input method, built from the touch layers. Every member overrides one default rule of `targets/androidime.md`; each default used is reported as `androidimeDefault.<rule>`. No position table and no `keys` member.
+An Android on-screen keyboard: the sources of one input method, built from the touch layers. Every member overrides one default rule of `targets/androidime.md`. Each default used is reported as `androidimeDefault.<rule>`. No position table and no `keys` member.
 
 **Examples**
 
@@ -487,7 +487,7 @@ The Kotlin package of the sources the build writes: the service `<packageName>.Y
 
 - **Default** (rule `packageName`, `androidimeDefault.packageName`): `org.yakbd.keyboard.` + the package slug of `metadata.id` + `.ime` (`fo-t-k0-windows` → `org.yakbd.keyboard.fo_t_k0_windows.ime`).
 - The suffix `.ime` keeps it apart from the receiver package of the same layout's physical-keyboard build (`targets.android.packageName`, suffix `.kcm`).
-- Two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters; a hyphen is not allowed. A segment that is a Java or Kotlin keyword passes the schema but the build refuses it (`androidime.settingNotCompiled`, as an error).
+- Two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters. A hyphen is not allowed. A segment that is a Java or Kotlin keyword passes the schema but the build refuses it (`androidime.settingNotCompiled`, as an error).
 - The app's application id, name, version and signing are the developer's.
 
 **Examples**
@@ -573,8 +573,8 @@ true: while this input method is active, a physical keyboard types the file's ha
 With `true`, the input method also serves a physical keyboard: it receives the key events before the application and types what the hardware layers say (SPEC §9.3), which lifts the limits of a `.kcm` (strings, every dead key, characters outside the BMP).
 
 - **Default** (rule `physicalKeys`, `androidimeDefault.physicalKeys`): `true` when the file has hardware layers, else `false`.
-- Key codes come from `targets.android.keys.<p>.keyCode`, else the table of `android` (rule `keyCode`); a position with bindings and no code: `androidime.keyCodeMissing`.
-- Shift, Caps Lock, Control and left and right Alt are read; `ctrlL`/`ctrlR` layers are widened (`androidime.sideModifierWidened`), custom components not compiled (`androidime.modifierUnmapped`), `capsLockOffBy` `shift` and `bidiMarksOnShiftBackspace` neither (`androidime.settingNotCompiled`).
+- Key codes come from `targets.android.keys.<p>.keyCode`, else the table of `android` (rule `keyCode`). A position with bindings and no code is `androidime.keyCodeMissing`.
+- Shift, Caps Lock, Control and left and right Alt are read. `ctrlL`/`ctrlR` layers are widened (`androidime.sideModifierWidened`). Custom components are not compiled (`androidime.modifierUnmapped`), and neither are `capsLockOffBy` `shift` and `bidiMarksOnShiftBackspace` (`androidime.settingNotCompiled`).
 - A key with no binding in exactly the event's state, and Control or left Alt shortcuts no layer names, reach the application unchanged.
 
 **Examples**
@@ -605,7 +605,7 @@ The Return key's label per Android editor action of the text field (EditorInfo I
 - **Values:** [`Text`](types.md#text-type)
 - **Specification:** [SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime), [targets/androidime §1 Rule index](../targets/androidime.md#1-rule-index), [targets/androidime §2.3 Return key, popups, special keys](../targets/androidime.md#23-return-key-popups-special-keys)
 
-The label of the Return key (the system row's `enter`, and a key with `function` `enter` that no `displays` entry or output labels) for each editor action a text field asks for; `default` stands for no action and an unspecified one.
+The label of the Return key (the system row's `enter`, and a key with `function` `enter` that no `displays` entry or output labels) for each editor action a text field asks for. `default` stands for no action and an unspecified one.
 
 - **Default** (rule `returnKeyLabels`, `androidimeDefault.returnKeyLabels`), per action: `default` ⏎ (U+23CE), `go` Go, `search` Search, `send` Send, `next` Next, `done` Done, `previous` Previous. An action the file leaves out keeps its default label, and the build still reports `androidimeDefault.returnKeyLabels` for it.
 - The key performs the action, or types a newline where the field is multi-line or asks for no Enter action.
@@ -658,7 +658,7 @@ Long-press popup: the number of choices per row, 1–16 (rule popupColumns).
 - **Required:** no
 - **Specification:** [SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime), [targets/androidime §1 Rule index](../targets/androidime.md#1-rule-index), [targets/androidime §2.3 Return key, popups, special keys](../targets/androidime.md#23-return-key-popups-special-keys)
 
-How many long-press choices (`longPressKeyIds`, SPEC §11.2) the popup shows per row; it is drawn inside the keyboard's own window.
+How many long-press choices (`longPressKeyIds`, SPEC §11.2) the popup shows per row. The popup is drawn inside the keyboard's own window.
 
 - **Default** (rule `popupColumns`, `androidimeDefault.popupColumns`): 8.
 - An integer from 1 to 16.
@@ -703,13 +703,13 @@ The keys of the bottom row the target adds to every layer of a touch set with sy
 - **Each item:** [`[]`](#targetsandroidimesystemrow-each-item)
 - **Specification:** [SPEC §16.7 targets.androidime](../SPEC.md#167-targetsandroidime), [SPEC §9.4 touch](../SPEC.md#94-touch), [targets/androidime §1 Rule index](../targets/androidime.md#1-rule-index), [targets/androidime §2.1 System row (rule systemRow)](../targets/androidime.md#21-system-row-rule-systemrow)
 
-The row the target adds below the rows of every layer of a touch set with `systemRow: true` (SPEC §9.4); sets without it are not changed. The row has height 1 in `rowHeights` units and takes part in the layer's geometry like any other row.
+The row the target adds below the rows of every layer of a touch set with `systemRow: true` (SPEC §9.4). Sets without it are not changed. The row has height 1 in `rowHeights` units and takes part in the layer's geometry like any other row.
 
 - **Default** (rule `systemRow`, `androidimeDefault.systemRow`): `layerSwitch`, `nextKeyboard`, `space`, `enter`.
 - `layerSwitch` switches from a letter layer (`base` and the layers a `shift` or `capsLock` key reaches) to the first symbol layer in file order (`123`), and from a symbol layer to `base` (`ABC`); a set without symbol layers gets none.
-- `nextKeyboard` is hidden while the platform says the keyboard need not offer one; its width goes to the row's `space` key.
-- `enter` is labelled by `returnKeyLabels`; `{ "keyId": … }` places a key of the file.
-- At least one item; the target's own keys get ids beginning with `@` (`@layerSwitch.<layer>`, `@nextKeyboard`, `@space`, `@enter`).
+- `nextKeyboard` is hidden while the platform says the keyboard need not offer one. Its width then goes to the row's `space` key.
+- `enter` is labelled by `returnKeyLabels`. `{ "keyId": … }` places a key of the file.
+- At least one item. The target's own keys get ids beginning with `@` (`@layerSwitch.<layer>`, `@nextKeyboard`, `@space`, `@enter`).
 
 **Examples**
 
@@ -800,13 +800,13 @@ Rejected: a KeyId is not empty.
 
 ### `targets.androidime.onLoss`
 
-Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.
+Loss policy for builds of this target. At each step of SPEC §17.2 it is asked before the file's own onLoss.
 
 - **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
 - **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds), [targets/androidime §0 Principles](../targets/androidime.md#0-principles)
 
-The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.
+The policy per loss kind for builds of this target. At each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `androidime.*` and `androidimeDefault.<rule>`.
 
 - `"androidimeDefault.*": "error"` makes the build fail on every choice a default rule made.
 - `androidime.noTouchLayout` (no touch sets and no hardware layers) is fatal and `androidime.nameInvalid` (a `packageName` with a keyword segment) defaults to `error`; the others of the family default to `warning`.

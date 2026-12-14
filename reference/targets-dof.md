@@ -157,7 +157,7 @@ The dof layout file: board, anchor, named fingering, languages and the cell of e
 - **Members:** [`board`](#targetsdofboard), [`boardKeys`](#targetsdofboardkeys), [`anchor`](#targetsdofanchor), [`fingering`](#targetsdoffingering), [`languages`](#targetsdoflanguages), [`keys`](#targetsdofkeys), [`year`](#targetsdofyear), [`link`](#targetsdoflink), [`onLoss`](#targetsdofonloss)
 - **Specification:** [SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof)
 
-What a `.dof` file holds that has no other home in `.kbl.json` (the board, the anchor, a named fingering, the languages) and the cell of each position. Every member is optional; the default rules of `targets/dof.md` fill the gaps, and an import fills the members from the file it reads.
+What a `.dof` file holds that has no other home in `.kbl.json` (the board, the anchor, a named fingering, the languages) and the cell of each position. Every member is optional. The default rules of `targets/dof.md` fill the gaps, and an import fills the members from the file it reads.
 
 **Examples**
 
@@ -257,7 +257,7 @@ The .dof board when it is given key by key: rows of keys, each "x y" with an opt
 - **Each item:** [`[]`](#targetsdofboardkeys-each-item)
 - **Specification:** [SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof), [targets/dof §2 Position tables](../targets/dof.md#2-position-tables)
 
-The `.dof` member `board` when the file gives the board key by key: rows of keys, each `"x y"` with an optional width and height (`"1.25 0 1.5 1"`). Kept as the file gives it; written back as `board`.
+The `.dof` member `board` when the file gives the board key by key: rows of keys, each `"x y"` with an optional width and height (`"1.25 0 1.5 1"`). It is kept as the file gives it and written back as `board`.
 
 - The positions use the ortho table (`targets/dof.md` §2).
 - Not together with `board`.
@@ -307,14 +307,14 @@ One key of the board: x y, optionally width and height.
 
 ### `targets.dof.anchor`
 
-The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own.
+The .dof anchor [x, y]: the board column and row of the layers' top left cell. Default: the board's own.
 
 - **Type:** array
 - **Rules:** at least 2 items; at most 2 items
 - **Required:** no
 - **Specification:** [SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof), [targets/dof §2 Position tables](../targets/dof.md#2-position-tables)
 
-The `.dof` member `anchor`, `[x, y]`: the column and row of the board where the top left cell of the layers sits. Without it the board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for the others (`targets/dof.md` §2).
+The `.dof` member `anchor`, `[x, y]`: the column and row of the board where the top left cell of the layers sits. Without it, the anchor is the board's own: `[1, 1]` for `ansi` and `iso`, `[0, 0]` for the others (`targets/dof.md` §2).
 
 **Examples**
 
@@ -343,7 +343,7 @@ A named fingering (traditional, standard, angle, …), written in place of the p
 - **Required:** no
 - **Specification:** [SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof), [targets/dof §3 Fingering](../targets/dof.md#3-fingering)
 
-A named fingering of the `.dof` format (`traditional`, `standard`, `angle`, or another name), written as the `.dof` `fingering` in place of a fingering cell by cell. An import keeps the name here; without it the fingers come from `positions.<p>.finger` (`targets/dof.md` §3).
+A named fingering of the `.dof` format (`traditional`, `standard`, `angle`, or another name), written as the `.dof` `fingering` in place of a fingering cell by cell. An import keeps the name here. Without a named fingering, the fingers come from `positions.<p>.finger` (`targets/dof.md` §3).
 
 **Examples**
 
@@ -372,7 +372,7 @@ The .dof languages: language names and their weights.
 - **Each value:** [`*`](#targetsdoflanguages-each-value)
 - **Specification:** [SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof), [coverage/dof §2 Members](../coverage/dof.md#2-members)
 
-The `.dof` member `languages`: the languages the layout is made for, each with a weight (`{"english": 70, "german": 30}`). Kept as the file gives it; no build reads it.
+The `.dof` member `languages`: the languages the layout is made for, each with a weight (`{"english": 70, "german": 30}`). It is kept as the file gives it, and no build reads it.
 
 **Examples**
 
@@ -413,7 +413,7 @@ The weight of the language.
 
 ### `targets.dof.keys`
 
-Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells).
+Per position: its cell in the .dof layers. Positions left out take the board's position table (rule cells).
 
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object with `row`, `column`
 - **Required:** no

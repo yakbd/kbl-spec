@@ -4,7 +4,7 @@
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
-A YAKBD keyboard-layout file. Normative text: SPEC.md; this schema checks structure only (SPEC §19 lists further rules).
+A YAKBD keyboard-layout file. Normative text: SPEC.md. This schema checks structure only (SPEC §19 lists further rules).
 
 ## Pages
 
@@ -598,7 +598,7 @@ The format version, "0.12".
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.12"`. Required. A reader rejects a file whose version it does not implement; it never guesses. 0.12 is a reset: files of the earlier versions 0.4 to 0.8 are not 0.12 files, and no reader of 0.12 reads them (SPEC §1.1).
+The format version of the file, `"0.12"`. Required. A reader rejects a file whose version it does not implement. It never guesses. 0.12 is a reset: files of the earlier versions 0.4 to 0.8 are not 0.12 files, and no reader of 0.12 reads them (SPEC §1.1).
 
 **Example**
 
@@ -622,14 +622,14 @@ Rejected: kbl is a string.
 
 ### `targets`
 
-The outputs added to the file (SPEC §16): one member per output; an output can be built or written only when its member is present ({} = added with the default rules).
+The outputs added to the file (SPEC §16): one member per output. An output can be built or written only when its member is present ({} = added with the default rules).
 
 - **Type:** object
 - **Required:** no
 - **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman), [`qmk`](targets-qmk.md#targetsqmk), [`via`](targets-qmk.md#targetsvia), [`vial`](targets-qmk.md#targetsvial), [`kanata`](targets-kanata.md#targetskanata), [`dof`](targets-dof.md#targetsdof), [`akl`](targets-akl.md#targetsakl), [`kbdgen`](targets-kbdgen.md#targetskbdgen)
 - **Specification:** [SPEC §16 targets](../SPEC.md#16-targets), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
 
-One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express; its member holds the settings only that output needs. Where a member is silent the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
+One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express. Its member holds the settings only that output needs. Where a member is silent, the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
 
 **Examples**
 

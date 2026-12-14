@@ -352,7 +352,7 @@ macOS build choices: the .keylayout and its bundle (SPEC §16.4, targets/macos.m
 - **Members:** [`layoutName`](#targetsmacoslayoutname), [`bundleName`](#targetsmacosbundlename), [`bundleId`](#targetsmacosbundleid), [`inputSourceId`](#targetsmacosinputsourceid), [`language`](#targetsmacoslanguage), [`localizedNames`](#targetsmacoslocalizednames), [`bundleVersion`](#targetsmacosbundleversion), [`icon`](#targetsmacosicon), [`group`](#targetsmacosgroup), [`id`](#targetsmacosid), [`maxout`](#targetsmacosmaxout), [`hardwareRanges`](#targetsmacoshardwareranges), [`keys`](#targetsmacoskeys), [`standardKeys`](#targetsmacosstandardkeys), [`commandMap`](#targetsmacoscommandmap), [`controlMap`](#targetsmacoscontrolmap), [`modifiers`](#targetsmacosmodifiers), [`deadKeys`](#targetsmacosdeadkeys), [`onLoss`](#targetsmacosonloss)
 - **Specification:** [SPEC §16.4 targets.macos](../SPEC.md#164-targetsmacos), [targets/macos §1 Rule index](../targets/macos.md#1-rule-index)
 
-macOS: a `.keylayout` file in a `.bundle`. Every member overrides one default rule of `targets/macos.md`; each default used is reported as `macosDefault.<rule>`.
+macOS: a `.keylayout` file in a `.bundle`. Every member overrides one default rule of `targets/macos.md`. Each default used is reported as `macosDefault.<rule>`.
 
 **Examples**
 
@@ -433,7 +433,7 @@ The bundle folder name <bundleName>.bundle (without .bundle) and CFBundleName of
 The name of the bundle folder, `<bundleName>.bundle`, and the `CFBundleName` of its `Info.plist`.
 
 - Default (rule `bundleName`): the layout name (`layoutName`, pinned or by its rule). Reported as `macosDefault.bundleName`.
-- The same form as `layoutName`: 1–128 characters, no `/`, `:` or control character; written without `.bundle`.
+- The same form as `layoutName`: 1–128 characters, no `/`, `:` or control character. It is written without `.bundle`.
 
 **Examples**
 
@@ -593,7 +593,7 @@ The layout name per language, each written as Resources/<tag>.lproj/InfoPlist.st
 The name the system shows for the layout, per language. Each entry becomes `Resources/<tag>.lproj/InfoPlist.strings` holding the one line `"<layoutName>" = "<name>";` (UTF-8, `"` and `\` escaped).
 
 - Default (rule `localizedNames`): `metadata.localizedNames`. Reported as `macosDefault.localizedNames`.
-- Keys are BCP 47 tags; a hyphenated tag (`en-US`) and names with letters outside ASCII were both measured to be used (D130).
+- Keys are BCP 47 tags. A hyphenated tag (`en-US`) and names with letters outside ASCII were both measured to be used (D130).
 
 **Examples**
 
@@ -630,7 +630,7 @@ CFBundleShortVersionString and CFBundleVersion of Info.plist: a, a.b or a.b.c in
 
 The bundle version, written both as `CFBundleShortVersionString` and as `CFBundleVersion`: one to three dot-separated numbers of up to 9 digits.
 
-- Default (rule `bundleVersion`): the leading `a`, `a.b` or `a.b.c` digits of `metadata.version`; `1.0` when there are none. Reported as `macosDefault.bundleVersion`.
+- Default (rule `bundleVersion`): the leading `a`, `a.b` or `a.b.c` digits of `metadata.version`, or `1.0` when there are none. Reported as `macosDefault.bundleVersion`.
 
 **Examples**
 
@@ -668,7 +668,7 @@ Rejected: a bundle version starts with a digit.
 
 ### `targets.macos.icon`
 
-The layout's icon, written as Resources/<layoutName>.icns; without it the system shows its generic icon.
+The layout's icon, written as Resources/<layoutName>.icns. Without it, the system shows its generic icon.
 
 - **Type:** object with `icns`, `template`
 - **Required:** no
@@ -677,7 +677,7 @@ The layout's icon, written as Resources/<layoutName>.icns; without it the system
 
 The layout's icon, held in the file. No default rule: without `icon` the bundle has no `.icns` file and the system shows its generic icon.
 
-- `icns` is required in it; `template` defaults to `false`.
+- `icns` is required in it, and `template` defaults to `false`.
 
 **Examples**
 
@@ -712,7 +712,7 @@ The bytes of the .icns file, base64 (RFC 4648 §4, no line breaks), written as R
 - **Required:** yes
 - **Specification:** [SPEC §16.4 targets.macos](../SPEC.md#164-targetsmacos), [targets/macos §5 Files and installation](../targets/macos.md#5-files-and-installation), [coverage/macos §5 Bundle](../coverage/macos.md#5-bundle)
 
-The icon file itself, base64-encoded with the standard alphabet and no line breaks; the build decodes it into `Resources/<layoutName>.icns`. The file holds the icon because a `.kbl.json` file is self-contained (SPEC §1, D120).
+The icon file itself, base64-encoded with the standard alphabet and no line breaks. The build decodes it into `Resources/<layoutName>.icns`. The file holds the icon because a `.kbl.json` file is self-contained (SPEC §1, D120).
 
 **Example**
 
@@ -770,7 +770,7 @@ Rejected: template is a JSON boolean.
 
 ### `targets.macos.group`
 
-keyboard/@group, the script code of the layout, 0–32767; 126 is Unicode (rule group).
+keyboard/@group, the script code of the layout, 0–32767, where 126 is Unicode (rule group).
 
 - **Type:** integer
 - **Rules:** from 0 to 32767
@@ -810,7 +810,7 @@ Rejected: a group is an integer.
 
 ### `targets.macos.id`
 
-keyboard/@id, a 32-bit signed integer; Unicode layouts use negative ids (rule keyboardId).
+keyboard/@id, a 32-bit signed integer. Unicode layouts use negative ids (rule keyboardId).
 
 - **Type:** integer
 - **Rules:** from -2147483648 to 2147483647
@@ -848,7 +848,7 @@ Rejected: an id is an integer.
 
 ### `targets.macos.maxout`
 
-keyboard/@maxout: the most UTF-16 units of any one output; a terminator and the key output after it count separately (rule maxout).
+keyboard/@maxout: the most UTF-16 units of any one output. A terminator and the key output after it count separately (rule maxout).
 
 - **Type:** integer
 - **Rules:** from 1 to 65535
@@ -897,7 +897,7 @@ The <layout> elements, in order, each a range of hardware keyboard types, all se
 
 The `<layouts>` element: one `<layout first last>` per entry, in this order. Every range gets the build's one modifier map and one key map set, so the ranges only say which hardware keyboard types the layout claims.
 
-- Default (rule `hardwareRanges`): one range `0`–`255`, so every hardware keyboard type gets the same tables; TN2056 has the first `<layout>` also serve types no range names (measured). Reported as `macosDefault.hardwareRanges`.
+- Default (rule `hardwareRanges`): one range `0`–`255`, so every hardware keyboard type gets the same tables. TN2056 has the first `<layout>` also serve types no range names (measured). Reported as `macosDefault.hardwareRanges`.
 - At least one range; both ends 0–255.
 - An importer keeps only the first `<layout>`'s key map set (`macos.keyMapSetDropped` for the others).
 
@@ -1008,7 +1008,7 @@ The macOS virtual key code per position, overriding the position table (rules ke
 Pins of the key code of positions, by PositionId. A position not listed takes its code from the position table `targets/macos-default-keycode.tsv` (rules `keyCode`, `isoKeys`).
 
 - Every key is a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`).
-- A position with bindings and no code: `macos.positionWithoutKey` (a warning) when another target's position table has it, else `macos.keyCodeMissing` (an error); a pin builds it.
+- A position with bindings and no code: `macos.positionWithoutKey` (a warning) when another target's position table has it, else `macos.keyCodeMissing` (an error). A pin builds it.
 - Positions that operate Shift, Option, Control, Caps Lock or Command need no code: macOS reads those keys itself.
 - `yakbd pin` writes a code for every position of the layout.
 
@@ -1094,7 +1094,7 @@ Rejected: a key code is a decimal JSON integer.
 
 ### `targets.macos.standardKeys`
 
-true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true).
+With true, standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true).
 
 - **Type:** boolean
 - **Required:** no
@@ -1102,7 +1102,7 @@ true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map le
 
 Whether the build fills in the standard keys. `true` (the default, rule `standardKeys`): in every key map, a key code whose table row has an `output` (Return, Tab, Delete, Escape, Clear, the number pad, Help, Home, End, Page Up, Page Down, Forward Delete, the arrows, the function keys) and to which the key map gives nothing gets that output, whether or not the file has the position. `false`: no such outputs.
 
-- An explicit nothing (`{"output": ""}`) is not filled; a binding always wins.
+- An explicit nothing (`{"output": ""}`) is not filled. A binding always wins.
 - Reported as `macosDefault.standardKeys` when absent.
 
 **Examples**
@@ -1380,7 +1380,7 @@ The loss policy of macOS builds, applied before the file-wide onLoss (SPEC §17.
 
 Policies for the loss kinds and defaulted choices of macOS builds and `.keylayout` imports. A kind is looked up here first, then in the file-wide `onLoss`, then by its `macos.*` wildcard here and there, then the `default`s, then its default policy (SPEC §17.2).
 
-- The kinds are `macos.*` (SPEC §17.3) and `macosDefault.<rule>` (the rule index of `targets/macos.md`, default policy `accept`); `"macosDefault.*": "error"` makes the file fully explicit.
+- The kinds are `macos.*` (SPEC §17.3) and `macosDefault.<rule>` (the rule index of `targets/macos.md`, default policy `accept`). `"macosDefault.*": "error"` makes the file fully explicit.
 - `macos.malformed` is fatal whatever the file says.
 
 **Examples**

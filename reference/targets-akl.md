@@ -125,7 +125,7 @@ The akl.gg layout .jsonc: its board and the cell of each position.
 - **Members:** [`board`](#targetsaklboard), [`keys`](#targetsaklkeys), [`onLoss`](#targetsaklonloss)
 - **Specification:** [SPEC §16.16 targets.akl](../SPEC.md#1616-targetsakl)
 
-What an akl.gg layout `.jsonc` holds that has no other home in `.kbl.json` (its `board`) and the cell of each position. Every member is optional; the default rules of `targets/akl.md` fill the gaps.
+What an akl.gg layout `.jsonc` holds that has no other home in `.kbl.json` (its `board`) and the cell of each position. Every member is optional. The default rules of `targets/akl.md` fill the gaps.
 
 **Examples**
 
@@ -147,7 +147,7 @@ Rejected: fingers are positions.<p>.finger.
 
 ### `targets.akl.board`
 
-The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board).
+The akl.gg board: stagger and split of the physical board, for analysis. It moves no key (rule board).
 
 - **Type:** object
 - **Required:** no
@@ -272,7 +272,7 @@ The `.jsonc` `board.splitAngle`, kept as it is.
 
 ### `targets.akl.keys`
 
-Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells).
+Per position: its cell in the akl.gg layout. Positions left out take targets/akl-default-cell.tsv (rule cells).
 
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object with `row`, `column`
 - **Required:** no

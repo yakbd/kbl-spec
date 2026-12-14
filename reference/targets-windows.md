@@ -679,7 +679,7 @@ Windows build choices (SPEC §16.1, targets/windows.md).
 - **Members:** [`dllName`](#targetswindowsdllname), [`builds`](#targetswindowsbuilds), [`useTableA`](#targetswindowsusetablea), [`localeFlags`](#targetswindowslocaleflags), [`kbdVersion`](#targetswindowskbdversion), [`keyboardType`](#targetswindowskeyboardtype), [`modifiers`](#targetswindowsmodifiers), [`keys`](#targetswindowskeys), [`scanCodeTableSize`](#targetswindowsscancodetablesize), [`tables`](#targetswindowstables), [`extraRows`](#targetswindowsextrarows), [`deadKeys`](#targetswindowsdeadkeys), [`strings`](#targetswindowsstrings), [`versionInfo`](#targetswindowsversioninfo), [`registration`](#targetswindowsregistration), [`install`](#targetswindowsinstall), [`nls`](#targetswindowsnls), [`dispatcher`](#targetswindowsdispatcher), [`onLoss`](#targetswindowsonloss), [`indicatorIcon`](#targetswindowsindicatoricon)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §1 Rule index](../targets/windows.md#1-rule-index), [targets/windows-install §1 Rule index](../targets/windows-install.md#1-rule-index)
 
-Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`; what it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).
+Windows: a keyboard layout DLL per build and one installer per platform. Every member overrides one default rule of `targets/windows.md` or `targets/windows-install.md`. What it leaves out comes from those rules and is reported as `windowsDefault.<rule>`. `registration.langId` has no default: an installer without it uses the installing user's keyboard language, and only a bare DLL build needs it (D284). The `.klc` export also takes its values from here (`klc`).
 
 **Examples**
 
@@ -780,7 +780,7 @@ The DLL builds to make, each one file, each at most once (rule builds).
 - **Items:** string, one of `"x86"`, `"x64"`, `"wow64"`, `"arm64x"` — A DLL build: x86, x64, wow64 or arm64x (targets/windows.md §2.1).
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2 Files and strings](../targets/windows.md#2-files-and-strings), [targets/windows §2.1 The builds](../targets/windows.md#21-the-builds), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1)
 
-`x86` (32-bit Windows), `x64` (64-bit processes on x64 Windows), `wow64` (32-bit processes on x64 and ARM64 Windows), `arm64x` (native ARM64 and emulated x64 processes on ARM64 Windows); one installer per platform carries every build and installs the ones the machine needs. Default (rule `builds`): every build the tool can make; the ones it cannot make yet are skipped and listed in `windowsDefault.builds`. A listed build the tool cannot make fails with `windows.architectureUnsupported`, so listing `arm64x` demands ARM64 support and leaving it out of the list makes the installer refuse ARM64 Windows. `x64` or `arm64x` without `wow64` reports `windows.wow64Missing`. `yakbd pin` writes the builds as the tool decided them.
+`x86` (32-bit Windows), `x64` (64-bit processes on x64 Windows), `wow64` (32-bit processes on x64 and ARM64 Windows), `arm64x` (native ARM64 and emulated x64 processes on ARM64 Windows). One installer per platform carries every build and installs the ones the machine needs. Default (rule `builds`): every build the tool can make; the ones it cannot make yet are skipped and listed in `windowsDefault.builds`. A listed build the tool cannot make fails with `windows.architectureUnsupported`, so listing `arm64x` demands ARM64 support and leaving it out of the list makes the installer refuse ARM64 Windows. `x64` or `arm64x` without `wow64` reports `windows.wow64Missing`. `yakbd pin` writes the builds as the tool decided them.
 
 **Examples**
 
@@ -820,13 +820,13 @@ Rejected: build names are lower case.
 
 ### `targets.windows.useTableA`
 
-false: rule vk uses no Table A at all, the file's VKs are exactly its pins (default true; targets/windows.md §5).
+With false, rule vk uses no Table A at all and the file's VKs are exactly its pins (default true; targets/windows.md §5).
 
 - **Type:** boolean
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §11 Importing a layout DLL (DLL → .kbl.json)](../coverage/windows.md#11-importing-a-layout-dll-dll--kbljson)
 
-With `true` (the default) rule `vk` takes a position's VK from Table A when it has no `keys.<p>.vk` pin, and adds Table A's rows for the scan codes no position uses (Escape, F1, the arrows, …). With `false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` pin or none, and no row is added, so the DLL holds exactly the file's scan codes; `windows.vkDuplicate` is then not reported (D59). The DLL importer writes `false`. A `.klc` export of such a file reports `klc.notRepresentable` when this changes the tables.
+With `true` (the default) rule `vk` takes a position's VK from Table A when it has no `keys.<p>.vk` pin, and adds Table A's rows for the scan codes no position uses (Escape, F1, the arrows, …). With `false` (D54) Table A is not used at all: a position's VK is its `keys.<p>.vk` pin or none, and no row is added, so the DLL holds exactly the file's scan codes, and `windows.vkDuplicate` is then not reported (D59). The DLL importer writes `false`. A `.klc` export of such a file reports `klc.notRepresentable` when this changes the tables.
 
 **Examples**
 
@@ -855,7 +855,7 @@ The low word of fLocaleFlags: KLLF_ALTGR, KLLF_SHIFTLOCK, KLLF_LRM_RLM (rules al
 - **Members:** [`altGr`](#targetswindowslocaleflagsaltgr), [`shiftLock`](#targetswindowslocaleflagsshiftlock), [`lrmRlm`](#targetswindowslocaleflagslrmrlm)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §3 Flags](../targets/windows.md#3-flags), [coverage/windows §2 KBDTABLES (dll §3)](../coverage/windows.md#2-kbdtables-dll-3)
 
-Each flag absent here comes from its rule (`altGr`, `shiftLock`, `lrmRlm`), which reads the general data; a pin wins. The DLL importer pins all three as read.
+Each flag absent here comes from its rule (`altGr`, `shiftLock`, `lrmRlm`), which reads the general data. A pin wins. The DLL importer pins all three as read.
 
 **Examples**
 
@@ -883,7 +883,7 @@ KLLF_ALTGR: right Alt acts as Ctrl+Alt (rule altGr).
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §3 Flags](../targets/windows.md#3-flags), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4), [coverage/windows §2 KBDTABLES (dll §3)](../coverage/windows.md#2-kbdtables-dll-3)
 
-Default (rule `altGr`): `true` when any modifier set of a hardware layer contains `altR`, else `false`. With the flag, a modifier set with `altR` has the state of Ctrl+Alt (6); without it `altR` is plain Alt and reports `windows.sideModifierWidened`. The `.klc` importer pins `true` when the file has `ATTRIBUTES ALTGR` or a Ctrl+Alt state (D41); a `.klc` export of a Ctrl+Alt column without the flag reports `klc.notRepresentable`.
+Default (rule `altGr`): `true` when any modifier set of a hardware layer contains `altR`, else `false`. With the flag, a modifier set with `altR` has the state of Ctrl+Alt (6); without it, `altR` is plain Alt and reports `windows.sideModifierWidened`. The `.klc` importer pins `true` when the file has `ATTRIBUTES ALTGR` or a Ctrl+Alt state (D41). A `.klc` export of a Ctrl+Alt column without the flag reports `klc.notRepresentable`.
 
 **Examples**
 
@@ -1003,7 +1003,7 @@ dwType and dwSubType, the keyboard type and subtype the layout reports (rule key
 - **Members:** [`type`](#targetswindowskeyboardtypetype), [`subType`](#targetswindowskeyboardtypesubtype)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §3 Flags](../targets/windows.md#3-flags), [coverage/windows §2 KBDTABLES (dll §3)](../coverage/windows.md#2-kbdtables-dll-3)
 
-Default (rule `keyboardType`): `{"type": 0, "subType": 0}`. Both members are required when the object is given. The DLL importer does not keep a DLL's values (`dll.keyboardTypeNotTrusted`) unless it is told to; a `.klc` cannot hold them (`klc.notRepresentable`).
+Default (rule `keyboardType`): `{"type": 0, "subType": 0}`. Both members are required when the object is given. The DLL importer does not keep a DLL's values (`dll.keyboardTypeNotTrusted`) unless it is told to. A `.klc` cannot hold them (`klc.notRepresentable`).
 
 **Examples**
 
@@ -1103,7 +1103,7 @@ The MODIFIERS table: modifier VKs and bits, and the column of each bit combinati
 - **Members:** [`bits`](#targetswindowsmodifiersbits), [`modNumber`](#targetswindowsmodifiersmodnumber), [`kanaLockComponent`](#targetswindowsmodifierskanalockcomponent)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4), [coverage/windows §3 Modifiers and shift states (dll §4.1, wb §4, klc §5)](../coverage/windows.md#3-modifiers-and-shift-states-dll-41-wb-4-klc-5)
 
-Pins how modifier keys become shift states and columns. Absent members come from rules `modifierBits` and `modNumber`, computed from the hardware layers and `customModifiers`; every use is reported as `windowsDefault.modifierBits` or `windowsDefault.modNumber`.
+Pins how modifier keys become shift states and columns. Absent members come from rules `modifierBits` and `modNumber`, computed from the hardware layers and `customModifiers`. Every use is reported as `windowsDefault.modifierBits` or `windowsDefault.modNumber`.
 
 **Examples**
 
@@ -1149,7 +1149,7 @@ The VK_TO_BIT entries in order: which virtual key sets which modifier bit (rule 
 - **Each item:** [`[]`](#targetswindowsmodifiersbits-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4), [coverage/windows §3 Modifiers and shift states (dll §4.1, wb §4, klc §5)](../coverage/windows.md#3-modifiers-and-shift-states-dll-41-wb-4-klc-5)
 
-Pins the `VK_TO_BIT` table. Default (rule `modifierBits`): `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then one entry per custom modifier of `kind: held` in ascending name order with the bits 8, 16, 32, 128. A custom `lock` is not listed here; the Kana lock is `kanaLockComponent`. The `.klc` importer and the DLL importer pin the table as read; a DLL entry with no bit or with several bits is dropped (`dll.unreachableData`, `dll.modifierDropped`).
+Pins the `VK_TO_BIT` table. Default (rule `modifierBits`): `SHIFT`→1 (`shift`), `CONTROL`→2 (`ctrl`), `MENU`→4 (`alt`), then one entry per custom modifier of `kind: held` in ascending name order with the bits 8, 16, 32, 128. A custom `lock` is not listed here; the Kana lock is `kanaLockComponent`. The `.klc` importer and the DLL importer pin the table as read. A DLL entry with no bit or with several bits is dropped (`dll.unreachableData`, `dll.modifierDropped`).
 
 **Examples**
 
@@ -1202,7 +1202,7 @@ Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1).
 - **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4)
 
-A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). `SHIFT`, `CONTROL` and `MENU` for the three standard bits; for a custom modifier the VK of its first position (`keys.<p>.vk`), which has no default: without it the build reports `windows.modifierUnmapped`.
+A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). `SHIFT`, `CONTROL` and `MENU` for the three standard bits. For a custom modifier, the VK of its first position (`keys.<p>.vk`), which has no default: without it the build reports `windows.modifierUnmapped`.
 
 **Examples**
 
@@ -1246,7 +1246,7 @@ The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifier
 - **Required:** yes
 - **Specification:** [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4), [coverage/windows §3 Modifiers and shift states (dll §4.1, wb §4, klc §5)](../coverage/windows.md#3-modifiers-and-shift-states-dll-41-wb-4-klc-5)
 
-The bit of the shift state the key sets. Rule `modifierBits` gives `SHIFT` 1, `CONTROL` 2 and `MENU` 4, then each custom modifier of `kind: held`, in ascending name order, the next of 8, 16, 32 and 128 (hex 08, 10, 20, 80); a fifth custom modifier has no bit (`windows.modifierUnmapped`). An imported DLL keeps its bits as read; bit 64 (hex 40) has no name of its own and becomes a component `bit40`.
+The bit of the shift state the key sets. Rule `modifierBits` gives `SHIFT` 1, `CONTROL` 2 and `MENU` 4, then each custom modifier of `kind: held`, in ascending name order, the next of 8, 16, 32 and 128 (hex 08, 10, 20, 80). A fifth custom modifier has no bit (`windows.modifierUnmapped`). An imported DLL keeps its bits as read, and its bit 64 (hex 40), which has no name of its own, becomes a component `bit40`.
 
 **Examples**
 
@@ -1317,7 +1317,7 @@ Rejected: a component name starts with a letter.
 
 ### `targets.windows.modifiers.modNumber`
 
-ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber).
+ModNumber: the column for each bit combination (the array index); null means SHFT_INVALID (rule modNumber).
 
 - **Type:** array of (integer or null)
 - **Rules:** at least 1 item; at most 256 items
@@ -1325,7 +1325,7 @@ ModNumber: the column for each bit combination (array index), null = SHFT_INVALI
 - **Items:** integer or null — The column of one bit combination, or null when it selects none (SHFT_INVALID).
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §4 Modifiers and columns (dll §4.1, wb §4)](../targets/windows.md#4-modifiers-and-columns-dll-41-wb-4), [coverage/windows §3 Modifiers and shift states (dll §4.1, wb §4, klc §5)](../coverage/windows.md#3-modifiers-and-shift-states-dll-41-wb-4-klc-5)
 
-Index *s* is the bit combination (the OR of the bits of `bits`), the value the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `["other"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`); more than 15 columns is `windows.tooManyColumns`. A pinned entry is kept as written; a state of the layers that the pin does not list (past its end, or `null`) gets a new column after the pinned ones, in ascending state order, so a new layer needs no edit here (D299, `targets/windows.md` §4).
+Index *s* is the bit combination (the OR of the bits of `bits`). The value is the column of the character tables it selects, or `null` (`SHFT_INVALID`). The length is `wMaxModBits` + 1. Several combinations may share a column. Default (rule `modNumber`): the distinct states of the hardware layers' modifier sets (sets with `caps` or a lock left out) in ascending order, one column each; an `["other"]` layer gets one more column for the states still invalid. A state with Alt (4) but not Ctrl (2) is never reached (`windows.altOnlyLayer`). More than 15 columns is `windows.tooManyColumns`. A pinned entry is kept as written. A state of the layers that the pin does not list (past its end, or `null`) gets a new column after the pinned ones, in ascending state order, so a new layer needs no edit here (D299, `targets/windows.md` §4).
 
 **Examples**
 
@@ -1391,7 +1391,7 @@ Windows data per position (PositionId → WindowsKey): VK, scan-code flags and r
 - **Each value:** [`*`](#targetswindowskeys-each-value)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](../coverage/windows.md#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
 
-Pins the rules `vk`, `scanCodeFlags` and `attributes` per position. Every key must be a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`). Positions not listed take the rules; Table A positions the file does not name are added to the scan-code table by rule `vk` unless `useTableA` is `false`. `yakbd pin` writes an entry for every position in the DLL.
+Pins the rules `vk`, `scanCodeFlags` and `attributes` per position. Every key must be a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`). Positions not listed take the rules. Table A positions the file does not name are added to the scan-code table by rule `vk` unless `useTableA` is `false`. `yakbd pin` writes an entry for every position in the DLL.
 
 **Examples**
 
@@ -1428,7 +1428,7 @@ The Windows data of one position: its virtual key, scan-code flags, row attribut
 - **Members:** [`vk`](#targetswindowskeysvk), [`scanCodeFlags`](#targetswindowskeysscancodeflags), [`attributes`](#targetswindowskeysattributes), [`name`](#targetswindowskeysname)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [targets/windows §6 Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)](../targets/windows.md#6-cells-and-caps-lock-dll-42-47-wb-5-9)
 
-Each of `vk`, `scanCodeFlags` and `attributes` pins one rule for this position; absent ones come from those rules. `name` is the key's name in the key-name tables. The position's scan code is `positions.<p>.scanCode`.
+Each of `vk`, `scanCodeFlags` and `attributes` pins one rule for this position. Absent ones come from those rules. `name` is the key's name in the key-name tables. The position's scan code is `positions.<p>.scanCode`.
 
 **Examples**
 
@@ -1466,7 +1466,7 @@ The virtual key of the position, a VK name without VK_ or 0xNN (rule vk).
 - **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §6 Scan codes and virtual keys (dll §4.5, §4.6, wb §3, §13)](../coverage/windows.md#6-scan-codes-and-virtual-keys-dll-45-46-wb-3-13)
 
-A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Default (rule `vk`): the VK Table A (`targets/windows-default-vk.tsv`) gives the position's name (or its scan code when the name is not in Table A), otherwise none; with `useTableA: false` only this pin. A position with a binding and no VK reports `windows.vkMissing`. `_none_` (VK `FF`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (`windows.sharedVkRowConflict`), and the same VK on two positions is `windows.vkDuplicate` except in the cases of D38, D59 and D86.
+A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Default (rule `vk`): the VK Table A (`targets/windows-default-vk.tsv`) gives the position's name (or its scan code when the name is not in Table A), otherwise none. With `useTableA: false`, only this pin gives it. A position with a binding and no VK reports `windows.vkMissing`. `_none_` (VK `FF`) maps the scan code to nothing, for example to remove a Table A row. Windows has one character row per VK: positions with the same VK share the row of the lowest scan code (`windows.sharedVkRowConflict`), and the same VK on two positions is `windows.vkDuplicate` except in the cases of D38, D59 and D86.
 
 **Examples**
 
@@ -1568,7 +1568,7 @@ The attributes of the position's character row, each at most once (rule attribut
 - **Items:** string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"` — A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6).
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §6 Cells and Caps Lock (dll §4.2, §4.7, wb §5, §9)](../targets/windows.md#6-cells-and-caps-lock-dll-42-47-wb-5-9), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5)
 
-How Caps Lock and the Kana lock act on the position's row. Default (rule `attributes`), by comparing the Caps Lock layers with the layers without Caps Lock: `CAPLOK` when Caps Lock swaps the base and Shift outputs, `SGCAPS` (with its own Caps Lock row for columns 0 and 1) when it gives other outputs, `CAPLOKALTGR` when it swaps the AltGr and Shift+AltGr outputs, `KANALOK` when the pinned `modifiers.kanaLockComponent` gives the Kana column's output; `GRPSELTAP` is never set by default (no general meaning). What no attribute can say is `windows.capsNotExpressible`. A pin wins; where it contradicts the layers the build reports `windows.pinOverridesModel`. An empty array pins no attributes.
+How Caps Lock and the Kana lock act on the position's row. Default (rule `attributes`), by comparing the Caps Lock layers with the layers without Caps Lock: `CAPLOK` when Caps Lock swaps the base and Shift outputs, `SGCAPS` (with its own Caps Lock row for columns 0 and 1) when it gives other outputs, `CAPLOKALTGR` when it swaps the AltGr and Shift+AltGr outputs, and `KANALOK` when the pinned `modifiers.kanaLockComponent` gives the Kana column's output. `GRPSELTAP` is never set by default (it has no general meaning). What no attribute can say is `windows.capsNotExpressible`. A pin wins. Where it contradicts the layers, the build reports `windows.pinOverridesModel`. An empty array pins no attributes.
 
 **Examples**
 
@@ -1616,7 +1616,7 @@ The key's name as Windows shows it, such as Esc or Num Enter: the key-name table
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §5 Scan codes and virtual keys (dll §4.5, §4.6)](../targets/windows.md#5-scan-codes-and-virtual-keys-dll-45-46), [coverage/windows §2 KBDTABLES (dll §3)](../coverage/windows.md#2-kbdtables-dll-3)
 
-The key's name as a Windows user interface shows it (`Esc`, `Num Enter`): the key-name tables `pKeyNames` / `pKeyNamesExt` of the layout DLL, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2). No default: a position without it has no key name. It names the physical key; what the key types is in the layers.
+The key's name as a Windows user interface shows it (`Esc`, `Num Enter`): the key-name tables `pKeyNames` / `pKeyNamesExt` of the layout DLL, `.klc` `KEYNAME` / `KEYNAME_EXT`, at the entry Windows reads for the key (`coverage/windows.md` §2). No default: a position without it has no key name. It names the physical key, and the layers hold what the key types.
 
 **Examples**
 
@@ -1682,7 +1682,7 @@ The character tables in order, each with its width and rows (rule tables).
 - **Each item:** [`[]`](#targetswindowstables-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5)
 
-Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do; rows the pin does not list are added by the rule after the listed tables. A listed row that needs more columns than its table moves to a table of the rule after the listed ones (D299). Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).
+Default (rule `tables`): rows of equal width form one table, tables in ascending width, rows by scan code, then the `extraRows` of that width. A pinned `tables` is built **as listed** (D59): each entry one table, in the listed order and widths, even two tables of one width or widths not ascending, as Windows' own files do. Rows the pin does not list are added by the rule after the listed tables. A listed row that needs more columns than its table moves to a table of the rule after the listed ones (D299). Row order matters to Windows (`VkKeyScanEx`). A `.klc` cannot hold the order (`klc.notRepresentable`).
 
 **Example**
 
@@ -1712,7 +1712,7 @@ One character table: its width and its rows in order (rule tables).
 - **Members:** [`width`](#targetswindowstableswidth), [`rows`](#targetswindowstablesrows)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §7 Tables (dll §4.2)](../targets/windows.md#7-tables-dll-42)
 
-One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width; rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row that needs more than its table's `width` moves to a table of the rule after the listed ones (D299).
+One entry of a pinned `tables` list. A pinned list is built as listed (D59): each entry is one table, in the listed order, with its stated `width` and its rows in the listed order, even when two entries share a width. Rows the pin leaves out are added after the listed tables by rule `tables` (a row's width is one more than its highest non-empty column). A listed row that needs more than its table's `width` moves to a table of the rule after the listed ones (D299).
 
 **Examples**
 
@@ -1851,7 +1851,7 @@ Character rows for virtual keys that no position of the file produces (no defaul
 - **Each item:** [`[]`](#targetswindowsextrarows-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5), [coverage/windows §10 Importer conventions (.klc → .kbl.json)](../coverage/windows.md#10-importer-conventions-klc--kbljson), [coverage/windows §11 Importing a layout DLL (DLL → .kbl.json)](../coverage/windows.md#11-importing-a-layout-dll-dll--kbljson)
 
-Each entry is one row of the character tables for its `vk`, with its own cells and attributes; the rules compute nothing for it. Absent means none. The `.klc` importer writes an implied MSKLC row here when no position produces its VK, and the DLL importer every row whose VK no scan code gives, in table order. A `.klc` export reports `klc.notRepresentable`.
+Each entry is one row of the character tables for its `vk`, with its own cells and attributes. The rules compute nothing for it. Absent means none. The `.klc` importer writes an implied MSKLC row here when no position produces its VK, and the DLL importer every row whose VK no scan code gives, in table order. A `.klc` export reports `klc.notRepresentable`.
 
 **Example**
 
@@ -1899,7 +1899,7 @@ Rejected: an extra row has cells.
 
 ### `targets.windows.extraRows[].vk`
 
-The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN.
+The VK of this row (a VK name without VK_ or 0xNN), one that no position of the file produces.
 
 - **Type:** string
 - **Rules:** matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`
@@ -1907,7 +1907,7 @@ The VK of this row, one that no position of the file produces; a VK name without
 - **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [coverage/windows §4 Character tables (dll §4.2, wb §5)](../coverage/windows.md#4-character-tables-dll-42-wb-5), [coverage/windows §10 Importer conventions (.klc → .kbl.json)](../coverage/windows.md#10-importer-conventions-klc--kbljson)
 
-A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). The VK must be one that no position of the file produces; for example a `.klc` import keeps the implied row of NumpadDivide's `DIVIDE` here when the file maps that scan code to another VK (`coverage/windows.md` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule `tables`), or where a pinned `tables` lists it as `{"vk"}`.
+A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). The VK must be one that no position of the file produces. For example, a `.klc` import keeps the implied row of NumpadDivide's `DIVIDE` here when the file maps that scan code to another VK (`coverage/windows.md` §10 item 6). Every extra row is placed in the tables by width, after the positions' rows (rule `tables`), or where a pinned `tables` lists it as `{"vk"}`.
 
 **Examples**
 
@@ -1933,7 +1933,7 @@ Rejected: a VK name has only letters, digits and underscores.
 
 ### `targets.windows.extraRows[].attributes`
 
-The attributes of this row, each at most once; no default (none).
+The attributes of this row, each at most once. No default (none).
 
 - **Type:** array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`
 - **Rules:** no item twice
@@ -1941,7 +1941,7 @@ The attributes of this row, each at most once; no default (none).
 - **Items:** string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"` — A row attribute: CAPLOK, SGCAPS, CAPLOKALTGR, KANALOK or GRPSELTAP (targets/windows.md §6).
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [coverage/windows §11 Importing a layout DLL (DLL → .kbl.json)](../coverage/windows.md#11-importing-a-layout-dll-dll--kbljson)
 
-The row attributes, as for `keys.<p>.attributes`, but taken as written: no rule computes them for an extra row. The DLL importer writes them as read; a Caps Lock row of an extra row has no home (`dll.capsCellUnexpressed`).
+The row attributes, as for `keys.<p>.attributes`, but taken as written: no rule computes them for an extra row. The DLL importer writes them as read. A Caps Lock row of an extra row has no home (`dll.capsCellUnexpressed`).
 
 **Example**
 
@@ -2105,7 +2105,7 @@ The dead character, one UTF-16 unit, written after WCH_DEAD (rule deadCharacter)
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §8 Dead keys (dll §4.3, wb §6, §8)](../targets/windows.md#8-dead-keys-dll-43-wb-6-8), [coverage/windows §5 Dead keys (dll §4.3, wb §6, §8)](../coverage/windows.md#5-dead-keys-dll-43-wb-6-8)
 
-The character Windows writes in the dead-character row after a `WCH_DEAD` cell, and the dead character that `pKeyNamesDead` and the `DEADKEY` entries use. Default (rule `deadCharacter`): the dead key's `spacing`. It must be exactly one unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`); both are build checks, not schema rules. It is taken as written, without normalisation. `{"utf16": ["0000"]}` is a dead character of `0000` (nothing pending).
+The character Windows writes in the dead-character row after a `WCH_DEAD` cell, and the dead character that `pKeyNamesDead` and the `DEADKEY` entries use. Default (rule `deadCharacter`): the dead key's `spacing`. It must be exactly one unit (`windows.deadCharacterInvalid`) and differ from every other dead key's (`windows.deadCharacterCollision`). Both are build checks, not schema rules. It is taken as written, without normalisation. `{"utf16": ["0000"]}` is a dead character of `0000` (nothing pending).
 
 **Examples**
 
@@ -2144,7 +2144,7 @@ The DLL's string resources 1000, 1100 and 1200 (rule strings).
 - **Members:** [`layoutName`](#targetswindowsstringslayoutname), [`languageName`](#targetswindowsstringslanguagename), [`localeName`](#targetswindowsstringslocalename)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2 Files and strings](../targets/windows.md#2-files-and-strings), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1)
 
-Each member absent here comes from rule `strings`; a pin wins. The DLL importer pins every resource language it reads.
+Each member absent here comes from rule `strings`. A pin wins. The DLL importer pins every resource language it reads.
 
 **Example**
 
@@ -2172,7 +2172,7 @@ String 1000 (the layout name) per LANGID.
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2 Files and strings](../targets/windows.md#2-files-and-strings), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1)
 
-Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`; without a LANGID the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build. This is the name Windows shows for the layout in the input switcher (Windows key + Space), the indicator's flyout and Settings; `registration.layoutText` is only a fallback. A new name shows once Windows loads the new DLL: after an upgrade whose installer says a restart is needed, after the restart (`targets/windows.md` §2.3).
+Default (rule `strings`): `{ <langId>: metadata.name }` with the LANGID `registration.langId`. Without a LANGID, the key is `0000` (LANG_NEUTRAL) for an installer, which chooses the LANGID at install time, and a bare DLL build fails (`windows.langIdMissing`, D284). `metadata.localizedNames` are not used (`windows.stringLanguageUnmapped`). Written into every build. This is the name Windows shows for the layout in the input switcher (Windows key + Space), the indicator's flyout and Settings. `registration.layoutText` is only a fallback. A new name shows once Windows loads the new DLL: after an upgrade whose installer says a restart is needed, after the restart (`targets/windows.md` §2.3).
 
 **Examples**
 
@@ -2263,7 +2263,7 @@ The DLL's version resource: file and product version, company, copyright, descri
 - **Members:** [`fileVersion`](#targetswindowsversioninfofileversion), [`productVersion`](#targetswindowsversioninfoproductversion), [`companyName`](#targetswindowsversioninfocompanyname), [`legalCopyright`](#targetswindowsversioninfolegalcopyright), [`fileDescription`](#targetswindowsversioninfofiledescription)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2 Files and strings](../targets/windows.md#2-files-and-strings), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1)
 
-Each member absent here comes from rule `versionInfo`; a pin wins. The product name and the tool's version are the tool's own and have no member.
+Each member absent here comes from rule `versionInfo`. A pin wins. The product name and the tool's version are the tool's own and have no member.
 
 **Example**
 
@@ -2351,7 +2351,7 @@ CompanyName of the version resource: who makes this file.
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2 Files and strings](../targets/windows.md#2-files-and-strings), [coverage/windows §11 Importing a layout DLL (DLL → .kbl.json)](../coverage/windows.md#11-importing-a-layout-dll-dll--kbljson)
 
-Default (rule `versionInfo`): `metadata.organization`, absent when that is absent; never another vendor's name. The DLL importer does not keep a DLL's CompanyName here but in `metadata.attribution` (D58), so a rebuilt file does not name the original vendor as its maker.
+Default (rule `versionInfo`): `metadata.organization`, absent when that is absent, and never another vendor's name. The DLL importer does not keep a DLL's CompanyName here but in `metadata.attribution` (D58), so a rebuilt file does not name the original vendor as its maker.
 
 **Example**
 
@@ -2424,7 +2424,7 @@ The registry data an installer writes for the layout: LANGID, KLID, Layout Id, n
 - **Members:** [`klid`](#targetswindowsregistrationklid), [`langId`](#targetswindowsregistrationlangid), [`layoutId`](#targetswindowsregistrationlayoutid), [`layoutText`](#targetswindowsregistrationlayouttext), [`localeName`](#targetswindowsregistrationlocalename), [`customLanguageName`](#targetswindowsregistrationcustomlanguagename), [`productCode`](#targetswindowsregistrationproductcode)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §9 Registration (inst §3, §6)](../targets/windows.md#9-registration-inst-3-6), [targets/windows-install §2 What a file says](../targets/windows-install.md#2-what-a-file-says), [coverage/windows §8 Registration and installation (inst §3, §6, §10)](../coverage/windows.md#8-registration-and-installation-inst-3-6-10)
 
-What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), `validate` warns (`windows.langIdMissing`) and only a bare DLL build fails with it (D321). `klid` and `layoutId` are normally left out and chosen on the machine at install time; `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.
+What the installer writes under the layout's key in the registry. Every member is optional: without `langId` an installer chooses the LANGID on the machine (D284), `validate` warns (`windows.langIdMissing`) and only a bare DLL build fails with it (D321). `klid` and `layoutId` are normally left out and chosen on the machine at install time. `layoutText`, `localeName` and `customLanguageName` come from rule `registration`, and `productCode` from rule `productCode`. `localeName` and `customLanguageName` matter only for a `langId` of `0C00`.
 
 The build checks the combination and fails with `windows.registrationInvalid` for a `klid` whose low word is not `langId` (or a `klid` without `langId`), a `layoutId` of `0000` or above `0FFF`, and a reserved or transient `langId`. `Layout File` and `Layout Display Name` follow from `dllName` and have no field. None of these values is part of the DLL itself.
 
@@ -2463,7 +2463,7 @@ Rejected: Unknown member: the DLL's names are in strings, the registry's in layo
 
 ### `targets.windows.registration.klid`
 
-A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5).
+A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId. When it is absent, the installer allocates one on the machine (targets/windows-install.md §5).
 
 - **Type:** string
 - **Rules:** matches `^[0-9A-Fa-f]{8}$`
@@ -2472,9 +2472,9 @@ A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low wo
 
 The keyboard layout identifier the installer registers the layout under, 8 hex digits.
 
-- **Absent** (the usual case): no default rule; the installer picks one on the machine at install time, the first free `<high word><langId>` with the high word counting up from `A000`. Nothing is reported or pinned for it, because it cannot be known when the file is built.
+- **Absent** (the usual case): no default rule. The installer picks one on the machine at install time, the first free `<high word><langId>` with the high word counting up from `A000`. Nothing is reported or pinned for it, because it cannot be known when the file is built.
 - **Given**: a demand, not a preference. The installer uses exactly this KLID (an existing key with this product's `productCode` is an upgrade) and refuses when the key exists for another product. Fixed values collide on machines that already use them, so most files leave it out.
-- Its low word must equal `langId`; otherwise the build fails with `windows.registrationInvalid` (a cross-field check, not a schema rule). A high word in `A000`–`AFFF` is the recommended range.
+- Its low word must equal `langId`. Otherwise the build fails with `windows.registrationInvalid` (a cross-field check, not a schema rule). A high word in `A000`–`AFFF` is the recommended range.
 
 **Examples**
 
@@ -2502,7 +2502,7 @@ Rejected: Written without a 0x prefix: exactly 8 hex digits..
 
 ### `targets.windows.registration.langId`
 
-The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing).
+The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call. No default: a build without it fails (windows.langIdMissing).
 
 - **Type:** string
 - **Rules:** matches `^[0-9A-Fa-f]{4}$`
@@ -2512,9 +2512,9 @@ The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the 
 
 The Windows language identifier the layout belongs to, 4 hex digits without a prefix. It becomes the low word of the KLID and the language part of the `<LLLL>:<KLID>` string the installer enables.
 
-- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1); `validate` reports the warning `windows.langIdMissing` (`error` in `onLoss` makes it fail), `pin` accepts the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing` (D321).
+- **No default rule** (D30). Without it (D284), an installer chooses the LANGID when the layout is installed: a LANGID given on its command line, else the installing user's current keyboard language (`targets/windows-install.md` §6.1). In that case `validate` reports the warning `windows.langIdMissing` (`error` in `onLoss` makes it fail), `pin` accepts the file, and the strings use the key `0000`. Only a bare DLL build (`yakbd compile -target windows`) fails with `windows.langIdMissing` (D321).
 - Known values with their names: the list `windowsLangId` (`reference/known-values.md`), from Microsoft's [MS-LCID].
-- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file takes the language the person names for the layout ("US English" → `0409`), never one inferred from the letters or the file; when the person names none, it asks, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A DLL import takes it from `-langid`, or from the registry of the machine when that names the DLL under one language; when the registry names it under several, the import warns and lists them (`dll.registrationMissing`), and `-langid auto` takes the lowest of them whose Layout Text is a plain layout name ("US", not "Chinese (Traditional) - US Keyboard"; D309). A language the list lacks (no LCID) is `0C00` with `localeName`.
+- **Choosing one**: the language the layout's users type, which is usually the language of `metadata.id`. Find it in the list by its language tag (`fo-FO` → `0438`, `da-DK` → `0406`). The file alone often does not say which language is meant (an import of a Danish layout may become a Faroese one), so a tool or a language model that edits a file takes the language the person names for the layout ("US English" → `0409`), never one inferred from the letters or the file. When the person names none, it asks, or leaves `langId` out and says that an installer then uses the keyboard language the user has switched to when installing. A DLL import takes it from `-langid`, or from the registry of the machine when that names the DLL under one language. When the registry names it under several, the import warns and lists them (`dll.registrationMissing`), and `-langid auto` takes the lowest of them whose Layout Text is a plain layout name ("US", not "Chinese (Traditional) - US Keyboard"; D309). A language the list lacks (no LCID) is `0C00` with `localeName`.
 - `0C00` is a language Windows has no LCID for. The layout then also needs `localeName` (the language tag the installer adds to the user's language list) and `customLanguageName`; `install.enableForSignInAndNewUsers` cannot be `true` with it.
 - `1000`, `1400` and the transient LANGIDs (`2000`, `2400`, … `4C00`), which Windows assigns per user, fail the build with `windows.registrationInvalid`.
 
@@ -2554,16 +2554,16 @@ Rejected: A LANGID is a hex number, not a language tag..
 
 ### `targets.windows.registration.layoutId`
 
-A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5).
+A fixed Layout Id registry value, 4 hex digits (0001–0FFF). When it is absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5).
 
 - **Type:** string
 - **Rules:** matches `^[0-9A-Fa-f]{4}$`
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows-install §2 What a file says](../targets/windows-install.md#2-what-a-file-says), [targets/windows-install §5 KLID and Layout Id](../targets/windows-install.md#5-klid-and-layout-id)
 
-The `Layout Id` value written under the layout's KLID; only 12 bits of it reach the keyboard layout handle.
+The `Layout Id` value written under the layout's KLID. Only 12 bits of it reach the keyboard layout handle.
 
-- **Absent** (the usual case): no default rule; the installer takes the highest id from `00FF` down to `00C0` that no layout of any language uses. Nothing is reported or pinned.
+- **Absent** (the usual case): no default rule. The installer takes the highest id from `00FF` down to `00C0` that no layout of any language uses. Nothing is reported or pinned.
 - **Given**: a demand. The installer uses it unless another KLID of the same LANGID already has it, and then refuses. Most files leave it out.
 - `0000` and values above `0FFF` fail the build with `windows.registrationInvalid`.
 - Upgrade and repair keep the id that was recorded at the first install.
@@ -2600,7 +2600,7 @@ The Layout Text registry value, the layout's plain name in the registry (rule re
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §9 Registration (inst §3, §6)](../targets/windows.md#9-registration-inst-3-6), [targets/windows-install §2 What a file says](../targets/windows-install.md#2-what-a-file-says)
 
-The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. It is not the name Windows shows: the input switcher, Settings and the indicator's flyout show string 1000 of the DLL (`strings.layoutName`, by default `metadata.name`), which `Layout Display Name` points at; `Layout Text` is only a fallback, shown when `Layout Display Name` is missing. To rename a layout, change `metadata.name` or `strings.layoutName` (`targets/windows.md` §2.3).
+The `Layout Text` value of the layout's registry key. **Default** (rule `registration` of `targets/windows.md`, reported as `windowsDefault.registration`): `metadata.name`. It is not the name Windows shows: the input switcher, Settings and the indicator's flyout show string 1000 of the DLL (`strings.layoutName`, by default `metadata.name`), which `Layout Display Name` points at. `Layout Text` is only a fallback, shown when `Layout Display Name` is missing. To rename a layout, change `metadata.name` or `strings.layoutName` (`targets/windows.md` §2.3).
 
 **Examples**
 
@@ -2650,7 +2650,7 @@ For a layout of a language without an LCID (`langId` `0C00`): the `Custom Langua
 
 ### `targets.windows.registration.productCode`
 
-Product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: ownership marker, uninstall-entry key, upgrade identity (rule productCode, targets/windows-install.md §2).
+The product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: the ownership marker, the key of the uninstall entry and the upgrade identity (rule productCode, targets/windows-install.md §2).
 
 - **Type:** string
 - **Rules:** matches `^\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}$`
@@ -2769,8 +2769,8 @@ Whether the installer also puts the layout on the sign-in screen and into the pr
 
 - Independent of `enableForUser`, except that a language those profiles lack must be taken from a user who has it.
 - `true` with `registration.langId` `0C00` fails the build (`windows.registrationInvalid`): a transient LANGID is per user.
-- Not applied on ARM64 machines; the run says so and records the option as off.
-- The field decides a fresh install only; upgrade and repair keep the recorded state unless a run-time override says otherwise. Uninstall always removes the layout from these places.
+- Not applied on ARM64 machines. The run says so and records the option as off.
+- The field decides a fresh install only. Upgrade and repair keep the recorded state unless a run-time override says otherwise. Uninstall always removes the layout from these places.
 
 **Examples**
 
@@ -2849,7 +2849,7 @@ Publisher of the uninstall entry (rule uninstallEntry: metadata.organization; no
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows-install §2 What a file says](../targets/windows-install.md#2-what-a-file-says), [targets/windows-install §8 Uninstall entry, upgrade, repair](../targets/windows-install.md#8-uninstall-entry-upgrade-repair)
 
-The publisher the uninstall entry shows. **Default** (rule `uninstallEntry`, `windowsDefault.uninstallEntry`): `metadata.organization`; when that is absent the entry has no publisher (never another vendor's name).
+The publisher the uninstall entry shows. **Default** (rule `uninstallEntry`, `windowsDefault.uninstallEntry`): `metadata.organization`. When that is absent, the entry has no publisher (never another vendor's name).
 
 **Example**
 
@@ -2866,7 +2866,7 @@ The KbdNlsLayerDescriptor table of a layout DLL (export 2): carried, not compile
 - **Members:** [`oemIdentifier`](#targetswindowsnlsoemidentifier), [`layoutInformation`](#targetswindowsnlslayoutinformation), [`vkToF`](#targetswindowsnlsvktof), [`mouseVKeys`](#targetswindowsnlsmousevkeys)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1), [coverage/windows §11 Importing a layout DLL (DLL → .kbl.json)](../coverage/windows.md#11-importing-a-layout-dll-dll--kbljson)
 
-The DLL importer fills this from the table behind the DLL's export 2 (`KbdNlsLayerDescriptor`); a table it cannot read is dropped and the layout still imported (`dll.nlsUnreadable`). The format keeps it so that nothing is lost and `yakbd pin` keeps it, but no build emits it: a build of a file with `nls` reports `windows.nlsNotCompiled` (warning). No default: absent means none.
+The DLL importer fills this from the table behind the DLL's export 2 (`KbdNlsLayerDescriptor`). A table it cannot read is dropped, and the layout is still imported (`dll.nlsUnreadable`). The format keeps it so that nothing is lost and `yakbd pin` keeps it, but no build emits it: a build of a file with `nls` reports `windows.nlsNotCompiled` (warning). No default: absent means none.
 
 **Example**
 
@@ -2923,7 +2923,7 @@ OEMIdentifier of the KbdNlsLayerDescriptor table, 0 to 65535.
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -2948,7 +2948,7 @@ LayoutInformation of the KbdNlsLayerDescriptor table, 0 to 65535.
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -2973,7 +2973,7 @@ The VK_F entries of the KbdNlsLayerDescriptor table, in order.
 - **Each item:** [`[]`](#targetswindowsnlsvktof-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3075,7 +3075,7 @@ The virtual key of this VK_F entry, a VK name without VK_ or 0xNN.
 - **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3100,7 +3100,7 @@ NLSFEProcType of this VK_F entry, 0 to 2.
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3133,7 +3133,7 @@ NLSFEProcCurrent of this VK_F entry, one byte (0–255).
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3158,7 +3158,7 @@ NLSFEProcSwitch of this VK_F entry, one byte (0–255).
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3184,7 +3184,7 @@ NLSFEProc: exactly eight VK_FPARAM entries, in order.
 - **Each item:** [`[]`](#targetswindowsnlsvktofproc-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3233,7 +3233,7 @@ NLSFEProcIndex (0–15) of one VK_FPARAM entry of NLSFEProc.
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3268,7 +3268,7 @@ NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProc.
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3304,7 +3304,7 @@ NLSFEProcAlt: exactly eight VK_FPARAM entries, in order.
 - **Each item:** [`[]`](#targetswindowsnlsvktofprocalt-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3355,7 +3355,7 @@ NLSFEProcIndex (0–15) of one VK_FPARAM entry of NLSFEProcAlt.
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3390,7 +3390,7 @@ NLSFEProcParam (an unsigned 32-bit integer) of one VK_FPARAM entry of NLSFEProcA
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3425,7 +3425,7 @@ The pusMouseVKey entries of the KbdNlsLayerDescriptor table, in order.
 - **Each item:** [`[]`](#targetswindowsnlsmousevkeys-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3462,7 +3462,7 @@ The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN.
 - **Known values:** [Windows virtual keys](known-values.md#windowsvk-windows-virtual-keys) (`windowsVk`, 247 values with labels; other valid values are allowed)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+A virtual key: a name of `targets/windows-vk-names.tsv` without the `VK_` prefix (any case, at most 32 characters, `0`–`9` and `A`–`Z` for the digit and letter keys, D96) or `0xNN` (two hex digits). Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3488,7 +3488,7 @@ The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at mo
 - **Items:** string, one of `"ext"`, `"multiVk"`, `"special"`, `"numpad"` — A flag of the entry: ext, multiVk, special or numpad.
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-The flags stored with the VK, named as in `keys.<p>.scanCodeFlags`; only these four occur here. Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+The flags stored with the VK, named as in `keys.<p>.scanCodeFlags`. Only these four occur here. Part of `targets.windows.nls`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.nlsNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Examples**
 
@@ -3516,14 +3516,14 @@ Rejected: each flag appears at most once.
 
 ### `targets.windows.dispatcher`
 
-Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only.
+Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled, and written by hand only.
 
 - **Type:** object with `tables`, `realDllFile`
 - **Required:** no
 - **Members:** [`tables`](#targetswindowsdispatchertables), [`realDllFile`](#targetswindowsdispatcherrealdllfile)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled), [coverage/windows §1 PE container (dll §1)](../coverage/windows.md#1-pe-container-dll-1)
 
-Only written by hand: a dispatcher DLL's list sits behind code with no public prototype, so the DLL importer cannot read it (`dll.dispatcherNotRead`) and leaves this absent. The format keeps it and `yakbd pin` keeps it, but no build emits it: a build of a file with `dispatcher` reports `windows.dispatcherNotCompiled` (warning). No default: absent means none.
+Only written by hand: a dispatcher DLL's list sits behind code with no public prototype, so the DLL importer cannot read it (`dll.dispatcherNotRead`) and leaves this absent. The format and `yakbd pin` keep it, but no build emits it: a build of a file with `dispatcher` reports `windows.dispatcherNotCompiled` (warning). No default: absent means none.
 
 **Example**
 
@@ -3549,7 +3549,7 @@ The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in o
 - **Each item:** [`[]`](#targetswindowsdispatchertables-each-item)
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3590,7 +3590,7 @@ The file name of a layout DLL that this KBDTABLE_DESC entry lists.
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3615,7 +3615,7 @@ dwType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboard
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3652,7 +3652,7 @@ dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keybo
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3682,7 +3682,7 @@ The file name that the dispatcher's KbdLayerRealDllFile export returns.
 - **Required:** no
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §11 Carried, not compiled](../targets/windows.md#11-carried-not-compiled)
 
-Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written; this repository's documents give no further meaning for it.
+Part of `targets.windows.dispatcher`, which is **carried, not compiled**: the format keeps it so that nothing is lost, `yakbd pin` keeps it, and a build does not emit it (`windows.dispatcherNotCompiled`). The value is kept as written, and this repository's documents give it no further meaning.
 
 **Example**
 
@@ -3747,7 +3747,7 @@ Rejected: policies per kind go under kinds.
 
 ### `targets.windows.indicatorIcon`
 
-The layout's icon in the taskbar's input indicator and the Windows key + Space list; without it Windows shows the language's abbreviation.
+The layout's icon in the taskbar's input indicator and the Windows key + Space list. Without it, Windows shows the language's abbreviation.
 
 - **Type:** object with `ico`, `placement`
 - **Required:** no
@@ -3756,7 +3756,7 @@ The layout's icon in the taskbar's input indicator and the Windows key + Space l
 
 The icon Windows shows for the layout in the taskbar's input indicator and in the Windows key + Space list, in place of the language's abbreviation (`ENG`, `DAN`). An installer registers it for every account it adds the layout to (`targets/windows-install.md` §7.2). Microsoft does not document that registration, so the icon is best effort: measured on Windows 11, it shows after the next sign-in. A bare DLL build carries the icon (placement `dll`) but registers nothing.
 
-- `ico` is required; `placement` defaults to `"dll"`.
+- `ico` is required, and `placement` defaults to `"dll"`.
 
 **Examples**
 
@@ -3798,7 +3798,7 @@ The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's ic
 - **Required:** yes
 - **Specification:** [SPEC §16.1 targets.windows](../SPEC.md#161-targetswindows), [targets/windows §2.2 Indicator icon](../targets/windows.md#22-indicator-icon)
 
-The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap; a build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling; a missing size is the warning `icon.sizesMissing`, a frame that is not square the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).
+The icon file itself, base64-encoded with the standard alphabet and no line breaks, held in the file because a `.kbl.json` file is self-contained (SPEC §1). It must be a `.ico` file Windows can read: its header, at least one frame, and every frame a PNG image or a bitmap. A build or `validate` that cannot read it reports the tool diagnostic `icon.invalid` (error, SPEC §17.1). Windows draws the icon as a square of the small-icon size (16 px at 100 % display scaling, up to 40 px at 250 %) from a frame about twice that size, so the frames 16, 20, 24, 28, 32, 40, 48, 56, 64 and 80 serve every scaling. A missing size is the warning `icon.sizesMissing`, and a frame that is not square is the warning `icon.notSquare` (Windows squeezes it into the square). yakbd makes such a file from a PNG and puts it here: `yakbd icon <image.png> -into <layout.kbl.json>` (`targets/windows.md` §2.2).
 
 **Example**
 
@@ -3828,7 +3828,7 @@ Rejected: the icon is not empty.
 
 ### `targets.windows.indicatorIcon.placement`
 
-Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own.
+Where the installed icon lives: dll (the default) is an icon resource of the layout DLL, and file is a .ico file of its own.
 
 - **Type:** string, one of `"dll"`, `"file"`
 - **Required:** no
@@ -3836,8 +3836,8 @@ Where the installed icon lives: dll (default) = an icon resource of the layout D
 
 Where the icon of an installed layout lives, and so what the registration names (`targets/windows-install.md` §7.2).
 
-- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed; a new icon comes with an upgrade, which replaces a DLL in use only at the next restart.
-- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file; the DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.
+- `"dll"` (**default** when absent): every build of the layout DLL carries the icon as its first icon resource, and the registration names the DLL in the system folder with index 0. Nothing else is installed. A new icon comes with an upgrade, which replaces a DLL in use only at the next restart.
+- `"file"`: the installer writes the icon as a `.ico` file of its own and names that file. The DLL is built without it. A new icon written over that file shows at the next switch to the layout, without a restart.
 
 The default is a plain value of the field, not a default rule: nothing is reported as `windowsDefault.<rule>` for it.
 

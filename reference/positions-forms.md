@@ -121,7 +121,7 @@ Physical keys by PositionId (SPEC §6.1).
 - **Each value:** [`*`](#positions-each-value)
 - **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
 
-The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A); other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.
+The physical keys of the hardware keyboard, an object from PositionId to Position. W3C UI Events `code` values (`KeyA`, `Digit1`, …) are the recommended names (SPEC Appendix A). Other ids are allowed. Bindings, forms, custom modifiers and target pins name positions by these ids.
 
 **Example**
 
@@ -190,7 +190,7 @@ PC scan code (set 1 make code): 2 hex digits, or 4 with the prefix E0 or E1; uni
 - **Required:** no
 - **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions)
 
-The key's PC scan code, the set-1 make code: two hexadecimal digits (`"1E"`), or four with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`, Pause); either case. Two positions may not have the same scan code (`general.duplicateScanCode`, fatal). SPEC Appendix A lists the codes of the recommended position names; a file always states its own.
+The key's PC scan code, the set-1 make code: two hexadecimal digits (`"1E"`), or four with the prefix `E0` (`"E01D"`) or `E1` (`"E11D"`, Pause), in either case. Two positions may not have the same scan code (`general.duplicateScanCode`, fatal). SPEC Appendix A lists the codes of the recommended position names, but a file always states its own.
 
 **Examples**
 
@@ -238,7 +238,7 @@ true: the key is a number-pad key subject to Num Lock (SPEC §14.1); default fal
 - **Required:** no
 - **Specification:** [SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §14.1 Key event](../SPEC.md#141-key-event)
 
-`true`: a number-pad key subject to Num Lock. With Num Lock on and Shift not held, its binding is resolved as usual; otherwise it is a navigation key that produces no text (SPEC §14.1 step 2). Default `false`.
+`true`: a number-pad key subject to Num Lock. With Num Lock on and Shift not held, its binding is resolved as usual. Otherwise it is a navigation key that produces no text (SPEC §14.1 step 2). Default `false`.
 
 **Example**
 

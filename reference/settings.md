@@ -189,7 +189,7 @@ CLDR normalisation: enabled (default; NFC output, NFD matching) or disabled (exa
 - **Required:** no
 - **Specification:** [SPEC §5 settings](../SPEC.md#5-settings)
 
-CLDR `settings/@normalization`. `enabled` (the default): output, matching and context are normalised as CLDR describes (NFC output, NFD matching), using UAX #15 for Unicode 18.0.0. `disabled`: exact code points everywhere. A target that does not normalise while typing normalises each output at build time instead (`general.outputNormalized`, `general.normalizationNotApplied`); CodeUnits are never normalised.
+CLDR `settings/@normalization`. `enabled` (the default): output, matching and context are normalised as CLDR describes (NFC output, NFD matching), using UAX #15 for Unicode 18.0.0. `disabled`: exact code points everywhere. A target that does not normalise while typing normalises each output at build time instead (`general.outputNormalized`, `general.normalizationNotApplied`). CodeUnits are never normalised.
 
 **Examples**
 

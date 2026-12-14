@@ -354,7 +354,7 @@ A CLDR key (SPEC §8): an output or dead key with gestures and touch properties.
 - **Members:** [`output`](#keysoutput), [`deadKey`](#keysdeadkey), [`gap`](#keysgap), [`width`](#keyswidth), [`stretch`](#keysstretch), [`layerId`](#keyslayerid), [`flickId`](#keysflickid), [`longPressKeyIds`](#keyslongpresskeyids), [`longPressDefaultKeyId`](#keyslongpressdefaultkeyid), [`multiTapKeyIds`](#keysmultitapkeyids), [`function`](#keysfunction), [`hint`](#keyshint)
 - **Specification:** [SPEC §8 keys](../SPEC.md#8-keys)
 
-An output definition with gestures and touch properties, CLDR's `key`. Touch rows always place keys; hardware bindings may refer to them with `{"key": KeyId}`. A key needs at least one of `output`, `deadKey`, `gap`, `layerId` or `function`, and never both `output` and `deadKey`. A `gap` key has no member but `width`. Single characters `0`–`9`, `A`–`Z`, `a`–`z`, and `space` and `gap`, are **implied keys** when used without a definition (SPEC §8); a definition with such an id wins.
+An output definition with gestures and touch properties, CLDR's `key`. Touch rows always place keys, and hardware bindings may refer to them with `{"key": KeyId}`. A key needs at least one of `output`, `deadKey`, `gap`, `layerId` or `function`, and never both `output` and `deadKey`. A `gap` key has no member but `width`. Single characters `0`–`9`, `A`–`Z`, `a`–`z`, and `space` and `gap`, are **implied keys** when used without a definition (SPEC §8). A definition with such an id wins.
 
 **Examples**
 
@@ -446,7 +446,7 @@ true: the key is empty space of its width (CLDR key/@gap); excludes every member
 - **Required:** no
 - **Specification:** [SPEC §8 keys](../SPEC.md#8-keys)
 
-`true`: the key is an empty space of `width` in a touch row (CLDR `key/@gap`); it does nothing. A gap key has no member other than `width`. The implied key `gap` is such a key of width 1.
+`true`: the key is an empty space of `width` in a touch row (CLDR `key/@gap`). It does nothing. A gap key has no member other than `width`. The implied key `gap` is such a key of width 1.
 
 **Example**
 
@@ -471,7 +471,7 @@ Width in key units, 0.01–100, default 1 (CLDR key/@width).
 - **Required:** no
 - **Specification:** [SPEC §8 keys](../SPEC.md#8-keys), [SPEC §9.4 touch](../SPEC.md#94-touch)
 
-The key's width in key units, from 0.01 to 100; default 1 (CLDR `key/@width`). In a touch layer the widest row fills the keyboard's width, so one key unit is that width divided by the widest row's total (SPEC §9.4).
+The key's width in key units, from 0.01 to 100, default 1 (CLDR `key/@width`). In a touch layer the widest row fills the keyboard's width, so one key unit is that width divided by the widest row's total (SPEC §9.4).
 
 **Examples**
 
@@ -533,7 +533,7 @@ Pressing switches the touch layout to this layer, after the output if any (CLDR 
 - **Required:** no
 - **Specification:** [SPEC §8 keys](../SPEC.md#8-keys), [SPEC §14.4 Touch](../SPEC.md#144-touch)
 
-Pressing the key switches the touch layout to this layer, after emitting its output if it has one (CLDR `key/@layerId`); ignored on hardware. It must name a layer of the set whose rows place the key; a key placed in several sets needs that layer in each (`general.unresolvedReference`, D266).
+Pressing the key switches the touch layout to this layer, after emitting its output if it has one (CLDR `key/@layerId`). It is ignored on hardware. It must name a layer of the set whose rows place the key, and a key placed in several sets needs that layer in each (`general.unresolvedReference`, D266).
 
 **Examples**
 
@@ -575,7 +575,7 @@ Long-press choices, in order (CLDR key/@longPressKeyIds).
 - **Each item:** [`[]`](#keyslongpresskeyids-each-item)
 - **Specification:** [SPEC §8 keys](../SPEC.md#8-keys), [SPEC §11.2 Long press and multi-tap](../SPEC.md#112-long-press-and-multi-tap)
 
-The keys offered on a long press, in order (CLDR `key/@longPressKeyIds`). Releasing on a choice presses that key; the gestures of the keys named here are ignored (SPEC §11.2, §14.4). Each id must be a defined or implied key.
+The keys offered on a long press, in order (CLDR `key/@longPressKeyIds`). Releasing on a choice presses that key. The gestures of the keys named here are ignored (SPEC §11.2, §14.4). Each id must be a defined or implied key.
 
 **Example**
 

@@ -186,7 +186,7 @@ Keyman package build choices (SPEC §16.10, targets/keyman.md).
 - **Members:** [`keyboardId`](#targetskeymankeyboardid), [`packageId`](#targetskeymanpackageid), [`name`](#targetskeymanname), [`version`](#targetskeymanversion), [`copyright`](#targetskeymancopyright), [`languages`](#targetskeymanlanguages), [`kmcVersion`](#targetskeymankmcversion), [`route`](#targetskeymanroute), [`onLoss`](#targetskeymanonloss)
 - **Specification:** [SPEC §16.10 targets.keyman](../SPEC.md#1610-targetskeyman), [targets/keyman §1 Rule index](../targets/keyman.md#1-rule-index)
 
-Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build writes. Every member overrides one default rule of `targets/keyman.md`; each default used is reported as `keymanDefault.<rule>`.
+Keyman: a keyboard package (`.kmp`) compiled by `kmc` from a source the build writes. Every member overrides one default rule of `targets/keyman.md`. Each default used is reported as `keymanDefault.<rule>`.
 
 **Examples**
 
@@ -234,7 +234,7 @@ The Keyman keyboard id: the base name of the keyboard source and of the compiled
 The id Keyman knows the keyboard by: the base name of the keyboard source `source/<keyboardId>.xml`, of the compiled `build/<keyboardId>.kmx` and `.kvk`, the name of the build's folder, and the `ID` of the package's one `Keyboard`. Keyman installs and lists the keyboard by the `.kmx`.
 
 - **Default** (rule `keyboardId`, `keymanDefault.keyboardId`): `yakbd_` + the slug of `metadata.id`: lower case, each run of characters other than `a`–`z` and `0`–`9` becomes one `_`, no `_` at the start or end (`fo-FO` gives `yakbd_fo_fo`). The prefix keeps it clear of the ids of Keyman's own keyboard repository.
-- Lower case letters, digits and `_`, not starting with a digit; `kmc` warns (KM0400E) about a package name of another form, and both ids follow it.
+- Lower case letters, digits and `_`, not starting with a digit. `kmc` warns (KM0400E) about a package name of another form, and both ids follow it.
 - The same on both routes.
 
 **Examples**
@@ -327,7 +327,7 @@ The name of the keyboard and of its package, as Keyman shows it; no control char
 The keyboard's name in Keyman: the `name` of the Keyman copy's keyboard source, the package's `Info` `Name` and its `Keyboard` `Name`.
 
 - **Default** (rule `name`, `keymanDefault.name`): `metadata.name`.
-- At least one character, no control character (U+0000–U+001F, U+007F); no length limit.
+- At least one character, no control character (U+0000–U+001F, U+007F). There is no length limit.
 
 **Examples**
 
@@ -412,7 +412,7 @@ The package's copyright line (Info Copyright of the .kps); no control character 
 
 The `Copyright` of the package source's `Info`. The keyboard source carries none: the copyright moves to the package.
 
-- **Default** (rule `copyright`, `keymanDefault.copyright`): `metadata.copyright`; without one the package has no copyright line.
+- **Default** (rule `copyright`, `keymanDefault.copyright`): `metadata.copyright`. Without one, the package has no copyright line.
 - At least one character, no control character. There is no way to pin "no line": a pin leaves the default in place when `metadata.copyright` is empty.
 
 **Example**
@@ -448,7 +448,7 @@ The BCP 47 tags the package lists for the keyboard, in order, at least one, each
 The `Languages` of the package's `Keyboard`, in order.
 
 - **Default** (rule `languages`, `keymanDefault.languages`): the tag of `metadata.id` up to its first singleton subtag (`-t-`, `-u-`, `-x-`, …), then each of `metadata.locales` cut the same way, without repeats.
-- At least one tag, each once; each of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.
+- At least one tag, each once. Each tag is made of letter subtags of 2–8 letters first, then `-` and subtags of 1–8 letters or digits.
 
 **Examples**
 
@@ -488,7 +488,7 @@ Rejected: each language is listed once.
 
 ### `targets.keyman.kmcVersion`
 
-The version of Keyman's compiler kmc the build was tested with; a build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion).
+The version of Keyman's compiler kmc the build was tested with. A build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion).
 
 - **Type:** string
 - **Rules:** matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`
@@ -528,10 +528,10 @@ The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman 
 - **Required:** no
 - **Specification:** [SPEC §16.10 targets.keyman](../SPEC.md#1610-targetskeyman), [targets/keyman §0 Principles](../targets/keyman.md#0-principles), [targets/keyman §1 Rule index](../targets/keyman.md#1-rule-index), [targets/keyman §9 Route kmn: Keyman's keyboard language](../targets/keyman.md#9-route-kmn-keymans-keyboard-language), [coverage/kmn §5 Writing .kmn](../coverage/kmn.md#5-writing-kmn), [coverage/keymantouch §5 Writing a touch layout](../coverage/keymantouch.md#5-writing-a-touch-layout)
 
-Which source the build writes for `kmc`; the package rules (ids, name, version, copyright, languages, `kmcVersion`) are the same on both routes.
+Which source the build writes for `kmc`. The package rules (ids, name, version, copyright, languages, `kmcVersion`) are the same on both routes.
 
-- `ldml`: the CLDR keyboard 3.0 file of a Keyman copy of the layout, from the hardware layers. `kmc` makes a `.kmx` and `.kvk` for Keyman for Windows, macOS and Linux only (`keyman.desktopOnly`); touch layer sets are left out (`keyman.touchNotCompiled`); a file without hardware layers is `keyman.noHardwareLayers` (an error). The CLDR writer's `cldr.*` losses are this build's.
-- `kmn`: a `.kmn` source and, with touch sets, a touch layout, as `convert -to kmn` writes them; `kmc` makes a `.kmx` and a KeymanWeb `.js` (Keyman for Android, iOS and the web). The `kmn.*` and `keymantouch.*` losses are this build's; `keyman.desktopOnly`, `keyman.touchNotCompiled` and `keyman.noHardwareLayers` are not reported.
+- `ldml`: the CLDR keyboard 3.0 file of a Keyman copy of the layout, from the hardware layers. `kmc` makes a `.kmx` and `.kvk` for Keyman for Windows, macOS and Linux only (`keyman.desktopOnly`). Touch layer sets are left out (`keyman.touchNotCompiled`), and a file without hardware layers is `keyman.noHardwareLayers` (an error). The CLDR writer's `cldr.*` losses are this build's.
+- `kmn`: a `.kmn` source and, with touch sets, a touch layout, as `convert -to kmn` writes them. `kmc` makes a `.kmx` and a KeymanWeb `.js` (Keyman for Android, iOS and the web). The `kmn.*` and `keymantouch.*` losses are this build's; `keyman.desktopOnly`, `keyman.touchNotCompiled` and `keyman.noHardwareLayers` are not reported.
 - **Default** (rule `route`, `keymanDefault.route`): `kmn` when the file has touch layer sets, else `ldml`. The command line's `-route` overrides both.
 
 **Examples**
@@ -560,7 +560,7 @@ Rejected: route values are lower case.
 
 ### `targets.keyman.onLoss`
 
-Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source; its entries come before the file's onLoss (SPEC §17.2).
+Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source. Its entries come before the file's onLoss (SPEC §17.2).
 
 - **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
@@ -569,7 +569,7 @@ Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch lo
 The loss policy of the Keyman build (SPEC §17.2), for its `keyman.*` losses and defaulted choices `keymanDefault.*`, and for the losses of the source it writes: the CLDR writer's `cldr.*` kinds on route `ldml`, the `kmn.*` and `keymantouch.*` kinds on route `kmn`.
 
 - Precedence for a kind K (SPEC §17.2): `kinds[K]` here, then the file's `onLoss.kinds[K]`, then `<prefix>.*` here and in the file, then `default` here and in the file, then the default policy of K in SPEC §17.3. `keyman.compilerRejected` is fatal: always `error`.
-- Every use of a default rule is reported as `keymanDefault.<rule>` with policy `accept` by default; `"keymanDefault.*": "error"` makes the build fail unless every choice is pinned. The form (`keymanDefault.form`) is pinned in `forms` and `hardware.formId`, not here.
+- Every use of a default rule is reported as `keymanDefault.<rule>` with policy `accept` by default. `"keymanDefault.*": "error"` makes the build fail unless every choice is pinned. The form (`keymanDefault.form`) is pinned in `forms` and `hardware.formId`, not here.
 - Kinds this target reports, with their default policies (SPEC §17.3): `keyman.noHardwareLayers` (error, route `ldml`), `keyman.compilerRejected` (fatal), `keyman.touchNotCompiled`, `keyman.positionUnreachable` and `keyman.kmcVersionUntested` (warnings), `keyman.desktopOnly` (accept, route `ldml`) and `keyman.controlKeyLeftOut` (accept).
 
 **Examples**

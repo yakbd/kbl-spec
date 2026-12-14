@@ -267,7 +267,7 @@ Per character: the host key press that types it under the host layout.
 - **Each value:** [`*`](#hostlayoutcharacters-each-value)
 - **Specification:** [SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout)
 
-A map from one character (one Unicode scalar value, control characters included) to the key press that types it on the host. A build looks every character a binding types up here (SPEC §16.13, §16.14); a character without an entry is not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
+A map from one character (one Unicode scalar value, control characters included) to the key press that types it on the host. A build looks every character a binding types up here (SPEC §16.13, §16.14). A character without an entry is not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
 
 - One press per character: a character the host types only with a dead key or several keys has no entry.
 - Control characters type with the keys that send them: `\r` with `Enter`, `\t` with `Tab`, `\b` (the backspace action) with `Backspace`, `\u001b` with `Escape`.
@@ -355,7 +355,7 @@ Rejected: alt and altR exclude each other.
 
 ### `hostLayout.characters.*.position`
 
-The host key, by its W3C code value (as a position name); a key of the host, not a position of this file.
+The host key, by its W3C code value (as a position name). It is a key of the host, not a position of this file.
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`
@@ -364,7 +364,7 @@ The host key, by its W3C code value (as a position name); a key of the host, not
 
 The key of the host keyboard that types the character, named as positions are named (SPEC §6.1): the W3C `KeyboardEvent.code` value of the key (`KeyA`, `Digit5`, `IntlBackslash`). It names a key of the host's layout, not a position of this file, so it needs no entry in `positions` (SPEC §19 item 1 does not apply).
 
-- A build sends the key of the target's position table for this name (`targets/qmk-default-keycode.tsv`, `targets/kanata-default-keyname.tsv`); a name without a row there makes the character not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
+- A build sends the key of the target's position table for this name (`targets/qmk-default-keycode.tsv`, `targets/kanata-default-keyname.tsv`). A name without a row there makes the character not typable (`qmk.characterNotTypable`, `kanata.characterNotTypable`).
 
 **Examples**
 
@@ -407,7 +407,7 @@ The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) 
 The modifiers the host must see held while the key is pressed. **Default**: none.
 
 - `shift`: Shift; `ctrl`: Control; `alt`: left Alt (Option on macOS); `altR`: right Alt, which is AltGr where the host layout has one; `gui`: the Windows, Command or Super key.
-- Each at most once; `alt` and `altR` exclude each other.
+- Each at most once. `alt` and `altR` exclude each other.
 
 **Examples**
 
@@ -445,14 +445,14 @@ Rejected: AltGr is altR.
 
 ### `targets.qmk`
 
-Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read; characters come from hostLayout.
+Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read. Characters come from hostLayout.
 
 - **Type:** object
 - **Required:** no
 - **Members:** [`keyboard`](#targetsqmkkeyboard), [`layout`](#targetsqmklayout), [`keymap`](#targetsqmkkeymap), [`keys`](#targetsqmkkeys), [`matrix`](#targetsqmkmatrix), [`layers`](#targetsqmklayers), [`layerCount`](#targetsqmklayercount), [`onLoss`](#targetsqmkonloss)
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §1 Rule index](../targets/qmk.md#1-rule-index)
 
-Programmable keyboards: a QMK `keymap.json` for one board, whose board and layers the VIA and Vial outputs also read. Every member but the board overrides one default rule of `targets/qmk.md`; each default used is reported as `qmkDefault.<rule>`.
+Programmable keyboards: a QMK `keymap.json` for one board, whose board and layers the VIA and Vial outputs also read. Every member but the board overrides one default rule of `targets/qmk.md`. Each default used is reported as `qmkDefault.<rule>`.
 
 **Examples**
 
@@ -555,7 +555,7 @@ The keymap name written as keymap.json keymap (rule keymap: yakbd).
 - **Required:** no
 - **Specification:** [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [targets/qmk §1 Rule index](../targets/qmk.md#1-rule-index), [coverage/qmk §2 keymap.json](../coverage/qmk.md#2-keymapjson)
 
-The keymap's name, written as `keymap` of `keymap.json`; QMK's tools name the keymap's folder after it.
+The keymap's name, written as `keymap` of `keymap.json`. QMK's tools name the keymap's folder after it.
 
 - **Default** (rule `keymap`, `qmkDefault.keymap`): `yakbd`.
 - 1 to 64 ASCII letters, digits, `_` and `-`.
@@ -591,7 +591,7 @@ The keys of the board's layout macro in its order: per key the position of this 
 The keys of the layout macro `layout`, in the order of its key list in the board's `info.json` (the order of every layer of `keymap.json`). Each says which position of this file it is.
 
 - No default in a build: without it a build is `qmk.boardMissing` (fatal).
-- A tool that fills it from an `info.json` assigns positions by rule `positions` (`targets/qmk.md` §3), knowingly wrong for many boards; such keys say so in `qmkDefault.positions`.
+- A tool that fills it from an `info.json` assigns positions by rule `positions` (`targets/qmk.md` §3), knowingly wrong for many boards. Such keys say so in `qmkDefault.positions`.
 - A position bound in a built layer that no key names is left out (`qmk.positionWithoutBoardKey`).
 
 **Example**
@@ -632,7 +632,7 @@ The position of the file this board key is; absent: the board key has none.
 - **Type:** [`PositionId`](types.md#positionid-type)
 - **Required:** no
 
-The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys); each types it. A position of the file (SPEC §19 item 1).
+The position of the file that this key of the board is. A board key without one types what `keycode` says, else nothing (`KC_NO`) in the base layer and falls through (`KC_TRNS`) in the others. Several board keys may have one position (two Space keys), and each types it. A position of the file (SPEC §19 item 1).
 
 **Examples**
 
@@ -646,7 +646,7 @@ The position of the file that this key of the board is. A board key without one 
 
 ### `targets.qmk.keys[].matrix`
 
-The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it.
+The key's place in the board's switch matrix, [row, column], as info.json matrix gives it. The VIA and Vial outputs need it.
 
 - **Type:** array of integer
 - **Rules:** at least 2 items; at most 2 items; each item from 0 to 255
@@ -687,7 +687,7 @@ A QMK keycode written for this key in the base layer as it stands, overriding it
 - **Rules:** matches `^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$`
 - **Required:** no
 
-A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands; the build does not check it.
+A QMK keycode the base layer holds for this key, written as it stands, in place of the key's binding and of rule `keycode` (`KC_MUTE`, `KC_F13`, `LT(1,KC_SPC)`). The VIA and Vial outputs write each name of it that `targets/qmk-default-keycode.tsv` holds in its `via` spelling, the rest as it stands. The build does not check it.
 
 **Examples**
 
@@ -797,11 +797,11 @@ The layers built above the base layer, at most 15 (rule layers: none). Layer n o
 - **Items:** [`RemapLayer`](types.md#remaplayer-type)
 - **Specification:** [targets/qmk §4 Layers and modifiers](../targets/qmk.md#4-layers-and-modifiers)
 
-The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
+The layers built above the base layer. Entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
 
 - **Default** (rule `layers`, `qmkDefault.layers`): none. Every modifier key stays the host's own key, and every modifier state other than the base state types what the host layout gives for the held modifiers and the base layer's press (`qmk.stateFromHost`, one entry per state not built).
 - A state built here types its own bindings, and its keys send no modifier to the host.
-- At most 15: layer numbers 0–15, the layers QMK's `LT` and `LM` reach; VIA and Vial hold at most `layerCount` layers in all (`qmk.tooManyLayers`).
+- At most 15: layer numbers 0–15, the layers QMK's `LT` and `LM` reach. VIA and Vial hold at most `layerCount` layers in all (`qmk.tooManyLayers`).
 
 **Examples**
 
@@ -862,7 +862,7 @@ Loss policy for the QMK keymap.json output and import: its kinds entries come be
 
 The loss policy of the `keymap.json` output and import (SPEC §17.2; the VIA and Vial outputs have their own, `targets.via.onLoss` and `targets.vial.onLoss`), for its `qmk.*` losses, its defaulted choices `qmkDefault.*` and the `general.*` losses it reports.
 
-- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default; `"qmkDefault.*": "error"` makes the build fail unless every choice is pinned.
+- Every use of a default rule is reported as `qmkDefault.<rule>` with policy `accept` by default. `"qmkDefault.*": "error"` makes the build fail unless every choice is pinned.
 - Kinds of the target with their default policies (SPEC §17.3): `qmk.boardMissing`, `qmk.matrixMissing`, `qmk.viaIdMissing` and `qmk.malformed` (fatal); `qmk.noHardwareLayers`, `qmk.hostLayoutMissing`, `qmk.characterNotTypable`, `qmk.outputNotOneCharacter` and `qmk.tooManyLayers` (errors); `qmk.positionWithoutBoardKey`, `qmk.keycodeMissing`, `qmk.deadKeyNotCompiled`, `qmk.stateFromHost`, `qmk.layerKeyBound`, `qmk.transformNotCompiled`, `qmk.keycodeNotImported` and `qmk.layerNotImported` (warnings).
 
 **Examples**
@@ -885,7 +885,7 @@ Rejected: qmk.noSuchKind is not a loss kind.
 
 ### `targets.via`
 
-The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name; the board comes from targets.qmk.
+The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name. The board comes from targets.qmk.
 
 - **Type:** object
 - **Required:** no
@@ -1016,14 +1016,14 @@ Rejected: via.noSuchKind is not a loss kind.
 
 ### `targets.vial`
 
-The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options; the board comes from targets.qmk.
+The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options. The board comes from targets.qmk.
 
 - **Type:** object with `uid`, `layoutOptions`, `onLoss`
 - **Required:** no
 - **Members:** [`uid`](#targetsvialuid), [`layoutOptions`](#targetsviallayoutoptions), [`onLoss`](#targetsvialonloss)
 - **Specification:** [SPEC §16.18 targets.vial](../SPEC.md#1618-targetsvial), [targets/qmk §6 Outputs](../targets/qmk.md#6-outputs), [coverage/qmk §4 Vial .vil](../coverage/qmk.md#4-vial-vil)
 
-What the Vial `.vil` output takes besides the board of `targets.qmk` (`keys` with their `matrix`, `matrix`, `layerCount`, `layers`). Every member has a default rule; `{}` adds the output with them.
+What the Vial `.vil` output takes besides the board of `targets.qmk` (`keys` with their `matrix`, `matrix`, `layerCount`, `layers`). Every member has a default rule. `{}` adds the output with them.
 
 **Examples**
 
@@ -1051,7 +1051,7 @@ The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rul
 - **Rules:** matches `^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}|18446744073709551615)$`
 - **Required:** no
 
-The board's Vial keyboard id (`VIAL_KEYBOARD_UID`), the unsigned 64-bit number `uid` of a `.vil` file, held as a decimal string because it can exceed the integers JSON readers hold exactly; the output writes it as a JSON number. Vial asks before it loads a file whose `uid` is not the board's.
+The board's Vial keyboard id (`VIAL_KEYBOARD_UID`), the unsigned 64-bit number `uid` of a `.vil` file, held as a decimal string because it can exceed the integers JSON readers hold exactly. The output writes it as a JSON number. Vial asks before it loads a file whose `uid` is not the board's.
 
 - **Default** (rule `vialUid`, `qmkDefault.vialUid`): `0`.
 

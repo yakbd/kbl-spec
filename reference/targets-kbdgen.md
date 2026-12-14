@@ -85,7 +85,7 @@ The kbdgen bundle output (SPEC §16.19): the bundle data of targets/android.yaml
 - **Members:** [`android`](#targetskbdgenandroid), [`macos`](#targetskbdgenmacos), [`onLoss`](#targetskbdgenonloss)
 - **Specification:** [SPEC §16.19 targets.kbdgen](../SPEC.md#1619-targetskbdgen), [coverage/kbdgen §2 Bundle files](../coverage/kbdgen.md#2-bundle-files), [coverage/kbdgen §5 Writing a bundle](../coverage/kbdgen.md#5-writing-a-bundle)
 
-The kbdgen bundle (`.kbdgen` folder) output, one layout per bundle (`coverage/kbdgen.md`). It holds the bundle data that has a home in the file: `android` and `macos`, written to `targets/android.yaml` and `targets/macos.yaml`; the rest of a bundle is written from the core. `{}` adds the output; a bundle written from it has no `targets/*.yaml`.
+The kbdgen bundle (`.kbdgen` folder) output, one layout per bundle (`coverage/kbdgen.md`). It holds the bundle data that has a home in the file: `android` and `macos`, written to `targets/android.yaml` and `targets/macos.yaml`. The rest of a bundle is written from the core. `{}` adds the output, and a bundle written from it has no `targets/*.yaml`.
 
 **Examples**
 

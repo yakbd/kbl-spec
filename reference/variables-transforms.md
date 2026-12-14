@@ -170,7 +170,7 @@ Variables, and the transforms and reorders applied to the text after each input.
 
 ### `variables`
 
-CLDR variables in order (SPEC §13.1); a value refers only to earlier ones.
+CLDR variables in order (SPEC §13.1). A value refers only to earlier ones.
 
 - **Type:** array of object with `id`, `type`, `value`
 - **Required:** no
@@ -232,7 +232,7 @@ The variable's id, unique across all types (CLDR variable/@id).
 - **Required:** yes
 - **Specification:** [SPEC §13.1 variables](../SPEC.md#131-variables)
 
-The variable's id: 1–32 ASCII letters, digits or underscores, unique across all types (`general.duplicateVariableId`, fatal). Patterns refer to it with the `${…}` and `$[…]` forms of CLDR syntax; a MarkedText with `{"variable": id}`.
+The variable's id: 1–32 ASCII letters, digits or underscores, unique across all types (`general.duplicateVariableId`, fatal). Patterns refer to it with the `${…}` and `$[…]` forms of CLDR syntax. A MarkedText refers to it with `{"variable": id}`.
 
 **Examples**
 
@@ -278,7 +278,7 @@ Rejected: the types are string, set and uset.
 
 ### `variables[].value`
 
-The value in CLDR syntax; may refer only to variables earlier in the array.
+The value in CLDR syntax. It may refer only to variables earlier in the array.
 
 - **Type:** [`Pattern`](#pattern-type)
 - **Required:** yes
@@ -667,7 +667,7 @@ The replacement (CLDR transform/@to); absent deletes the match.
 - **Required:** no
 - **Specification:** [SPEC §13.2 transforms](../SPEC.md#132-transforms), [SPEC §2.4 Pattern](../SPEC.md#24-pattern)
 
-The text that replaces the match, in CLDR syntax; it may insert markers (`\m{…}`) and groups (`$1`). Absent: the match is deleted.
+The text that replaces the match, in CLDR syntax. It may insert markers (`\m{…}`) and groups (`$1`). Absent: the match is deleted.
 
 **Examples**
 

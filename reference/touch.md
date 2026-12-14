@@ -287,7 +287,7 @@ Touch layouts (SPEC §9.4), one layer set per device width and orientation.
 - **Each item:** [`[]`](#touch-each-item)
 - **Specification:** [SPEC §9.4 touch](../SPEC.md#94-touch), [SPEC §14.4 Touch](../SPEC.md#144-touch)
 
-The touch layouts, an array of TouchLayerSet (CLDR `layers formId="touch"`). At most one set per combination of `minDeviceWidth` (or none) and `orientation` (or none); the set for the current screen is chosen as SPEC §14.4 step 1 says. Each set has a layer `base`. A file needs `hardware` or `touch` to describe a usable layout.
+The touch layouts, an array of TouchLayerSet (CLDR `layers formId="touch"`). At most one set per combination of `minDeviceWidth` (or none) and `orientation` (or none). The set for the current screen is chosen as SPEC §14.4 step 1 says. Each set has a layer `base`. A file needs `hardware` or `touch` to describe a usable layout.
 
 **Example**
 
@@ -351,7 +351,7 @@ The minimum width of the touch surface in millimetres (1–999) from which the s
 - **Required:** no
 - **Specification:** [SPEC §9.4 touch](../SPEC.md#94-touch), [SPEC §14.4 Touch](../SPEC.md#144-touch)
 
-The minimum width of the touch surface, in millimetres (1–999), from which the set applies (CLDR's meaning). Of the sets that fit the current width and orientation, the one with the largest `minDeviceWidth` wins; absent counts as 0 (SPEC §14.4 step 1). No two sets may have the same width (or both none) and the same `orientation` (or both none). Writers that need a device class derive it from this width when `deviceClass` is absent.
+The minimum width of the touch surface, in millimetres (1–999), from which the set applies (CLDR's meaning). Of the sets that fit the current width and orientation, the one with the largest `minDeviceWidth` wins, and an absent width counts as 0 (SPEC §14.4 step 1). No two sets may have the same width (or both none) and the same `orientation` (or both none). Writers that need a device class derive it from this width when `deviceClass` is absent.
 
 **Examples**
 
@@ -468,7 +468,7 @@ The modifier states the layer stands for; they never change what its keys emit.
 - **Required:** no
 - **Specification:** [SPEC §9.4 touch](../SPEC.md#94-touch), [SPEC §14.4 Touch](../SPEC.md#144-touch)
 
-The modifier sets the layer stands for (as in CLDR). They never change what the layer's keys emit, which is always the key's own output; a target may use them to show the layer while a physical modifier is held (SPEC §14.4 step 6).
+The modifier sets the layer stands for (as in CLDR). They never change what the layer's keys emit, which is always the key's own output. A target may use them to show the layer while a physical modifier is held (SPEC §14.4 step 6).
 
 **Example**
 
@@ -486,7 +486,7 @@ The rows, top to bottom, each an array of KeyIds left to right.
 - **Each item:** [`[]`](#touchlayersrows-each-item)
 - **Specification:** [SPEC §9.4 touch](../SPEC.md#94-touch)
 
-The rows of the layer, top to bottom, each an array of KeyIds left to right; implied keys (`a`, `1`, `space`, `gap`) need no definition. With the set's `systemRow` the rows leave out the bottom row. A key never spans several rows.
+The rows of the layer, top to bottom, each an array of KeyIds left to right. Implied keys (`a`, `1`, `space`, `gap`) need no definition. With the set's `systemRow` the rows leave out the bottom row. A key never spans several rows.
 
 **Example**
 
@@ -688,7 +688,7 @@ The screen orientation the set is for: portrait or landscape; default both.
 - **Required:** no
 - **Specification:** [SPEC §9.4 touch](../SPEC.md#94-touch), [SPEC §14.4 Touch](../SPEC.md#144-touch)
 
-The set is only for this screen orientation. Default: both. Of two candidate sets with the same width, the one that names the current orientation wins; a phone layout that should stay in landscape gives its sets orientations rather than relying on width (SPEC §14.4 step 1). CLDR writers report `cldr.touchDataDropped`.
+The set is only for this screen orientation. Default: both. Of two candidate sets with the same width, the one that names the current orientation wins. A phone layout that should stay in landscape gives its sets orientations rather than relying on width (SPEC §14.4 step 1). CLDR writers report `cldr.touchDataDropped`.
 
 **Examples**
 
@@ -744,7 +744,7 @@ true: the rows leave out the bottom row and the target adds its own. Default fal
 - **Required:** no
 - **Specification:** [SPEC §9.4 touch](../SPEC.md#94-touch)
 
-`true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (what it holds: the target's document). Default `false`: the rows are the whole layout. CLDR writers report `cldr.touchDataDropped`.
+`true`: the layers' rows leave out the bottom row of next-keyboard, layer-switch, space and enter keys, and the target adds the platform's own bottom row below the rows of every layer (the target's document says what it holds). Default `false`: the rows are the whole layout. CLDR writers report `cldr.touchDataDropped`.
 
 **Examples**
 

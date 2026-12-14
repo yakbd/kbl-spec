@@ -572,7 +572,7 @@ iOS on-screen keyboard build choices: the sources of one keyboard extension for 
 - **Members:** [`language`](#targetsioslanguage), [`returnKeyLabels`](#targetsiosreturnkeylabels), [`popupColumns`](#targetsiospopupcolumns), [`systemRow`](#targetsiossystemrow), [`onLoss`](#targetsiosonloss)
 - **Specification:** [SPEC §16.8 targets.ios](../SPEC.md#168-targetsios), [targets/ios §1 Rule index](../targets/ios.md#1-rule-index)
 
-An iOS on-screen keyboard: the sources of one keyboard extension, built from the touch layers. Every member overrides one default rule of `targets/ios.md`; each default used is reported as `iosDefault.<rule>`. No position table and no `keys` member.
+An iOS on-screen keyboard: the sources of one keyboard extension, built from the touch layers. Every member overrides one default rule of `targets/ios.md`. Each default used is reported as `iosDefault.<rule>`. No position table and no `keys` member.
 
 **Examples**
 
@@ -661,7 +661,7 @@ The Return key's label per iOS return key type of the text field (UIReturnKeyTyp
 - **Values:** [`Text`](types.md#text-type)
 - **Specification:** [SPEC §16.8 targets.ios](../SPEC.md#168-targetsios), [targets/ios §1 Rule index](../targets/ios.md#1-rule-index), [targets/ios §2 Touch layout](../targets/ios.md#2-touch-layout)
 
-The label of the Return key (the system row's `enter`, and a key with `function` `enter` that no `displays` entry or output labels) for each return key type a text field asks for; the key inserts U+000A.
+The label of the Return key (the system row's `enter`, and a key with `function` `enter` that no `displays` entry or output labels) for each return key type a text field asks for. The key inserts U+000A.
 
 - **Default** (rule `returnKeyLabels`, `iosDefault.returnKeyLabels`), per type: `default` ⏎ (U+23CE), `go` Go, `google` Google, `join` Join, `next` Next, `route` Route, `search` Search, `send` Send, `yahoo` Yahoo, `done` Done, `emergencyCall` Emergency, `continue` Continue. A type the file leaves out keeps its default label, and the build still reports `iosDefault.returnKeyLabels` for it.
 - The types are iOS's; Android's `previous` is not accepted here.
@@ -713,7 +713,7 @@ Long-press popup: the number of choices per row, 1–16 (rule popupColumns).
 - **Required:** no
 - **Specification:** [SPEC §16.8 targets.ios](../SPEC.md#168-targetsios), [targets/ios §1 Rule index](../targets/ios.md#1-rule-index), [targets/ios §2 Touch layout](../targets/ios.md#2-touch-layout)
 
-How many long-press choices (`longPressKeyIds`, SPEC §11.2) the popup shows per row; it is drawn inside the keyboard's own view.
+How many long-press choices (`longPressKeyIds`, SPEC §11.2) the popup shows per row. The popup is drawn inside the keyboard's own view.
 
 - **Default** (rule `popupColumns`, `iosDefault.popupColumns`): 8.
 - An integer from 1 to 16.
@@ -752,12 +752,12 @@ The keys of the bottom row the target adds to every layer of a touch set with sy
 - **Each item:** [`[]`](#targetsiossystemrow-each-item)
 - **Specification:** [SPEC §16.8 targets.ios](../SPEC.md#168-targetsios), [SPEC §9.4 touch](../SPEC.md#94-touch), [targets/ios §1 Rule index](../targets/ios.md#1-rule-index), [targets/ios §2 Touch layout](../targets/ios.md#2-touch-layout), [targets/androidime §2.1 System row (rule systemRow)](../targets/androidime.md#21-system-row-rule-systemrow)
 
-The row the target adds below the rows of every layer of a touch set with `systemRow: true`, as for `targets.androidime.systemRow` (`targets/androidime.md` §2.1); sets without it are not changed.
+The row the target adds below the rows of every layer of a touch set with `systemRow: true`, as for `targets.androidime.systemRow` (`targets/androidime.md` §2.1). Sets without it are not changed.
 
 - **Default** (rule `systemRow`, `iosDefault.systemRow`): `layerSwitch`, `nextKeyboard`, `space`, `enter`.
 - `nextKeyboard` is hidden while iOS says the keyboard need not offer one (`needsInputModeSwitchKey` false).
 - A set without `systemRow` is not served by this member: rule `nextKeyboardKey` adds a next-keyboard key at the start of the last row of each of its layers that has none.
-- `{ "keyId": … }` places a key of the file; it must exist (SPEC §19 item 1).
+- `{ "keyId": … }` places a key of the file. The key must exist (SPEC §19 item 1).
 
 **Examples**
 
@@ -842,16 +842,16 @@ Rejected: a KeyId is not empty.
 
 ### `targets.ios.onLoss`
 
-Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.
+Loss policy for builds of this target. At each step of SPEC §17.2 it is asked before the file's own onLoss.
 
 - **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
 - **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds), [targets/ios §0 Principles](../targets/ios.md#0-principles)
 
-The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `ios.*` and `iosDefault.<rule>`.
+The policy per loss kind for builds of this target. At each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `ios.*` and `iosDefault.<rule>`.
 
 - `"iosDefault.*": "error"` makes the build fail on every choice a default rule made.
-- `ios.noTouchLayout` (no touch sets and no hardware layers) is fatal; `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) to `accept`.
+- `ios.noTouchLayout` (no touch sets and no hardware layers) is fatal. `ios.hardwareDropped` (a file with touch sets and hardware layers, whose hardware layers iOS cannot serve) defaults to `accept`.
 
 **Examples**
 

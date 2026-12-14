@@ -123,14 +123,14 @@ The Kanata configuration build options of a layout. The target's build rules: [t
 
 ### `targets.kanata`
 
-Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from hostLayout.
+Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file. Characters come from hostLayout.
 
 - **Type:** object with `keys`, `layers`, `onLoss`
 - **Required:** no
 - **Members:** [`keys`](#targetskanatakeys), [`layers`](#targetskanatalayers), [`onLoss`](#targetskanataonloss)
 - **Specification:** [SPEC §16.14 targets.kanata](../SPEC.md#1614-targetskanata), [targets/kanata §1 Rule index](../targets/kanata.md#1-rule-index)
 
-Kanata: one `.kbd` configuration file. Every member overrides one default rule of `targets/kanata.md`; each default used is reported as `kanataDefault.<rule>`.
+Kanata: one `.kbd` configuration file. Every member overrides one default rule of `targets/kanata.md`. Each default used is reported as `kanataDefault.<rule>`.
 
 **Examples**
 
@@ -147,7 +147,7 @@ Kanata: one `.kbd` configuration file. Every member overrides one default rule o
 
 ### `targets.kanata.keys`
 
-Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv).
+Per position: its Kanata key name. Positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv).
 
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object with `name`
 - **Required:** no
@@ -157,7 +157,7 @@ Per position: its Kanata key name; positions left out take the table's name (rul
 A map from position id to the Kanata name of its key. A pin overrides the position table for that position only.
 
 - **Default** (rule `keyName`, `kanataDefault.keyName`): for a position not in the map, its name in `targets/kanata-default-keyname.tsv`.
-- A position the build needs without a name is `kanata.keyNameMissing`; two with one name, `kanata.keyNameDuplicate`. Every key of the map names a position of the file (SPEC §19 item 1).
+- A position the build needs without a name is `kanata.keyNameMissing`. Two positions with one name are `kanata.keyNameDuplicate`. Every key of the map names a position of the file (SPEC §19 item 1).
 
 **Example**
 
@@ -231,7 +231,7 @@ The layers built above the base layer, at most 15 (rule layers: none). Layer n o
 - **Items:** [`RemapLayer`](types.md#remaplayer-type)
 - **Specification:** [targets/kanata §3 Layers and modifiers](../targets/kanata.md#3-layers-and-modifiers)
 
-The layers built above the base layer; entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
+The layers built above the base layer. Entry 1 is layer 1. Each types one modifier state while one of its keys is held (`RemapLayer`).
 
 - **Default** (rule `layers`, `kanataDefault.layers`): none. Every modifier key stays the host's own key, and every modifier state other than the base state types what the host layout gives for the held modifiers and the base layer's press (`kanata.stateFromHost`, one entry per state not built).
 - A state built here types its own bindings, and its keys send no modifier to the host.

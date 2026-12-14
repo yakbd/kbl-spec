@@ -206,7 +206,7 @@ ChromeOS input-method build choices (SPEC §16.9, targets/chromeos.md).
 - **Members:** [`name`](#targetschromeosname), [`engineId`](#targetschromeosengineid), [`version`](#targetschromeosversion), [`language`](#targetschromeoslanguage), [`description`](#targetschromeosdescription), [`systemLayout`](#targetschromeossystemlayout), [`keys`](#targetschromeoskeys), [`onLoss`](#targetschromeosonloss)
 - **Specification:** [SPEC §16.9 targets.chromeos](../SPEC.md#169-targetschromeos), [targets/chromeos §1 Rule index](../targets/chromeos.md#1-rule-index)
 
-ChromeOS: one Manifest V3 input-method extension, built from the hardware layers by DOM `code`. Every member overrides one default rule of `targets/chromeos.md`; each default used is reported as `chromeosDefault.<rule>`.
+ChromeOS: one Manifest V3 input-method extension, built from the hardware layers by DOM `code`. Every member overrides one default rule of `targets/chromeos.md`. Each default used is reported as `chromeosDefault.<rule>`.
 
 **Examples**
 
@@ -247,8 +247,8 @@ The extension's name and the input method's name in the ChromeOS settings: manif
 The name of the extension, written twice into `manifest.json`: as the manifest's `name` and as the `name` of its one `input_components` entry, which is the name the ChromeOS settings list the input method under.
 
 - **Default** (rule `name`, reported as `chromeosDefault.name`): `metadata.name`, cut to its first 75 characters (Unicode scalar values).
-- 1 to 75 characters, no control character (U+0000–U+001F, U+007F); 75 is the manifest's own limit.
-- Localised names are not written (`general.metadataDropped`); the manifest has no `default_locale` or `_locales`.
+- 1 to 75 characters, no control character (U+0000–U+001F, U+007F). The manifest's own limit is 75.
+- Localised names are not written (`general.metadataDropped`). The manifest has no `default_locale` or `_locales`.
 
 **Examples**
 
@@ -439,7 +439,7 @@ The manifest description, at most 132 characters (rule description).
 The manifest's `description`.
 
 - **Default** (rule `description`, `chromeosDefault.description`): `metadata.description`, else `metadata.name`, cut to its first 132 characters.
-- 1 to 132 characters, no control character; 132 is the manifest's own limit.
+- 1 to 132 characters, no control character. The manifest's own limit is 132.
 
 **Example**
 
@@ -470,10 +470,10 @@ The input component's layouts entry: the system keyboard layout ChromeOS keeps u
 - **Required:** no
 - **Specification:** [SPEC §16.9 targets.chromeos](../SPEC.md#169-targetschromeos), [targets/chromeos §1 Rule index](../targets/chromeos.md#1-rule-index), [targets/chromeos §3 Modifiers, layers and the keys the runtime handles](../targets/chromeos.md#3-modifiers-layers-and-the-keys-the-runtime-handles), [coverage/chromeos §2 Manifest](../coverage/chromeos.md#2-manifest)
 
-The one `layouts` entry of the input component: the system keyboard layout ChromeOS keeps under the input method. The runtime types every key the layout owns itself; the system layout acts only on what the runtime passes through: keys the layout leaves alone, and every Control and Alt shortcut.
+The one `layouts` entry of the input component: the system keyboard layout ChromeOS keeps under the input method. The runtime types every key the layout owns itself. The system layout acts only on what the runtime passes through: keys the layout leaves alone, and every Control and Alt shortcut.
 
 - **Default** (rule `systemLayout`, `chromeosDefault.systemLayout`): `us`, which gives shortcuts the US letters.
-- A builder whose users expect shortcuts on other letters pins another value, in ChromeOS's own spelling, written as given; only `us` has been measured.
+- A builder whose users expect shortcuts on other letters pins another value, in ChromeOS's own spelling, written as given. Only `us` has been measured.
 - With `us`, positions whose base-layer letter differs from the `us` letter there are listed by `chromeos.shortcutsFollowSystemLayout` (a warning): their shortcuts follow the `us` key caps.
 - 1 to 64 characters: ASCII letters, digits and `:`, `(`, `)`, `_`, `+`, `-`, starting with a letter or digit.
 
@@ -503,7 +503,7 @@ Rejected: a system layout has at least one character.
 
 ### `targets.chromeos.keys`
 
-Per position: the DOM KeyboardEvent code its key events carry; positions left out take the table's code (rule code, targets/chromeos-default-code.tsv).
+Per position: the DOM KeyboardEvent code its key events carry. Positions left out take the table's code (rule code, targets/chromeos-default-code.tsv).
 
 - **Type:** map from [`PositionId`](types.md#positionid-type) to object with `code`
 - **Required:** no
@@ -512,7 +512,7 @@ Per position: the DOM KeyboardEvent code its key events carry; positions left ou
 
 A map from position id to the DOM `KeyboardEvent.code` of that position. A pin overrides the position table for that position only.
 
-- **Default** (rule `code`, `chromeosDefault.code`): for a position not in the map, the code of its name in `targets/chromeos-default-code.tsv`; a position named otherwise (not a W3C code value) needs an entry here.
+- **Default** (rule `code`, `chromeosDefault.code`): for a position not in the map, the code of its name in `targets/chromeos-default-code.tsv`. A position named otherwise (not a W3C code value) needs an entry here.
 - A position with a binding and no code is left out of the build: `chromeos.positionWithoutCode` (a warning) when another target's table has a row for it (`SysRq`, `Break`), `chromeos.codeMissing` (an error) otherwise.
 - Two positions with one code: `chromeos.codeDuplicate`. Every key of the map must name a position of the file (SPEC §19, rule 1, `general.unresolvedReference`).
 - `pin -target chromeos` writes the code of every built position.
@@ -568,7 +568,7 @@ The ChromeOS key of one position: the DOM code that identifies it in key events.
 
 ### `targets.chromeos.keys.*.code`
 
-The DOM KeyboardEvent code that ChromeOS reports for this position's key events; the runtime identifies the position by it (rule code).
+The DOM KeyboardEvent code that ChromeOS reports for this position's key events. The runtime identifies the position by it (rule code).
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9]{0,63}$`
@@ -577,7 +577,7 @@ The DOM KeyboardEvent code that ChromeOS reports for this position's key events;
 
 The `code` of the key events of this position: the runtime finds the position from the event's `code`, not from its `key`, which comes from the system layout (read only for Num Lock on `numLock` positions).
 
-- **Default** (rule `code`, `chromeosDefault.code`): the code of the position's name in `targets/chromeos-default-code.tsv`; position names are W3C code values, so the table is the identity on the positions it lists.
+- **Default** (rule `code`, `chromeosDefault.code`): the code of the position's name in `targets/chromeos-default-code.tsv`. Position names are W3C code values, so the table is the identity on the positions it lists.
 - 1 to 64 ASCII letters and digits, starting with a letter.
 - Two positions with one code are `chromeos.codeDuplicate`.
 
@@ -620,7 +620,7 @@ Loss policy for the ChromeOS build: its kinds entries come before the file's onL
 The loss policy of the ChromeOS build (SPEC §17.2), for its `chromeos.*` losses, its defaulted choices `chromeosDefault.*` and the `general.*` losses it reports.
 
 - Precedence for a kind K (SPEC §17.2): `kinds[K]` here, then the file's `onLoss.kinds[K]`, then `<prefix>.*` here and in the file, then `default` here and in the file, then the default policy of K in SPEC §17.3. `accept` still lists the entry in the report.
-- Every use of a default rule is reported as `chromeosDefault.<rule>` with policy `accept` by default; `"chromeosDefault.*": "error"` makes the build fail unless every choice is pinned.
+- Every use of a default rule is reported as `chromeosDefault.<rule>` with policy `accept` by default. `"chromeosDefault.*": "error"` makes the build fail unless every choice is pinned.
 - Kinds this target reports, with their default policies (SPEC §17.3): `chromeos.noHardwareLayers`, `chromeos.codeMissing` and `chromeos.codeDuplicate` (errors); `chromeos.positionWithoutCode`, `chromeos.shortcutsFollowSystemLayout`, `chromeos.modifierUnmapped`, `chromeos.controlCharacterDropped`, `chromeos.outputUnencodable`, `chromeos.settingNotCompiled`, `chromeos.markerNotCompiled`, `chromeos.transformNotCompiled` and `chromeos.reorderNotCompiled` (warnings); and `general.touchDropped` for touch layer sets.
 
 **Examples**

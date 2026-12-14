@@ -515,7 +515,7 @@ A dead key (SPEC §10): its spacing text, composition table and no-match behavio
 - **Members:** [`spacing`](#deadkeysspacing), [`name`](#deadkeysname), [`entries`](#deadkeysentries), [`noMatch`](#deadkeysnomatch), [`display`](#deadkeysdisplay)
 - **Specification:** [SPEC §10 deadKeys](../SPEC.md#10-deadkeys), [SPEC §14.2 Dead keys](../SPEC.md#142-dead-keys)
 
-A dead key: pressing it makes it pending, and the next input is looked up in its `entries` (SPEC §14.2). This model is the only dead-key model of the format; every target builds its native form from it (D110), and a target section adds only what its form needs beyond it (such as the Windows dead character).
+A dead key: pressing it makes it pending, and the next input is looked up in its `entries` (SPEC §14.2). This model is the only dead-key model of the format. Every target builds its native form from it (D110), and a target section adds only what its form needs beyond it (such as the Windows dead character).
 
 **Examples**
 
@@ -627,7 +627,7 @@ A dead-key table entry (SPEC §10): a base input and its result.
 - **Members:** [`base`](#deadkeysentriesbase), [`result`](#deadkeysentriesresult)
 - **Specification:** [SPEC §10 deadKeys](../SPEC.md#10-deadkeys)
 
-One composition of a dead key: when `base` is the next input while the dead key is pending, `result` happens. The first entry with a matching base wins; a later entry with the same base is unreachable (`general.duplicateDeadKeyEntry`).
+One composition of a dead key: when `base` is the next input while the dead key is pending, `result` happens. The first entry with a matching base wins, and a later entry with the same base is unreachable (`general.duplicateDeadKeyEntry`).
 
 **Examples**
 
@@ -725,7 +725,7 @@ What happens when the next input has no entry: emitBoth (default), emitText, emi
 - **Required:** no
 - **Specification:** [SPEC §10 deadKeys](../SPEC.md#10-deadkeys), [SPEC §14.2 Dead keys](../SPEC.md#142-dead-keys)
 
-What happens when the next input has no entry (SPEC §14.2): `emitBoth` (the default) emits the spacing text, then the input; `emitText` only the input; `emitSpacing` only the spacing text; `emitNothing` nothing. Either way the dead key is no longer pending; a dead key pressed as the input stands for its spacing text and does not become pending.
+What happens when the next input has no entry (SPEC §14.2): `emitBoth` (the default) emits the spacing text, then the input; `emitText` only the input; `emitSpacing` only the spacing text; `emitNothing` nothing. In every case the dead key is no longer pending. A dead key pressed as the input stands for its spacing text and does not become pending.
 
 **Examples**
 

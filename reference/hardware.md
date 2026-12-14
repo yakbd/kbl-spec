@@ -467,7 +467,7 @@ The physical keyboard's layers (SPEC §9.1), at most one hardware layer set.
 - **Members:** [`formId`](#hardwareformid), [`minDeviceWidth`](#hardwaremindevicewidth), [`layers`](#hardwarelayers), [`cldrSpecial`](#hardwarecldrspecial)
 - **Specification:** [SPEC §9.1 hardware](../SPEC.md#91-hardware)
 
-The layers of the physical keyboard; a file has at most one hardware layer set, as CLDR. A file needs `hardware` or `touch` to describe a usable layout: with neither, every build reports `general.noLayers`.
+The layers of the physical keyboard. A file has at most one hardware layer set, as in CLDR. A file needs `hardware` or `touch` to describe a usable layout: with neither, every build reports `general.noLayers`.
 
 **Example**
 
@@ -538,7 +538,7 @@ The hardware layers; at least one.
 - **Each item:** [`[]`](#hardwarelayers-each-item)
 - **Specification:** [SPEC §9.1 hardware](../SPEC.md#91-hardware)
 
-The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`. A key's output in a state (SPEC §9.3): the binding of the layer that matches the state; if that layer does not list the key, or no layer matches, and Caps Lock is on, the same state without Caps Lock is tried (`settings.capsLockFallback`, default `true`), then without each custom lock that has `fallback`; otherwise the key types nothing (an `["other"]` layer serves states no layer matches). So a Caps Lock layer lists only the keys Caps Lock changes, and `{"output": ""}` stops the fallback for one key.
+The hardware layers. Order carries no meaning for resolution: each modifier state matches at most one layer (SPEC §7.3). The base layer is the one whose modifier set is `[]`. A key's output in a state (SPEC §9.3) is the binding of the layer that matches the state. If that layer does not list the key, or no layer matches, and Caps Lock is on, the same state without Caps Lock is tried (`settings.capsLockFallback`, default `true`), then without each custom lock that has `fallback`. Otherwise the key types nothing (an `["other"]` layer serves states no layer matches). So a Caps Lock layer lists only the keys Caps Lock changes, and `{"output": ""}` stops the fallback for one key.
 
 **Example**
 
@@ -619,7 +619,7 @@ The modifier sets this layer serves; the layer applies when one of them matches.
 - **Required:** yes
 - **Specification:** [SPEC §9.1 hardware](../SPEC.md#91-hardware), [SPEC §7.3 Matching](../SPEC.md#73-matching)
 
-The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). A set matches **exactly**: every component it names is active and every other one is not, Caps Lock included. So `["altR"]` serves AltGr alone, not Shift+AltGr (`["shift", "altR"]`) and not AltGr with Caps Lock on (`["caps", "altR"]`); each of those needs a set of its own, in this layer or another. `ctrl` and `alt` accept either side, `ctrlL`/`ctrlR`/`altL`/`altR` one side only. No two layers may match the same state (`general.layerOverlap`, fatal).
+The modifier states this layer serves (CLDR's comma-separated list), an array of modifier sets: the layer applies when any one of them matches (SPEC §7.3). A set matches **exactly**: every component it names is active and every other one is not, Caps Lock included. So `["altR"]` serves AltGr alone, not Shift+AltGr (`["shift", "altR"]`) and not AltGr with Caps Lock on (`["caps", "altR"]`). Each of those needs a set of its own, in this layer or another. `ctrl` and `alt` accept either side, `ctrlL`/`ctrlR`/`altL`/`altR` one side only. No two layers may match the same state (`general.layerOverlap`, fatal).
 
 **Examples**
 
@@ -652,7 +652,7 @@ Binding per position; an absent position does nothing in this layer.
 - **Each value:** [`*`](#hardwarelayersbindings-each-value)
 - **Specification:** [SPEC §9.1 hardware](../SPEC.md#91-hardware), [SPEC §9.2 Bindings](../SPEC.md#92-bindings)
 
-What each position does in this layer, an object from PositionId to Binding (SPEC §9.2). A position not listed does nothing in this layer, but Caps Lock and lock fallback may then find a binding in another (SPEC §9.3); `{"output": ""}` is the explicit nothing that stops the fallback. Each position must be defined in `positions`, and a position that operates a modifier may not be bound (`general.bindingOnModifier`).
+What each position does in this layer, an object from PositionId to Binding (SPEC §9.2). A position not listed does nothing in this layer, but Caps Lock and lock fallback may then find a binding in another (SPEC §9.3). `{"output": ""}` is the explicit nothing that stops the fallback. Each position must be defined in `positions`, and a position that operates a modifier may not be bound (`general.bindingOnModifier`).
 
 **Example**
 
@@ -682,7 +682,7 @@ What a position does in a layer (SPEC §9.2): text, a Key, a dead key or CodeUni
 - **Members:** [`output`](#hardwarelayersbindingsoutput), [`key`](#hardwarelayersbindingskey), [`deadKey`](#hardwarelayersbindingsdeadkey)
 - **Specification:** [SPEC §9.2 Bindings](../SPEC.md#92-bindings), [SPEC §9.3 Resolution](../SPEC.md#93-resolution)
 
-What a position does in one hardware layer. A non-empty Text is shorthand for `{"output": text}`; `{"output": MarkedText}` emits text with markers or variables; `{"key": KeyId}` behaves as that Key of `keys` (or an implied key, SPEC §8); `{"deadKey": DeadKeyId}` is that dead key; CodeUnits emit exact UTF-16 units (Windows only). `{"output": ""}` is the **explicit nothing**: resolution stops there, so Caps Lock and lock fallback do not apply and a pending dead key is not disturbed; where fallback should apply, leave the position out instead (D64). A text of exactly U+0008 is the backspace action (SPEC §14.3). A position that operates a modifier may not have a binding (`general.bindingOnModifier`).
+What a position does in one hardware layer. A non-empty Text is shorthand for `{"output": text}`; `{"output": MarkedText}` emits text with markers or variables; `{"key": KeyId}` behaves as that Key of `keys` (or an implied key, SPEC §8); `{"deadKey": DeadKeyId}` is that dead key; CodeUnits emit exact UTF-16 units (Windows only). `{"output": ""}` is the **explicit nothing**: resolution stops there, so Caps Lock and lock fallback do not apply and a pending dead key is not disturbed. Where fallback should apply, leave the position out instead (D64). A text of exactly U+0008 is the backspace action (SPEC §14.3). A position that operates a modifier may not have a binding (`general.bindingOnModifier`).
 
 **Examples**
 

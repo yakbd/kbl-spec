@@ -1486,7 +1486,7 @@ Source: https://yakbd.github.io/spec/reference/
 
 - `$schema` (string; optional): The URL of the schema the file follows, informative; SHOULD be the $id of the version kbl names. Example: `"https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`
 - `kbl` (`"0.12"`; required): The format version, "0.12". Example: `"0.12"`
-- `targets` (object; optional): The outputs added to the file (SPEC §16): one member per output; an output can be built or written only when its member is present ({} = added with the default rules). Example: `{ "windows": { "registration": { "langId": "0438" } } }`
+- `targets` (object; optional): The outputs added to the file (SPEC §16): one member per output. An output can be built or written only when its member is present ({} = added with the default rules). Example: `{ "windows": { "registration": { "langId": "0438" } } }`
 
 ## Reference: `metadata`
 
@@ -1673,11 +1673,11 @@ Source: https://yakbd.github.io/spec/reference/displays
 
 Source: https://yakbd.github.io/spec/reference/variables-transforms
 
-- `variables` (array of object with `id`, `type`, `value`; optional): CLDR variables in order (SPEC §13.1); a value refers only to earlier ones. Example: `[{ "id": "consonants", "type": "uset", "value": "[क-ह]" }, { "id": "virama", "type": "string", "value": "\\u{94D}" }]`
+- `variables` (array of object with `id`, `type`, `value`; optional): CLDR variables in order (SPEC §13.1). A value refers only to earlier ones. Example: `[{ "id": "consonants", "type": "uset", "value": "[क-ह]" }, { "id": "virama", "type": "string", "value": "\\u{94D}" }]`
 - `variables[]` (object with `id`, `type`, `value`): A CLDR variable (SPEC §13.1): an id, a type and a value. Example: `{ "id": "virama", "type": "string", "value": "\\u{94D}" }`
 - `variables[].id` (VariableId; required): The variable's id, unique across all types (CLDR variable/@id). Example: `"vowels"`
 - `variables[].type` (string, one of `"string"`, `"set"`, `"uset"`; required): string, set (whitespace-separated strings) or uset (a UnicodeSet). Example: `"string"`
-- `variables[].value` (Pattern; required): The value in CLDR syntax; may refer only to variables earlier in the array. Example: `"\\u{94D}"`
+- `variables[].value` (Pattern; required): The value in CLDR syntax. It may refer only to variables earlier in the array. Example: `"\\u{94D}"`
 - `transforms` (object with `simple`, `backspace`, `cldrSpecial`; optional): CLDR transforms (SPEC §13.2): the simple and backspace transform groups. Example: `{ "simple": [{ "transforms": [{ "from": "e\\m{acute}", "to": "é" }] }] }`
 - `transforms.simple` (array of (TransformGroup or ReorderGroup); optional): Groups run in order after each key event that put text or a marker into the context. Example: `[{ "transforms": [{ "from": "e\\m{acute}", "to": "é" }] }]`
 - `transforms.simple[]` (TransformGroup or ReorderGroup): A transform group: transforms or reorders, never both (SPEC §13.2). Example: `{ "transforms": [{ "from": "e\\m{acute}", "to": "é" }] }`
@@ -1726,7 +1726,7 @@ Source: https://yakbd.github.io/spec/reference/tests
 - `tests[].suites` (array of object with `name`, `tests`, `cldrSpecial`; optional): The test suites. Example: `[{ "name": "letters", "tests": [{ "name": "a", "steps": [{ "keystroke": { "key": "a" } }, { "check": "a" }] }] }]`
 - `tests[].suites[]` (object with `name`, `tests`, `cldrSpecial`): A test suite (CLDR tests): a name and its tests. Example: `{ "name": "letters", "tests": [{ "name": "a", "steps": [{ "keystroke": { "key": "a" } }, { "check": "a" }] }] }`
 - `tests[].suites[].name` (string; required): The suite's name. Example: `"dead keys"`
-- `tests[].suites[].tests` (array of object; required; at least 1 item): The suite's tests; at least one. Example: `[{ "name": "a", "steps": [{ "keystroke": { "key": "a" } }, { "check": "a" }] }]`
+- `tests[].suites[].tests` (array of object; required; at least 1 item): The suite's tests, at least one. Example: `[{ "name": "a", "steps": [{ "keystroke": { "key": "a" } }, { "check": "a" }] }]`
 - `tests[].suites[].tests[]` (object): A test (CLDR test): a name, a start context and steps. Example: `{ "name": "acute on e", "steps": [{ "keystroke": { "position": "Quote" } }, { "keystroke": { "position": "KeyE" } }, { "check": "é" }] }`
 - `tests[].suites[].tests[].name` (string; required): The test's name. Example: `"acute on e"`
 - `tests[].suites[].tests[].startContext` (Text; optional): The text before the insertion point when the test starts. Example: `"ab"`
@@ -1736,12 +1736,12 @@ Source: https://yakbd.github.io/spec/reference/tests
 - `tests[].suites[].tests[].steps[].keystroke.key` (Id; required): The KeyId of the key pressed. Example: `"a"`
 - `tests[].suites[].tests[].steps[].keystroke.flick` (array of string, one of `"n"`, `"e"`, `"s"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`; optional; at least 1 item): Flick the key along this path of directions. Example: `["n"]`
 - `tests[].suites[].tests[].steps[].keystroke.flick[]` (string, one of `"n"`, `"e"`, `"s"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`): A direction: n, e, s, w, ne, nw, se or sw. Example: `"n"`
-- `tests[].suites[].tests[].steps[].keystroke.longPress` (integer; optional; from 0 to 999): Long-press the key and choose this item, 0 to 999; 0 = the default choice. Example: `0`
+- `tests[].suites[].tests[].steps[].keystroke.longPress` (integer; optional; from 0 to 999): Long-press the key and choose this item, 0 to 999. 0 is the default choice. Example: `0`
 - `tests[].suites[].tests[].steps[].keystroke.tapCount` (integer; optional; from 2 to 999): Tap the key this many times quickly, 2 to 999. Example: `2`
 - `tests[].suites[].tests[].steps[].keystroke.position` (PositionId; required): The hardware position pressed. Example: `"KeyA"`
-- `tests[].suites[].tests[].steps[].keystroke.modifiers` (array of string; optional; no item twice): Held modifiers, by side: shiftL, shiftR, ctrlL, ctrlR, altL, altR (shift, ctrl, alt = left), custom held components. Example: `["shift"]`
-- `tests[].suites[].tests[].steps[].keystroke.modifiers[]` (string; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR; shift, ctrl, alt mean left) or a custom held one. Example: `"shiftR"`
-- `tests[].suites[].tests[].steps[].keystroke.locks` (array of string; optional; no item twice): Locks on during the press: caps, custom lock components. Example: `["caps"]`
+- `tests[].suites[].tests[].steps[].keystroke.modifiers` (array of string; optional; no item twice): Held modifiers by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR, where shift, ctrl and alt mean the left key) and custom held components. Example: `["shift"]`
+- `tests[].suites[].tests[].steps[].keystroke.modifiers[]` (string; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A held modifier by side (shiftL, shiftR, ctrlL, ctrlR, altL, altR, where shift, ctrl and alt mean the left key) or a custom held one. Example: `"shiftR"`
+- `tests[].suites[].tests[].steps[].keystroke.locks` (array of string; optional; no item twice): The locks that are on during the press: caps and custom lock components. Example: `["caps"]`
 - `tests[].suites[].tests[].steps[].keystroke.locks[]` (string; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): A lock that is on: caps or a custom lock component. Example: `"caps"`
 - `tests[].suites[].tests[].steps[].emit` (Text; required): The text input as if a key produced it. Example: `"é"`
 - `tests[].suites[].tests[].steps[].backspace` (`true`; required): Always true. Example: `true`
@@ -1760,7 +1760,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows` (object; optional): Windows build choices (SPEC §16.1, targets/windows.md). Example: `{ "registration": { "langId": "0438" } }`
 - `targets.windows.dllName` (string; optional; matches `^[A-Za-z][A-Za-z0-9_]{0,7}$`): The DLL's file name without .dll: a letter, then up to 7 letters, digits or underscores (rule dllName). Example: `"winref"`
 - `targets.windows.builds` (array of string, one of `"x86"`, `"x64"`, `"wow64"`, `"arm64x"`; optional; at least 1 item; no item twice): The DLL builds to make, each one file, each at most once (rule builds). Example: `["x86", "x64", "wow64", "arm64x"]`
-- `targets.windows.useTableA` (boolean; optional): false: rule vk uses no Table A at all, the file's VKs are exactly its pins (default true; targets/windows.md §5). Example: `true`
+- `targets.windows.useTableA` (boolean; optional): With false, rule vk uses no Table A at all and the file's VKs are exactly its pins (default true; targets/windows.md §5). Example: `true`
 - `targets.windows.localeFlags` (object with `altGr`, `shiftLock`, `lrmRlm`; optional): The low word of fLocaleFlags: KLLF_ALTGR, KLLF_SHIFTLOCK, KLLF_LRM_RLM (rules altGr, shiftLock, lrmRlm). Example: `{ "altGr": true }`
 - `targets.windows.localeFlags.altGr` (boolean; optional): KLLF_ALTGR: right Alt acts as Ctrl+Alt (rule altGr). Example: `true`
 - `targets.windows.localeFlags.shiftLock` (boolean; optional): KLLF_SHIFTLOCK: pressing Shift turns Caps Lock off (rule shiftLock). Example: `false`
@@ -1775,7 +1775,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.modifiers.bits[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): Virtual key that sets this bit, a VK name without VK_ or 0xNN (SPEC §16.1). Example: `"SHIFT"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.modifiers.bits[].bit` (number, one of `1`, `2`, `4`, `8`, `16`, `32`, `64`, `128`; required): The modifier bit this VK sets: one of 1, 2, 4, 8, 16, 32, 64, 128 (rule modifierBits). Example: `1`
 - `targets.windows.modifiers.bits[].component` (string; required; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The modifier component this bit stands for: shift, ctrl, alt or a custom modifier name. Example: `"shift"`
-- `targets.windows.modifiers.modNumber` (array of (integer or null); optional; at least 1 item; at most 256 items): ModNumber: the column for each bit combination (array index), null = SHFT_INVALID (rule modNumber). Example: `[0, 1, null, null, null, null, 2, 3]`
+- `targets.windows.modifiers.modNumber` (array of (integer or null); optional; at least 1 item; at most 256 items): ModNumber: the column for each bit combination (the array index); null means SHFT_INVALID (rule modNumber). Example: `[0, 1, null, null, null, null, 2, 3]`
 - `targets.windows.modifiers.kanaLockComponent` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The custom lock component that is Windows' Kana lock (KANALOK rows). Example: `"kanaLock"`
 - `targets.windows.keys` (map from PositionId to object; optional): Windows data per position (PositionId → WindowsKey): VK, scan-code flags and row attributes. Example: `{ "KeyA": { "vk": "A", "attributes": ["CAPLOK"] }, "AltRight": { "vk": "RMENU", "scanCodeFlags": ["ext"] } }`
 - `targets.windows.keys.*` (object): The Windows data of one position: its virtual key, scan-code flags, row attributes and key name. Example: `{ "vk": "A", "attributes": ["CAPLOK"] }`
@@ -1792,8 +1792,8 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.tables[].rows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of an entry of extraRows, a VK name without VK_ or 0xNN. Example: `"DECIMAL"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.extraRows` (array of object with `vk`, `attributes`, `cells`; optional): Character rows for virtual keys that no position of the file produces (no default: none). Example: `[{ "vk": "DECIMAL", "cells": [","] }]`
 - `targets.windows.extraRows[]` (object with `vk`, `attributes`, `cells`): A character row for a virtual key that no position of the file produces. Example: `{ "vk": "DECIMAL", "cells": [","] }`
-- `targets.windows.extraRows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of this row, one that no position of the file produces; a VK name without VK_ or 0xNN. Example: `"DECIMAL"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
-- `targets.windows.extraRows[].attributes` (array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`; optional; no item twice): The attributes of this row, each at most once; no default (none). Example: `["CAPLOK"]`
+- `targets.windows.extraRows[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The VK of this row (a VK name without VK_ or 0xNN), one that no position of the file produces. Example: `"DECIMAL"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
+- `targets.windows.extraRows[].attributes` (array of string, one of `"CAPLOK"`, `"SGCAPS"`, `"CAPLOKALTGR"`, `"KANALOK"`, `"GRPSELTAP"`; optional; no item twice): The attributes of this row, each at most once. No default (none). Example: `["CAPLOK"]`
 - `targets.windows.extraRows[].cells` (array of (Text or CodeUnits or DeadKeyRef or null); required; at least 1 item; at most 15 items): The row's cells, one per column from column 0 (1–15 cells). Example: `[","]`
 - `targets.windows.extraRows[].cells[]` (Text or CodeUnits or DeadKeyRef or null): A Windows table cell of an extra row: Text, CodeUnits, a dead key, or null (WCH_NONE). Example: `"a"`
 - `targets.windows.deadKeys` (map from Id to object with `character`; optional): Windows data per dead key (DeadKeyId → {character}): the dead character of each. Example: `{ "grave": { "character": "`" } }`
@@ -1810,13 +1810,13 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.versionInfo.legalCopyright` (Text; optional): LegalCopyright of the version resource. Example: `"Copyright 2026 The YAKBD contributors"`
 - `targets.windows.versionInfo.fileDescription` (Text; optional): FileDescription of the version resource. Example: `"Windows reference example"`
 - `targets.windows.registration` (object; optional): The registry data an installer writes for the layout: LANGID, KLID, Layout Id, names and product code (rule registration; targets/windows-install.md §2). Example: `{ "langId": "0438" }`
-- `targets.windows.registration.klid` (string; optional; matches `^[0-9A-Fa-f]{8}$`): A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId; absent, the installer allocates one on the machine (targets/windows-install.md §5). Example: `"A0010438"`
-- `targets.windows.registration.langId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call; no default, a build without it fails (windows.langIdMissing). Example: `"0438"`. Known values: Windows LANGIDs (250), https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids.
-- `targets.windows.registration.layoutId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): A fixed Layout Id registry value, 4 hex digits (0001–0FFF); absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5). Example: `"00C5"`
+- `targets.windows.registration.klid` (string; optional; matches `^[0-9A-Fa-f]{8}$`): A fixed KLID, the layout's key under Keyboard Layouts: 8 hex digits whose low word is langId. When it is absent, the installer allocates one on the machine (targets/windows-install.md §5). Example: `"A0010438"`
+- `targets.windows.registration.langId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): The LANGID the layout is filed under, 4 hex digits: the KLID's low word and the language of the enabling call. No default: a build without it fails (windows.langIdMissing). Example: `"0438"`. Known values: Windows LANGIDs (250), https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids.
+- `targets.windows.registration.layoutId` (string; optional; matches `^[0-9A-Fa-f]{4}$`): A fixed Layout Id registry value, 4 hex digits (0001–0FFF). When it is absent, the installer picks a free id from 00FF down to 00C0 on the machine (targets/windows-install.md §5). Example: `"00C5"`
 - `targets.windows.registration.layoutText` (Text; optional): The Layout Text registry value, the layout's plain name in the registry (rule registration: metadata.name). Example: `"Faroese (example)"`
 - `targets.windows.registration.localeName` (string; optional): The Layout Locale Name registry value and the language tag enabled for a 0C00 layout (rule registration: strings.localeName). Example: `"qaa-Latn"`
 - `targets.windows.registration.customLanguageName` (Text; optional): The Custom Language Name registry value of a 0C00 layout, the language's name (rule registration: the languageName string). Example: `"Sample language"`
-- `targets.windows.registration.productCode` (string; optional; matches `^\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}$`): Product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: ownership marker, uninstall-entry key, upgrade identity (rule productCode, targets/windows-install.md §2). Example: `"{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}"`
+- `targets.windows.registration.productCode` (string; optional; matches `^\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}$`): The product GUID, {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}: the ownership marker, the key of the uninstall entry and the upgrade identity (rule productCode, targets/windows-install.md §2). Example: `"{2BC7A0C6-F16B-5CCE-9C63-4360BD88AF79}"`
 - `targets.windows.install` (object; optional): Installer choices: whom the layout is enabled for, and the uninstall entry's name, version and publisher (targets/windows-install.md). Example: `{}`
 - `targets.windows.install.enableForUser` (boolean; optional): Add the layout to the installing user's input list (rule enableForUser, default true). Example: `true`
 - `targets.windows.install.enableForSignInAndNewUsers` (boolean; optional): Also add the layout to the sign-in screen and to accounts created later (rule enableForSignInAndNewUsers, default false; targets/windows-install.md §7.1). Example: `false`
@@ -1844,7 +1844,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.nls.mouseVKeys[]` (object with `vk`, `flags`): One pusMouseVKey entry: a VK and its flags.
 - `targets.windows.nls.mouseVKeys[].vk` (string; required; matches `^([A-UW-Za-uw-z0-9_][A-Za-z0-9_]{0,31}|[Vv]([A-JL-Za-jl-z0-9_][A-Za-z0-9_]{0,30})?|[Vv][Kk]([A-Za-z0-9][A-Za-z0-9_]{0,29})?|0[xX][0-9A-Fa-f]{2})$`): The virtual key of this pusMouseVKey entry, a VK name without VK_ or 0xNN. Example: `"CLEAR"`. Known values: Windows virtual keys (247), https://yakbd.github.io/spec/reference/known-values#windowsvk-windows-virtual-keys.
 - `targets.windows.nls.mouseVKeys[].flags` (array of string, one of `"ext"`, `"multiVk"`, `"special"`, `"numpad"`; optional; no item twice): The flags of this pusMouseVKey entry (ext, multiVk, special, numpad), each at most once. Example: `[]`
-- `targets.windows.dispatcher` (object with `tables`, `realDllFile`; optional): Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled; written by hand only. Example: `{ "tables": [{ "dllName": "kblref1.dll", "type": 4, "subType": 0 }], "realDllFile": "kblref1.dll" }`
+- `targets.windows.dispatcher` (object with `tables`, `realDllFile`; optional): Multi-table data of a dispatcher DLL (exports 3, 5, 6): carried, not compiled, and written by hand only. Example: `{ "tables": [{ "dllName": "kblref1.dll", "type": 4, "subType": 0 }], "realDllFile": "kblref1.dll" }`
 - `targets.windows.dispatcher.tables` (array of object with `dllName`, `type`, `subType`; optional; at most 8 items): The KBDTABLE_DESC entries of the dispatcher's multi-table list (at most 8), in order. Example: `[{ "dllName": "kblref1.dll", "type": 4, "subType": 0 }]`
 - `targets.windows.dispatcher.tables[]` (object with `dllName`, `type`, `subType`): One KBDTABLE_DESC entry: a layout DLL file name with its dwType and dwSubType.
 - `targets.windows.dispatcher.tables[].dllName` (string; required): The file name of a layout DLL that this KBDTABLE_DESC entry lists. Example: `"kblref1.dll"`
@@ -1852,9 +1852,9 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 - `targets.windows.dispatcher.tables[].subType` (integer; required; from 0 to 4294967295): dwSubType of this KBDTABLE_DESC entry, an unsigned 32-bit integer (compare keyboardType.subType). Example: `0`
 - `targets.windows.dispatcher.realDllFile` (string; optional): The file name that the dispatcher's KbdLayerRealDllFile export returns. Example: `"kblref1.dll"`
 - `targets.windows.onLoss` (OnLoss; optional): Loss policy for Windows builds, consulted before the file's onLoss at each step of SPEC §17.2. Example: `{ "kinds": { "windowsDefault.*": "error" } }`
-- `targets.windows.indicatorIcon` (object with `ico`, `placement`; optional): The layout's icon in the taskbar's input indicator and the Windows key + Space list; without it Windows shows the language's abbreviation. Example: `{ "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==" }`
+- `targets.windows.indicatorIcon` (object with `ico`, `placement`; optional): The layout's icon in the taskbar's input indicator and the Windows key + Space list. Without it, Windows shows the language's abbreviation. Example: `{ "ico": "AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg==" }`
 - `targets.windows.indicatorIcon.ico` (string; required; matches `^[A-Za-z0-9+/]+={0,2}$`): The bytes of a .ico file, base64 (RFC 4648 §4, no line breaks): the layout's icon in the taskbar's input indicator. Example: `"AAABAAEAEBAAAAEAIABXAAAAFgAAAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAB5JREFUeNpjUFBQ+E8JZgAR5IJRA0YNGDWA2gZQggF+AV9iDkPcnAAAAABJRU5ErkJggg=="`
-- `targets.windows.indicatorIcon.placement` (string, one of `"dll"`, `"file"`; optional): Where the installed icon lives: dll (default) = an icon resource of the layout DLL; file = a .ico file of its own. Example: `"dll"`
+- `targets.windows.indicatorIcon.placement` (string, one of `"dll"`, `"file"`; optional): Where the installed icon lives: dll (the default) is an icon resource of the layout DLL, and file is a .ico file of its own. Example: `"dll"`
 - `LangIdText` type (map from string to Text; names match `^[0-9A-Fa-f]{4}$`): Text per Windows LANGID (four hex digits). Example: `{ "0409": "Example layout" }`. Known values: Windows LANGIDs (250), https://yakbd.github.io/spec/reference/known-values#windowslangid-windows-langids.
 - `Version4` type (string; matches `^(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])\.(\d{1,4}|[0-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5])$`): A Windows four-part version a.b.c.d (each 0–65535). Example: `"1.0.0.0"`
 
@@ -1862,7 +1862,7 @@ Source: https://yakbd.github.io/spec/reference/targets-windows
 
 Source: https://yakbd.github.io/spec/reference/targets-klc
 
-- `targets.klc` (object with `msklcEditorCompatible`, `versionLine`, `onLoss`; optional): Choices for writing an MSKLC .klc source file (SPEC §16.2); every other .klc value comes from targets.windows and its default rules. Example: `{ "msklcEditorCompatible": true }`
+- `targets.klc` (object with `msklcEditorCompatible`, `versionLine`, `onLoss`; optional): Choices for writing an MSKLC .klc source file (SPEC §16.2). Every other .klc value comes from targets.windows and its default rules. Example: `{ "msklcEditorCompatible": true }`
 - `targets.klc.msklcEditorCompatible` (boolean; optional): Write only what the MSKLC editor keeps, reporting the rest as klc.editorDropped (default false). Example: `true`
 - `targets.klc.versionLine` (string; optional): The text of the .klc VERSION line, kept from a read file so that a round trip writes it back. Example: `"1.0"`
 - `targets.klc.onLoss` (OnLoss; optional): Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file's own onLoss. Example: `{ "kinds": { "klc.editorDropped": "error" } }`
@@ -1872,7 +1872,7 @@ Source: https://yakbd.github.io/spec/reference/targets-klc
 Source: https://yakbd.github.io/spec/reference/targets-cldr
 
 - `targets.cldr` (object; optional): Choices for writing a CLDR keyboard 3.0 file (SPEC §16.3): conformsTo, locale, the <special> carrier and a loss policy. Example: `{ "conformsTo": 45 }`
-- `targets.cldr.conformsTo` (integer; optional; from 45 to 999): The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data. Example: `45`
+- `targets.cldr.conformsTo` (integer; optional; from 45 to 999): The CLDR version written as keyboard3/@conformsTo, 45 to 999. Default: the lowest version that supports the data. Example: `45`
 - `targets.cldr.locale` (string; optional): The keyboard3/@locale to write when it must differ from metadata.id (default: metadata.id). Example: `"fo-t-k0-kbldoc"`
 - `targets.cldr.carryInSpecial` (boolean; optional): Write kbl-only data into a root <special> element so that a round trip loses nothing (default true). Example: `true`
 - `targets.cldr.onLoss` (OnLoss; optional): Loss policy for the CLDR conversion: per cldr.* kind or wildcard, before the file's own onLoss. Example: `{ "kinds": { "cldr.windowsOnlyDropped": "accept" } }`
@@ -1889,12 +1889,12 @@ Source: https://yakbd.github.io/spec/reference/targets-macos
 - `targets.macos.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): TISIntendedLanguage in KLInfo_<layoutName>: the BCP 47 tag of the language the layout is for (rule language). Example: `"fo"`
 - `targets.macos.localizedNames` (map from string to Text; optional; names match `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The layout name per language, each written as Resources/<tag>.lproj/InfoPlist.strings (rule localizedNames). Example: `{ "en": "Nordic Extended", "de": "Nordisch erweitert" }`
 - `targets.macos.bundleVersion` (string; optional; matches `^[0-9]{1,9}(\.[0-9]{1,9}){0,2}$`): CFBundleShortVersionString and CFBundleVersion of Info.plist: a, a.b or a.b.c in digits (rule bundleVersion). Example: `"1.0"`
-- `targets.macos.icon` (object with `icns`, `template`; optional): The layout's icon, written as Resources/<layoutName>.icns; without it the system shows its generic icon. Example: `{ "icns": "aWNucwAAAAg=", "template": true }`
+- `targets.macos.icon` (object with `icns`, `template`; optional): The layout's icon, written as Resources/<layoutName>.icns. Without it, the system shows its generic icon. Example: `{ "icns": "aWNucwAAAAg=", "template": true }`
 - `targets.macos.icon.icns` (string; required; matches `^[A-Za-z0-9+/]+={0,2}$`): The bytes of the .icns file, base64 (RFC 4648 §4, no line breaks), written as Resources/<layoutName>.icns. Example: `"aWNucwAAAAg="`
 - `targets.macos.icon.template` (boolean; optional): TISIconIsTemplate in KLInfo_<layoutName>: the icon is a template image that the system tints. Default false. Example: `true`
-- `targets.macos.group` (integer; optional; from 0 to 32767): keyboard/@group, the script code of the layout, 0–32767; 126 is Unicode (rule group). Example: `126`
-- `targets.macos.id` (integer; optional; from -2147483648 to 2147483647): keyboard/@id, a 32-bit signed integer; Unicode layouts use negative ids (rule keyboardId). Example: `-5205`
-- `targets.macos.maxout` (integer; optional; from 1 to 65535): keyboard/@maxout: the most UTF-16 units of any one output; a terminator and the key output after it count separately (rule maxout). Example: `1`
+- `targets.macos.group` (integer; optional; from 0 to 32767): keyboard/@group, the script code of the layout, 0–32767, where 126 is Unicode (rule group). Example: `126`
+- `targets.macos.id` (integer; optional; from -2147483648 to 2147483647): keyboard/@id, a 32-bit signed integer. Unicode layouts use negative ids (rule keyboardId). Example: `-5205`
+- `targets.macos.maxout` (integer; optional; from 1 to 65535): keyboard/@maxout: the most UTF-16 units of any one output. A terminator and the key output after it count separately (rule maxout). Example: `1`
 - `targets.macos.hardwareRanges` (array of object with `first`, `last`; optional; at least 1 item): The <layout> elements, in order, each a range of hardware keyboard types, all selecting the one key map set (rule hardwareRanges). Example: `[{ "first": 0, "last": 255 }]`
 - `targets.macos.hardwareRanges[]` (object with `first`, `last`): One <layout first last> element: a range of hardware keyboard types served by the key map set.
 - `targets.macos.hardwareRanges[].first` (integer; required; from 0 to 255): layout/@first: the first hardware keyboard type, 0–255, of the range this <layout> serves. Example: `0`
@@ -1902,7 +1902,7 @@ Source: https://yakbd.github.io/spec/reference/targets-macos
 - `targets.macos.keys` (map from PositionId to object with `keyCode`; optional): The macOS virtual key code per position, overriding the position table (rules keyCode, isoKeys). Example: `{ "Backquote": { "keyCode": 10 }, "IntlBackslash": { "keyCode": 50 } }`
 - `targets.macos.keys.*` (object with `keyCode`): The macOS data of one position: its virtual key code.
 - `targets.macos.keys.*.keyCode` (integer; required; from 0 to 255): The position's macOS virtual key code, key/@code, 0–255 (rules keyCode, isoKeys). Example: `0`
-- `targets.macos.standardKeys` (boolean; optional): true: standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true). Example: `true`
+- `targets.macos.standardKeys` (boolean; optional): With true, standard keys (Return, Tab, Delete, Escape, arrows, …) that a key map leaves unbound get the outputs of the position table (rule standardKeys, default true). Example: `true`
 - `targets.macos.commandMap` (string, one of `"withoutCommand"`, `"base"`; optional): What a state with Command that no layer serves types: withoutCommand, the key map of the same state without Command, or base, the base key map (rule commandMap). Example: `"withoutCommand"`
 - `targets.macos.controlMap` (string, one of `"controlCharacters"`, `"withoutControl"`, `"nothing"`; optional): What a state with Control that no layer serves types: the key map without Control with A–Z, a–z turned into U+0001–U+001A, that key map unchanged, or nothing (rule controlMap). Example: `"controlCharacters"`
 - `targets.macos.modifiers` (object with `command`; optional): Which custom components are macOS modifier keys: command, the custom component that is the Command key. Example: `{ "command": "cmd" }`
@@ -1918,25 +1918,25 @@ Source: https://yakbd.github.io/spec/reference/targets-xkb
 
 - `targets.xkb` (object; optional): Linux XKB build choices: the symbols file, its registry entry and the Compose file (SPEC §16.5, targets/xkb.md). Example: `{ "symbolsName": "fo_example", "description": "Faroese (example)", "languages": ["fao"] }`
 - `targets.xkb.symbolsName` (string; optional; matches `^[a-z0-9][a-z0-9_-]{0,63}$`): The symbols file symbols/<symbolsName> and the layout's name in rules/evdev.xml, the name a user selects (rule symbolsName). Example: `"yakbd-fo-t-k0-windows"`
-- `targets.xkb.variant` (string; optional; matches `^[a-z0-9][a-z0-9_-]{0,63}$`): The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant). Example: `"basic"`
+- `targets.xkb.variant` (string; optional; matches `^[a-z0-9][a-z0-9_-]{0,63}$`): The section name: basic (default) is the file's default section and a layout of its own. Any other name is a variant of the layout symbolsName (rule variant). Example: `"basic"`
 - `targets.xkb.description` (Text; optional): The layout's name as the settings apps show it: name[Group1] in the symbols file and the registry's <description> (rule description). Example: `"Nordic Extended (yakbd)"`
 - `targets.xkb.shortDescription` (string; optional; matches `^[^\x00-\x1f\x7f]{1,16}$`): The registry's <shortDescription>, the short label of the active layout: 1–16 characters, no control character (rule shortDescription). Example: `"fo"`
-- `targets.xkb.languages` (array of string; optional; at least 1 item; no item twice; each item matches `^[a-z]{3}$`): The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each; no default (no list is written). Example: `["fao"]`
+- `targets.xkb.languages` (array of string; optional; at least 1 item; no item twice; each item matches `^[a-z]{3}$`): The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each. No default (no list is written). Example: `["fao"]`
 - `targets.xkb.characters` (string, one of `"keysyms"`, `"utf8"`; optional): How characters are written in the symbols file: keysym names and Uxxxx (any libxkbcommon, xkbcomp) or UTF-8 strings (libxkbcommon 1.9 and later only) (rule characters). Example: `"keysyms"`
 - `targets.xkb.keys` (map from PositionId to object with `keyName`, `type`; optional): The XKB key name and key type per position, overriding the position table and rule keyType. Example: `{ "KeyA": { "keyName": "AC01", "type": "FOUR_LEVEL_ALPHABETIC" }, "KeyT": { "keyName": "AD05", "type": "YAKBD_12213434" } }`
 - `targets.xkb.keys.*` (object with `keyName`, `type`): The XKB data of one position: its key name and its key type.
 - `targets.xkb.keys.*.keyName` (string; optional; matches `^[0-9A-Za-z_+-]{1,4}$`): The position's XKB key name, 1–4 characters without the angle brackets (rule keyName). Example: `"AC01"`
 - `targets.xkb.keys.*.type` (string, one of `"ONE_LEVEL"`, `"TWO_LEVEL"`, `"ALPHABETIC"`, `"FOUR_LEVEL"`, `"CTRL+ALT"`, `"FOUR_LEVEL_ALPHABETIC"`, `"FOUR_LEVEL_SEMIALPHABETIC"`, `"FOUR_LEVEL_PLUS_LOCK"`, `"EIGHT_LEVEL"`, `"EIGHT_LEVEL_ALPHABETIC"`, `"EIGHT_LEVEL_SEMIALPHABETIC"` or string; optional): The key type of the position's key: a stock type of targets/xkb.md §3 or a yakbd type YAKBD_<levels> (rule keyType). Example: `"FOUR_LEVEL_SEMIALPHABETIC"`
-- `targets.xkb.customTypes` (boolean; optional): true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11); default false (rule keyType). Example: `true`
+- `targets.xkb.customTypes` (boolean; optional): With true, a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11). Default false (rule keyType). Example: `true`
 - `targets.xkb.modifiers` (object with `levelThree`, `levelFive`; optional): Which components shift XKB levels: levelThree (ISO_Level3_Shift) and levelFive (ISO_Level5_Shift). Example: `{ "levelThree": "altR" }`
 - `targets.xkb.modifiers.levelThree` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The component that is the level-3 shift (ISO_Level3_Shift): altR, alt or a custom held component (rule levelThree). Example: `"altR"`
-- `targets.xkb.modifiers.levelFive` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5. Example: `"lvl5"`
+- `targets.xkb.modifiers.levelFive` (string; optional; matches `^[A-Za-z][A-Za-z0-9]{0,31}$`): The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component. No default: without it, no level 5. Example: `"lvl5"`
 - `targets.xkb.deadKeys` (map from Id to object with `keysym`; optional): The dead_* keysym per dead key, by dead-key id (rule deadKeysym). Example: `{ "acute": { "keysym": "dead_acute" }, "ring": { "keysym": "dead_abovering" } }`
 - `targets.xkb.deadKeys.*` (object with `keysym`): The XKB data of one dead key: its dead_* keysym.
 - `targets.xkb.deadKeys.*.keysym` (string; optional; matches `^dead_[A-Za-z0-9_]{1,40}$`): The dead_* keysym that the dead key's keys type and its Compose sequences start with (rule deadKeysym). Example: `"dead_acute"`
 - `targets.xkb.compose` (object with `write`, `includeLocale`; optional): The Compose file of the build: whether it is written and whether it includes the system's sequences (rule compose). Example: `{ "write": true, "includeLocale": true }`
-- `targets.xkb.compose.write` (boolean; optional): Whether the build writes a Compose file with the dead-key sequences; default: when the file has dead keys. Example: `true`
-- `targets.xkb.compose.includeLocale` (boolean; optional): Whether the Compose file starts with include "%L", which keeps the system's sequences for the locale; default true. Example: `true`
+- `targets.xkb.compose.write` (boolean; optional): Whether the build writes a Compose file with the dead-key sequences. Default: when the file has dead keys. Example: `true`
+- `targets.xkb.compose.includeLocale` (boolean; optional): Whether the Compose file starts with include "%L", which keeps the system's sequences for the locale. Default true. Example: `true`
 - `targets.xkb.onLoss` (OnLoss; optional): The loss policy of XKB builds, applied before the file-wide onLoss (SPEC §17.2). Example: `{ "kinds": { "xkb.customKeyType": "accept", "xkb.deadKeyStacks": "accept" } }`
 
 ## Reference: `targets.android`
@@ -1948,7 +1948,7 @@ Source: https://yakbd.github.io/spec/reference/targets-android
 - `targets.android.label` (Text; optional): The layout's name in Android's physical-keyboard settings, android:label of its keyboard-layout (rule label). Example: `"German (reference example)"`
 - `targets.android.layoutName` (string; optional; matches `^[a-z][a-z0-9_]{0,99}$`): The keyboard layout's android:name, the last part of its descriptor, and the name of the raw resource res/raw/<layoutName>.kcm (rule layoutName). Example: `"de_ref"`
 - `targets.android.keyboardLocale` (array of string; optional; at least 1 item; each item matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): android:keyboardLocale, the languages the layout is for, by which Android offers it and may choose it (rule keyboardLocale). Example: `["de", "de-AT"]`
-- `targets.android.keyboardLayoutType` (string, one of `"qwerty"`, `"qwertz"`, `"azerty"`, `"dvorak"`, `"colemak"`, `"workman"`, `"turkish_q"`, `"turkish_f"`, `"extended"`; optional): android:keyboardLayoutType of the keyboard layout; no default rule, not written when absent. Example: `"qwertz"`
+- `targets.android.keyboardLayoutType` (string, one of `"qwerty"`, `"qwertz"`, `"azerty"`, `"dvorak"`, `"colemak"`, `"workman"`, `"turkish_q"`, `"turkish_f"`, `"extended"`; optional): android:keyboardLayoutType of the keyboard layout. It has no default rule and is not written when absent. Example: `"qwertz"`
 - `targets.android.keys` (map from PositionId to object with `keyCode`, `scanCode`; optional): Android key codes and scan codes per position, pins over targets/android-default-keycode.tsv (rules keyCode, scanCode). Example: `{ "KeyY": { "keyCode": "KEYCODE_Z", "scanCode": 21 }, "KeyZ": { "keyCode": "KEYCODE_Y", "scanCode": 44 }, "IntlBackslash": { "keyCode": "KEYCODE_PLUS", "scanCode": 86 } }`
 - `targets.android.keys.*` (object with `keyCode`, `scanCode`): The Android key code and scan code pinned for one position; each absent member comes from the table.
 - `targets.android.keys.*.keyCode` (string; optional; matches `^KEYCODE_[A-Z0-9_]{1,40}$`): The Android key code of the position, a KEYCODE_ name of KeyEvent (rule keyCode). Example: `"KEYCODE_Z"`
@@ -1956,7 +1956,7 @@ Source: https://yakbd.github.io/spec/reference/targets-android
 - `targets.android.deadKeys` (map from Id to object with `accent`; optional): The Android accent per dead key of `deadKeys` (DeadKeyId → { accent }) (rule deadKeyAccent). Example: `{ "acute": { "accent": "\u0301" }, "circumflex": { "accent": "\u0302" } }`
 - `targets.android.deadKeys.*` (object with `accent`): The Android accent pinned for one dead key; when absent, rule deadKeyAccent chooses it.
 - `targets.android.deadKeys.*.accent` (string, one of 28 names, listed at https://yakbd.github.io/spec/reference/targets-android; optional): The combining character Android composes this dead key with, one of the accents of targets/android.md §4 (rule deadKeyAccent). Example: `"\u0301"`
-- `targets.android.onLoss` (OnLoss; optional): Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "androidDefault.*": "error" } }`
+- `targets.android.onLoss` (OnLoss; optional): Loss policy for builds of this target. At each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "androidDefault.*": "error" } }`
 
 ## Reference: `targets.androidime`
 
@@ -1971,7 +1971,7 @@ Source: https://yakbd.github.io/spec/reference/targets-androidime
 - `targets.androidime.systemRow` (array of (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`); optional; at least 1 item): The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow). Example: `["layerSwitch", "nextKeyboard", "space", "enter"]`
 - `targets.androidime.systemRow[]` (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`): One key of the system row: a key the target makes, or a key of the file by KeyId.
 - `targets.androidime.systemRow[].keyId` (Id; required): The KeyId of a key of `keys`, or an implied key, placed at this point of the system row. Example: `"comma"`
-- `targets.androidime.onLoss` (OnLoss; optional): Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "androidimeDefault.*": "error" } }`
+- `targets.androidime.onLoss` (OnLoss; optional): Loss policy for builds of this target. At each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "androidimeDefault.*": "error" } }`
 
 ## Reference: `targets.ios`
 
@@ -1984,7 +1984,7 @@ Source: https://yakbd.github.io/spec/reference/targets-ios
 - `targets.ios.systemRow` (array of (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`); optional; at least 1 item): The keys of the bottom row the target adds to every layer of a touch set with systemRow: true, left to right (rule systemRow). Example: `["layerSwitch", "nextKeyboard", "space", "enter"]`
 - `targets.ios.systemRow[]` (string, one of `"layerSwitch"`, `"nextKeyboard"`, `"space"`, `"enter"` or object with `keyId`): One key of the system row: a key the target makes, or a key of the file by KeyId.
 - `targets.ios.systemRow[].keyId` (Id; required): The KeyId of a key of `keys`, or an implied key, placed at this point of the system row. Example: `"comma"`
-- `targets.ios.onLoss` (OnLoss; optional): Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "iosDefault.*": "error" } }`
+- `targets.ios.onLoss` (OnLoss; optional): Loss policy for builds of this target. At each step of SPEC §17.2 it is asked before the file's own onLoss. Example: `{ "kinds": { "iosDefault.*": "error" } }`
 
 ## Reference: `targets.chromeos`
 
@@ -1997,9 +1997,9 @@ Source: https://yakbd.github.io/spec/reference/targets-chromeos
 - `targets.chromeos.language` (string; optional; matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The input component's language, a BCP 47 tag (rule language). Example: `"en"`
 - `targets.chromeos.description` (string; optional; matches `^[^\x00-\x1f\x7f]{1,132}$`): The manifest description, at most 132 characters (rule description). Example: `"A small Latin layout with an AltGr layer and an acute dead key."`
 - `targets.chromeos.systemLayout` (string; optional; matches `^[A-Za-z0-9][A-Za-z0-9:()_+-]{0,63}$`): The input component's layouts entry: the system keyboard layout ChromeOS keeps under the input method, which gives the keys the layout leaves to the system, Control and Alt shortcuts among them (rule systemLayout). Example: `"us"`
-- `targets.chromeos.keys` (map from PositionId to object with `code`; optional): Per position: the DOM KeyboardEvent code its key events carry; positions left out take the table's code (rule code, targets/chromeos-default-code.tsv). Example: `{ "KeyQ": { "code": "KeyQ" }, "KeyA": { "code": "KeyA" }, "Quote": { "code": "Quote" } }`
+- `targets.chromeos.keys` (map from PositionId to object with `code`; optional): Per position: the DOM KeyboardEvent code its key events carry. Positions left out take the table's code (rule code, targets/chromeos-default-code.tsv). Example: `{ "KeyQ": { "code": "KeyQ" }, "KeyA": { "code": "KeyA" }, "Quote": { "code": "Quote" } }`
 - `targets.chromeos.keys.*` (object with `code`): The ChromeOS key of one position: the DOM code that identifies it in key events.
-- `targets.chromeos.keys.*.code` (string; required; matches `^[A-Za-z][A-Za-z0-9]{0,63}$`): The DOM KeyboardEvent code that ChromeOS reports for this position's key events; the runtime identifies the position by it (rule code). Example: `"KeyA"`
+- `targets.chromeos.keys.*.code` (string; required; matches `^[A-Za-z][A-Za-z0-9]{0,63}$`): The DOM KeyboardEvent code that ChromeOS reports for this position's key events. The runtime identifies the position by it (rule code). Example: `"KeyA"`
 - `targets.chromeos.onLoss` (OnLoss; optional): Loss policy for the ChromeOS build: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "default": "warning", "kinds": { "chromeosDefault.*": "error", "general.metadataDropped": "accept" } }`
 
 ## Reference: `targets.keyman`
@@ -2013,9 +2013,9 @@ Source: https://yakbd.github.io/spec/reference/targets-keyman
 - `targets.keyman.version` (string; optional; matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`): The keyboard and package version, major.minor.patch: three integers without leading zeros, as kmc requires (rule version). Example: `"2.1.0"`
 - `targets.keyman.copyright` (string; optional; matches `^[^\x00-\x1f\x7f]+$`): The package's copyright line (Info Copyright of the .kps); no control character (rule copyright). Example: `"© 2026 The YAKBD contributors"`
 - `targets.keyman.languages` (array of string; optional; at least 1 item; no item twice; each item matches `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$`): The BCP 47 tags the package lists for the keyboard, in order, at least one, each once (rule languages). Example: `["fo", "da"]`
-- `targets.keyman.kmcVersion` (string; optional; matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`): The version of Keyman's compiler kmc the build was tested with; a build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion). Example: `"18.0.255"`
+- `targets.keyman.kmcVersion` (string; optional; matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`): The version of Keyman's compiler kmc the build was tested with. A build with another kmc reports keyman.kmcVersionUntested (rule kmcVersion). Example: `"18.0.255"`
 - `targets.keyman.route` (string, one of `"ldml"`, `"kmn"`; optional): The source kind the build writes for kmc: ldml (a CLDR keyboard, desktop Keyman only) or kmn (a Keyman keyboard source with its touch layout, every Keyman platform) (rule route, targets/keyman.md §9). Example: `"ldml"`
-- `targets.keyman.onLoss` (OnLoss; optional): Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source; its entries come before the file's onLoss (SPEC §17.2). Example: `{ "default": "warning", "kinds": { "keymanDefault.*": "error", "keyman.desktopOnly": "accept", "cldr.*": "accept" } }`
+- `targets.keyman.onLoss` (OnLoss; optional): Loss policy for the Keyman build, also deciding the cldr, kmn and keymantouch losses of its source. Its entries come before the file's onLoss (SPEC §17.2). Example: `{ "default": "warning", "kinds": { "keymanDefault.*": "error", "keyman.desktopOnly": "accept", "cldr.*": "accept" } }`
 
 ## Reference: `hostLayout`, `targets.qmk`, `targets.via` and `targets.vial`
 
@@ -2025,16 +2025,16 @@ Source: https://yakbd.github.io/spec/reference/targets-qmk
 - `hostLayout.name` (string; optional; matches `^[^\x00-\x1f\x7f]{1,128}$`): The name of the host keyboard layout the table types under, 1 to 128 characters without control characters; informative. Example: `"US"`
 - `hostLayout.characters` (map from string to object with `position`, `modifiers`; required; names match `^[\s\S]$`): Per character: the host key press that types it under the host layout. Example: `{ "a": { "position": "KeyA" }, "A": { "position": "KeyA", "modifiers": ["shift"] }, "€": { "position": "Digit5", "modifiers": ["altR"] } }`
 - `hostLayout.characters.*` (object with `position`, `modifiers`): One key press of the host keyboard layout: the host key and the modifiers held with it (SPEC §16.12). Example: `{ "position": "KeyA" }`
-- `hostLayout.characters.*.position` (string; required; matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`): The host key, by its W3C code value (as a position name); a key of the host, not a position of this file. Example: `"KeyA"`
+- `hostLayout.characters.*.position` (string; required; matches `^[A-Za-z][A-Za-z0-9_]{0,63}$`): The host key, by its W3C code value (as a position name). It is a key of the host, not a position of this file. Example: `"KeyA"`
 - `hostLayout.characters.*.modifiers` (array of string, one of `"shift"`, `"ctrl"`, `"alt"`, `"altR"`, `"gui"`; optional; no item twice): The host modifiers held with the key: shift, ctrl, alt, altR (right Alt, AltGr) and gui, each once; not alt with altR. Default: none. Example: `["shift"]`
-- `targets.qmk` (object; optional): Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read; characters come from hostLayout. Example: `{ "keyboard": "planck/rev6", "layout": "LAYOUT_ortho_4x12", "keys": [{ "position": "KeyQ" }, { "position": "KeyW" }] }`
+- `targets.qmk` (object; optional): Programmable keyboards (SPEC §16.13, targets/qmk.md): the QMK keymap.json output, and the board and layers the VIA and Vial outputs also read. Characters come from hostLayout. Example: `{ "keyboard": "planck/rev6", "layout": "LAYOUT_ortho_4x12", "keys": [{ "position": "KeyQ" }, { "position": "KeyW" }] }`
 - `targets.qmk.keyboard` (string; optional; matches `^[A-Za-z0-9_][A-Za-z0-9_./+-]{0,249}$`): The QMK keyboard name, as qmk_firmware's keyboards/ folder names it (keymap.json keyboard). Example: `"planck/rev6"`
 - `targets.qmk.layout` (string; optional; matches `^LAYOUT(_[0-9A-Za-z_]{1,240})?$`): The board's layout macro (LAYOUT or LAYOUT_<name>) whose key list keys follows (keymap.json layout). Example: `"LAYOUT_ortho_4x12"`
 - `targets.qmk.keymap` (string; optional; matches `^[A-Za-z0-9_-]{1,64}$`): The keymap name written as keymap.json keymap (rule keymap: yakbd). Example: `"yakbd"`
 - `targets.qmk.keys` (array of object with `position`, `matrix`, `keycode`; optional; at least 1 item; at most 1024 items): The keys of the board's layout macro in its order: per key the position of this file, its matrix place and an optional keycode. Example: `[{ "position": "KeyQ", "matrix": [0, 0] }, { "position": "KeyW", "matrix": [0, 1] }, { "matrix": [0, 2], "keycode": "KC_MUTE" }]`
 - `targets.qmk.keys[]` (object with `position`, `matrix`, `keycode`): One key of the board's layout macro: its position in this file, its matrix place and a pinned keycode.
 - `targets.qmk.keys[].position` (PositionId; optional): The position of the file this board key is; absent: the board key has none. Example: `"KeyQ"`
-- `targets.qmk.keys[].matrix` (array of integer; optional; at least 2 items; at most 2 items; each item from 0 to 255): The key's place in the board's switch matrix, [row, column], as info.json matrix gives it; VIA and Vial outputs need it. Example: `[0, 0]`
+- `targets.qmk.keys[].matrix` (array of integer; optional; at least 2 items; at most 2 items; each item from 0 to 255): The key's place in the board's switch matrix, [row, column], as info.json matrix gives it. The VIA and Vial outputs need it. Example: `[0, 0]`
 - `targets.qmk.keys[].keycode` (string; optional; matches `^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_(), |]*\))?$`): A QMK keycode written for this key in the base layer as it stands, overriding its binding and rule keycode. Example: `"KC_MUTE"`
 - `targets.qmk.matrix` (object with `rows`, `cols`; optional): The size of the board's switch matrix, for the VIA and Vial outputs (rule matrix: one more than the largest row and column of keys). Example: `{ "rows": 4, "cols": 12 }`
 - `targets.qmk.matrix.rows` (integer; required; from 1 to 256): The number of matrix rows, 1 to 256. Example: `4`
@@ -2042,12 +2042,12 @@ Source: https://yakbd.github.io/spec/reference/targets-qmk
 - `targets.qmk.layers` (array of RemapLayer; optional; at most 15 items): The layers built above the base layer, at most 15 (rule layers: none). Layer n of the firmware is entry n-1. Example: `[{ "modifiers": ["altR"], "keys": ["AltRight"] }]`
 - `targets.qmk.layerCount` (integer; optional; from 1 to 32): The number of layers the board's firmware holds for VIA and Vial, 1 to 32 (rule layerCount: 4). Example: `4`
 - `targets.qmk.onLoss` (OnLoss; optional): Loss policy for the QMK keymap.json output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "qmk.characterNotTypable": "accept", "qmk.stateFromHost": "accept" } }`
-- `targets.via` (object; optional): The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name; the board comes from targets.qmk. Example: `{ "vendorId": "0x03A8", "productId": "0xA4F9" }`
+- `targets.via` (object; optional): The VIA .layout.json output (SPEC §16.17): the board's USB vendor and product id and the file's name. The board comes from targets.qmk. Example: `{ "vendorId": "0x03A8", "productId": "0xA4F9" }`
 - `targets.via.name` (string; optional; matches `^[^\x00-\x1f\x7f]{1,250}$`): The name the VIA file carries (rule viaName: metadata.name). Example: `"Planck rev6"`
 - `targets.via.vendorId` (string; optional; matches `^0x[0-9A-Fa-f]{4}$`): The board's USB vendor id, 0x and four hexadecimal digits (info.json usb.vid). Example: `"0x03A8"`
 - `targets.via.productId` (string; optional; matches `^0x[0-9A-Fa-f]{4}$`): The board's USB product id, 0x and four hexadecimal digits (info.json usb.pid). Example: `"0xA4F9"`
 - `targets.via.onLoss` (OnLoss; optional): Loss policy for the VIA .layout.json output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "qmk.characterNotTypable": "accept" } }`
-- `targets.vial` (object with `uid`, `layoutOptions`, `onLoss`; optional): The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options; the board comes from targets.qmk. Example: `{ "uid": "12345678901234567890", "layoutOptions": 0 }`
+- `targets.vial` (object with `uid`, `layoutOptions`, `onLoss`; optional): The Vial .vil output (SPEC §16.18): the board's keyboard id and layout options. The board comes from targets.qmk. Example: `{ "uid": "12345678901234567890", "layoutOptions": 0 }`
 - `targets.vial.uid` (string; optional; matches `^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|184467440737095516[0-0][0-9]{1}|1844674407370955161[0-4][0-9]{0}|18446744073709551615)$`): The board's Vial keyboard id as a decimal string, 0 to 18446744073709551615 (rule vialUid: 0). Example: `"0"`
 - `targets.vial.layoutOptions` (integer; optional; from 0 to 4294967295): The Vial layout options the file sets, an unsigned 32-bit integer (rule vialLayoutOptions: 0). Example: `0`
 - `targets.vial.onLoss` (OnLoss; optional): Loss policy for the Vial .vil output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "qmk.characterNotTypable": "accept" } }`
@@ -2056,8 +2056,8 @@ Source: https://yakbd.github.io/spec/reference/targets-qmk
 
 Source: https://yakbd.github.io/spec/reference/targets-kanata
 
-- `targets.kanata` (object with `keys`, `layers`, `onLoss`; optional): Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file; characters come from hostLayout. Example: `{ "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }] }`
-- `targets.kanata.keys` (map from PositionId to object with `name`; optional): Per position: its Kanata key name; positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv). Example: `{ "IntlBackslash": { "name": "102d" } }`
+- `targets.kanata` (object with `keys`, `layers`, `onLoss`; optional): Kanata (SPEC §16.14, targets/kanata.md): one .kbd configuration file. Characters come from hostLayout. Example: `{ "layers": [{ "modifiers": ["altR"], "keys": ["AltRight"] }] }`
+- `targets.kanata.keys` (map from PositionId to object with `name`; optional): Per position: its Kanata key name. Positions left out take the table's name (rule keyName, targets/kanata-default-keyname.tsv). Example: `{ "IntlBackslash": { "name": "102d" } }`
 - `targets.kanata.keys.*` (object with `name`): The Kanata key of one position.
 - `targets.kanata.keys.*.name` (string; required; matches `^[!#-'*-:<-~]{1,32}$`): The Kanata key name of this position's key (rule keyName). Example: `"a"`
 - `targets.kanata.layers` (array of RemapLayer; optional; at most 15 items): The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1. Example: `[{ "modifiers": ["altR"], "keys": ["AltRight"] }]`
@@ -2073,11 +2073,11 @@ Source: https://yakbd.github.io/spec/reference/targets-dof
 - `targets.dof.boardKeys` (array of array of string; optional; at least 1 item): The .dof board when it is given key by key: rows of keys, each "x y" with an optional width and height. Example: `[["0 0", "1 0", "2 0"], ["0 1", "1 1", "2 1"]]`
 - `targets.dof.boardKeys[]` (array of string): One row of the board: its keys. Example: `["0 0", "1 0"]`
 - `targets.dof.boardKeys[][]` (string): One key of the board: x y, optionally width and height. Example: `"0 0"`
-- `targets.dof.anchor` (array; optional; at least 2 items; at most 2 items): The .dof anchor [x, y]: the board column and row of the layers' top left cell; default the board's own. Example: `[1, 1]`
+- `targets.dof.anchor` (array; optional; at least 2 items; at most 2 items): The .dof anchor [x, y]: the board column and row of the layers' top left cell. Default: the board's own. Example: `[1, 1]`
 - `targets.dof.fingering` (string; optional; at least 1 character): A named fingering (traditional, standard, angle, …), written in place of the positions' fingers. Example: `"angle"`
 - `targets.dof.languages` (map from string to integer; optional): The .dof languages: language names and their weights. Example: `{ "english": 100 }`
 - `targets.dof.languages.*` (integer; from 0 to 4294967295): The weight of the language. Example: `100`
-- `targets.dof.keys` (map from PositionId to object with `row`, `column`; optional): Per position: its cell in the .dof layers; positions left out take the board's position table (rule cells). Example: `{ "ThumbLeft2": { "row": 3, "column": 2 } }`
+- `targets.dof.keys` (map from PositionId to object with `row`, `column`; optional): Per position: its cell in the .dof layers. Positions left out take the board's position table (rule cells). Example: `{ "ThumbLeft2": { "row": 3, "column": 2 } }`
 - `targets.dof.keys.*` (object with `row`, `column`): The cell of one position in the .dof layers.
 - `targets.dof.keys.*.row` (integer; required; from 0 to 255): The row of the cell in the .dof layers, from 0 at the top. Example: `0`
 - `targets.dof.keys.*.column` (integer; required; from 0 to 255): The column of the cell in its row, from 0 at the left. Example: `0`
@@ -2090,14 +2090,14 @@ Source: https://yakbd.github.io/spec/reference/targets-dof
 Source: https://yakbd.github.io/spec/reference/targets-akl
 
 - `targets.akl` (object with `board`, `keys`, `onLoss`; optional): The akl.gg layout .jsonc: its board and the cell of each position. Example: `{ "board": { "isRowStaggered": true, "rowOrColumnStagger": [0, 0.25, 0.75] } }`
-- `targets.akl.board` (object; optional): The akl.gg board: stagger and split of the physical board, for analysis; it moves no key (rule board). Example: `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }`
+- `targets.akl.board` (object; optional): The akl.gg board: stagger and split of the physical board, for analysis. It moves no key (rule board). Example: `{ "alphaTopRow": 0, "isRowStaggered": true, "mirrorLeftRowStagger": false, "rowOrColumnStagger": [0, 0.25, 0.75], "splitAngle": 0 }`
 - `targets.akl.board.alphaTopRow` (number; optional): The akl.gg board member alphaTopRow. Example: `0`
 - `targets.akl.board.isRowStaggered` (boolean; optional): true: the rows are staggered; false: the columns are. Example: `true`
 - `targets.akl.board.mirrorLeftRowStagger` (boolean; optional): The akl.gg board member mirrorLeftRowStagger. Example: `false`
 - `targets.akl.board.rowOrColumnStagger` (array of number; optional): The stagger of each row (or column), in key units. Example: `[0, 0.25, 0.75]`
 - `targets.akl.board.rowOrColumnStagger[]` (number): The stagger of one row or column, in key units. Example: `0.25`
 - `targets.akl.board.splitAngle` (number; optional): The angle of a split board. Example: `0`
-- `targets.akl.keys` (map from PositionId to object with `row`, `column`; optional): Per position: its cell in the akl.gg layout; positions left out take targets/akl-default-cell.tsv (rule cells). Example: `{ "Space": { "row": "leftThumb", "column": 0 } }`
+- `targets.akl.keys` (map from PositionId to object with `row`, `column`; optional): Per position: its cell in the akl.gg layout. Positions left out take targets/akl-default-cell.tsv (rule cells). Example: `{ "Space": { "row": "leftThumb", "column": 0 } }`
 - `targets.akl.keys.*` (object with `row`, `column`): The cell of one position in the akl.gg layout.
 - `targets.akl.keys.*.row` (string, one of `"number"`, `"top"`, `"home"`, `"bottom"`, `"leftThumb"`, `"rightThumb"`; required): The row of the cell: number, top, home, bottom, leftThumb or rightThumb. Example: `"home"`
 - `targets.akl.keys.*.column` (integer; required; from 0 to 255): The column of the cell in its row, from 0 at the left. Example: `0`
@@ -2120,7 +2120,7 @@ Source: https://yakbd.github.io/spec/reference/targets-kbdgen
 
 Source: https://yakbd.github.io/spec/reference/on-loss
 
-- `onLoss` (OnLoss; optional): Loss policy for every output (SPEC §17.2); an output's own onLoss comes first. Example: `{ "default": "warning" }`
+- `onLoss` (OnLoss; optional): Loss policy for every output (SPEC §17.2). An output's own onLoss comes first. Example: `{ "default": "warning" }`
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`

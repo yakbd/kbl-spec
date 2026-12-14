@@ -270,7 +270,7 @@ Android physical-keyboard build choices: a .kcm key character map and its resour
 - **Members:** [`packageName`](#targetsandroidpackagename), [`label`](#targetsandroidlabel), [`layoutName`](#targetsandroidlayoutname), [`keyboardLocale`](#targetsandroidkeyboardlocale), [`keyboardLayoutType`](#targetsandroidkeyboardlayouttype), [`keys`](#targetsandroidkeys), [`deadKeys`](#targetsandroiddeadkeys), [`onLoss`](#targetsandroidonloss)
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index)
 
-Android physical keyboards: a `.kcm` key character map and its resources, for a developer's own app. Every member overrides one default rule of `targets/android.md`; each default used is reported as `androidDefault.<rule>`. Its `keys` pins also serve `androidime` for a physical keyboard.
+Android physical keyboards: a `.kcm` key character map and its resources, for a developer's own app. Every member overrides one default rule of `targets/android.md`. Each default used is reported as `androidDefault.<rule>`. Its `keys` pins also serve `androidime` for a physical keyboard.
 
 **Examples**
 
@@ -318,11 +318,11 @@ The Java package of the layout's receiver class <packageName>.Layouts, part of t
 - **Required:** no
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index), [targets/android §5 Files and installation](../targets/android.md#5-files-and-installation), [coverage/kcm §3 The resources and the receiver](../coverage/kcm.md#3-the-resources-and-the-receiver)
 
-The Java package of the empty receiver class `<packageName>.Layouts` that the build writes and whose meta-data names the layout; the layout's descriptor is `<applicationId>/<packageName>.Layouts/<layoutName>`.
+The Java package of the empty receiver class `<packageName>.Layouts` that the build writes and whose meta-data names the layout. The layout's descriptor is `<applicationId>/<packageName>.Layouts/<layoutName>`.
 
 - **Default** (rule `packageName`, reported as `androidDefault.packageName`): `org.yakbd.keyboard.` + the package slug of `metadata.id` + `.kcm`, so `fo-t-k0-windows` gives `org.yakbd.keyboard.fo_t_k0_windows.kcm`.
 - The suffix `.kcm` keeps it apart from the package of the same layout's on-screen keyboard (`targets.androidime.packageName`, default suffix `.ime`), so one app can carry both.
-- Two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters. A segment that is a Java or Kotlin keyword passes the schema but is refused by the build (`android.nameInvalid`, an error).
+- Two or more segments of letters, digits and `_`, each starting with a letter, at most 255 characters. A segment that is a Java or Kotlin keyword passes the schema, but the build refuses it (`android.nameInvalid`, an error).
 - The app's own application id, name, version and signing are the developer's, never the file's.
 
 **Examples**
@@ -363,7 +363,7 @@ The layout's name in Android's physical-keyboard settings, android:label of its 
 - **Required:** no
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index), [targets/android §5 Files and installation](../targets/android.md#5-files-and-installation), [coverage/kcm §3 The resources and the receiver](../coverage/kcm.md#3-the-resources-and-the-receiver)
 
-The name the user sees when choosing the layout under Settings → System → Keyboard → Physical keyboard; written as `android:label` of the `keyboard-layout` element.
+The name the user sees when choosing the layout under Settings → System → Keyboard → Physical keyboard. It is written as `android:label` of the `keyboard-layout` element.
 
 - **Default** (rule `label`, `androidDefault.label`): `metadata.name`, or `metadata.id` when the name is empty.
 - An importer of a `.kcm` resource reads it from `keyboard-layout@label`.
@@ -477,7 +477,7 @@ Rejected: keyboardLocale is an array of tags.
 
 ### `targets.android.keyboardLayoutType`
 
-android:keyboardLayoutType of the keyboard layout; no default rule, not written when absent.
+android:keyboardLayoutType of the keyboard layout. It has no default rule and is not written when absent.
 
 - **Type:** string, one of `"qwerty"`, `"qwertz"`, `"azerty"`, `"dvorak"`, `"colemak"`, `"workman"`, `"turkish_q"`, `"turkish_f"`, `"extended"`
 - **Required:** no
@@ -485,7 +485,7 @@ android:keyboardLayoutType of the keyboard layout; no default rule, not written 
 
 The kind of layout, written as `android:keyboardLayoutType` of the `keyboard-layout` element.
 
-- **No default rule**: when absent the attribute is not written, and Android treats the layout's type as undefined; there is no rule, so no `androidDefault` kind.
+- **No default rule**: when the member is absent, the attribute is not written and Android treats the layout's type as undefined. There is no rule, so there is no `androidDefault` kind.
 - One of the nine values, in lower case.
 
 **Examples**
@@ -521,7 +521,7 @@ Android key codes and scan codes per position, pins over targets/android-default
 - **Each value:** [`*`](#targetsandroidkeys-each-value)
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [SPEC §16 targets](../SPEC.md#16-targets), [targets/android §2 Position table](../targets/android.md#2-position-table), [targets/android §6 Pinning](../targets/android.md#6-pinning)
 
-Per position (a PositionId), the Android key code and the Linux scan code; together they decide the `map key` lines of the key character map. A member that is absent comes from the position table `targets/android-default-keycode.tsv`.
+Per position (a PositionId), the Android key code and the Linux scan code. Together they decide the `map key` lines of the key character map. A member that is absent comes from the position table `targets/android-default-keycode.tsv`.
 
 - Every key of the map must name a position of the file (SPEC §19 item 1, `general.unresolvedReference`).
 - `yakbd pin -target android` writes both codes of every position the build uses.
@@ -583,12 +583,12 @@ The Android key code of the position, a KEYCODE_ name of KeyEvent (rule keyCode)
 - **Required:** no
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index), [targets/android §2 Position table](../targets/android.md#2-position-table), [coverage/kcm §2 .kcm elements](../coverage/kcm.md#2-kcm-elements)
 
-The key code Android gives this position's key; the key character map's block for the position is written under this key code.
+The key code Android gives this position's key. The key character map's block for the position is written under this key code.
 
-- **Default** (rule `keyCode`, `androidDefault.keyCode`): the position's row of `targets/android-default-keycode.tsv`; a position with bindings and no row has no key code and is left out (`android.keyCodeMissing`).
+- **Default** (rule `keyCode`, `androidDefault.keyCode`): the position's row of `targets/android-default-keycode.tsv`. A position with bindings and no row has no key code and is left out (`android.keyCodeMissing`).
 - When it is not the key code Android's generic key layout gives the position's scan code, the build writes a `map key <scanCode> <keyCode>` line, as for a pinned Dvorak letter or Caps Lock pinned to `KEYCODE_ESCAPE`.
-- A name Android 15 does not know is `android.keyCodeUnknown` (an error: Android would drop the whole file); two positions with the same key code, `android.keyCodeDuplicate` (an error).
-- A key code of a `system` row of the table (modifiers, Enter, Backspace, navigation, function keys, …) gets no block: Android keeps the key's own behaviour, and a binding there other than the control character the key types anyway is `android.systemKeyKept`.
+- A name Android 15 does not know is `android.keyCodeUnknown` (an error: Android would drop the whole file). Two positions with the same key code are `android.keyCodeDuplicate` (an error).
+- A key code of a `system` row of the table (modifiers, Enter, Backspace, navigation, function keys, …) gets no block: Android keeps the key's own behaviour. A binding there other than the control character the key types anyway is `android.systemKeyKept`.
 - Also read by the physical-key mode of `targets.androidime` (its rule `keyCode`).
 
 **Examples**
@@ -628,10 +628,10 @@ The Linux input scan code of the position's key, 0–1023, used for its map key 
 - **Required:** no
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index), [targets/android §2 Position table](../targets/android.md#2-position-table), [coverage/kcm §2 .kcm elements](../coverage/kcm.md#2-kcm-elements)
 
-The Linux input scan code of the key, a decimal integer; Android reads a hardware key as scan code → key code → character, and this number is the first part of the position's `map key` line.
+The Linux input scan code of the key, a decimal integer. Android reads a hardware key as scan code → key code → character, and this number is the first part of the position's `map key` line.
 
 - **Default** (rule `scanCode`, `androidDefault.scanCode`): the position's row of `targets/android-default-keycode.tsv`.
-- A position whose scan code is not in the table always gets a `map key` line; an importer names such a position `Scan<n>` and pins its scan code here.
+- A position whose scan code is not in the table always gets a `map key` line. An importer names such a position `Scan<n>` and pins its scan code here.
 - Two positions with the same scan code: `android.scanCodeDuplicate` (an error).
 
 **Examples**
@@ -718,9 +718,9 @@ The combining character Android composes this dead key with, one of the accents 
 - **Required:** no
 - **Specification:** [SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid), [targets/android §1 Rule index](../targets/android.md#1-rule-index), [targets/android §4 Dead keys](../targets/android.md#4-dead-keys)
 
-A `.kcm` has no dead-key table: a key that types one of Android's combining accents is a dead key, shows the accent's spacing form and composes the next character with it (Unicode NFC, plus Android's own stroke pairs with U+0335). This member names that combining character; the dead key's keys type it.
+A `.kcm` has no dead-key table: a key that types one of Android's combining accents is a dead key, shows the accent's spacing form and composes the next character with it (Unicode NFC, plus Android's own stroke pairs with U+0335). This member names that combining character, and the dead key's keys type it.
 
-- **Default** (rule `deadKeyAccent`, `androidDefault.deadKeyAccent`): the combining character whose spacing accent is the dead key's `spacing` (`` ` ``, `^`, `~`, `'` and `"` count as U+0300, U+0302, U+0303, U+0301, U+0308); else the accent that composes the most of its entries, the lowest code point on a tie.
+- **Default** (rule `deadKeyAccent`, `androidDefault.deadKeyAccent`): the combining character whose spacing accent is the dead key's `spacing` (`` ` ``, `^`, `~`, `'` and `"` count as U+0300, U+0302, U+0303, U+0301, U+0308). Otherwise it is the accent that composes the most of its entries, and on a tie the one with the lowest code point.
 - One of the 28 combining accents of `targets/android.md` §4 (U+0300–U+0304, U+0306–U+030E, U+0312–U+0315, U+031B, U+0323, U+0327–U+0329, U+0331, U+0335, U+0340, U+0341, U+0343). A dead key without a pin that no accent fits is `android.deadKeyNoAccent`: its keys type `spacing` when that is one UTF-16 unit, else nothing.
 - Entries that Android composes differently from the file are `android.deadKeyEntryDiffers`.
 
@@ -766,16 +766,16 @@ Rejected: U+0305 is not one of the Android accents of targets/android.md §4.
 
 ### `targets.android.onLoss`
 
-Loss policy for builds of this target; at each step of SPEC §17.2 it is asked before the file's own onLoss.
+Loss policy for builds of this target. At each step of SPEC §17.2 it is asked before the file's own onLoss.
 
 - **Type:** [`OnLoss`](on-loss.md#onloss-type)
 - **Required:** no
 - **Specification:** [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds), [targets/android §0 Principles](../targets/android.md#0-principles)
 
-The policy per loss kind for builds of this target; at each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `android.*` and `androidDefault.<rule>`.
+The policy per loss kind for builds of this target. At each step of SPEC §17.2 it is asked before the file's top-level `onLoss`: the exact kind here, then the file's exact kind, then the `<prefix>.*` wildcard here and in the file, then `default` here and in the file. The kinds of this target are `android.*` and `androidDefault.<rule>`.
 
 - `"androidDefault.*": "error"` makes the build fail on every choice a default rule made, so the file must be fully pinned.
-- Kinds marked fatal in SPEC §17.3 stay errors whatever is written here; `android.keyCodeUnknown`, `android.keyCodeDuplicate`, `android.scanCodeDuplicate`, `android.nameInvalid` and `android.noHardwareLayers` default to `error`.
+- Kinds marked fatal in SPEC §17.3 stay errors whatever is written here. The kinds `android.keyCodeUnknown`, `android.keyCodeDuplicate`, `android.scanCodeDuplicate`, `android.nameInvalid` and `android.noHardwareLayers` default to `error`.
 
 **Examples**
 

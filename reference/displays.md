@@ -96,7 +96,7 @@ Key-cap display data (SPEC §12): display rules and a base for combining marks.
 - **Members:** [`entries`](#displaysentries), [`baseCharacter`](#displaysbasecharacter), [`cldrSpecial`](#displayscldrspecial)
 - **Specification:** [SPEC §12 displays](../SPEC.md#12-displays)
 
-What key caps show where a key's output is not the right label (combining marks, function keys). Without a rule, a key cap shows the key's output; a function key without either shows the target's own symbol (SPEC §14.4).
+What key caps show where a key's output is not the right label (combining marks, function keys). Without a rule, a key cap shows the key's output, and a function key without either shows the target's own symbol (SPEC §14.4).
 
 **Examples**
 
@@ -196,7 +196,7 @@ The KeyId of the key that gets this cap; excludes output.
 - **Required:** no
 - **Specification:** [SPEC §12 displays](../SPEC.md#12-displays)
 
-The key that gets the key cap `display`, by KeyId; it must be defined or implied (`general.unresolvedReference`). Exactly one of `output` and `keyId`.
+The key that gets the key cap `display`, by KeyId. It must be defined or implied (`general.unresolvedReference`). Exactly one of `output` and `keyId`.
 
 **Examples**
 

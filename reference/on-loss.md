@@ -62,7 +62,7 @@ What a build or conversion does when the output cannot express part of the file:
 
 ### `onLoss`
 
-Loss policy for every output (SPEC §17.2); an output's own onLoss comes first.
+Loss policy for every output (SPEC §17.2). An output's own onLoss comes first.
 
 - **Type:** [`OnLoss`](#onloss-type)
 - **Required:** no

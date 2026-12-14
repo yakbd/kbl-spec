@@ -267,7 +267,7 @@ Linux XKB build choices: the symbols file, its registry entry and the Compose fi
 - **Members:** [`symbolsName`](#targetsxkbsymbolsname), [`variant`](#targetsxkbvariant), [`description`](#targetsxkbdescription), [`shortDescription`](#targetsxkbshortdescription), [`languages`](#targetsxkblanguages), [`characters`](#targetsxkbcharacters), [`keys`](#targetsxkbkeys), [`customTypes`](#targetsxkbcustomtypes), [`modifiers`](#targetsxkbmodifiers), [`deadKeys`](#targetsxkbdeadkeys), [`compose`](#targetsxkbcompose), [`onLoss`](#targetsxkbonloss)
 - **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §1 Rule index](../targets/xkb.md#1-rule-index)
 
-Linux (XKB, Wayland and X11): a symbols file, a registry entry and a Compose file. Every member overrides one default rule of `targets/xkb.md`; each default used is reported as `xkbDefault.<rule>`.
+Linux (XKB, Wayland and X11): a symbols file, a registry entry and a Compose file. Every member overrides one default rule of `targets/xkb.md`. Each default used is reported as `xkbDefault.<rule>`.
 
 **Examples**
 
@@ -306,7 +306,7 @@ The name of the symbols file (`xkb/symbols/<symbolsName>`) and of the layout in 
 
 - Default (rule `symbolsName`): `yakbd-` and the slug of `metadata.id`, cut to 64 characters. Reported as `xkbDefault.symbolsName`.
 - 1–64 characters: lower-case ASCII letters, digits, `_` and `-`, starting with a letter or digit.
-- A user file with a system file's name hides that file; the `yakbd-` prefix avoids that. A `variant` other than `basic` with a name that does not begin with `yakbd-` reports `xkb.systemLayoutShadowed`.
+- A user file with a system file's name hides that file. The `yakbd-` prefix avoids that. A `variant` other than `basic` with a name that does not begin with `yakbd-` reports `xkb.systemLayoutShadowed`.
 
 **Examples**
 
@@ -350,7 +350,7 @@ Rejected: a symbols name holds only a–z, 0–9, _ and -.
 
 ### `targets.xkb.variant`
 
-The section name: basic (default) is the file's default section and a layout of its own; any other name is a variant of the layout symbolsName (rule variant).
+The section name: basic (default) is the file's default section and a layout of its own. Any other name is a variant of the layout symbolsName (rule variant).
 
 - **Type:** string
 - **Rules:** matches `^[a-z0-9][a-z0-9_-]{0,63}$`
@@ -360,7 +360,7 @@ The section name: basic (default) is the file's default section and a layout of 
 The name of the one `xkb_symbols` section the build writes.
 
 - `basic` (the default, rule `variant`): the section is marked `default`, and the registry lists the layout `symbolsName` itself. Reported as `xkbDefault.variant`.
-- Any other name: the section is the variant `<variant>` of the layout `symbolsName`, which may be a system layout; users select it as `symbolsName(variant)`. With a symbols name that does not begin with `yakbd-` the build reports `xkb.systemLayoutShadowed`.
+- Any other name: the section is the variant `<variant>` of the layout `symbolsName`, which may be a system layout. Users select it as `symbolsName(variant)`. With a symbols name that does not begin with `yakbd-`, the build reports `xkb.systemLayoutShadowed`.
 - A build with levels of several keysyms adds the section `<variant>-x11` for X11.
 - The same form as `symbolsName`.
 
@@ -465,7 +465,7 @@ Rejected: a short description holds no control character.
 
 ### `targets.xkb.languages`
 
-The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each; no default (no list is written).
+The registry's <languageList>: ISO 639-2 or 639-3 codes, three letters each. No default (no list is written).
 
 - **Type:** array of string
 - **Rules:** at least 1 item; no item twice; each item matches `^[a-z]{3}$`
@@ -523,8 +523,8 @@ How characters are written in the symbols file: keysym names and Uxxxx (any libx
 
 How the symbols file spells a level's characters.
 
-- `keysyms` (the default, rule `characters`): the keysym libxkbcommon itself gives each character, a name of `keysymdef.h` or `U` + hex (`oe`, `U1E9E`); every libxkbcommon and `xkbcomp` read it. Reported as `xkbDefault.characters`.
-- `utf8`: each level of printable characters as a UTF-8 string (`"æ"`), which only libxkbcommon 1.9 and later read; reports `xkb.utf8Characters`.
+- `keysyms` (the default, rule `characters`): the keysym libxkbcommon itself gives each character, a name of `keysymdef.h` or `U` + hex (`oe`, `U1E9E`). Every libxkbcommon and `xkbcomp` read it. Reported as `xkbDefault.characters`.
+- `utf8`: each level of printable characters as a UTF-8 string (`"æ"`), which only libxkbcommon 1.9 and later read. It reports `xkb.utf8Characters`.
 - The Compose file always uses keysyms.
 
 **Examples**
@@ -563,7 +563,7 @@ The XKB key name and key type per position, overriding the position table and ru
 Pins of the key name and key type of positions, by PositionId. A member left out is decided by its rule (`keyName`, `keyType`).
 
 - Every key is a position of `positions` (SPEC §19 item 1, `general.unresolvedReference`).
-- A position with bindings and no key name: `xkb.positionWithoutKey` (a warning) when another target's position table has it, else `xkb.keyNameMissing` (an error); a pinned `keyName` builds it.
+- A position with bindings and no key name: `xkb.positionWithoutKey` (a warning) when another target's position table has it, else `xkb.keyNameMissing` (an error). A pinned `keyName` builds it.
 - `yakbd pin` writes the key name of every position the build writes and the type of every key.
 
 **Examples**
@@ -657,7 +657,7 @@ The key type of the position's key: a stock type of targets/xkb.md §3 or a yakb
 - **Required:** no
 - **One of:**
   - string, one of `"ONE_LEVEL"`, `"TWO_LEVEL"`, `"ALPHABETIC"`, `"FOUR_LEVEL"`, `"CTRL+ALT"`, `"FOUR_LEVEL_ALPHABETIC"`, `"FOUR_LEVEL_SEMIALPHABETIC"`, `"FOUR_LEVEL_PLUS_LOCK"`, `"EIGHT_LEVEL"`, `"EIGHT_LEVEL_ALPHABETIC"`, `"EIGHT_LEVEL_SEMIALPHABETIC"` — A stock key type of xkeyboard-config that the build uses (targets/xkb.md §3).
-  - string; matches `^YAKBD_[1-8]{8}([1-8]{8})?$` — A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, Lock always consumed (targets/xkb.md §3).
+  - string; matches `^YAKBD_[1-8]{8}([1-8]{8})?$` — A yakbd key type: YAKBD_ and the level of each of the 8 (or 16, with LevelFive) states, with Lock always consumed (targets/xkb.md §3).
 - **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §1 Rule index](../targets/xkb.md#1-rule-index), [targets/xkb §3 Modifiers, levels and key types](../targets/xkb.md#3-modifiers-levels-and-key-types)
 
 The XKB key type of the position's key, which maps each state (Shift, Lock, LevelThree, LevelFive) to a level.
@@ -713,7 +713,7 @@ Rejected: stock type names are upper case.
 
 ### `targets.xkb.customTypes`
 
-true: a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11); default false (rule keyType).
+With true, a key no stock type fits gets a yakbd key type, installed with the layout (needs libxkbcommon 1.13, or a types option on X11). Default false (rule keyType).
 
 - **Type:** boolean
 - **Required:** no
@@ -722,7 +722,7 @@ true: a key no stock type fits gets a yakbd key type, installed with the layout 
 What rule `keyType` does for a key no stock type fits.
 
 - `false` (the default): the stock type that gives the most states their output, and `xkb.capsLockNotExpressible`.
-- `true`: a yakbd type, written to `xkb/types/<symbolsName>-types` with a `rules/evdev.post` rule set; reports `xkb.customKeyType`. libxkbcommon reads `.post` rules since 1.13; older versions and `xkbcomp` without the types fall back to another type. More than 8 levels: `xkb.tooManyLevels`.
+- `true`: a yakbd type, written to `xkb/types/<symbolsName>-types` with a `rules/evdev.post` rule set. It reports `xkb.customKeyType`. libxkbcommon reads `.post` rules since 1.13; older versions and `xkbcomp` without the types fall back to another type. More than 8 levels: `xkb.tooManyLevels`.
 - A pinned yakbd type in `keys.<p>.type` is written whatever this says.
 
 **Examples**
@@ -752,7 +752,7 @@ Which components shift XKB levels: levelThree (ISO_Level3_Shift) and levelFive (
 - **Members:** [`levelThree`](#targetsxkbmodifierslevelthree), [`levelFive`](#targetsxkbmodifierslevelfive)
 - **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §3 Modifiers, levels and key types](../targets/xkb.md#3-modifiers-levels-and-key-types)
 
-Which components (SPEC §7) are XKB's level shifts. A layer that needs a custom `held` component other than these two reports `xkb.modifierUnmapped`; one that needs Control, or an Alt component that is not the level-3 shift, is left out (`xkb.controlAltLayerDropped`).
+Which components (SPEC §7) are XKB's level shifts. A layer that needs a custom `held` component other than these two reports `xkb.modifierUnmapped`. A layer that needs Control, or an Alt component that is not the level-3 shift, is left out (`xkb.controlAltLayerDropped`).
 
 **Examples**
 
@@ -824,7 +824,7 @@ Rejected: a component name is not empty.
 
 ### `targets.xkb.modifiers.levelFive`
 
-The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component; no default, so no level 5.
+The component that is the level-5 shift (ISO_Level5_Shift): altR, alt or a custom held component. No default: without it, no level 5.
 
 - **Type:** string
 - **Rules:** matches `^[A-Za-z][A-Za-z0-9]{0,31}$`
@@ -874,7 +874,7 @@ The dead_* keysym per dead key, by dead-key id (rule deadKeysym).
 - **Each value:** [`*`](#targetsxkbdeadkeys-each-value)
 - **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §4 Dead keys](../targets/xkb.md#4-dead-keys), [SPEC §19 Validation rules beyond the schema](../SPEC.md#19-validation-rules-beyond-the-schema)
 
-Pins of the keysyms of dead keys, by dead-key id. A dead key not listed gets its keysym by rule `deadKeysym`; only dead keys that a key types need one.
+Pins of the keysyms of dead keys, by dead-key id. A dead key not listed gets its keysym by rule `deadKeysym`. Only dead keys that a key types need one.
 
 - Every key is a dead key of `deadKeys` (SPEC §19 item 1, `general.unresolvedReference`).
 
@@ -995,13 +995,13 @@ Rejected: write is a JSON boolean.
 
 ### `targets.xkb.compose.write`
 
-Whether the build writes a Compose file with the dead-key sequences; default: when the file has dead keys.
+Whether the build writes a Compose file with the dead-key sequences. Default: when the file has dead keys.
 
 - **Type:** boolean
 - **Required:** no
 - **Specification:** [SPEC §16.5 targets.xkb](../SPEC.md#165-targetsxkb), [targets/xkb §1 Rule index](../targets/xkb.md#1-rule-index), [targets/xkb §4 Dead keys](../targets/xkb.md#4-dead-keys)
 
-`true`: the build writes `compose/<symbolsName>.XCompose` with the sequences of the dead keys. Default (rule `compose`): `true` when the file has dead keys, else `false`; reported as `xkbDefault.compose`.
+`true`: the build writes `compose/<symbolsName>.XCompose` with the sequences of the dead keys. Default (rule `compose`): `true` when the file has dead keys, else `false`. Reported as `xkbDefault.compose`.
 
 **Examples**
 
@@ -1023,7 +1023,7 @@ Rejected: write is a JSON boolean.
 
 ### `targets.xkb.compose.includeLocale`
 
-Whether the Compose file starts with include "%L", which keeps the system's sequences for the locale; default true.
+Whether the Compose file starts with include "%L", which keeps the system's sequences for the locale. Default true.
 
 - **Type:** boolean
 - **Required:** no
@@ -1059,7 +1059,7 @@ The loss policy of XKB builds, applied before the file-wide onLoss (SPEC §17.2)
 
 Policies for the loss kinds and defaulted choices of XKB builds and imports. A kind is looked up here first, then in the file-wide `onLoss`, then by its `xkb.*` wildcard here and there, then the `default`s, then its default policy (SPEC §17.2).
 
-- The kinds are `xkb.*` (SPEC §17.3) and `xkbDefault.<rule>` (the rule index of `targets/xkb.md`, default policy `accept`); `"xkbDefault.*": "error"` makes the file fully explicit.
+- The kinds are `xkb.*` (SPEC §17.3) and `xkbDefault.<rule>` (the rule index of `targets/xkb.md`, default policy `accept`). `"xkbDefault.*": "error"` makes the file fully explicit.
 - `xkb.malformed` is fatal whatever the file says.
 
 **Examples**

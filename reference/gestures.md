@@ -366,7 +366,7 @@ The key a flick along this path emits; its own gestures are ignored.
 - **Required:** yes
 - **Specification:** [SPEC §11.1 flicks](../SPEC.md#111-flicks)
 
-The KeyId of the key a flick along this path presses; that key's own gestures are ignored. It must be defined or implied.
+The KeyId of the key a flick along this path presses. That key's own gestures are ignored. It must be defined or implied.
 
 **Examples**
 

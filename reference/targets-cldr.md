@@ -143,7 +143,7 @@ Choices for writing a CLDR keyboard 3.0 file (SPEC §16.3): conformsTo, locale, 
 - **Members:** [`conformsTo`](#targetscldrconformsto), [`locale`](#targetscldrlocale), [`carryInSpecial`](#targetscldrcarryinspecial), [`onLoss`](#targetscldronloss)
 - **Specification:** [SPEC §16.3 targets.cldr](../SPEC.md#163-targetscldr), [coverage/cldr-keyboard3 §4 Writing CLDR from .kbl.json](../coverage/cldr-keyboard3.md#4-writing-cldr-from-kbljson)
 
-Choices for the CLDR keyboard 3.0 writer. The keyboard data itself comes from the rest of the file; this object picks the CLDR version, the locale id, whether kbl-only data travels in a `<special>` element, and the loss policy.
+Choices for the CLDR keyboard 3.0 writer. The keyboard data itself comes from the rest of the file. This object picks the CLDR version, the locale id, whether kbl-only data travels in a `<special>` element, and the loss policy.
 
 **Examples**
 
@@ -165,14 +165,14 @@ Rejected: Unknown member: the CLDR version is conformsTo..
 
 ### `targets.cldr.conformsTo`
 
-The CLDR version written as keyboard3/@conformsTo, 45 to 999; default: the lowest version that supports the data.
+The CLDR version written as keyboard3/@conformsTo, 45 to 999. Default: the lowest version that supports the data.
 
 - **Type:** integer
 - **Rules:** from 45 to 999
 - **Required:** no
 - **Specification:** [SPEC §16.3 targets.cldr](../SPEC.md#163-targetscldr), [coverage/cldr-keyboard3 §2.1 Keyboard file (ldmlKeyboard3.dtd)](../coverage/cldr-keyboard3.md#21-keyboard-file-ldmlkeyboard3dtd)
 
-The CLDR release the written keyboard file says it conforms to (`keyboard3/@conformsTo`); the writer derives the namespace and the DTD version from it. **Default**: the lowest value that supports the data, at least 45. When a CLDR file is read, its value goes to `metadata.provenance.cldrConformsTo`, not here.
+The CLDR release the written keyboard file says it conforms to (`keyboard3/@conformsTo`). The writer derives the namespace and the DTD version from it. **Default**: the lowest value that supports the data, at least 45. When a CLDR file is read, its value goes to `metadata.provenance.cldrConformsTo`, not here.
 
 **Examples**
 
@@ -260,7 +260,7 @@ Loss policy for the CLDR conversion: per cldr.* kind or wildcard, before the fil
 - **Required:** no
 - **Specification:** [SPEC §16.3 targets.cldr](../SPEC.md#163-targetscldr), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
 
-Loss policy for writing a CLDR keyboard file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `cldr` family: `cldr.customModifierDropped` and `cldr.positionNotInForm` (error by default), `cldr.windowsOnlyDropped`, `cldr.customForm` and `cldr.touchDataDropped` (warning), `cldr.capsFallbackExpanded` and `cldr.keyIdGenerated` (accept); `cldr.*` sets them all.
+Loss policy for writing a CLDR keyboard file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `cldr` family: `cldr.customModifierDropped` and `cldr.positionNotInForm` (error by default), `cldr.windowsOnlyDropped`, `cldr.customForm` and `cldr.touchDataDropped` (warning), `cldr.capsFallbackExpanded` and `cldr.keyIdGenerated` (accept). `cldr.*` sets them all.
 
 **Examples**
 

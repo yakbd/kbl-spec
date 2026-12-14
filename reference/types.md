@@ -47,7 +47,7 @@ A position id (SPEC §2.5, §6.1): a letter, then up to 63 letters, digits or _;
 - **Used by:** [`positions`](positions-forms.md#positions), [`forms.*.rows`](positions-forms.md#formsrows), [`forms.*.rows[]`](positions-forms.md#formsrows-each-item), [`customModifiers.*.positions`](modifiers.md#custommodifierspositions), [`hardware.layers[].bindings`](hardware.md#hardwarelayersbindings), [`tests[].suites[].tests[].steps[].keystroke.position`](tests.md#testssuitestestsstepskeystrokeposition), [`targets.windows.keys`](targets-windows.md#targetswindowskeys), [`targets.windows.tables[].rows`](targets-windows.md#targetswindowstablesrows), [`targets.windows.tables[].rows[]`](targets-windows.md#targetswindowstablesrows-each-item), [`targets.macos.keys`](targets-macos.md#targetsmacoskeys), [`targets.xkb.keys`](targets-xkb.md#targetsxkbkeys), [`targets.android.keys`](targets-android.md#targetsandroidkeys), [`targets.chromeos.keys`](targets-chromeos.md#targetschromeoskeys), [`targets.qmk.keys[].position`](targets-qmk.md#targetsqmkkeysposition), [`targets.kanata.keys`](targets-kanata.md#targetskanatakeys), [`targets.dof.keys`](targets-dof.md#targetsdofkeys), [`targets.akl.keys`](targets-akl.md#targetsaklkeys), [`RemapLayer.keys`](#remaplayerkeys)
 - **Specification:** [SPEC §2.5 Identifiers](../SPEC.md#25-identifiers), [SPEC §6.1 positions](../SPEC.md#61-positions)
 
-The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them; other names are allowed. Position names are the format's one way to name a physical key.
+The name of a physical key: an ASCII letter, then up to 63 ASCII letters, digits or underscores. The W3C UI Events `KeyboardEvent.code` values (`KeyA`, `Digit1`, `IntlBackslash`, …; SPEC Appendix A) are recommended, and every target's position table uses them. Other names are allowed. Position names are the format's one way to name a physical key.
 
 **Examples**
 
@@ -177,7 +177,7 @@ MarkedText (SPEC §2.3): a Text, or an array of Texts, markers and string variab
 - **Used by:** [`keys.*.output`](keys.md#keysoutput), [`hardware.layers[].bindings.*.output`](hardware.md#hardwarelayersbindingsoutput), [`deadKeys.*.display`](dead-keys.md#deadkeysdisplay), [`displays.entries[].output`](displays.md#displaysentriesoutput), [`displays.entries[].display`](displays.md#displaysentriesdisplay)
 - **Specification:** [SPEC §2.3 MarkedText](../SPEC.md#23-markedtext)
 
-A Text, or an array whose items are Texts, markers `{"marker": id}` (SPEC §13.3) and string variables `{"variable": id}` (SPEC §13.1), concatenated in order. The array form exists because CLDR allows markers and variables inside key outputs and displays. An array of only Texts equals their concatenation: write the plain Text then.
+A Text, or an array whose items are Texts, markers `{"marker": id}` (SPEC §13.3) and string variables `{"variable": id}` (SPEC §13.1), concatenated in order. The array form exists because CLDR allows markers and variables inside key outputs and displays. An array of only Texts equals their concatenation, so write the plain Text instead.
 
 **Examples**
 
@@ -251,7 +251,7 @@ The MarkerId of the marker inserted at this point.
 - **Type:** [`Id`](#id-type)
 - **Required:** yes
 
-The id of the marker inserted here. Transforms match it with `\m{id}` (or any marker with `\m{.}`); it never reaches the application.
+The id of the marker inserted here. Transforms match it with `\m{id}` (or any marker with `\m{.}`). It never reaches the application.
 
 **Examples**
 
@@ -288,7 +288,7 @@ A modifier set (SPEC §7.1): components active together; [] means none, ["other"
 - **Used by:** [`Modifiers`](#modifiers-type), [`RemapLayer.modifiers`](#remaplayermodifiers)
 - **Specification:** [SPEC §7.1 Components](../SPEC.md#71-components), [SPEC §7.3 Matching](../SPEC.md#73-matching)
 
-The modifier components that must be active together; every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active); `["other"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.
+The modifier components that must be active together. Every component not in the set must be inactive (SPEC §7.3). `[]` is CLDR's `none` (nothing active), and `["other"]` is CLDR's `other` (used when no other layer matches) and stands alone. `ctrl` is either Control key, `ctrlL`/`ctrlR` that key and not the other (likewise for Alt). A set may not mix `ctrl` with `ctrlL`/`ctrlR`, `alt` with `altL`/`altR`, or a left with a right variant (`general.modifierSetInvalid`, fatal), and each component used must be built-in or declared (`general.unresolvedReference`). Components are unique.
 
 **Examples**
 

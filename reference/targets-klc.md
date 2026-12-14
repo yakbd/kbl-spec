@@ -180,7 +180,7 @@ The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value co
 
 ### `targets.klc`
 
-Choices for writing an MSKLC .klc source file (SPEC §16.2); every other .klc value comes from targets.windows and its default rules.
+Choices for writing an MSKLC .klc source file (SPEC §16.2). Every other .klc value comes from targets.windows and its default rules.
 
 - **Type:** object with `msklcEditorCompatible`, `versionLine`, `onLoss`
 - **Required:** no
@@ -243,7 +243,7 @@ The text of the .klc VERSION line, kept from a read file so that a round trip wr
 - **Required:** no
 - **Specification:** [SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc), [coverage/windows §7 .klc file (klc §1–§7)](../coverage/windows.md#7-klc-file-klc-17)
 
-The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`. The `.klc` writer writes it as the `VERSION` line unchanged; without it the line is `VERSION 1.0` (D282).
+The text after the `VERSION` keyword, kept as it was read from a `.klc` file. When it parses as a version, the importer also writes it to `metadata.version`. The `.klc` writer writes it as the `VERSION` line unchanged. Without it, the line is `VERSION 1.0` (D282).
 
 **Examples**
 
@@ -271,7 +271,7 @@ Loss policy for the .klc conversion: per klc.* kind or wildcard, before the file
 - **Required:** no
 - **Specification:** [SPEC §16.2 targets.klc](../SPEC.md#162-targetsklc), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy), [SPEC §17.3 Loss kinds](../SPEC.md#173-loss-kinds)
 
-Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning), `klc.impliedRows` (accept); `klc.*` sets them all. A kind no conversion knows fails the schema.
+Loss policy for writing a `.klc` file, looked up before the file-wide `onLoss` (SPEC §17.2). The kinds that concern it are the `klc` family: `klc.nameTooLong` and `klc.notRepresentable` (error by default), `klc.editorDropped` and `klc.importPinsDropped` (warning), `klc.impliedRows` (accept). `klc.*` sets them all. A kind no conversion knows fails the schema.
 
 **Examples**
 
