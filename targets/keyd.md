@@ -2,13 +2,16 @@
 
 How a `.kbl.json` file becomes a keyd configuration file (`.conf`) and the compose lines its characters need, when
 `targets.keyd` (SPEC §16.20, new in 0.13) is silent (coverage and import: `coverage/keyd.md`). keyd is a Linux daemon
-that reads the keyboard below the display server and sends other keys through a virtual keyboard of its own, so a
-layout works under X11, Wayland and the text console. Facts are cited by source:
-**[KEYD]** = keyd v2.6.0 (tag `v2.6.0`, commit `7c0aecb`, MIT): its manual (`docs/keyd.scdoc`) and source, read for
-behaviour only and recorded in `CLEAN-ROOM.md` ("keyd"); **[KM]** = measured: keyd v2.6.0's own configuration and
-keyboard code (`make test-io`, no device) turns key presses into the key events keyd sends, and libxkbcommon with
-the US layout and keyd's compose file turns those events into text (§10); **unmeasured** = this specification's
-choice, with keyd's behaviour behind it read in its source and not yet run (§10).
+that reads the keyboard below the display server and sends other keys through a virtual keyboard of its own, so its
+remapping works under X11, Wayland and the text console. Facts are cited by source:
+
+- **[KEYD]**: keyd v2.6.0 (tag `v2.6.0`, commit `7c0aecb`, MIT), its manual (`docs/keyd.scdoc`) and source, read for
+  behaviour only and recorded in `CLEAN-ROOM.md` ("keyd").
+- **[KM]**: measured. keyd v2.6.0's own configuration and keyboard code (`make test-io`, no device) turns key
+  presses into the key events keyd sends, and libxkbcommon with the US layout and keyd's compose file turns those
+  events into text (§10).
+- **unmeasured**: this specification's choice, with keyd's behaviour behind it read in its source and not yet run
+  (§10).
 
 ## 0. Principles
 
@@ -50,11 +53,11 @@ character, which go by their alternative name (`apostrophe` for `'`, `leftbrace`
 file begins with `[` or `#`, which keyd's parser reads as a section or a comment **[KEYD]** (`src/ini.c`). The column
 `aliases` holds keyd's other name of the key: an importer reads it (`coverage/keyd.md` §2), a build never writes it.
 
-- **`keyName`**: a position's key name is `keys.<p>.name`; otherwise the table's name; otherwise it has none, and a
-  position the build writes without one is left out (`keyd.keyNameMissing`). Two positions with one name report
-  `keyd.keyNameDuplicate`; the later position in the order of §6 is left out.
-- Left-hand key names that keyd accepts are its names and alternative names **[KM]**; the shifted names of its table
-  (`!`, `A`) and unknown names are warnings of `keyd check`, and the line is skipped.
+- **`keyName`**: a position's key name is `keys.<p>.name`, otherwise the table's name. A position the build writes
+  without either is left out (`keyd.keyNameMissing`). Two positions with one name report `keyd.keyNameDuplicate`,
+  and the later position in the order of §6 is left out.
+- keyd accepts its names and alternative names on the left of an entry **[KM]**. The shifted names of its table
+  (`!`, `A`) and unknown names are warnings of `keyd check`, and keyd skips the line.
 
 ## 3. States and sections
 
@@ -94,22 +97,27 @@ for both Shift keys and for the right Alt key **[KEYD]** **[KM]**.
 **Why every section holds every written position** (D342). keyd looks a key up in the composite section with the
 most layers whose layers are all active and that holds the key, else in the active layer that holds the key and was
 activated last, else it sends the key itself **[KEYD]** (`src/keyboard.c`). A section that leaves a key out therefore
-types what a section below gives, with the section's modifier held: a Unicode sequence sent with Shift held types
-garbage (`#A` for `ö`), and a key the Shift+AltGr composite leaves out types the value of the layer pressed last
-with the other modifier held (Alt+key, no text, or garbage) **[KM]**. The caps sections hold no modifier, and the
-Shift and AltGr sections, pressed after Caps Lock was turned on, hold every position, so the caps sections need only
-the positions that Caps Lock changes **[KM]**. Turning Caps Lock on while Shift or AltGr is held makes the caps
-section the one activated last: a position it holds then types its caps value with that modifier held (read in
-`src/keyboard.c`, **unmeasured** for values other than those the composites hold).
+types what a section below gives, with the section's modifier held. A Unicode sequence sent with Shift held types
+garbage (`#A` for `ö`). A key the Shift+AltGr composite leaves out types the value of the layer pressed last with the
+other modifier held: Alt+key, no text, or garbage **[KM]**. The caps sections hold no modifier. The Shift and AltGr
+sections, pressed after Caps Lock was turned on, hold every position. So the caps sections need only the positions
+that Caps Lock changes **[KM]**. Turning Caps Lock on while Shift or AltGr is held makes the caps section the one
+activated last. A position it holds then types its caps value with that modifier held (read in `src/keyboard.c`,
+**unmeasured** for values other than those the composites hold).
 
-**Caps Lock** (rule `capsLock`). `layer`: keyd keeps Caps Lock (`capslock = toggle(<n>_caps)`), the host never sees
-Lock, and the file's Caps Lock outputs type from the caps sections **[KM]**. `host`: no caps section; Caps Lock
-reaches the host, whose US layout swaps the case of the ASCII letters keyd sends, while a character keyd sends as a
-sequence types nothing when its sequence has a letter (`ä`, `Ä`, `Ó`) and its lower case when the sequence has
-digits only (`ó`) **[KM]**. The rule picks `layer` when an output of the layout (a binding of a served state or a
-dead-key result) has a character U+0080 or above, or when for some written position P and state S ∈ {{}, {shift}}
-O(P, S + caps) is not O(P, S) with the case of its ASCII letters swapped; otherwise `host`. With `capsLock` `host`
-pinned and that condition true, the build reports `keyd.capsLockFromHost` (one entry listing the positions).
+**Caps Lock** (rule `capsLock`):
+
+- `layer`: keyd keeps Caps Lock (`capslock = toggle(<n>_caps)`), and the host never sees Lock. The file's Caps Lock
+  outputs type from the caps sections **[KM]**.
+- `host`: the file has no caps section, and Caps Lock reaches the host. The host's US layout swaps the case of the
+  ASCII letters keyd sends. A character keyd sends as a sequence types nothing when its sequence has a letter (`ä`,
+  `Ä`, `Ó`), and its lower case when the sequence has digits only (`ó`) **[KM]**.
+
+The rule picks `layer` in two cases. One is an output of the layout (a binding of a served state or a dead-key
+result) with a character U+0080 or above. The other is a written position P and a state S ∈ {{}, {shift}} where
+O(P, S + caps) is not O(P, S) with the case of its ASCII letters swapped. Otherwise the rule picks `host`. When a file
+pins `capsLock` `host` and one of those cases holds, the build reports `keyd.capsLockFromHost` (one entry listing the
+positions).
 
 ## 4. Values
 
@@ -125,17 +133,18 @@ pinned and that condition true, the build reports `keyd.capsLockFromHost` (one e
 
 - **keyd's table** **[KEYD]** (`scripts/generate_xcompose`, `src/unicode.c`, `data/unicode.txt`): the code points
   U+0080 and above that keyd v2.6.0's `data/unicode.txt` (UnicodeData 14.0) names on a line of their own, surrogates
-  left out, in file order; a character's index is its place in that list from 0. Index 0, U+0080, counts as not
-  found. Ranges that UnicodeData writes as a first and a last line (CJK ideographs, Hangul syllables, private use)
-  have only those two code points. A character outside the table is dropped by keyd without a warning **[KM]**, so
-  the build reports it: `keyd.characterNotTypable` (accepted: `noop`; in a macro, the whole entry is `noop`). So
-  is a control character other than those of the table above. A keyd version with another table sends other
-  sequences: the compose lines of §6.2 belong to v2.6.0.
-- A value that is not a single character or key needs `macro()`: keyd refuses `ab` or `é1` written bare **[KM]**.
-  Inside a macro each character goes out by itself, so a macro of ASCII characters types right with Shift held,
-  and one with characters U+0080 and above types garbage with Shift held; the build never lets Shift be held for one
-  (§3). A macro holds at most 256 keys and an entry at most 512 bytes **[KEYD]** (`keyd.outputTooLong`; accepted:
+  left out, in file order. A character's index is its place in that list, counted from 0. Index 0, U+0080, counts as
+  not found. Ranges that UnicodeData writes as a first and a last line (CJK ideographs, Hangul syllables, private
+  use) have only those two code points. keyd drops a character outside the table without a warning **[KM]**, so the
+  build reports it as `keyd.characterNotTypable`. When the kind is accepted, the entry is `noop`, and in a macro the
+  whole entry is `noop`. A control character other than those of the table above is reported the same way. A keyd
+  version with another table sends other sequences, so the compose lines of §6.2 belong to v2.6.0.
+- A value that is not a single character or key needs `macro()`. keyd refuses `ab` or `é1` written bare **[KM]**.
+  Inside a macro each character goes out by itself. A macro of ASCII characters types right with Shift held, and
+  one with characters U+0080 and above types garbage with Shift held, so the build never lets Shift be held for one
+  (§3). A macro holds at most 256 keys and an entry at most 512 bytes **[KEYD]** (`keyd.outputTooLong`, accepted as
   `noop`).
+- A binding `{"key": K}` (SPEC §9.2) is K's output: its text, or its dead key. A key with neither types nothing.
 - **Markers** are left out of the output (`keyd.markerNotCompiled`). **Normalisation** (SPEC §5): keyd does not
   normalise, so the build does what a Windows build does (`targets/windows.md` §6): with `normalization`
   `enabled`, every output and dead-key result is NFC-normalised at build time, each changed output reports
@@ -167,15 +176,15 @@ target"). A `oneshot` layer is active for the next key press only **[KEYD]**.
 | `[<n>_d<i>+<n>_altgr+<n>_shift]` | `shift`, `altR` | with the one before | the entries of {shift, altR}; then every other position of `[<n>_d<i>]`, with O(P, {shift, altR}) |
 
 The composites take precedence over every plain section **[KEYD]**, so Shift held before or after the dead key gives
-the Shift entries; the "other positions" keep a key of the dead layer from typing its unshifted result with Shift
-held, which is garbage without them **[KM]**. Dead sections come before the caps sections, and so take precedence
+the Shift entries. The "other positions" keep a key of the dead layer from typing its unshifted result with Shift
+held, which is garbage without them **[KM]**. Dead sections come before the caps sections, so they take precedence
 over them on a tie of equal-sized composites **[KEYD]**.
 
 **What keyd types without an entry** (`keyd.deadKeyFallback`, warning, one entry per build with dead keys, the dead
 keys and their `noMatch` in `detail`) **[KM]**:
 
-- a key without an entry types its own output in the state, and the dead key ends; its spacing is not typed, as
-  with `noMatch` `emitText` whatever `noMatch` says;
+- a key without an entry types its own output in the state, and the dead key ends. The spacing is not typed, so
+  every dead key behaves as with `noMatch` `emitText`, whatever its `noMatch` says;
 - Space without an entry types a space;
 - D pressed again without an entry types nothing, and D stays pending;
 - another dead key E without an entry makes E pending (the model types E's spacing and leaves nothing pending);
@@ -208,11 +217,11 @@ capslock = toggle(<n>_caps)
 ```
 
 then the sections of §3 and §5 in the order given there. Within a section, entries follow the order of the position
-table's rows, then the other positions in code-point order of their ids. The first line is a comment (`#`; keyd
-skips it **[KEYD]**). `ids` (rule `ids`, default `*`): keyd matches a device id by its beginning, `-` leaves a device
-out of `*`, and keyd checks no line of the section **[KEYD]** **[KM]**, so the schema does (SPEC §16.20). The file
-holds no `[main]`, `[aliases]`, `include` or other `[global]` entries. Installing it (where it goes, `keyd reload`)
-is the tool's; the file decides only `ids` and the name.
+table's rows, then the other positions in code-point order of their ids. The first line is a comment, which keyd
+skips **[KEYD]**. The `[ids]` lines come from rule `ids` (default `*`). keyd matches a device id by its beginning, and
+`-` leaves a device out of `*`. keyd checks no line of the section **[KEYD]** **[KM]**, so the schema does (SPEC
+§16.20). The file holds no `[main]`, `[aliases]`, `include` or other `[global]` entries. Installing it (where it
+goes, `keyd reload`) is up to the tool. The file decides only `ids` and the name.
 
 ### 6.2 Compose lines
 
@@ -224,14 +233,15 @@ that the `.conf` sends, one line per character, in ascending order of their inde
 ```
 
 with *d1 d2 d3* the base-36 digits (`0`–`9`, `a`–`z`) of the character's index (§4). The display server's input
-method must read these lines (an `~/.XCompose` that holds or includes them) and its layout must be US **[KEYD]**:
-only then do the sequences type (`keyd.unicodeNeedsCompose`, warning, one entry per build that sends such a
-character). These lines type the same as keyd's whole compose file for the characters the layout sends **[KM]**. keyd's data
-is not copied into this repository: a tool carries the table with keyd's licence notice and writes the lines.
+method must read these lines (an `~/.XCompose` that holds or includes them), and its layout must be US **[KEYD]**.
+Only then do the sequences type (`keyd.unicodeNeedsCompose`, warning, one entry per build that sends such a
+character). These lines type the same as keyd's whole compose file for the characters the layout sends **[KM]**.
+keyd's data is not copied into this repository. A tool carries the table with keyd's licence notice and writes the
+lines.
 
 ## 7. Limits
 
-keyd refuses or cuts a configuration over its limits **[KEYD]** **[KM]**. The build counts and reports; it never
+keyd refuses or cuts a configuration over its limits **[KEYD]** **[KM]**. The build counts and reports, and it never
 writes a file over a limit (D345).
 
 | limit | count | kind | in the file | accepted |
@@ -249,8 +259,8 @@ Touch layer sets, flicks, long-press and multi-tap (`general.touchDropped`); `di
 `tests` (`general.testsDropped`); extensions and CLDR `special` (`general.extensionDropped`); metadata other than the
 name (`general.metadataDropped`); transforms and reorders (`keyd.transformNotCompiled`); markers
 (`keyd.markerNotCompiled`); `settings.capsLockOffBy` `shift` and `settings.bidiMarksOnShiftBackspace`
-(`keyd.settingNotCompiled`). A file without hardware layers reports `keyd.noHardwareLayers`; when the kind is
-accepted, the file holds `[ids]`, `[global]` and the layout section with its fixed entries only.
+(`keyd.settingNotCompiled`). A file without hardware layers reports `keyd.noHardwareLayers`. When the kind is
+accepted, the file holds `[ids]`, `[global]` and an empty layout section, and keyd passes every key through **[KM]**.
 
 ## 9. Pinning
 
@@ -260,17 +270,25 @@ pinned file builds the same `.conf` with any later table and reports no `keydDef
 ## 10. Measured and unmeasured (informative)
 
 Measured **[KM]** with keyd v2.6.0 (commit `7c0aecb`) and libxkbcommon (US evdev layout, keyd's compose file,
-`en_US.UTF-8`), in containers, with `keyd check` passing on every file: the section shape of §3 with both Shift
-keys and both press orders of Shift and AltGr; the 94 printable ASCII characters as values and as macro tokens;
-the Caps Lock layer and its Shift composite, with the Caps Lock key pressed while Shift is held; the host's Caps
-Lock on characters sent as sequences; dead keys with their Shift, AltGr and Shift+AltGr composites, Space, the dead
-key twice, a chained dead key and a pending dead key with the caps layer on; the fallbacks of §5; macros in the
-Shift and AltGr sections; Control and Alt under the layout; the limits of §7; the compose lines of §6.2 against the
-whole compose file. The example `examples/keyd-latin-deadkey.kbl.json` was written out by hand with these rules and
-typed as its file says.
+`en_US.UTF-8`), in containers. Every file below passes `keyd check`, except the files over the limits of §7, which
+are meant to fail. What was measured:
 
-Not measured: a running daemon on a real device (keyd's test harness runs its configuration and keyboard code, not
-the daemon); X11 and Wayland programs other than libxkbcommon's compose reading (GTK4 had a crash with keyd's
-whole compose file, keyd's manual says); Caps Lock turned on while Shift or AltGr is held for a position the caps
-composites leave out (§3); a dead key typed with AltGr held and AltGr still held for the next key (§5); an empty
-`[<n>_caps]` section.
+- the section shape of §3, with both Shift keys and both press orders of Shift and AltGr;
+- the 94 printable ASCII characters as values and as macro tokens, and macros in the Shift and AltGr sections;
+- the Caps Lock layer and its Shift composite, the Caps Lock key pressed while Shift is held, an empty
+  `[<n>_caps]` section (Caps Lock then changes nothing), and the host's Caps Lock on characters sent as sequences;
+- dead keys with their Shift, AltGr and Shift+AltGr composites, Space, the dead key twice, a chained dead key, a
+  pending dead key with the caps layer on, and the fallbacks of §5;
+- Control and Alt under the layout;
+- the limits of §7, an empty layout section (§8), and the compose lines of §6.2 against the whole compose file.
+
+The example `examples/keyd-latin-deadkey.kbl.json` was written out by hand with these rules, and its file typed what
+the example says.
+
+Not measured:
+
+- a running daemon on a real device (keyd's test harness runs its configuration and keyboard code, not the daemon);
+- X11 and Wayland programs other than libxkbcommon's compose reading (keyd's manual says GTK4 crashed with keyd's
+  whole compose file);
+- Caps Lock turned on while Shift or AltGr is held, for a position the caps composites leave out (§3);
+- a dead key typed with AltGr held, with AltGr still held for the next key (§5).

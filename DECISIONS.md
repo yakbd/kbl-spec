@@ -2200,11 +2200,11 @@ stays within keyd's 64, never one of keyd's own layer names), `keys.<p>.name` (t
 `targets/keyd-default-keyname.tsv`, keyd's names joined to the XKB table by evdev code, the punctuation keys by their
 alternative names so no line begins with `[` or `#`), `capsLock` (below) and `deadKeys` (D344). Every default is
 reported as `keydDefault.<rule>`. `metadata.provenance.format` gains `keyd` (an import of a `.conf` or a snippet),
-as D326 and D328 added theirs. Caps Lock: the host's Caps Lock capitalises the ASCII letters keyd sends and breaks
-its sequences for other characters (measured: a sequence with a letter types nothing, one of digits types the lower
-case), so `capsLock` `layer`, a keyd layer toggled by Caps Lock that holds the file's Caps Lock outputs, is the
-default whenever an output has a character U+0080 or above or Caps Lock does more than swap the case of ASCII
-letters; `host` keeps Caps Lock for the host otherwise, and a pinned `host` that the file contradicts reports
+as D326 and D328 added theirs. The host's Caps Lock capitalises the ASCII letters keyd sends and breaks its sequences
+for other characters (measured: a sequence with a letter types nothing, one of digits types the lower case). So
+`capsLock` `layer`, a keyd layer toggled by Caps Lock that holds the file's Caps Lock outputs, is the default
+whenever an output has a character U+0080 or above or Caps Lock does more than swap the case of ASCII letters.
+Otherwise `host` leaves Caps Lock to the host. A pinned `host` that the file contradicts reports
 `keyd.capsLockFromHost`.
 
 **D342 (2026-12-20). The `.conf` shape, and why every modifier section holds every position.** The file has the
@@ -2250,7 +2250,7 @@ composites for every dead key and caps state would leave room for two or three d
 **D345 (2026-12-20). keyd's limits are kinds with a way through in the file.** keyd gives a configuration 26 layers
 of its own (32 less the six it adds), 256 macros (each value with a character U+0080 or above and each `macro()`,
 repeats included), macros of 256 keys and 512 bytes, 32 sections, 4096 lines and 64 KiB; over a limit `keyd check`
-fails, or keyd stops on an assertion (measured). The build never writes such a file (R1 to R4): `keyd.tooManyLayers`
+fails, or keyd stops on an assertion (measured). The build never writes such a file. `keyd.tooManyLayers`
 and `keyd.tooManyMacros` are errors whose way through is fewer dead keys in `deadKeys` or `capsLock` `host`, and
 whose accepted form leaves the last dead keys unbuilt or the last macros `noop`; `keyd.outputTooLong` makes one
 entry `noop`; `keyd.fileTooLarge` is fatal, because no part can be left out by a fixed rule. 32 sections cannot be passed: 26
@@ -2262,6 +2262,6 @@ snippets (no `[ids]`): the layout section, its Shift, AltGr and Shift+AltGr sect
 included (the US characters of the layout section, the US Shift pairs, `coverage/keyd.md` §3); everything else
 (other layers, overloads, chords, keys with modifiers, aliases, includes, other globals) is reported by kind and kept
 nowhere, and the import always writes the file (D314). It adds `targets.keyd` only (D338), with `ids`, `name`,
-`capsLock` and `deadKeys` as read, so the file writes the same sections back. keyd's snippets are generated from X
-layouts and carry no licence line of their own, so none is copied into this repository or used as a fixture
+`capsLock` and `deadKeys` as read, so the file writes the same sections back. keyd's snippets carry no licence line of their own and
+appear to be dumps of X layouts (their history suggests so but does not say so), so none is copied into this repository or used as a fixture
 (`CLEAN-ROOM.md`).

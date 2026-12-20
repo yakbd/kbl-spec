@@ -672,7 +672,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 | kind | default | when |
 |---|---|---|
-| `keyd.noHardwareLayers` | error | the file has no hardware layers (0.13). In the file: hardware layers. Accepted: the `.conf` holds `[ids]`, `[global]` and the layout section with its fixed entries only (`targets/keyd.md` §8) |
+| `keyd.noHardwareLayers` | error | the file has no hardware layers (0.13). In the file: hardware layers. Accepted: the `.conf` holds `[ids]`, `[global]` and an empty layout section, and keyd passes every key through (`targets/keyd.md` §8) |
 | `keyd.keyNameMissing` | error | a position the build writes has no keyd key name (no pin, no row of `targets/keyd-default-keyname.tsv`). In the file: pin `targets.keyd.keys.<p>.name`. Accepted: the position is left out |
 | `keyd.keyNameDuplicate` | error | two positions get the same keyd key name. In the file: pin another `targets.keyd.keys.<p>.name` for one of them. Accepted: the later position in the order of `targets/keyd.md` §6.1 is left out |
 | `keyd.characterNotTypable` | error | an output has a character keyd cannot send: U+0080, a character above it that keyd's table lacks (`targets/keyd.md` §4), or a control character other than Backspace, Tab, Line Feed, Return, Escape and Delete; keyd itself drops it without a warning (measured); one entry per position and state, or per dead-key entry. In the file: change the output. Accepted: the entry is `noop`; a dead-key entry is not written |
