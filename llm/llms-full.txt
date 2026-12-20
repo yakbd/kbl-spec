@@ -306,8 +306,8 @@ smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). **0.13** (on `main`,
-not released) is 0.12 with the output `targets.keyd` (D340). What stays stable in 0.x is in `COMPATIBILITY.md`.
+Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). **0.13** (tag
+`v0.13.0`) is 0.12 with the output `targets.keyd` (D340). What stays stable in 0.x is in `COMPATIBILITY.md`.
 Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used
 as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the
 owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.12/kbl.schema.json` and
@@ -37398,10 +37398,10 @@ Not measured:
 
 Source: https://yakbd.github.io/spec/compatibility
 
-The format is released as **0.12** (tag `v0.12.1`). Its core defines a layout. Its outputs, the members of
+The format is released as **0.12** (tag `v0.12.1`) and **0.13** (tag `v0.13.0`). Its core defines a layout. Its outputs, the members of
 `targets`, translate it into Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, QMK, VIA, Vial, Kanata,
 `.klc`, CLDR, `.dof`, akl.gg and kbdgen files (`SPEC.md` §16). It is complete enough to implement and to write
-layouts in, and it is not frozen. **0.13** (on `main`, not released) is 0.12 with one more output, `targets.keyd`
+layouts in, and it is not frozen. **0.13** is 0.12 with one more output, `targets.keyd`
 (below). This page says what you can rely on before 1.0.
 
 ## 0.12 is a reset
@@ -37485,7 +37485,7 @@ withdrawn versions. `yakbd version -check` says whether a newer release exists.
 - Every change to the shape of the format (schema, `targets.*`, loss kinds, default rules) gets a line in the
   changelog at the end of [`STATUS.md`](https://yakbd.github.io/spec/status), naming the commit.
 - The reason for each change is a numbered entry in [`DECISIONS.md`](https://yakbd.github.io/spec/decisions).
-- Versions are marked by git tags (`v0.12.1`, then `v0.12.2`, …). From `v0.12.1` on, each tag has a GitHub
+- Versions are marked by git tags (`v0.12.1`, `v0.13.0`, …). From `v0.12.1` on, each tag has a GitHub
   release with its `kbl.schema.json` and `SHA256SUMS`, and tags and releases are never moved or deleted. `v0.12.0`
   was withdrawn with its tag and release when `v0.12.1` re-issued 0.12 with reworded descriptions (D339)
   ([`RELEASES.md`](https://github.com/yakbd/kbl-spec/blob/main/RELEASES.md)).

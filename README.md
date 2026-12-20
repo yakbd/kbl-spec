@@ -7,7 +7,7 @@ loses what that format cannot express, reports each loss, and has settings of it
 [YAKBD](https://yakbd.github.io/) tools build those outputs and convert other keyboard formats to and from the file.
 
 Version **0.12**, a reset: the versions 0.4 to 0.8 are withdrawn ([compatibility](COMPATIBILITY.md)). Version **0.13**
-(on `main`, not released) adds keyd. Its outputs:
+(tag `v0.13.0`) adds keyd. Its outputs:
 
 - Windows (layout DLL with its installer and taskbar icon) and `.klc`
 - macOS (`.keylayout` bundle)

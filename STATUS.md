@@ -2,15 +2,15 @@
 
 Format version: **0.12** (tag `v0.12.1`, D339), a reset (D334): a core that defines the layout, and outputs under
 `targets`, each built only when the file adds it (D335 to D338). The versions 0.4 to 0.8 and the previews 0.1–0.3 are
-withdrawn. On `main`, not released: **0.13**, 0.12 with the output `targets.keyd` (D340). Last update: 2026-12-20.
+withdrawn. **0.13** (tag `v0.13.0`): 0.12 with the output `targets.keyd` (D340). Last update: 2026-12-20.
 
 ## In short
 
 - **What it is**: version 0.12 of the `.kbl.json` format, a reset of 0.8 (D334): an output (a member of `targets`) is
   built only when the file adds it, with the fatal kind `target.notAdded` otherwise (D335); each output has one member,
   with `targets.via`, `targets.vial` and `targets.kbdgen` new and the host table at the top level as `hostLayout`
-  (D336); data only one output reads is in its member (D337); an import adds the member of its source (D338). On
-  `main`, version 0.13 adds the keyd target (`targets.keyd`, `targets/keyd.md`, `coverage/keyd.md`, D340 to D347). The
+  (D336); data only one output reads is in its member (D337); an import adds the member of its source (D338).
+  Version 0.13 adds the keyd target (`targets.keyd`, `targets/keyd.md`, `coverage/keyd.md`, D340 to D347). The
   specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.12/` and `schema/0.13/` and the
   examples are complete and agree with each other. `npm test` checks that.
 - **What you can rely on**: within 0.12 a valid file stays valid and keeps its meaning. New minor versions get their
@@ -296,3 +296,4 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-12-20 (`main`, for `v0.13.0`, before its release): `coverage/keyd.md` §3 split by ASCII and non-ASCII values
   for a key the AltGr or Shift+AltGr section leaves out, and the import of a Shift+AltGr key the composite leaves
   out binds the US Shift character of the key keyd sends (D347).
+- 2026-12-20 (`v0.13.0`): 0.13 released; `schema/0.13/` frozen (hash pinned in `tools/check`).

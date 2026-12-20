@@ -1,9 +1,9 @@
 # Compatibility of `.kbl.json` 0.x
 
-The format is released as **0.12** (tag `v0.12.1`). Its core defines a layout. Its outputs, the members of
+The format is released as **0.12** (tag `v0.12.1`) and **0.13** (tag `v0.13.0`). Its core defines a layout. Its outputs, the members of
 `targets`, translate it into Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, QMK, VIA, Vial, Kanata,
 `.klc`, CLDR, `.dof`, akl.gg and kbdgen files (`SPEC.md` §16). It is complete enough to implement and to write
-layouts in, and it is not frozen. **0.13** (on `main`, not released) is 0.12 with one more output, `targets.keyd`
+layouts in, and it is not frozen. **0.13** is 0.12 with one more output, `targets.keyd`
 (below). This page says what you can rely on before 1.0.
 
 ## 0.12 is a reset
@@ -87,7 +87,7 @@ withdrawn versions. `yakbd version -check` says whether a newer release exists.
 - Every change to the shape of the format (schema, `targets.*`, loss kinds, default rules) gets a line in the
   changelog at the end of [`STATUS.md`](STATUS.md), naming the commit.
 - The reason for each change is a numbered entry in [`DECISIONS.md`](DECISIONS.md).
-- Versions are marked by git tags (`v0.12.1`, then `v0.12.2`, …). From `v0.12.1` on, each tag has a GitHub
+- Versions are marked by git tags (`v0.12.1`, `v0.13.0`, …). From `v0.12.1` on, each tag has a GitHub
   release with its `kbl.schema.json` and `SHA256SUMS`, and tags and releases are never moved or deleted. `v0.12.0`
   was withdrawn with its tag and release when `v0.12.1` re-issued 0.12 with reworded descriptions (D339)
   ([`RELEASES.md`](RELEASES.md)).

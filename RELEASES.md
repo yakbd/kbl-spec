@@ -1,6 +1,6 @@
 # Releases of the specification
 
-Every version tag from `v0.12.1` on (`v0.12.1`, then `v0.12.2`, …; `COMPATIBILITY.md`) has a GitHub release,
+Every version tag from `v0.12.1` on (`v0.12.1`, `v0.13.0`, …; `COMPATIBILITY.md`) has a GitHub release,
 for people who want to self-host the schema or pin its bytes.
 
 ## What a release holds

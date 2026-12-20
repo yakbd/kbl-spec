@@ -47,6 +47,7 @@ import { schemaId, schemaPath, schemas, versions, type Version } from "../../src
  * one only for a recorded bug fix of that version, or a new loss kind COMPATIBILITY.md allows within it. */
 const frozen: Partial<Record<Version, string>> = {
   "0.12": "5449ee33ee0a515c117948fe1602293847d6457877f7799ba0246b7cb1725cdf",
+  "0.13": "b4f6d70fe139109106866b6326b4e45dd0e3ac02c0c343b218c84745e77834ca",
 };
 
 /** The build targets: the files of their rule indexes and their position tables (SPEC §16; `tables` for a target with
