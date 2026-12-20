@@ -1,6 +1,6 @@
 # `positions` and `forms` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §6.1 positions](../SPEC.md#61-positions), [SPEC §6.2 forms](../SPEC.md#62-forms)) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
@@ -12,8 +12,8 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
 
 ```json {10-42,43-60}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblpos",
     "name": "Positions and forms (example)",

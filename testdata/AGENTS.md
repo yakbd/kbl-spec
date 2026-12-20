@@ -1,8 +1,8 @@
 # testdata/: schema cases and third-party fixtures
 
 - `schema/<version>/valid/*.kbl.json` must be accepted and `schema/<version>/invalid/*.kbl.json` rejected, by that
-  version's zod schema and JSON Schema alike (`npm run check`). Versions: `0.12` (D334); a member of a later version
-  gets a case in the earlier version's `invalid/`.
+  version's zod schema and JSON Schema alike (`npm run check`). Versions: `0.12` (D334) and `0.13` (D340); a member of a later
+  version gets a case in the earlier version's `invalid/` (`targets-keyd-in-0.12.kbl.json`).
 - An invalid case breaks exactly one member of an otherwise valid file, and its name says which
   (`key-width-zero.kbl.json`). Start from `schema/<version>/valid/base.kbl.json`. A case that fails for a second
   reason proves nothing about the first; only the `kbl-*` cases break `kbl`.

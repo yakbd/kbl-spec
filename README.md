@@ -6,11 +6,12 @@ keyboard holds. Each output the file adds under `targets` is a translation of th
 loses what that format cannot express, reports each loss, and has settings of its own. The
 [YAKBD](https://yakbd.github.io/) tools build those outputs and convert other keyboard formats to and from the file.
 
-Version **0.12**, a reset: the versions 0.4 to 0.8 are withdrawn ([compatibility](COMPATIBILITY.md)). Its outputs:
+Version **0.12**, a reset: the versions 0.4 to 0.8 are withdrawn ([compatibility](COMPATIBILITY.md)). Version **0.13**
+(on `main`, not released) adds keyd. Its outputs:
 
 - Windows (layout DLL with its installer and taskbar icon) and `.klc`
 - macOS (`.keylayout` bundle)
-- Linux (XKB and Compose, Wayland and X11)
+- Linux (XKB and Compose, Wayland and X11); keyd (0.13)
 - Android (physical keyboards; on-screen keyboard)
 - iOS (on-screen keyboard)
 - ChromeOS (input-method extension)

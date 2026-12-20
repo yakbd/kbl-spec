@@ -3,7 +3,8 @@
 The format is released as **0.12** (tag `v0.12.1`). Its core defines a layout. Its outputs, the members of
 `targets`, translate it into Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, QMK, VIA, Vial, Kanata,
 `.klc`, CLDR, `.dof`, akl.gg and kbdgen files (`SPEC.md` §16). It is complete enough to implement and to write
-layouts in, and it is not frozen. This page says what you can rely on before 1.0.
+layouts in, and it is not frozen. **0.13** (on `main`, not released) is 0.12 with one more output, `targets.keyd`
+(below). This page says what you can rely on before 1.0.
 
 ## 0.12 is a reset
 
@@ -24,6 +25,17 @@ There is no conversion tool. You bring a file of an earlier version to 0.12 by h
 before 0.12"): the two strings `"kbl": "0.12"` and the 0.12 `$schema`, a member for each output it builds, and the
 moved members.
 
+## 0.13: the keyd output
+
+0.13 (D340) is 0.12 plus the output `targets.keyd` (`SPEC.md` §16.20), its loss kinds and default rules, and the
+value `keyd` of `metadata.provenance.format`. `schema/0.12/` stays byte for byte as released.
+
+- **Only a file that uses something new needs 0.13.** A file with `targets.keyd`, the format `keyd` or a `keyd` kind
+  in an `onLoss` must say `"kbl": "0.13"` and the 0.13 `$schema`. Any other file may stay as it is. A 0.12 file
+  becomes a 0.13 file by changing those two strings.
+- What a tool reports for the outputs of 0.12 does not depend on the version.
+- 0.13 makes the promises of 0.12 below for its own schema path, `schema/0.13/`, frozen at its release.
+
 ## What 0.12 promises
 
 - **A valid 0.12 file stays valid and keeps its meaning** for as long as the format is 0.12. The texts may be
@@ -40,7 +52,8 @@ moved members.
 - **The names of the outputs and formats are fixed**: the members `windows`, `klc`, `cldr`, `macos`, `xkb`,
   `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl`, `kbdgen`
   (`SPEC.md` §16) and the formats `kbl`, `cldr`, `klc`, `dll`, `keylayout`, `xkb`, `kcm`, `kbdgen`, `kmn`,
-  `keymantouch`, `kps`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl` (`SPEC.md` §16.11).
+  `keymantouch`, `kps`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl` (`SPEC.md` §16.11). 0.13 adds the member and
+  format `keyd`.
 - The touch runtime file that the tool writes for the on-screen targets is not part of the format and makes no
   promise (D280). What a layout means on those targets is in their documents.
 
@@ -65,7 +78,8 @@ moved members.
 
 ## Tools
 
-yakbd and the YAKBD Editor read 0.12 files from their version 0.12.0 on. Earlier versions of them read only the
+yakbd and the YAKBD Editor read 0.12 files from their version 0.12.0 on. From their version 0.13.0 on they read 0.13
+files too. Earlier versions of them read only the
 withdrawn versions. `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced

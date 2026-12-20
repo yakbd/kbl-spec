@@ -1,6 +1,6 @@
 # `targets.dof` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.15 targets.dof](../SPEC.md#1615-targetsdof)) is the normative text: where the two differ, the specification wins.
 
 The `.dof` layout file build options of a layout. The format's rules: [targets/dof.md](../targets/dof.md); what each member becomes: [coverage/dof.md](../coverage/dof.md).
 
@@ -10,8 +10,8 @@ The `.dof` layout file build options of a layout. The format's rules: [targets/d
 
 ```json {89-112}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-kvist",
     "name": "Kvist (example)",

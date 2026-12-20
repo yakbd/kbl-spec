@@ -12,13 +12,16 @@
   JSON Schema agree on it.
 - `z.int()` bounds of ±(2⁵³−1) are dropped from the JSON Schema by `tools/schema-json.ts`; zod alone keeps them.
   Any other difference between the two is a bug.
-- One version comes from this file, 0.12 (`KblFile`, D334); `versions`, `schemas` and `schemaPath`/`schemaId` are
-  keyed by version. A released version is frozen: an edit that changes its schema file fails `npm test` (pinned
+- Two versions come from this file, 0.12 (`KblFile12`, D334) and 0.13 (`KblFile13`, D340; `KblFile` is the newest);
+  `versions`, `schemas` and `schemaPath`/`schemaId` are keyed by version. 0.13 extends copies of every object on a path
+  to a new member or to an `onLoss` (`lossKinds13`, `OnLoss13`, `withOnLoss13`, `member13`, `Targets13`, `Metadata13`)
+  with `.safeExtend()` (zod refuses `.extend()` on an object with refinements), and keeps their `.meta()`, so their
+  `$defs` names stay. A released version is frozen: an edit that changes its schema file fails `npm test` (pinned
   hash). A later minor version extends copies of the objects on the path to its new members and gives each
   `since: "<version>"`; the 0.12 objects stay as they are.
 - Each platform target edits only its own object (`TargetsWindows`, `TargetsMacos`, `TargetsXkb`,
   `TargetsAndroid`, `TargetsAndroidime`, `TargetsIos`, `TargetsChromeos`, `TargetsKeyman`, `TargetsQmk`, `TargetsVia`,
-  `TargetsVial`, `TargetsKanata`, `TargetsDof`, `TargetsAkl`, `TargetsKbdgen`, with `HostLayout` and `RemapLayer` shared
+  `TargetsVial`, `TargetsKanata`, `TargetsKeyd`, `TargetsDof`, `TargetsAkl`, `TargetsKbdgen`, with `HostLayout` and `RemapLayer` shared
   by the QMK family and Kanata) and its own kind
   list (`lossKinds<Name>`), so two targets never edit the same lines. The touch core (keys, touch layers,
   `lossKindsTouch`) belongs to the spec core; a target that needs a change there asks for it.

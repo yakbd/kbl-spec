@@ -1,6 +1,6 @@
 # `customModifiers` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §7.2 customModifiers](../SPEC.md#72-custommodifiers)) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 
@@ -10,8 +10,8 @@ Modifier and lock components beyond the built-in ones.
 
 ```json {36-51}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "ja-t-k0-kblmod",
     "name": "Custom modifiers (example)",

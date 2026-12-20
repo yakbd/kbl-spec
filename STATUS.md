@@ -2,7 +2,7 @@
 
 Format version: **0.12** (tag `v0.12.1`, D339), a reset (D334): a core that defines the layout, and outputs under
 `targets`, each built only when the file adds it (D335 to D338). The versions 0.4 to 0.8 and the previews 0.1–0.3 are
-withdrawn. Last update: 2026-12-14.
+withdrawn. On `main`, not released: **0.13**, 0.12 with the output `targets.keyd` (D340). Last update: 2026-12-20.
 
 ## In short
 
@@ -285,3 +285,5 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
 - 2026-12-14 (`v0.12.1`): 0.12 re-issued with reworded `description` texts in `schema/0.12/kbl.schema.json` and
   reworded `doc` texts in `reference/` (D339), commit e16ab50. Every other byte of the schema is the same, so
   validation is unchanged; the hash in `frozen` is re-pinned. `v0.12.0` is withdrawn: its release and tag are deleted.
+- 2026-12-20 (`main`, for `v0.13.0`, before its release; `schema/0.12/` unchanged): format 0.13 = 0.12 + the output
+  `targets.keyd` (D340); `schema/0.13/` and its schema cases; examples moved to 0.13. The member follows.

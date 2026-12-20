@@ -174,8 +174,8 @@ written as it stands (with the respelling above).
 
 `convert` from `qmk` reads a `keymap.json` together with the board and the host table: `targets.qmk.keys` and
 `hostLayout` of a `.kbl.json` given with it (a tool may fill them from the board's `info.json` by rule
-`positions` and from the host's layout file). It writes a 0.12 file that adds `targets.qmk` and no other output
-(SPEC §16, D338):
+`positions` and from the host's layout file). It writes a file of the newest version (0.13) that adds `targets.qmk`
+and no other output (SPEC §16, D338):
 
 - `metadata`: `id` `und`, `name` the `keyboard` and `keymap` of the input joined by a space, `provenance.format`
   `qmk`;

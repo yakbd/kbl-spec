@@ -1,10 +1,11 @@
-# The `.kbl.json` keyboard-layout format, version 0.12
+# The `.kbl.json` keyboard-layout format, versions 0.12 and 0.13
 
-Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). What stays stable in
-0.x is in `COMPATIBILITY.md`. Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD,
-SHOULD NOT and MAY are used as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" =
-decision 7); questions put to the owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schema
-`schema/0.12/kbl.schema.json` checks the structure of a file (§1.1). This document also states the rules a schema
+Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). **0.13** (on `main`,
+not released) is 0.12 with the output `targets.keyd` (D340). What stays stable in 0.x is in `COMPATIBILITY.md`.
+Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used
+as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the
+owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.12/kbl.schema.json` and
+`schema/0.13/kbl.schema.json` check the structure of a file (§1.1). This document also states the rules a schema
 cannot check (§17). When this document and the schema accept different files, this document wins (D101).
 
 A `.kbl.json` file holds one keyboard layout in two parts (D335, D336):
@@ -43,15 +44,21 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.12"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.13"` or `"0.12"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
-`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101). This document defines one
-version (D334):
+`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101). This document defines two
+versions (D334, D340):
 
+- **0.13**: `kbl` `"0.13"`, schema `schema/0.13/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json`;
 - **0.12**: `kbl` `"0.12"`, schema `schema/0.12/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
+
+**0.13 is 0.12 with the output `targets.keyd`** (§16.20), its loss kinds and default rules, and the value `keyd` of
+`metadata.provenance.format` (D340, D341). Everything else, the default rules and position tables of the other
+outputs included, is the same in both versions and means the same. What a tool reports for the outputs of 0.12 does not
+depend on the version.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -60,7 +67,12 @@ version (D334):
   of 0.12 does not read them. A file of an earlier version is not a 0.12 file: in 0.12 an output is built only when
   the file adds it (§16, D335), and members moved between the core and the outputs (D336, D337). The version numbers
   0.9 to 0.11 are not used.
-- What a 0.12 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.12 and 0.13.** A file that uses `targets.keyd`, or the format `keyd`, or whose `onLoss` names a `keyd` kind,
+  MUST say `"kbl": "0.13"`. In a 0.12 file such a member is an unknown member, and such a key fails the schema. A file
+  that uses none MAY stay a 0.12 file, and becomes a 0.13 file by changing `"kbl"` and `"$schema"`. A reader of 0.13
+  SHOULD read 0.12 files too. A writer keeps the version of the file it changes, and raises it to 0.13 only when it
+  adds something new in 0.13 (D340).
+- What a 0.12 or 0.13 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 

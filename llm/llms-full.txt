@@ -1,11 +1,11 @@
-# The .kbl.json keyboard-layout format, version 0.12: complete documentation
+# The .kbl.json keyboard-layout format, version 0.13: complete documentation
 
-> Everything about the .kbl.json format in one Markdown file: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
+> Everything about the .kbl.json format in one Markdown file: the specification (normative), the reference of every member generated from the schema with all its examples, the build rules of each target, and the compatibility rules. Each part starts with its title and the URL of its page; the loss-kind table of SPEC §17.3 is given once, in the onLoss reference part. Website: https://yakbd.github.io/spec/ · JSON Schema: https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json · the same content as JSON: https://yakbd.github.io/spec/kbl-docs.json
 
 ## Parts
 
 - [Editing recipes](https://yakbd.github.io/spec/recipes)
-- [The .kbl.json keyboard-layout format, version 0.12](https://yakbd.github.io/spec/format)
+- [The .kbl.json keyboard-layout format, versions 0.12 and 0.13](https://yakbd.github.io/spec/format)
 - [The .kbl.json reference](https://yakbd.github.io/spec/reference/)
 - [metadata reference](https://yakbd.github.io/spec/reference/metadata)
 - [settings reference](https://yakbd.github.io/spec/reference/settings)
@@ -86,8 +86,8 @@ summarises what an edit needs from them (layers in brief, Windows in brief).
 Open them at the section a build's diagnostic names.
 
 1. This page.
-2. Compatibility: which version a file is, and what 0.12 promises. Skip when the file says
-   `"kbl": "0.12"`.
+2. Compatibility: which version a file is, and what 0.12 and 0.13 promise. Skip when the file
+   says `"kbl": "0.13"` or `"kbl": "0.12"`.
 3. `metadata`: `id`, `name`, authors, `attribution`, `copyright`. Skip when steps 6 and 8
    of the next recipe answer what you change.
 4. `hardware`: layers, modifier sets, Caps Lock layers and bindings.
@@ -107,8 +107,10 @@ have touch gestures, `tests`, the build rules of the other targets (`/spec/macos
 
 ## Edit an existing layout
 
-1. **Look at `kbl`.** A file whose `kbl` is not `"0.12"` is not a 0.12 file and tools for 0.12 do not read it
-   (Compatibility); see Files from before 0.12.
+1. **Look at `kbl`.** A file whose `kbl` is neither `"0.13"` nor `"0.12"` is a file of a withdrawn version, and
+   tools for 0.12 and 0.13 do not read it (Compatibility); see
+   Files from before 0.12. A 0.12 file stays a 0.12 file unless you add something new in
+   0.13 (`targets.keyd`): then change `kbl` to `"0.13"` and `$schema` to the 0.13 address.
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    A file builds only the outputs its `targets` adds (SPEC §16): add a missing one as `{}`
    (`"targets": {"macos": {}}`). Without it, a build is refused with `target.notAdded`. Run
@@ -233,9 +235,9 @@ where a rule comes from.
 ## Files from before 0.12
 
 The versions 0.4 to 0.8 and the previews before them are withdrawn. 0.12 does not read them, and there is no
-conversion tool (Compatibility). To bring such a file to 0.12 by hand:
+conversion tool (Compatibility). To bring such a file to 0.13 by hand:
 
-- `"kbl": "0.12"` and `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`;
+- `"kbl": "0.13"` and `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"`;
 - add under `targets` a member for each output the person builds or writes (`{}` when it has no settings);
 - move `targets.hostLayout` to the top-level `hostLayout`, `targets.qmk.via` and `targets.qmk.vial` to `targets.via`
   and `targets.vial`, each `positions.<p>.name` to `targets.windows.keys.<p>.name`, and `metadata.year` and
@@ -297,15 +299,16 @@ Windows builds §2.2, §2.3).
 Start from the example files closest to what the person wants (`minimal-qwerty` is the
 smallest complete layout), then follow steps 3 to 10 of "Edit an existing layout".
 
-# The `.kbl.json` keyboard-layout format, version 0.12
+# The `.kbl.json` keyboard-layout format, versions 0.12 and 0.13
 
 Source: https://yakbd.github.io/spec/format
 
-Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). What stays stable in
-0.x is in `COMPATIBILITY.md`. Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD,
-SHOULD NOT and MAY are used as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" =
-decision 7); questions put to the owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schema
-`schema/0.12/kbl.schema.json` checks the structure of a file (§1.1). This document also states the rules a schema
+Status: **0.12** (tag `v0.12.1`), a reset: the versions 0.4 to 0.8 are withdrawn (§1.1, D334). **0.13** (on `main`,
+not released) is 0.12 with the output `targets.keyd` (D340). What stays stable in 0.x is in `COMPATIBILITY.md`.
+Normative unless a section says "informative". The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used
+as in RFC 2119. Decisions behind the rules are numbered in `DECISIONS.md` ("D7" = decision 7); questions put to the
+owner are in `OPEN-QUESTIONS.md` ("Q3"). The JSON Schemas `schema/0.12/kbl.schema.json` and
+`schema/0.13/kbl.schema.json` check the structure of a file (§1.1). This document also states the rules a schema
 cannot check (§17). When this document and the schema accept different files, this document wins (D101).
 
 A `.kbl.json` file holds one keyboard layout in two parts (D335, D336):
@@ -344,15 +347,21 @@ Appendix A position names and scan codes.
 - A file is **self-contained**: it never refers to another file, to CLDR import data or to a tool's built-in data
   other than what this specification and its target documents (`targets/*.md` and the tables they name) define
   (D2).
-- The property `kbl` gives the format version, `"0.12"` for this document (§1.1).
+- The property `kbl` gives the format version, `"0.13"` or `"0.12"` for this document (§1.1).
 
 ### 1.1 Versions
 
 Each minor version has its own `kbl` value and its own JSON Schema, at `schema/<version>/kbl.schema.json` with the
-`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101). This document defines one
-version (D334):
+`$id` `https://yakbd.github.io/kbl-spec/schema/<version>/kbl.schema.json` (D101). This document defines two
+versions (D334, D340):
 
+- **0.13**: `kbl` `"0.13"`, schema `schema/0.13/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json`;
 - **0.12**: `kbl` `"0.12"`, schema `schema/0.12/kbl.schema.json`, `$id` `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
+
+**0.13 is 0.12 with the output `targets.keyd`** (§16.20), its loss kinds and default rules, and the value `keyd` of
+`metadata.provenance.format` (D340, D341). Everything else, the default rules and position tables of the other
+outputs included, is the same in both versions and means the same. What a tool reports for the outputs of 0.12 does not
+depend on the version.
 
 - **A file is valid against the version it names**, and the schema accepts only its own `kbl` value. A `$schema`
   member, when present, SHOULD be the `$id` of that version.
@@ -361,7 +370,12 @@ version (D334):
   of 0.12 does not read them. A file of an earlier version is not a 0.12 file: in 0.12 an output is built only when
   the file adds it (§16, D335), and members moved between the core and the outputs (D336, D337). The version numbers
   0.9 to 0.11 are not used.
-- What a 0.12 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
+- **0.12 and 0.13.** A file that uses `targets.keyd`, or the format `keyd`, or whose `onLoss` names a `keyd` kind,
+  MUST say `"kbl": "0.13"`. In a 0.12 file such a member is an unknown member, and such a key fails the schema. A file
+  that uses none MAY stay a 0.12 file, and becomes a 0.13 file by changing `"kbl"` and `"$schema"`. A reader of 0.13
+  SHOULD read 0.12 files too. A writer keeps the version of the file it changes, and raises it to 0.13 only when it
+  adds something new in 0.13 (D340).
+- What a 0.12 or 0.13 file can rely on, and what may still change in 0.x, is in `COMPATIBILITY.md`.
 
 ## 2. Text values
 
@@ -1581,7 +1595,7 @@ KeyA…KeyL and KeyZ…KeyM.)
 
 Source: https://yakbd.github.io/spec/reference/
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §3 Top level) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -2163,42 +2177,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** SPEC §1.1 Versions, SPEC §3 Top level
 
-The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.12 `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
+The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.13 `https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json`, for 0.12 `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.12".
+The format version, "0.13".
 
-- **Type:** `"0.12"`
+- **Type:** `"0.13"`
 - **Required:** yes
 - **Specification:** SPEC §1.1 Versions
 
-The format version of the file, `"0.12"`. Required. A reader rejects a file whose version it does not implement. It never guesses. 0.12 is a reset: files of the earlier versions 0.4 to 0.8 are not 0.12 files, and no reader of 0.12 reads them (SPEC §1.1).
+The format version of the file, `"0.13"`. Required. A reader rejects a file whose version it does not implement. It never guesses. 0.13 is 0.12 with the output `targets.keyd` and its loss kinds (SPEC §1.1): a 0.12 file becomes a 0.13 file by changing `kbl` to `"0.13"` and `$schema` to the 0.13 `$id`, and means what it meant. A file that uses nothing new in 0.13 may stay a 0.12 file.
 
 **Example**
+
+```json
+"0.13"
+```
+
+**Invalid examples**
+
+Rejected: the 0.13 schema reads only 0.13 files; a 0.12 file is checked against the 0.12 schema.
 
 ```json
 "0.12"
 ```
 
-**Invalid examples**
-
-Rejected: a 0.12 reader reads only 0.12 files.
-
-```json
-"0.8"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.12
+0.13
 ```
 
 ### `targets`
@@ -2210,7 +2224,7 @@ The outputs added to the file (SPEC §16): one member per output. An output can 
 - **Members:** `windows`, `klc`, `cldr`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl`, `kbdgen`
 - **Specification:** SPEC §16 targets, SPEC §17.2 onLoss policy
 
-One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express. Its member holds the settings only that output needs. Where a member is silent, the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
+One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata`, `keyd` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express. Its member holds the settings only that output needs. Where a member is silent, the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
 
 **Examples**
 
@@ -2254,7 +2268,7 @@ Rejected: Target names are lower case..
 
 Source: https://yakbd.github.io/spec/reference/metadata
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §4 metadata) is the normative text: where the two differ, the specification wins.
 
 Who made the layout, what it is called, where it came from.
 
@@ -2264,8 +2278,8 @@ Who made the layout, what it is called, where it came from.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kblmeta",
     "locales": [
@@ -2998,7 +3012,7 @@ Free text about the origin of the data, such as how it was converted or checked.
 
 Source: https://yakbd.github.io/spec/reference/settings
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §5 settings) is the normative text: where the two differ, the specification wins.
 
 Switches that change how the whole layout behaves.
 
@@ -3008,8 +3022,8 @@ Switches that change how the whole layout behaves.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblset",
     "name": "Settings (example)",
@@ -3283,7 +3297,7 @@ Rejected: the value is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/positions-forms
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §6.1 positions, SPEC §6.2 forms) is the normative text: where the two differ, the specification wins.
 
 The physical keys (positions) and the hardware arrangements they form.
 
@@ -3295,8 +3309,8 @@ A form is optional, and a layout needs none to serve a keyboard: one that binds 
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblpos",
     "name": "Positions and forms (example)",
@@ -3729,7 +3743,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/modifiers
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §7.2 customModifiers) is the normative text: where the two differ, the specification wins.
 
 Modifier and lock components beyond the built-in ones.
 
@@ -3739,8 +3753,8 @@ Modifier and lock components beyond the built-in ones.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "ja-t-k0-kblmod",
     "name": "Custom modifiers (example)",
@@ -4051,7 +4065,7 @@ Free text about the custom modifier, for people reading the file.
 
 Source: https://yakbd.github.io/spec/reference/keys
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §8 keys) is the normative text: where the two differ, the specification wins.
 
 The bag of keys: what a key types and its touch gestures, referred to by layers.
 
@@ -4061,8 +4075,8 @@ The bag of keys: what a key types and its touch gestures, referred to by layers.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "es-t-k0-kblkeys",
     "name": "Keys (example)",
@@ -4221,8 +4235,8 @@ The bag of keys: what a key types and its touch gestures, referred to by layers.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kbllgtr",
     "name": "Ligature key (example)",
@@ -4757,7 +4771,7 @@ true
 
 Source: https://yakbd.github.io/spec/reference/hardware
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §9.1 hardware) is the normative text: where the two differ, the specification wins.
 
 The layers of the physical keyboard and what each position does in them.
 
@@ -4767,8 +4781,8 @@ The layers of the physical keyboard and what each position does in them.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "de-t-k0-kblhw",
     "name": "Hardware layers (example)",
@@ -4947,8 +4961,8 @@ The layers of the physical keyboard and what each position does in them.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kblaltgr",
     "name": "AltGr letters (example)",
@@ -5615,7 +5629,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/touch
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §9.4 touch) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 
@@ -5625,8 +5639,8 @@ Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer sw
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kbltouch2",
     "name": "Touch layer sets (example)",
@@ -6360,7 +6374,7 @@ Rejected: systemRow is a JSON boolean.
 
 Source: https://yakbd.github.io/spec/reference/dead-keys
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §10 deadKeys) is the normative text: where the two differ, the specification wins.
 
 Dead keys and their tables.
 
@@ -6370,8 +6384,8 @@ Dead keys and their tables.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fr-t-k0-kbldead",
     "name": "Dead keys (example)",
@@ -6590,8 +6604,8 @@ Dead keys and their tables.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblfrac",
     "name": "Fraction dead keys (example)",
@@ -7116,7 +7130,7 @@ The text shown on the dead key's key cap when it should differ from `spacing`.
 
 Source: https://yakbd.github.io/spec/reference/gestures
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §11.1 flicks) is the normative text: where the two differ, the specification wins.
 
 Flick gestures of touch keys (long press and multi-tap are members of `keys`).
 
@@ -7126,8 +7140,8 @@ Flick gestures of touch keys (long press and multi-tap are members of `keys`).
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "ja-t-k0-kblflick",
     "name": "Gestures (example)",
@@ -7523,7 +7537,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/displays
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §12 displays) is the normative text: where the two differ, the specification wins.
 
 What key caps show where the output is not a good label.
 
@@ -7533,8 +7547,8 @@ What key caps show where the output is not a good label.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "vi-t-k0-kbldisp",
     "name": "Displays (example)",
@@ -7804,7 +7818,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/variables-transforms
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §13.1 variables, SPEC §13.2 transforms) is the normative text: where the two differ, the specification wins.
 
 Variables, and the transforms and reorders applied to the text after each input.
 
@@ -7814,8 +7828,8 @@ Variables, and the transforms and reorders applied to the text after each input.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "hi-t-k0-kblxform",
     "name": "Variables and transforms (example)",
@@ -8794,7 +8808,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/tests
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §15 tests) is the normative text: where the two differ, the specification wins.
 
 Test files: keystrokes and the text they must produce.
 
@@ -8804,8 +8818,8 @@ Test files: keystrokes and the text they must produce.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kbltests",
     "name": "Tests (example)",
@@ -9929,7 +9943,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/targets-windows
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.1 targets.windows) is the normative text: where the two differ, the specification wins.
 
 The Windows (layout DLL and installer) build options of a layout. The target's build rules: targets/windows.md and targets/windows-install.md.
 
@@ -9939,8 +9953,8 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-winref",
     "name": "Windows reference example",
@@ -10331,8 +10345,8 @@ The Windows (layout DLL and installer) build options of a layout. The target's b
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "qaa-Latn-t-k0-kbldoc",
     "name": "Sample language (example)",
@@ -13777,7 +13791,7 @@ Rejected: each part of a Windows version is at most 65535.
 
 Source: https://yakbd.github.io/spec/reference/targets-klc
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.2 targets.klc) is the normative text: where the two differ, the specification wins.
 
 The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value comes from `targets.windows` and the Windows default rules.
 
@@ -13787,8 +13801,8 @@ The `.klc` (MSKLC source) build options of a layout. Every other `.klc` value co
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kbldoc",
     "name": "Faroese sample (example)",
@@ -14071,7 +14085,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-cldr
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.3 targets.cldr) is the normative text: where the two differ, the specification wins.
 
 The CLDR Keyboard 3.0 XML build options of a layout. What the XML holds and how it maps: [coverage/cldr-keyboard3.md](https://yakbd.github.io/spec/coverage/cldr-keyboard3).
 
@@ -14081,8 +14095,8 @@ The CLDR Keyboard 3.0 XML build options of a layout. What the XML holds and how 
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kbldoc",
     "name": "Faroese sample (example)",
@@ -14353,7 +14367,7 @@ Rejected: A policy is error, warning or accept..
 
 Source: https://yakbd.github.io/spec/reference/targets-macos
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.4 targets.macos) is the normative text: where the two differ, the specification wins.
 
 The macOS (`.keylayout` bundle) build options of a layout. The target's build rules: targets/macos.md.
 
@@ -14363,8 +14377,8 @@ The macOS (`.keylayout` bundle) build options of a layout. The target's build ru
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-macref",
     "name": "Nordic reference (example)",
@@ -15731,7 +15745,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-xkb
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.5 targets.xkb) is the normative text: where the two differ, the specification wins.
 
 The Linux (XKB and Compose) build options of a layout. The target's build rules: targets/xkb.md.
 
@@ -15741,8 +15755,8 @@ The Linux (XKB and Compose) build options of a layout. The target's build rules:
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-xkbref",
     "name": "Nordic reference (example)",
@@ -16796,7 +16810,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-android
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.6 targets.android) is the normative text: where the two differ, the specification wins.
 
 The Android physical keyboard build options of a layout. The target's build rules: targets/android.md.
 
@@ -16806,8 +16820,8 @@ The Android physical keyboard build options of a layout. The target's build rule
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "de-t-k0-kblref",
     "locales": [
@@ -17587,7 +17601,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-androidime
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.7 targets.androidime) is the normative text: where the two differ, the specification wins.
 
 The Android on-screen keyboard build options of a layout. The target's build rules: targets/androidime.md.
 
@@ -17597,8 +17611,8 @@ The Android on-screen keyboard build options of a layout. The target's build rul
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "sv-t-k0-kblimeref",
     "name": "Swedish reference (example)",
@@ -18413,7 +18427,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-ios
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.8 targets.ios) is the normative text: where the two differ, the specification wins.
 
 The iOS on-screen keyboard build options of a layout. The target's build rules: targets/ios.md.
 
@@ -18423,8 +18437,8 @@ The iOS on-screen keyboard build options of a layout. The target's build rules: 
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "sv-t-k0-kbliosref",
     "name": "Swedish reference (example)",
@@ -19286,7 +19300,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-chromeos
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.9 targets.chromeos) is the normative text: where the two differ, the specification wins.
 
 The ChromeOS input method build options of a layout. The target's build rules: targets/chromeos.md.
 
@@ -19296,8 +19310,8 @@ The ChromeOS input method build options of a layout. The target's build rules: t
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblcros",
     "name": "Latin AltGr for ChromeOS (example)",
@@ -19934,7 +19948,7 @@ Rejected: onLoss holds only default and kinds.
 
 Source: https://yakbd.github.io/spec/reference/targets-keyman
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.10 targets.keyman) is the normative text: where the two differ, the specification wins.
 
 The Keyman package build options of a layout. The target's build rules: targets/keyman.md.
 
@@ -19944,8 +19958,8 @@ The Keyman package build options of a layout. The target's build rules: targets/
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kblkmn",
     "locales": [
@@ -20524,7 +20538,7 @@ Rejected: a policy is error, warning or accept.
 
 Source: https://yakbd.github.io/spec/reference/targets-qmk
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.12 hostLayout, SPEC §16.13 targets.qmk, SPEC §16.17 targets.via, SPEC §16.18 targets.vial) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.12 hostLayout, SPEC §16.13 targets.qmk, SPEC §16.17 targets.via, SPEC §16.18 targets.vial) is the normative text: where the two differ, the specification wins.
 
 The host table, the QMK keymap.json output with its board, and the VIA and Vial outputs, which read that board. The rules: targets/qmk.md.
 
@@ -20534,8 +20548,8 @@ The host table, the QMK keymap.json output with its board, and the VIA and Vial 
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblqmk",
     "name": "Three keys and AltGr for QMK (example)",
@@ -21628,7 +21642,7 @@ Rejected: vial.noSuchKind is not a loss kind.
 
 Source: https://yakbd.github.io/spec/reference/targets-kanata
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.14 targets.kanata) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.14 targets.kanata) is the normative text: where the two differ, the specification wins.
 
 The Kanata configuration build options of a layout. The target's build rules: targets/kanata.md.
 
@@ -21638,8 +21652,8 @@ The Kanata configuration build options of a layout. The target's build rules: ta
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblkan",
     "name": "Three keys and AltGr for Kanata (example)",
@@ -21904,7 +21918,7 @@ Rejected: kanata.noSuchKind is not a loss kind.
 
 Source: https://yakbd.github.io/spec/reference/targets-dof
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.15 targets.dof) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.15 targets.dof) is the normative text: where the two differ, the specification wins.
 
 The `.dof` layout file build options of a layout. The format's rules: [targets/dof.md](https://yakbd.github.io/spec/dof); what each member becomes: [coverage/dof.md](https://yakbd.github.io/spec/coverage/dof).
 
@@ -21914,8 +21928,8 @@ The `.dof` layout file build options of a layout. The format's rules: [targets/d
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-kvist",
     "name": "Kvist (example)",
@@ -22469,7 +22483,7 @@ The policies of the entries a dof conversion reports: its own kinds `dof.*` (SPE
 
 Source: https://yakbd.github.io/spec/reference/targets-akl
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.16 targets.akl) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.16 targets.akl) is the normative text: where the two differ, the specification wins.
 
 The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targets/akl.md](https://yakbd.github.io/spec/akl); what each member becomes: [coverage/akl.md](https://yakbd.github.io/spec/coverage/akl).
 
@@ -22479,8 +22493,8 @@ The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targe
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-kvist",
     "name": "Kvist (example)",
@@ -22833,7 +22847,7 @@ The policies of the entries a akl.gg conversion reports: its own kinds `akl.*` (
 
 Source: https://yakbd.github.io/spec/reference/targets-kbdgen
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.19 targets.kbdgen) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §16.19 targets.kbdgen) is the normative text: where the two differ, the specification wins.
 
 The kbdgen bundle build options of a layout. What each part of a bundle becomes: [coverage/kbdgen.md](https://yakbd.github.io/spec/coverage/kbdgen).
 
@@ -22843,8 +22857,8 @@ The kbdgen bundle build options of a layout. What each part of a bundle becomes:
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kblkbdgen",
     "name": "Faroese (kbdgen example)",
@@ -23092,7 +23106,7 @@ Rejected: kbdgen.noSuchKind is not a loss kind.
 
 Source: https://yakbd.github.io/spec/reference/on-loss
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §17.2 onLoss policy) is the normative text: where the two differ, the specification wins.
 
 What a build or conversion does when the output cannot express part of the file: the policy, and every loss kind with its default.
 
@@ -23102,8 +23116,8 @@ What a build or conversion does when the output cannot express part of the file:
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblloss",
     "name": "Loss policy (example)",
@@ -23984,7 +23998,7 @@ Every kind a build or a conversion reports, with its default policy: SPEC §17.3
 
 Source: https://yakbd.github.io/spec/reference/extensions
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §18 Extensions and CLDR special) is the normative text: where the two differ, the specification wins.
 
 Members the specification does not define, and CLDR `special` elements kept verbatim.
 
@@ -23994,8 +24008,8 @@ Members the specification does not define, and CLDR `special` elements kept verb
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblext",
     "name": "Extensions (example)",
@@ -24133,7 +24147,7 @@ The complete XML text of one CLDR <special> element, kept verbatim.
 
 Source: https://yakbd.github.io/spec/reference/types
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification (SPEC §2 Text values) is the normative text: where the two differ, the specification wins.
 
 The value types used on several pages: text, identifiers, modifier sets, and the like.
 
@@ -24796,7 +24810,7 @@ Rejected: a key appears once.
 
 Source: https://yakbd.github.io/spec/reference/examples
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification, SPEC.md, is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 
@@ -24806,8 +24820,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-lyng",
     "name": "lyng",
@@ -25078,8 +25092,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "pt-t-k0-abnt2",
     "locales": [
@@ -25944,8 +25958,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und",
     "name": "DLL import shape (example)",
@@ -26264,8 +26278,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-lyng",
     "name": "Lyng",
@@ -26641,8 +26655,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-Latn-t-k0-kbldemo",
     "locales": [
@@ -27535,8 +27549,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-Latn-t-k0-macdemo",
     "name": "macOS demo (example)",
@@ -27875,8 +27889,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblmin",
     "name": "Minimal QWERTY (example)",
@@ -28224,8 +28238,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-colemak",
     "name": "Colemak on a 60 % board (example)",
@@ -29300,8 +29314,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-ortho",
     "name": "QWERTY with a symbol layer on a 4 x 12 board (example)",
@@ -30308,8 +30322,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "da-t-k0-kbltouch",
     "name": "Danish touch (example)",
@@ -30897,8 +30911,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kbltouch",
     "name": "Touch QWERTY (example)",
@@ -31421,8 +31435,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kblwin",
     "locales": [
@@ -32356,8 +32370,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-xkbdemo",
     "name": "XKB demo (example)",
@@ -32573,7 +32587,7 @@ The complete sample layouts of the specification, each one valid.
 
 Source: https://yakbd.github.io/spec/reference/known-values
 
-> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.12/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.12/kbl.known-values.json).
+> Generated by `tools/gen-docs.ts` from `data/known-values/` (made by `tools/gen-known-values.ts` from the sources each list names). Every value is checked against the schema at each field that names its list. The same lists, keyed by schema pointer, are published as [`https://yakbd.github.io/kbl-spec/schema/0.13/kbl.known-values.json`](https://yakbd.github.io/kbl-spec/schema/0.13/kbl.known-values.json).
 
 Labels for the values of some fields (D285). A list never makes a value valid or invalid: the field's schema decides. A field whose schema lists its values (`enum`) is closed, and its list only adds labels; any other field is open, and a valid value that the list lacks is still valid. A field names its list with the documentation key `knownValues`, which the published schema leaves out.
 
@@ -36113,8 +36127,8 @@ written as it stands (with the respelling above).
 
 `convert` from `qmk` reads a `keymap.json` together with the board and the host table: `targets.qmk.keys` and
 `hostLayout` of a `.kbl.json` given with it (a tool may fill them from the board's `info.json` by rule
-`positions` and from the host's layout file). It writes a 0.12 file that adds `targets.qmk` and no other output
-(SPEC §16, D338):
+`positions` and from the host's layout file). It writes a file of the newest version (0.13) that adds `targets.qmk`
+and no other output (SPEC §16, D338):
 
 - `metadata`: `id` `und`, `name` the `keyboard` and `keymap` of the input joined by a space, `provenance.format`
   `qmk`;
@@ -36271,7 +36285,8 @@ Source: https://yakbd.github.io/spec/compatibility
 The format is released as **0.12** (tag `v0.12.1`). Its core defines a layout. Its outputs, the members of
 `targets`, translate it into Windows, macOS, Linux XKB, Android, iOS, ChromeOS, Keyman, QMK, VIA, Vial, Kanata,
 `.klc`, CLDR, `.dof`, akl.gg and kbdgen files (`SPEC.md` §16). It is complete enough to implement and to write
-layouts in, and it is not frozen. This page says what you can rely on before 1.0.
+layouts in, and it is not frozen. **0.13** (on `main`, not released) is 0.12 with one more output, `targets.keyd`
+(below). This page says what you can rely on before 1.0.
 
 ## 0.12 is a reset
 
@@ -36292,6 +36307,17 @@ There is no conversion tool. You bring a file of an earlier version to 0.12 by h
 before 0.12"): the two strings `"kbl": "0.12"` and the 0.12 `$schema`, a member for each output it builds, and the
 moved members.
 
+## 0.13: the keyd output
+
+0.13 (D340) is 0.12 plus the output `targets.keyd` (`SPEC.md` §16.20), its loss kinds and default rules, and the
+value `keyd` of `metadata.provenance.format`. `schema/0.12/` stays byte for byte as released.
+
+- **Only a file that uses something new needs 0.13.** A file with `targets.keyd`, the format `keyd` or a `keyd` kind
+  in an `onLoss` must say `"kbl": "0.13"` and the 0.13 `$schema`. Any other file may stay as it is. A 0.12 file
+  becomes a 0.13 file by changing those two strings.
+- What a tool reports for the outputs of 0.12 does not depend on the version.
+- 0.13 makes the promises of 0.12 below for its own schema path, `schema/0.13/`, frozen at its release.
+
 ## What 0.12 promises
 
 - **A valid 0.12 file stays valid and keeps its meaning** for as long as the format is 0.12. The texts may be
@@ -36308,7 +36334,8 @@ moved members.
 - **The names of the outputs and formats are fixed**: the members `windows`, `klc`, `cldr`, `macos`, `xkb`,
   `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl`, `kbdgen`
   (`SPEC.md` §16) and the formats `kbl`, `cldr`, `klc`, `dll`, `keylayout`, `xkb`, `kcm`, `kbdgen`, `kmn`,
-  `keymantouch`, `kps`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl` (`SPEC.md` §16.11).
+  `keymantouch`, `kps`, `qmk`, `via`, `vial`, `kanata`, `dof`, `akl` (`SPEC.md` §16.11). 0.13 adds the member and
+  format `keyd`.
 - The touch runtime file that the tool writes for the on-screen targets is not part of the format and makes no
   promise (D280). What a layout means on those targets is in their documents.
 
@@ -36333,7 +36360,8 @@ moved members.
 
 ## Tools
 
-yakbd and the YAKBD Editor read 0.12 files from their version 0.12.0 on. Earlier versions of them read only the
+yakbd and the YAKBD Editor read 0.12 files from their version 0.12.0 on. From their version 0.13.0 on they read 0.13
+files too. Earlier versions of them read only the
 withdrawn versions. `yakbd version -check` says whether a newer release exists.
 
 ## How changes are announced

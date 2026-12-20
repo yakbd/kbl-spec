@@ -1,6 +1,6 @@
 # The `.kbl.json` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §3 Top level](../SPEC.md#3-top-level)) is the normative text: where the two differ, the specification wins.
 
 Every member of a `.kbl.json` file, generated from the schema source with its documentation and examples.
 
@@ -582,42 +582,42 @@ The URL of the schema the file follows, informative; SHOULD be the $id of the ve
 - **Required:** no
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions), [SPEC §3 Top level](../SPEC.md#3-top-level)
 
-The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.12 `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
+The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.13 `https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json`, for 0.12 `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.
 
 **Example**
 
 ```json
-"https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"
+"https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"
 ```
 
 ### `kbl`
 
-The format version, "0.12".
+The format version, "0.13".
 
-- **Type:** `"0.12"`
+- **Type:** `"0.13"`
 - **Required:** yes
 - **Specification:** [SPEC §1.1 Versions](../SPEC.md#11-versions)
 
-The format version of the file, `"0.12"`. Required. A reader rejects a file whose version it does not implement. It never guesses. 0.12 is a reset: files of the earlier versions 0.4 to 0.8 are not 0.12 files, and no reader of 0.12 reads them (SPEC §1.1).
+The format version of the file, `"0.13"`. Required. A reader rejects a file whose version it does not implement. It never guesses. 0.13 is 0.12 with the output `targets.keyd` and its loss kinds (SPEC §1.1): a 0.12 file becomes a 0.13 file by changing `kbl` to `"0.13"` and `$schema` to the 0.13 `$id`, and means what it meant. A file that uses nothing new in 0.13 may stay a 0.12 file.
 
 **Example**
+
+```json
+"0.13"
+```
+
+**Invalid examples**
+
+Rejected: the 0.13 schema reads only 0.13 files; a 0.12 file is checked against the 0.12 schema.
 
 ```json
 "0.12"
 ```
 
-**Invalid examples**
-
-Rejected: a 0.12 reader reads only 0.12 files.
-
-```json
-"0.8"
-```
-
 Rejected: kbl is a string.
 
 ```json
-0.12
+0.13
 ```
 
 ### `targets`
@@ -629,7 +629,7 @@ The outputs added to the file (SPEC §16): one member per output. An output can 
 - **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman), [`qmk`](targets-qmk.md#targetsqmk), [`via`](targets-qmk.md#targetsvia), [`vial`](targets-qmk.md#targetsvial), [`kanata`](targets-kanata.md#targetskanata), [`dof`](targets-dof.md#targetsdof), [`akl`](targets-akl.md#targetsakl), [`kbdgen`](targets-kbdgen.md#targetskbdgen)
 - **Specification:** [SPEC §16 targets](../SPEC.md#16-targets), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
 
-One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express. Its member holds the settings only that output needs. Where a member is silent, the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
+One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata`, `keyd` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express. Its member holds the settings only that output needs. Where a member is silent, the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).
 
 **Examples**
 

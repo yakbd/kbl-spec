@@ -1,6 +1,6 @@
 # `touch` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §9.4 touch](../SPEC.md#94-touch)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §9.4 touch](../SPEC.md#94-touch)) is the normative text: where the two differ, the specification wins.
 
 Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer switches.
 
@@ -10,8 +10,8 @@ Touch layouts: layer sets for on-screen keyboards, with rows, sizes and layer sw
 
 ```json {64-241}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kbltouch2",
     "name": "Touch layer sets (example)",

@@ -1,6 +1,6 @@
 # `targets.android` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.6 targets.android](../SPEC.md#166-targetsandroid)) is the normative text: where the two differ, the specification wins.
 
 The Android physical keyboard build options of a layout. The target's build rules: [targets/android.md](../targets/android.md).
 
@@ -10,8 +10,8 @@ The Android physical keyboard build options of a layout. The target's build rule
 
 ```json {166-229}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "de-t-k0-kblref",
     "locales": [

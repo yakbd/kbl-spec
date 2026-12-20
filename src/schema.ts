@@ -5821,8 +5821,8 @@ const TargetsKeyman =
 
 // ---- the file ----
 
-/** The format versions this source generates, oldest first: 0.12 only (D334). Each schema accepts only its own `kbl` value. */
-export const versions = ["0.12"] as const;
+/** The format versions this source generates, oldest first: 0.12 (D334) and 0.13 (D340). Each schema accepts only its own `kbl` value. */
+export const versions = ["0.12", "0.13"] as const;
 export type Version = (typeof versions)[number];
 
 /** Where the generated JSON Schema of a version lives, and its `$id`. */
@@ -6834,8 +6834,8 @@ const Targets = z
   });
 
 
-/** The schema of a .kbl.json file. Frozen once released: tools/check pins the SHA-256 of its generated JSON Schema. */
-export const KblFile = z
+/** The schema of a 0.12 file. Frozen (v0.12.1): tools/check pins the SHA-256 of its generated JSON Schema. */
+const KblFile12 = z
   .strictObject({
     $schema: z
       .string()
@@ -6977,5 +6977,71 @@ export const KblFile = z
       "A YAKBD keyboard-layout file. Normative text: SPEC.md. This schema checks structure only (SPEC §19 lists further rules).",
   });
 
-/** The schema of the one version. */
-export const schemas = { "0.12": KblFile } as const;
+// ---- 0.13: what it adds (D340) ----
+// 0.13 is 0.12 with the output `targets.keyd`, its loss kinds and the provenance format `keyd` (D340, D341). The
+// 0.12 objects stay as they are (frozen); each object on a path to a new member or to an `onLoss` (whose kind list
+// grows) is extended as a copy that keeps its metadata, `$defs` name included.
+
+/** The loss kinds of 0.13: those of 0.12 with the `keyd` family after `kanata` (SPEC §17.3). */
+const lossKinds13 = (() => {
+  const at = lossKinds.lastIndexOf("kanataDefault.layers") + 1;
+  return [...lossKinds.slice(0, at), ...lossKinds.slice(at)] as unknown as readonly [string, ...string[]];
+})();
+
+const onLossKinds12 = OnLoss.shape.kinds.unwrap();
+const OnLoss13 = OnLoss.safeExtend({
+  kinds: z
+    .partialRecord(z.enum(lossKinds13).meta({ ...onLossKinds12.keyType.meta() }), Policy)
+    .meta({ ...onLossKinds12.meta() })
+    .optional(),
+}).meta({ ...OnLoss.meta() });
+
+/** An object's `onLoss` replaced by OnLoss13, with that use's metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const onLoss13 = (s: any) => OnLoss13.meta({ ...s.shape.onLoss.unwrap().meta() }).optional();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const withOnLoss13 = <T extends z.ZodObject<any>>(s: T) => s.safeExtend({ onLoss: onLoss13(s) }).meta({ ...s.meta() });
+/** A member of `targets` (an optional object) with OnLoss13, keeping the member's own metadata. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const member13 = (m: any) => {
+  const meta = m.meta();
+  const inner = withOnLoss13(m.unwrap()).optional();
+  return meta ? inner.meta({ ...meta }) : inner;
+};
+
+const Targets13 = Targets.safeExtend({
+  ...Object.fromEntries(Object.entries(Targets.shape).map(([k, m]) => [k, member13(m)])),
+}).meta({
+  ...Targets.meta(),
+  doc: (Targets.meta()!.doc as string).replace("`qmk`, `kanata` and", "`qmk`, `kanata`, `keyd` and"),
+});
+
+const KblFile13 = KblFile12.extend({
+  $schema: KblFile12.shape.$schema.unwrap().meta({
+    doc: "The URL of the JSON Schema the file follows. Informative: readers go by `kbl`. When present it SHOULD be the `$id` of the version `kbl` names: for 0.13 `https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json`, for 0.12 `https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json`.",
+    examples: [schemaId("0.13")],
+  }).optional(),
+  kbl: z.literal("0.13").meta({
+    description: "The format version, \"0.13\".",
+    doc: 'The format version of the file, `"0.13"`. Required. A reader rejects a file whose version it does not implement. It never guesses. 0.13 is 0.12 with the output `targets.keyd` and its loss kinds (SPEC §1.1): a 0.12 file becomes a 0.13 file by changing `kbl` to `"0.13"` and `$schema` to the 0.13 `$id`, and means what it meant. A file that uses nothing new in 0.13 may stay a 0.12 file.',
+    examples: ["0.13"],
+    invalidExamples: [
+      { json: "0.12", error: "the 0.13 schema reads only 0.13 files; a 0.12 file is checked against the 0.12 schema" },
+      { json: 0.13, error: "kbl is a string" },
+    ],
+    spec: ["SPEC.md §1.1"],
+  }),
+  targets: Targets13.optional(),
+  onLoss: onLoss13(KblFile12),
+}).meta({
+  $id: schemaId("0.13"),
+  title: ".kbl.json keyboard layout, version 0.13",
+  description:
+    "A YAKBD keyboard-layout file. Normative text: SPEC.md. This schema checks structure only (SPEC §19 lists further rules).",
+});
+
+/** The schema of each version. */
+export const schemas = { "0.12": KblFile12, "0.13": KblFile13 } as const;
+
+/** The newest version's schema. */
+export const KblFile = KblFile13;

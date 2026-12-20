@@ -2177,3 +2177,13 @@ meaning. `kbl` stays `"0.12"` and the `$id` and schema path stay the same. The `
 which most of `reference/` is generated, are reworded the same way; normative text keeps its meaning. `frozen` in
 `tools/check` pins the new hash. The `v0.12.0` release and tag are deleted, because their schema file is no longer
 the one its `$id` serves. From `v0.12.1` on, the specification's tags and releases are never moved or deleted.
+
+**D340 (owner, 2026-12-20). Format 0.13: 0.12 with the output `targets.keyd`.** The owner asked for keyd, a Linux
+daemon that remaps keys below the display server and works under X11, Wayland and the text console, as a target
+beside XKB. Its member and loss kinds are new, so no 0.12 file may hold them: a new minor version, made as 0.8 was
+(D322). `schema/0.12/` stays byte for byte as released (its `frozen` pin stays); a 0.12 file becomes a 0.13 file by
+changing `kbl` and `$schema`. `src/schema.ts` extends copies of the objects on each path to a new member or to an
+`onLoss` (whose kind list grows), with `since: "0.13"` on the new members, so their `$defs` names stay. A tool of 0.13
+reads 0.12 and 0.13. It writes new files and imports as 0.13. It writes a 0.12 file it changes back as 0.12, unless
+the change adds something new in 0.13; then it writes 0.13 and says so. The examples move to 0.13; the 0.12 schema
+cases stay, and 0.13 gets its own. The member, its rules and kinds follow in D341 to D346.

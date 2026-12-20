@@ -1,6 +1,6 @@
 # `hostLayout`, `targets.qmk`, `targets.via` and `targets.vial` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout), [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [SPEC §16.17 targets.via](../SPEC.md#1617-targetsvia), [SPEC §16.18 targets.vial](../SPEC.md#1618-targetsvial)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §16.12 hostLayout](../SPEC.md#1612-hostlayout), [SPEC §16.13 targets.qmk](../SPEC.md#1613-targetsqmk), [SPEC §16.17 targets.via](../SPEC.md#1617-targetsvia), [SPEC §16.18 targets.vial](../SPEC.md#1618-targetsvial)) is the normative text: where the two differ, the specification wins.
 
 The host table, the QMK keymap.json output with its board, and the VIA and Vial outputs, which read that board. The rules: [targets/qmk.md](../targets/qmk.md).
 
@@ -10,8 +10,8 @@ The host table, the QMK keymap.json output with its board, and the VIA and Vial 
 
 ```json {46-65,67-121,122-126,127-130}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblqmk",
     "name": "Three keys and AltGr for QMK (example)",

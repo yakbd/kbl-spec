@@ -1,6 +1,6 @@
 # Example files
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification, [SPEC.md](../SPEC.md), is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification, [SPEC.md](../SPEC.md), is the normative text: where the two differ, the specification wins.
 
 The complete sample layouts of the specification, each one valid.
 
@@ -10,8 +10,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-lyng",
     "name": "lyng",
@@ -282,8 +282,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "pt-t-k0-abnt2",
     "locales": [
@@ -1148,8 +1148,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und",
     "name": "DLL import shape (example)",
@@ -1468,8 +1468,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-x-lyng",
     "name": "Lyng",
@@ -1845,8 +1845,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-Latn-t-k0-kbldemo",
     "locales": [
@@ -2739,8 +2739,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "und-Latn-t-k0-macdemo",
     "name": "macOS demo (example)",
@@ -3079,8 +3079,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kblmin",
     "name": "Minimal QWERTY (example)",
@@ -3428,8 +3428,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-colemak",
     "name": "Colemak on a 60 % board (example)",
@@ -4504,8 +4504,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-ortho",
     "name": "QWERTY with a symbol layer on a 4 x 12 board (example)",
@@ -5512,8 +5512,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "da-t-k0-kbltouch",
     "name": "Danish touch (example)",
@@ -6101,8 +6101,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "en-t-k0-kbltouch",
     "name": "Touch QWERTY (example)",
@@ -6625,8 +6625,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-kblwin",
     "locales": [
@@ -7560,8 +7560,8 @@ The complete sample layouts of the specification, each one valid.
 
 ```json
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "fo-t-k0-xkbdemo",
     "name": "XKB demo (example)",

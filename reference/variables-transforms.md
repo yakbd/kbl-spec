@@ -1,6 +1,6 @@
 # `variables` and `transforms` reference
 
-> Reference of the `.kbl.json` format, version 0.12, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §13.1 variables](../SPEC.md#131-variables), [SPEC §13.2 transforms](../SPEC.md#132-transforms)) is the normative text: where the two differ, the specification wins.
+> Reference of the `.kbl.json` format, version 0.13, generated from the schema source (`src/schema.ts`) by `tools/gen-docs.ts`. Every example on this page is checked against the schema. The specification ([SPEC §13.1 variables](../SPEC.md#131-variables), [SPEC §13.2 transforms](../SPEC.md#132-transforms)) is the normative text: where the two differ, the specification wins.
 
 Variables, and the transforms and reorders applied to the text after each input.
 
@@ -10,8 +10,8 @@ Variables, and the transforms and reorders applied to the text after each input.
 
 ```json {27-43,72-104}
 {
-  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json",
-  "kbl": "0.12",
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
   "metadata": {
     "id": "hi-t-k0-kblxform",
     "name": "Variables and transforms (example)",

@@ -12,8 +12,8 @@ summarises what an edit needs from them ([layers in brief](#layers-in-brief), [W
 Open them at the section a build's diagnostic names.
 
 1. This page.
-2. [Compatibility](COMPATIBILITY.md): which version a file is, and what 0.12 promises. Skip when the file says
-   `"kbl": "0.12"`.
+2. [Compatibility](COMPATIBILITY.md): which version a file is, and what 0.12 and 0.13 promise. Skip when the file
+   says `"kbl": "0.13"` or `"kbl": "0.12"`.
 3. [`metadata`](reference/metadata.md): `id`, `name`, authors, `attribution`, `copyright`. Skip when steps 6 and 8
    of the next recipe answer what you change.
 4. [`hardware`](reference/hardware.md): layers, modifier sets, Caps Lock layers and bindings.
@@ -33,8 +33,10 @@ have touch gestures, [`tests`](reference/tests.md), the build rules of the other
 
 ## Edit an existing layout
 
-1. **Look at `kbl`.** A file whose `kbl` is not `"0.12"` is not a 0.12 file and tools for 0.12 do not read it
-   ([Compatibility](COMPATIBILITY.md)); see [Files from before 0.12](#files-from-before-012).
+1. **Look at `kbl`.** A file whose `kbl` is neither `"0.13"` nor `"0.12"` is a file of a withdrawn version, and
+   tools for 0.12 and 0.13 do not read it ([Compatibility](COMPATIBILITY.md)); see
+   [Files from before 0.12](#files-from-before-012). A 0.12 file stays a 0.12 file unless you add something new in
+   0.13 (`targets.keyd`): then change `kbl` to `"0.13"` and `$schema` to the 0.13 address.
 2. **Ask which targets the person builds for** (Windows, macOS, Linux, Android, …) if the request does not say.
    A file builds only the outputs its `targets` adds ([SPEC §16](SPEC.md#16-targets)): add a missing one as `{}`
    (`"targets": {"macos": {}}`). Without it, a build is refused with `target.notAdded`. Run
@@ -159,9 +161,9 @@ where a rule comes from.
 ## Files from before 0.12
 
 The versions 0.4 to 0.8 and the previews before them are withdrawn. 0.12 does not read them, and there is no
-conversion tool ([Compatibility](COMPATIBILITY.md)). To bring such a file to 0.12 by hand:
+conversion tool ([Compatibility](COMPATIBILITY.md)). To bring such a file to 0.13 by hand:
 
-- `"kbl": "0.12"` and `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.12/kbl.schema.json"`;
+- `"kbl": "0.13"` and `"$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json"`;
 - add under `targets` a member for each output the person builds or writes (`{}` when it has no settings);
 - move `targets.hostLayout` to the top-level `hostLayout`, `targets.qmk.via` and `targets.qmk.vial` to `targets.via`
   and `targets.vial`, each `positions.<p>.name` to `targets.windows.keys.<p>.name`, and `metadata.year` and
