@@ -38,7 +38,7 @@ export function exampleFiles(id: string): string[] {
 /** RECIPES.md (procedures for language models) leads both LLM files; it is no section of the bundle (the bundle's
  *  section `kind` is a closed enum in kbl-docs/1). */
 export function documents(): { path: string; kind: "recipes" | "spec" | "reference" | "target" | "coverage" | "compatibility"; full: boolean }[] {
-  const targets = ["windows", "windows-install", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", "qmk", "kanata"];
+  const targets = ["windows", "windows-install", "macos", "xkb", "android", "androidime", "ios", "chromeos", "keyman", "qmk", "kanata", "keyd"];
   const coverage = readdirSync("coverage").filter((f) => f.endsWith(".md")).sort();
   return [
     { path: "RECIPES.md", kind: "recipes", full: true },

@@ -301,6 +301,30 @@ value, from the names those sources document.
 | Kanata `parser/src/keys/mod.rs` (github.com/jtroo/kanata, `main`), `str_to_oscode` and the default mappings, read 2026-12-13 | which key names Kanata accepts and which depend on the host system (`targets/kanata-default-keyname.tsv`) | LGPL-3.0; names only, no code copied |
 | Checking written files against the tools, read 2026-12-13: qmk_firmware 0.34.8 (`lib/python/qmk/cli/via2json.py`, `tests/test_common/*`, `tests/basic/*`, `builddefs/build_test.mk`, `builddefs/testlist.mk`, `tmk_core/protocol/report.h`, and the `qmk info -f json` output of `dz60` and `crkbd`); the file list of the-via/qmk_userspace_via `3e440ab` and of vial-qmk `dd43959` `lib/python/qmk/cli`; vial-gui `aef8222` `keycodes/keycodes.py`, `keycodes_v6.py` (`Keycode.__init__`, `deserialize`) and `any_keycode.py` (`prepare_names`); the-via/app `c176f89` `src/utils/hid-keyboards.ts` (`getVendorProductId`), `src/utils/key.ts` (`getCodeForByte`, `getByteForCode`); kanata v1.12.0 `docs/config.adoc` ("Test your config"), `simulated_input/README.md`, `src/sim.rs`, `src/oskbd/simulated.rs` | how a `keymap.json` is compiled and run in QMK's host tests (the reports a key sends), which boards have a VIA keymap, that Vial's primary names are the long legacy names and unknown names load as 0, how VIA turns names into codes, how Kanata's simulator takes key events and prints what it sends. The test harness is local and in no repository; nothing of these sources is in this repository | GPL-2.0 / GPL-3.0 / LGPL-3.0; facts and names only, no code copied |
 
+## keyd (version 0.13)
+
+The rule of D111 for Linux (owner, 2026-12-20): keyd's public documentation and MIT source may be read to learn its
+file format and behaviour; **nothing is copied**. No code, no table and no long prose of keyd is in this repository.
+Key names, section and action names, limits and the shape of a compose line are interface names and facts. The
+position table `targets/keyd-default-keyname.tsv` joins the XKB table of this repository to keyd's key names by
+evdev code (names and codes only). keyd's Unicode table and compose file (`data/unicode.txt`, `data/keyd.compose`,
+derived from UnicodeData 14.0) are described by their rule, never copied: a tool that writes compose lines carries
+the table with keyd's MIT notice. keyd's 102 layout snippets (`layouts/*`) were generated from X keyboard layouts by
+keyd's `scripts/dump-xkb-config` (commit `bc50501`) and carry no licence line of their own; the data behind them is
+xkeyboard-config's. They were read and run in a local work folder as a test corpus only; none is in this repository,
+and no fixture or example is made from one (D346).
+
+| source | read for | licence |
+|---|---|---|
+| keyd v2.6.0 (github.com/rvaiya/keyd, tag `v2.6.0`, commit `7c0aecb8bfd34dc8642bf4eefd2e59c89e61cec3`, 2025-12-19; files also read at `f564288`, identical at the tag except where noted), read 2026-12-20: `README.md`, `LICENSE`, `docs/keyd.scdoc` (ids, layers, layouts, composite layers, Unicode support, macros, actions, `keyd check`), `docs/CHANGELOG.md` (layout entries) | the configuration format, `[ids]`, `[global]` `default_layout`, layer types, `oneshot`, `toggle`, `macro`, the compose-file requirement and the GTK4 note (`targets/keyd.md`, `coverage/keyd.md`) | MIT; facts only |
+| the same, source: `src/ini.c`, `src/ini.h` (sections, entries, comments, limits), `src/config.c` (key lookup, layer names and types, composite layers, `[ids]` parsing, includes, descriptors, macro expressions), `src/config.h` (limits), `src/keys.c`, `src/keys.h` (the key table and its names, modifiers), `src/keyboard.c` (`lookup_descriptor`: composite precedence and activation order), `src/macro.c`, `src/macro.h`, `src/unicode.c`, `src/unicode.h` (the table index and the base-36 sequence), `src/check.c`, `src/keyd.c`, `src/daemon.c`, `src/device.c`, `src/vkbd/uinput.c` | how a configuration is parsed and checked, what a value sends, how layers are looked up, the limits of `targets/keyd.md` §7 | MIT; facts only, no code copied |
+| the same: `scripts/generate_xcompose`, `scripts/dump-xkb-config`, `data/unicode.txt` (head), `data/keyd.compose` (lines looked up), `.gitattributes`, `t/test-io.c`, `t/test.conf` (head), `t/composite.t`, `Makefile` (`test-io`), the file list of `t/`, the git log of `layouts/` | the typable set and the compose-line shape (§4, §6.2), how the snippets were made, how keyd's own harness runs a configuration | MIT; facts only |
+| keyd's `layouts/*` (102 files), scanned by script, `layouts/de` read in full, eleven run through keyd's harness in a local container | the section shapes, actions, key names and value kinds of keyd's layouts (`coverage/keyd.md` §1) | MIT repository, no per-file licence; data from xkeyboard-config; nothing copied |
+| libxkbcommon: the public headers `xkbcommon.h` and `xkbcommon-compose.h` (API only) | the text a US layout with a compose file types for keyd's key events (the measurements of `targets/keyd.md` §10) | MIT; facts only |
+
+The measurements ran keyd v2.6.0's `make test-io` and a libxkbcommon helper in local containers; the harness and its
+results are in no repository.
+
 ## dof and akl.gg layout files (version 0.8)
 
 Two layout-file formats of the alternative-keyboard-layout community, read and written by conversion only (no build,

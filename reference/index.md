@@ -32,6 +32,7 @@ A YAKBD keyboard-layout file. Normative text: SPEC.md. This schema checks struct
 - [`targets.keyman`](targets-keyman.md) — The Keyman package build options of a layout. The target's build rules: [targets/keyman.md](../targets/keyman.md).
 - [`hostLayout`, `targets.qmk`, `targets.via` and `targets.vial`](targets-qmk.md) — The host table, the QMK keymap.json output with its board, and the VIA and Vial outputs, which read that board. The rules: [targets/qmk.md](../targets/qmk.md).
 - [`targets.kanata`](targets-kanata.md) — The Kanata configuration build options of a layout. The target's build rules: [targets/kanata.md](../targets/kanata.md).
+- [`targets.keyd`](targets-keyd.md) — The keyd configuration build options of a layout. The target's build rules: [targets/keyd.md](../targets/keyd.md); what a keyd file holds and its import: [coverage/keyd.md](../coverage/keyd.md). New in 0.13.
 - [`targets.dof`](targets-dof.md) — The `.dof` layout file build options of a layout. The format's rules: [targets/dof.md](../targets/dof.md); what each member becomes: [coverage/dof.md](../coverage/dof.md).
 - [`targets.akl`](targets-akl.md) — The akl.gg layout `.jsonc` build options of a layout. The format's rules: [targets/akl.md](../targets/akl.md); what each member becomes: [coverage/akl.md](../coverage/akl.md).
 - [`targets.kbdgen`](targets-kbdgen.md) — The kbdgen bundle build options of a layout. What each part of a bundle becomes: [coverage/kbdgen.md](../coverage/kbdgen.md).
@@ -327,6 +328,16 @@ Every member of a file, in the order of the specification. `[]` is an item of an
       - [`targets.kbdgen.macos.bundleName`](targets-kbdgen.md#targetskbdgenmacosbundlename)
       - [`targets.kbdgen.macos.version`](targets-kbdgen.md#targetskbdgenmacosversion)
     - [`targets.kbdgen.onLoss`](targets-kbdgen.md#targetskbdgenonloss)
+  - [`targets.keyd`](targets-keyd.md#targetskeyd)
+    - [`targets.keyd.ids`](targets-keyd.md#targetskeydids)
+      - [`targets.keyd.ids[]`](targets-keyd.md#targetskeydids-each-item)
+    - [`targets.keyd.name`](targets-keyd.md#targetskeydname)
+    - [`targets.keyd.keys`](targets-keyd.md#targetskeydkeys)
+      - [`targets.keyd.keys.*`](targets-keyd.md#targetskeydkeys-each-value)
+        - [`targets.keyd.keys.*.name`](targets-keyd.md#targetskeydkeysname)
+    - [`targets.keyd.capsLock`](targets-keyd.md#targetskeydcapslock)
+    - [`targets.keyd.deadKeys`](targets-keyd.md#targetskeyddeadkeys)
+    - [`targets.keyd.onLoss`](targets-keyd.md#targetskeydonloss)
 - [`metadata`](metadata.md#metadata)
   - [`metadata.id`](metadata.md#metadataid)
   - [`metadata.locales`](metadata.md#metadatalocales)
@@ -626,7 +637,7 @@ The outputs added to the file (SPEC §16): one member per output. An output can 
 
 - **Type:** object
 - **Required:** no
-- **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman), [`qmk`](targets-qmk.md#targetsqmk), [`via`](targets-qmk.md#targetsvia), [`vial`](targets-qmk.md#targetsvial), [`kanata`](targets-kanata.md#targetskanata), [`dof`](targets-dof.md#targetsdof), [`akl`](targets-akl.md#targetsakl), [`kbdgen`](targets-kbdgen.md#targetskbdgen)
+- **Members:** [`windows`](targets-windows.md#targetswindows), [`klc`](targets-klc.md#targetsklc), [`cldr`](targets-cldr.md#targetscldr), [`macos`](targets-macos.md#targetsmacos), [`xkb`](targets-xkb.md#targetsxkb), [`android`](targets-android.md#targetsandroid), [`androidime`](targets-androidime.md#targetsandroidime), [`ios`](targets-ios.md#targetsios), [`chromeos`](targets-chromeos.md#targetschromeos), [`keyman`](targets-keyman.md#targetskeyman), [`qmk`](targets-qmk.md#targetsqmk), [`via`](targets-qmk.md#targetsvia), [`vial`](targets-qmk.md#targetsvial), [`kanata`](targets-kanata.md#targetskanata), [`dof`](targets-dof.md#targetsdof), [`akl`](targets-akl.md#targetsakl), [`kbdgen`](targets-kbdgen.md#targetskbdgen), [`keyd`](targets-keyd.md#targetskeyd)
 - **Specification:** [SPEC §16 targets](../SPEC.md#16-targets), [SPEC §17.2 onLoss policy](../SPEC.md#172-onloss-policy)
 
 One member per output: the build targets `windows`, `macos`, `xkb`, `android`, `androidime`, `ios`, `chromeos`, `keyman`, `qmk`, `kanata`, `keyd` and the formats `klc`, `cldr`, `via`, `vial`, `dof`, `akl`, `kbdgen`. An output is **added** when its member is present, and only an added output can be built or written: any other is refused as `target.notAdded` (fatal; the way through is to add the member). `{}` adds an output with its default rules. Each output is a translation of the core that loses what the output cannot express. Its member holds the settings only that output needs. Where a member is silent, the output's default rules apply, and each use of one is reported as `<target>Default.<rule>` (accept by default). **Pinning** writes those defaults into the file (`yakbd pin`). An output's own `onLoss` is looked up before the file-wide `onLoss` (SPEC §17.2).

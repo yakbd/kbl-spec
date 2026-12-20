@@ -2187,3 +2187,81 @@ changing `kbl` and `$schema`. `src/schema.ts` extends copies of the objects on e
 reads 0.12 and 0.13. It writes new files and imports as 0.13. It writes a 0.12 file it changes back as 0.12, unless
 the change adds something new in 0.13; then it writes 0.13 and says so. The examples move to 0.13; the 0.12 schema
 cases stay, and 0.13 gets its own. The member, its rules and kinds follow in D341 to D346.
+
+**D341 (owner, 2026-12-20). The target `keyd`: one route, five rules, and the format `keyd`.** keyd sends keys
+through a virtual keyboard and types a character in one of two ways: an ASCII character as the US key that types it,
+any other as its own compose sequence (`<Cancel>` and three base-36 digits), which types where the display server's
+layout is US and its input method reads keyd's compose file (measured with keyd v2.6.0's test harness). That is the
+one character route of 0.13; there is no host-layout mode, as the QMK and Kanata targets have, so keyd needs no
+`hostLayout`. `targets.keyd` (SPEC §16.20) holds what only the keyd output reads, each member with one fixed rule:
+`ids` (the `[ids]` lines, default `*`; keyd checks none of them, so the schema does), `name` (the layout section and
+section prefix, default the slug of `metadata.id` with `_`, at most 15 characters so the longest composite section
+stays within keyd's 64, never one of keyd's own layer names), `keys.<p>.name` (the position table
+`targets/keyd-default-keyname.tsv`, keyd's names joined to the XKB table by evdev code, the punctuation keys by their
+alternative names so no line begins with `[` or `#`), `capsLock` (below) and `deadKeys` (D344). Every default is
+reported as `keydDefault.<rule>`. `metadata.provenance.format` gains `keyd` (an import of a `.conf` or a snippet),
+as D326 and D328 added theirs. Caps Lock: the host's Caps Lock capitalises the ASCII letters keyd sends and breaks
+its sequences for other characters (measured: a sequence with a letter types nothing, one of digits types the lower
+case), so `capsLock` `layer`, a keyd layer toggled by Caps Lock that holds the file's Caps Lock outputs, is the
+default whenever an output has a character U+0080 or above or Caps Lock does more than swap the case of ASCII
+letters; `host` keeps Caps Lock for the host otherwise, and a pinned `host` that the file contradicts reports
+`keyd.capsLockFromHost`.
+
+**D342 (2026-12-20). The `.conf` shape, and why every modifier section holds every position.** The file has the
+shape of keyd's shipped layouts: `[<n>:layout]`, `[<n>_shift:S]`, `[<n>_altgr:G]` and `[<n>_altgr+<n>_shift]`, with
+the fixed entries `shift = layer(…)`, `altgr = layer(…)` and, for the Caps Lock layer, `capslock = toggle(<n>_caps)`,
+then the dead-key sections, then the caps sections (`targets/keyd.md` §3). keyd looks a key up in the composite
+with the most layers that holds it, else in the layer activated last that holds it, and sends the value with the
+modifiers of the active layers held (keyd's `src/keyboard.c`). A key a section leaves out therefore types the value
+of a section below with Shift or AltGr held: garbage for a Unicode sequence with Shift (`#A` for `ö`), Alt+key for a
+Shift+AltGr key (measured; 7 to 23 of 49 Shift+AltGr cells of keyd's own snippets type no text). So the layout,
+Shift, AltGr and Shift+AltGr sections hold every written position, `noop` where the file gives nothing. The caps
+sections hold no modifier, so they hold only the positions whose output Caps Lock changes (falling through to the
+section without Caps Lock is exact, measured). The section order is part of the rule, because keyd breaks a tie of
+equal composites by the order of the file.
+
+**D343 (2026-12-20). Characters: keyd v2.6.0's table, and the compose lines the layout needs.** The characters keyd
+can send are the code points U+0081 and above that its `data/unicode.txt` (UnicodeData 14.0) names on a line of
+their own; U+0080 has index 0, which keyd reads as not found, and a range written as first and last line has only
+those two. A character outside drops silently in keyd (measured: `keyd check` passes, nothing is sent), so the build
+reports it (`keyd.characterNotTypable`, error; accepted: `noop`). Several characters are a `macro()` with one token
+per character, which types every printable ASCII character, `(` and `)` included (measured). The build writes, as a
+second file, only the lines of keyd's compose file for the characters the `.conf` sends (measured to type the same
+as the whole file, which keyd's manual reports GTK4 to crash on). The table and those lines are keyd's data (MIT):
+this repository states the rule and copies no line of it; a tool carries the table with keyd's licence notice. A
+keyd version with another table sends other sequences, so the lines belong to the version they were made for. The
+requirements (US display layout, compose lines read, nothing on the text console) are reported once per build
+(`keyd.unicodeNeedsCompose`).
+
+**D344 (2026-12-20). Dead keys as `oneshot` layers.** A dead key D is a plain section `[<n>_d<i>]` reached by
+`oneshot()`, numbered in the order of `targets.keyd.deadKeys` (default: every dead key a binding types or a result
+chains to, in code-point order of the ids, so the section names never depend on ids that keyd may not accept). An
+entry is written on every position that types its base in that state: the base state in D's section, Shift in the
+composite `[<n>_d<i>+<n>_shift]`, AltGr and Shift+AltGr in two more composites when a base or D itself is typed with
+AltGr. Each composite also holds the other positions of D's section with their output in its state, so Shift held
+before the dead key types no garbage (measured without it: `@P` for `Á`). keyd's behaviour without an entry is not
+SPEC §14.2's `noMatch`: the key types alone (the spacing is lost, as `emitText`), the dead key again stays pending,
+another dead key becomes pending, and after a chained result the outer layer still answers (measured). The build
+reports it once (`keyd.deadKeyFallback`, warning) instead of writing a `macro()` per key, which would spend keyd's
+256 macros. With the Caps Lock layer on, a pending dead key composes as though Caps Lock were off (measured), since
+composites for every dead key and caps state would leave room for two or three dead keys; reported as
+`keyd.deadKeyCapsLock`.
+
+**D345 (2026-12-20). keyd's limits are kinds with a way through in the file.** keyd gives a configuration 26 layers
+of its own (32 less the six it adds), 256 macros (each value with a character U+0080 or above and each `macro()`,
+repeats included), macros of 256 keys and 512 bytes, 32 sections, 4096 lines and 64 KiB; over a limit `keyd check`
+fails, or keyd stops on an assertion (measured). The build never writes such a file (R1 to R4): `keyd.tooManyLayers`
+and `keyd.tooManyMacros` are errors whose way through is fewer dead keys in `deadKeys` or `capsLock` `host`, and
+whose accepted form leaves the last dead keys unbuilt or the last macros `noop`; `keyd.outputTooLong` makes one
+entry `noop`; `keyd.fileTooLarge` is fatal, because no part can be left out by a fixed rule. 32 sections cannot be passed: 26
+layers (the layout section is one of them), `[ids]` and `[global]` make 28.
+
+**D346 (2026-12-20). Import of keyd files.** `convert -from keyd` reads a configuration or one of keyd's layout
+snippets (no `[ids]`): the layout section, its Shift, AltGr and Shift+AltGr sections, a Caps Lock section reached by
+`toggle()` and the dead keys reached by `oneshot()` become the core, what keyd types where a section leaves a key out
+included (the US characters of the layout section, the US Shift pairs, `coverage/keyd.md` §3); everything else
+(other layers, overloads, chords, keys with modifiers, aliases, includes, other globals) is reported by kind and kept
+nowhere, and the import always writes the file (D314). It adds `targets.keyd` only (D338), with `ids`, `name`,
+`capsLock` and `deadKeys` as read, so the file writes the same sections back. keyd's snippets are generated from X
+layouts and carry no licence line of their own, so none is copied into this repository or used as a fixture
+(`CLEAN-ROOM.md`).

@@ -67,6 +67,7 @@ export const pages: PageDef[] = [
   target("keyman", "Keyman package", "SPEC.md §16.10", "The target's build rules: [targets/keyman.md](../targets/keyman.md)."),
   { id: "targets-qmk", title: "`hostLayout`, `targets.qmk`, `targets.via` and `targets.vial`", members: ["hostLayout", "targets.qmk", "targets.via", "targets.vial"], spec: ["SPEC.md §16.12", "SPEC.md §16.13", "SPEC.md §16.17", "SPEC.md §16.18"], intro: "The host table, the QMK keymap.json output with its board, and the VIA and Vial outputs, which read that board. The rules: [targets/qmk.md](../targets/qmk.md).", example: true },
   target("kanata", "Kanata configuration", "SPEC.md §16.14", "The target's build rules: [targets/kanata.md](../targets/kanata.md)."),
+  target("keyd", "keyd configuration", "SPEC.md §16.20", "The target's build rules: [targets/keyd.md](../targets/keyd.md); what a keyd file holds and its import: [coverage/keyd.md](../coverage/keyd.md). New in 0.13."),
   target("dof", "`.dof` layout file", "SPEC.md §16.15", "The format's rules: [targets/dof.md](../targets/dof.md); what each member becomes: [coverage/dof.md](../coverage/dof.md)."),
   target("akl", "akl.gg layout `.jsonc`", "SPEC.md §16.16", "The format's rules: [targets/akl.md](../targets/akl.md); what each member becomes: [coverage/akl.md](../coverage/akl.md)."),
   target("kbdgen", "kbdgen bundle", "SPEC.md §16.19", "What each part of a bundle becomes: [coverage/kbdgen.md](../coverage/kbdgen.md)."),

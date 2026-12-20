@@ -258,7 +258,8 @@ This version defines ten build targets, Windows (`targets.windows`, `targets/win
 keyboards (`targets.androidime`), iOS (`targets.ios`), ChromeOS (`targets.chromeos`), Keyman (`targets.keyman`),
 QMK (`targets.qmk`) and Kanata (`targets.kanata`), and seven file formats, `.klc` (`targets.klc`), CLDR XML
 (`targets.cldr`), VIA (`targets.via`), Vial (`targets.vial`), `.dof` (`targets.dof`), akl.gg (`targets.akl`) and
-kbdgen (`targets.kbdgen`) (§16). Further formats and targets come with later minor versions (D107).
+kbdgen (`targets.kbdgen`) (§16). Version 0.13 adds an eleventh build target, keyd (`targets.keyd`, `targets/keyd.md`,
+D340). Further formats and targets come with later minor versions (D107).
 
 Contents: 1 File · 2 Text values · 3 Top level · 4 `metadata` · 5 `settings` · 6 `positions` and `forms` ·
 7 Modifiers · 8 `keys` · 9 Layers and bindings · 10 `deadKeys` · 11 Gestures · 12 `displays` · 13 `variables` and
@@ -410,7 +411,7 @@ Reference: [`metadata`](https://yakbd.github.io/spec/reference/metadata#metadata
 | `copyright` | Text | no | copyright statement (`.klc` `COPYRIGHT`) |
 | `organization` | Text | no | publishing organisation (`.klc` `COMPANY`) |
 | `draft` | `approved`, `contributed`, `provisional`, `unconfirmed` | no | CLDR `keyboard3/@draft` |
-| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`), `dof`, `akl` (akl.gg layout `.jsonc`), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
+| `provenance` | object | no | informative record of where the data came from: `source` (string, e.g. a file name), `format` (`cldr`, `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`), `dof`, `akl` (akl.gg layout `.jsonc`), `keyd` (keyd `.conf` or layout snippet; 0.13), `other`), `cldrConformsTo` (integer), `cldrImports` (array of string: the CLDR import paths that were inlined), `notes` (Text). Never changes behaviour |
 
 ## 5. `settings`
 
@@ -910,6 +911,7 @@ reports each loss and each choice its default rules make (§17). Its member hold
 | `via` | VIA `.layout.json` | format | §16.17, `targets/qmk.md` | `qmk` (the board and layers), `hostLayout` | — |
 | `vial` | Vial `.vil` | format | §16.18, `targets/qmk.md` | `qmk` (the board and layers), `hostLayout` | — |
 | `kanata` | Kanata `.kbd` (format `kanata`) | build target | §16.14, `targets/kanata.md` | `hostLayout` | — |
+| `keyd` | keyd `.conf` with its compose lines (format `keyd`; 0.13) | build target | §16.20, `targets/keyd.md` | — | `keyd` |
 | `dof` | `.dof` of libdof | format | §16.15, `targets/dof.md` | — | `dof` |
 | `akl` | akl.gg layout `.jsonc` | format | §16.16, `targets/akl.md` | — | `akl` |
 | `kbdgen` | kbdgen bundle | format | §16.19, `coverage/kbdgen.md` | — | `kbdgen` |
@@ -938,6 +940,7 @@ used where the file does not pin a code for a position (`targets.<target>.keys.<
 | `keyman` | the target's own, if its native form needs one (`targets/keyman.md` §2) | Keyman key name |
 | `qmk` | `targets/qmk-default-keycode.tsv` | QMK keycode (and the VIA and Vial spelling) |
 | `kanata` | `targets/kanata-default-keyname.tsv` | Kanata key name |
+| `keyd` | `targets/keyd-default-keyname.tsv` | keyd key name |
 | `dof` | `targets/dof-ansi-cell.tsv`, `targets/dof-iso-cell.tsv`, `targets/dof-ortho-cell.tsv` (one per board, `targets/dof.md` §2) | cell of the board |
 | `akl` | `targets/akl-default-cell.tsv` | cell of `layout.fingers` |
 | `androidime`, `ios` | none: touch keys are KeyIds (below) | — |
@@ -1183,6 +1186,7 @@ loses data, a loss-kind family of its own (§17.3).
 | `via` | VIA `.layout.json` (written only) | `via` | `coverage/qmk.md` | `qmk` |
 | `vial` | Vial `.vil` (written only) | `vial` | `coverage/qmk.md` | `qmk` |
 | `kanata` | Kanata configuration `.kbd` (written only) | `kanata` | `coverage/kanata.md` | `kanata` |
+| `keyd` | keyd configuration `.conf`, or one of keyd's layout snippets (written and read; 0.13) | `keyd` | `coverage/keyd.md` | `keyd` |
 | `dof` | `.dof` layout file of libdof (written and read) | `dof` | `coverage/dof.md` | `dof` |
 | `akl` | layout `.jsonc` of akl.gg (written and read) | `akl` | `coverage/akl.md` | `akl` |
 
@@ -1332,6 +1336,29 @@ written from the core; this member holds the bundle data that has a home in the 
 | `macos` | `{ "packageId"?: reverse-DNS string, "bundleName"?: string, "version"?: "a", "a.b" or "a.b.c" }` | the bundle's `targets/macos.yaml`; the writer writes that file only when a member is given |
 | `onLoss` | OnLoss | loss policy for this format (§17.2) |
 
+### 16.20 `targets.keyd`
+
+Reference: [`targets.keyd`](https://yakbd.github.io/spec/reference/targets-keyd#targetskeyd).
+
+New in 0.13 (D340, D341). keyd, a Linux daemon that remaps the keys of a keyboard below the display server: one
+configuration file (`.conf`) in the shape of keyd's own layouts, a layout section with Shift, AltGr and Caps Lock
+sections and a `oneshot` layer per dead key, built from the hardware layers, and the lines of keyd's compose file
+that its characters need (`targets/keyd.md`, `coverage/keyd.md`). keyd sends an ASCII character as the US key that
+types it and any other character as its own compose sequence, so the output types the layout where the display
+server's layout is US and its input method reads those lines, under X11 and Wayland; characters U+0080 and above do
+not type on the text console (D343). As for Windows (§16.1), the default rules are few and mechanical, every one can
+be overridden by the field it names, and every use is reported as `keydDefault.<rule>`. Installing the file and
+keyd itself are the tool's and the user's.
+
+| property | type | meaning (default rule in `targets/keyd.md`) |
+|---|---|---|
+| `ids` | array of 1–64 strings, each once: `*`, or a device id `^[0-9a-f]{4}:[0-9a-f]{4}(:[0-9a-f]{8})?$`, alone or after `-` (left out) or `k:` (keyboard only) | the lines of the `[ids]` section, which keyboards keyd remaps (rule `ids`) |
+| `name` | string `^[a-z0-9][a-z0-9_]{0,14}$`, not `main`, `control`, `shift`, `meta`, `alt` or `altgr` | the layout section `[<name>:layout]`, the prefix of the other sections and `default_layout` (rule `name`) |
+| `keys` | object PositionId → `{ "name": string }` | the keyd key name of each position, `^[a-z0-9][a-z0-9-]{0,31}$` (rule `keyName`) |
+| `capsLock` | `layer`, `host` | `layer`: Caps Lock toggles keyd sections that hold the file's Caps Lock outputs; `host`: Caps Lock reaches the host (rule `capsLock`) |
+| `deadKeys` | array of DeadKeyId, each once, at most 26 | the dead keys built as `oneshot` layers, in the order of their numbers; a dead key left out types nothing (rule `deadKeys`) |
+| `onLoss` | OnLoss | loss policy for this target and its import (§17.2) |
+
 ## 17. Losses
 
 ### 17.1 Loss reports
@@ -1347,7 +1374,7 @@ Besides losses, a build reports every **defaulted choice**: an entry whose kind 
 (for Windows `windowsDefault.dllName`, …, the rule names of `targets/windows.md`; for macOS `macosDefault.<rule>` and
 for XKB `xkbDefault.<rule>`, the rule indexes of `targets/macos.md` and `targets/xkb.md`; for the other targets
 `androidDefault.<rule>`, `androidimeDefault.<rule>`, `iosDefault.<rule>`, `chromeosDefault.<rule>`,
-`keymanDefault.<rule>`, `dofDefault.<rule>` and `aklDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
+`keymanDefault.<rule>`, `keydDefault.<rule>`, `dofDefault.<rule>` and `aklDefault.<rule>`, the rule indexes of their `targets/<target>.md`), with the chosen value in
 `detail.value`. Defaulted entries follow the same policy mechanism; their default policy is `accept`, so a file
 can turn them into warnings or errors (`"windowsDefault.*": "error"`).
 
@@ -1428,7 +1455,8 @@ The table of loss kinds, by family and with the default-rule kinds of each targe
 A tool MUST NOT invent kinds outside this list for its version; a loss that fits none is reported as the closest kind with
 an explanatory `message`, and the gap is a defect of this specification. After the `cldr` rows come the families
 `macos` and `xkb`, then `android`, `androidime`, `ios`, `chromeos`, `keyman`, `kbdgen`, `kmn`,
-`keymantouch`, `qmk` (also reported by the `via` and `vial` outputs), `kanata`, `dof` and `akl` (with their `<target>Default` kinds), one block per family, each written by the work on that target
+`keymantouch`, `qmk` (also reported by the `via` and `vial` outputs), `kanata`, `keyd` (0.13), `dof` and `akl` (with their
+`<target>Default` kinds), one block per family, each written by the work on that target
 or format; `onLoss` accepts the wildcard `<family>.*` of every family, `target.*` included.
 
 ## 18. Extensions and CLDR `special`
@@ -1452,7 +1480,7 @@ A validator MUST check, and report with the kinds given:
 
 1. every reference resolves (`general.unresolvedReference`): `{"key"}`, `{"deadKey"}`, `layerId`, `flickId`,
    `longPress*`, `multiTapKeyIds`, `displays.entries[].keyId`, forms' and bindings' PositionIds, components in
-   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys`, `targets.dof.keys` and `targets.akl.keys` keys (not `hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
+   modifier sets, `{"variable"}` items, `hardware.formId`, `targets.windows.keys`/`tables`/`deadKeys` keys, `targets.macos.keys`/`deadKeys` keys and `targets.macos.modifiers.command`, `targets.xkb.keys`/`deadKeys` keys and `targets.xkb.modifiers.levelThree`/`levelFive` (`altR`, `alt` or a `held` custom component), `targets.android.keys`/`deadKeys` keys, `targets.chromeos.keys` keys, `targets.qmk.keys[].position`, `targets.qmk.layers[].keys`, `targets.kanata.keys` keys and `targets.kanata.layers[].keys`, `targets.keyd.keys` keys and `targets.keyd.deadKeys` items (0.13), `targets.dof.keys` and `targets.akl.keys` keys (not `hostLayout`, whose positions are keys of the host), `targets.androidime.systemRow[].keyId` and `targets.ios.systemRow[].keyId` (implied keys count as defined). A touch key's `layerId` resolves only to a layer of the set whose rows place the key: a key placed in the rows of several sets needs that layer in each of them (D266);
 2. no layer overlap (§7.3) (`general.layerOverlap`) and no modifier set mixing `ctrl` with `ctrlL`/`ctrlR`, `alt`
    with `altL`/`altR`, left with right, or `none`/`other` with anything (`general.modifierSetInvalid`);
 3. unique `scanCode`s (`general.duplicateScanCode`), unique variable ids (`general.duplicateVariableId`),
@@ -1529,7 +1557,7 @@ Source: https://yakbd.github.io/spec/reference/metadata
 - `metadata.draft` (string, one of `"approved"`, `"contributed"`, `"provisional"`, `"unconfirmed"`; optional): CLDR approval status (keyboard3/@draft): approved, contributed, provisional or unconfirmed. Example: `"contributed"`
 - `metadata.provenance` (object; optional): Informative record of where the data came from; never changes behaviour. Example: `{ "source": "kbdfr.klc", "format": "klc" }`
 - `metadata.provenance.source` (string; optional): The source the data came from, such as a file name. Example: `"kbdfr.klc"`
-- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"dof"`, `"akl"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other. Example: `"cldr"`
+- `metadata.provenance.format` (string, one of `"cldr"`, `"klc"`, `"windowsDll"`, `"kbl"`, `"keylayout"`, `"xkb"`, `"kcm"`, `"kbdgen"`, `"kmn"`, `"keymantouch"`, `"qmk"`, `"dof"`, `"akl"`, `"keyd"`, `"other"`; optional): The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl, keyd or other. Example: `"cldr"`
 - `metadata.provenance.cldrConformsTo` (integer; optional; from 45 to 999): The keyboard3/@conformsTo of a CLDR source, an integer from 45 to 999. Example: `45`
 - `metadata.provenance.cldrImports` (array of string; optional): CLDR import paths that were inlined (cldr: prefix for base=cldr). Example: `["cldr:45/keys-Zyyy-punctuation.xml", "cldr:45/keys-Zyyy-currency.xml"]`
 - `metadata.provenance.cldrImports[]` (string): One CLDR import path that was inlined. Example: `"cldr:45/keys-Zyyy-punctuation.xml"`
@@ -2077,6 +2105,21 @@ Source: https://yakbd.github.io/spec/reference/targets-kanata
 - `targets.kanata.layers` (array of RemapLayer; optional; at most 15 items): The layers built above the base layer, at most 15 (rule layers: none). Layer n of the Kanata file is entry n-1. Example: `[{ "modifiers": ["altR"], "keys": ["AltRight"] }]`
 - `targets.kanata.onLoss` (OnLoss; optional): Loss policy for the Kanata output: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "kanata.characterNotTypable": "accept" } }`
 
+## Reference: `targets.keyd`
+
+Source: https://yakbd.github.io/spec/reference/targets-keyd
+
+- `targets.keyd` (object; optional): keyd (SPEC §16.20, targets/keyd.md): one keyd configuration file (.conf) in the shape of keyd's layouts, and the compose lines its characters need. New in 0.13. Example: `{}`
+- `targets.keyd.ids` (array of string; optional; at least 1 item; at most 64 items; no item twice): The [ids] section: which keyboards the configuration applies to (rule ids: ["*"]). Example: `["*"]`
+- `targets.keyd.ids[]` (string; matches `^(\*|(-|k:)?[0-9a-f]{4}:[0-9a-f]{4}(:[0-9a-f]{8})?)$`): One line of the [ids] section: *, a device id vendor:product[:extra] in lower-case hex, or such an id after - (left out) or k: (keyboards only). Example: `"*"`
+- `targets.keyd.name` (string; optional; matches `^[a-z0-9][a-z0-9_]{0,14}$`): The layout's section name and the prefix of its other sections: 1 to 15 lower-case letters, digits and _, not a keyd layer name (rule name). Example: `"fo_t_k0_keyd"`
+- `targets.keyd.keys` (map from PositionId to object with `name`; optional): Per position: its keyd key name. Positions left out take the table's name (rule keyName, targets/keyd-default-keyname.tsv). Example: `{ "IntlBackslash": { "name": "102nd" } }`
+- `targets.keyd.keys.*` (object with `name`): The keyd key of one position.
+- `targets.keyd.keys.*.name` (string; required; matches `^[a-z0-9][a-z0-9-]{0,31}$`): The keyd key name of this position's key (rule keyName). Example: `"apostrophe"`
+- `targets.keyd.capsLock` (string, one of `"layer"`, `"host"`; optional): layer: Caps Lock toggles a keyd layer with the file's Caps Lock outputs; host: Caps Lock reaches the host (rule capsLock). Example: `"layer"`
+- `targets.keyd.deadKeys` (array of Id; optional; at most 26 items; no item twice): The dead keys built as keyd oneshot layers, in the order their layers are numbered (rule deadKeys). Example: `["acute", "grave"]`
+- `targets.keyd.onLoss` (OnLoss; optional): Loss policy for the keyd output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2). Example: `{ "kinds": { "keyd.characterNotTypable": "accept" } }`
+
 ## Reference: `targets.dof`
 
 Source: https://yakbd.github.io/spec/reference/targets-dof
@@ -2138,7 +2181,7 @@ Source: https://yakbd.github.io/spec/reference/on-loss
 - `Policy` type (string, one of `"error"`, `"warning"`, `"accept"`): error: the build or conversion fails; warning: reported; accept: reported as accepted. Example: `"error"`
 - `OnLoss` type (object with `default`, `kinds`): Loss policy (SPEC §17.2): a default policy and policies per loss kind or wildcard. Example: `{ "default": "warning" }`
 - `OnLoss.default` (Policy; optional): Policy for every kind that `kinds` does not name, directly or by its prefix wildcard. Example: `"warning"`
-- `OnLoss.kinds` (map from string, one of 454 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 454 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
+- `OnLoss.kinds` (map from string, one of 485 names, listed at https://yakbd.github.io/spec/reference/on-loss to Policy; optional; names: 485 values, listed at https://yakbd.github.io/spec/reference/on-loss): Policy per loss kind, per `<prefix>.*`, or per defaulted-choice kind `<target>Default.<rule>`. Example: `{ "windows.altOnlyLayer": "accept" }`
 
 ## Reference: `extensions` and `cldrSpecial`
 

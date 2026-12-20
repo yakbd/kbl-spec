@@ -62,6 +62,7 @@ const targets: { name: string; ruleFiles: string[]; table?: string; tables?: str
   { name: "keyman", ruleFiles: ["targets/keyman.md"] },
   { name: "qmk", ruleFiles: ["targets/qmk.md"], table: "targets/qmk-default-keycode.tsv" },
   { name: "kanata", ruleFiles: ["targets/kanata.md"], table: "targets/kanata-default-keyname.tsv" },
+  { name: "keyd", ruleFiles: ["targets/keyd.md"], table: "targets/keyd-default-keyname.tsv" },
   {
     name: "dof",
     ruleFiles: ["targets/dof.md"],
@@ -302,6 +303,9 @@ function refs(
   });
   const kanata = obj(obj(doc.targets).kanata);
   for (const p of sorted(obj(kanata.keys))) posOK(p, "targets.kanata.keys");
+  const keyd = obj(obj(doc.targets).keyd);
+  for (const p of sorted(obj(keyd.keys))) posOK(p, "targets.keyd.keys");
+  for (const d of arr(keyd.deadKeys)) dkOK(str(d), "targets.keyd.deadKeys");
   for (const [t, o] of [["qmk", qmk], ["kanata", kanata]] as const) {
     arr(o.layers).forEach((l, i) => {
       for (const p of arr(obj(l).keys)) posOK(str(p), `targets.${t}.layers[${i}].keys`);

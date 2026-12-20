@@ -1,0 +1,84 @@
+{
+  "$schema": "https://yakbd.github.io/kbl-spec/schema/0.13/kbl.schema.json",
+  "kbl": "0.13",
+  "metadata": {
+    "id": "en-t-k0-case",
+    "name": "Schema test case"
+  },
+  "positions": {
+    "KeyA": {
+      "scanCode": "1E"
+    },
+    "KeyB": {
+      "scanCode": "30"
+    }
+  },
+  "keys": {
+    "a": {
+      "output": "a"
+    }
+  },
+  "hardware": {
+    "layers": [
+      {
+        "modifiers": [
+          []
+        ],
+        "bindings": {
+          "KeyA": {
+            "key": "a"
+          },
+          "KeyB": "b"
+        }
+      }
+    ]
+  },
+  "deadKeys": {
+    "acute": {
+      "spacing": "´",
+      "entries": [
+        {
+          "base": "a",
+          "result": "á"
+        }
+      ]
+    },
+    "grave": {
+      "spacing": "`",
+      "entries": []
+    }
+  },
+  "targets": {
+    "keyd": {
+      "ids": [
+        "*",
+        "-046d:c52b",
+        "k:0001:0001",
+        "0001:0001:09b4e68d"
+      ],
+      "name": "fo_demo",
+      "capsLock": "layer",
+      "deadKeys": [
+        "acute",
+        "grave"
+      ],
+      "keys": {
+        "KeyA": {
+          "name": "a"
+        },
+        "KeyB": {
+          "name": "102nd"
+        }
+      },
+      "onLoss": {
+        "default": "warning",
+        "kinds": {
+          "keyd.characterNotTypable": "accept",
+          "keyd.*": "warning",
+          "keydDefault.*": "error",
+          "general.metadataDropped": "accept"
+        }
+      }
+    }
+  }
+}

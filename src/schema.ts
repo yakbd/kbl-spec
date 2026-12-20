@@ -6982,10 +6982,45 @@ const KblFile12 = z
 // 0.12 objects stay as they are (frozen); each object on a path to a new member or to an `onLoss` (whose kind list
 // grows) is extended as a copy that keeps its metadata, `$defs` name included.
 
+/** The keyd target (targets/keyd.md, D341 to D346): its loss kinds, new in 0.13. */
+const lossKindsKeyd = [
+  "keyd.*",
+  "keyd.capsLockFromHost",
+  "keyd.characterNotTypable",
+  "keyd.deadKeyCapsLock",
+  "keyd.deadKeyFallback",
+  "keyd.deadKeyNotBuilt",
+  "keyd.entryDropped",
+  "keyd.fileTooLarge",
+  "keyd.includeDropped",
+  "keyd.keyNameDuplicate",
+  "keyd.keyNameMissing",
+  "keyd.layerNotBuilt",
+  "keyd.malformed",
+  "keyd.markerNotCompiled",
+  "keyd.memberDropped",
+  "keyd.noHardwareLayers",
+  "keyd.numLockKeyNotBuilt",
+  "keyd.outputTooLong",
+  "keyd.sectionDropped",
+  "keyd.settingNotCompiled",
+  "keyd.syntaxDetailsIgnored",
+  "keyd.tooManyLayers",
+  "keyd.tooManyMacros",
+  "keyd.transformNotCompiled",
+  "keyd.unicodeNeedsCompose",
+  "keydDefault.*",
+  "keydDefault.capsLock",
+  "keydDefault.deadKeys",
+  "keydDefault.ids",
+  "keydDefault.keyName",
+  "keydDefault.name",
+] as const;
+
 /** The loss kinds of 0.13: those of 0.12 with the `keyd` family after `kanata` (SPEC §17.3). */
 const lossKinds13 = (() => {
   const at = lossKinds.lastIndexOf("kanataDefault.layers") + 1;
-  return [...lossKinds.slice(0, at), ...lossKinds.slice(at)] as unknown as readonly [string, ...string[]];
+  return [...lossKinds.slice(0, at), ...lossKindsKeyd, ...lossKinds.slice(at)] as unknown as readonly [string, ...string[]];
 })();
 
 const onLossKinds12 = OnLoss.shape.kinds.unwrap();
@@ -7009,8 +7044,179 @@ const member13 = (m: any) => {
   return meta ? inner.meta({ ...meta }) : inner;
 };
 
+/** keyd's own layer names (targets/keyd.md §1, rule `name`): a layout named so would change that layer. */
+const keydBuiltinLayers = ["main", "control", "shift", "meta", "alt", "altgr"];
+
+/** The keyd target (SPEC §16.20, targets/keyd.md, D341 to D346). New in 0.13. */
+const TargetsKeyd = z
+  .strictObject({
+    ids: unique(
+      z
+        .array(
+          z
+            .string()
+            .regex(/^(\*|(-|k:)?[0-9a-f]{4}:[0-9a-f]{4}(:[0-9a-f]{8})?)$/u)
+            .meta({
+              description: "One line of the [ids] section: *, a device id vendor:product[:extra] in lower-case hex, or such an id after - (left out) or k: (keyboards only).",
+              doc: "One line of keyd's `[ids]` section **[KEYD]**: `*` (every keyboard), a device id as `keyd monitor` prints it (`vendor:product`, four lower-case hex digits each, optionally `:` and eight more), the same id after `-` (that device is left out, with `*`) or after `k:` (only the device's keyboard part).",
+              examples: ["*", "-046d:c52b", "k:0001:0001", "0001:0001:09b4e68d"],
+              invalidExamples: [
+                { json: "m:046d:c52b", error: "a mouse id (m:) has no place in a layout" },
+                { json: "046D:C52B", error: "the hex digits of a device id are lower case" },
+                { json: "hello", error: "a device id is vendor:product in hex" },
+              ],
+            }),
+        )
+        .min(1)
+        .max(64),
+    )
+      .meta({
+        description: "The [ids] section: which keyboards the configuration applies to (rule ids: [\"*\"]).",
+        doc: [
+          "The lines of the configuration's `[ids]` section, in order: which keyboards keyd remaps with this layout **[KEYD]**. keyd checks nothing here (an id it does not know matches no device), so the schema does: 1 to 64 lines, each once.",
+          "",
+          "- **Default** (rule `ids`, `keydDefault.ids`): `[\"*\"]`, every keyboard.",
+          "- A device id may be in only one of the configurations keyd loads **[KEYD]**: the installer of a tool decides how a second layout file meets that.",
+        ].join("\n"),
+        examples: [["*"], ["*", "-046d:c52b"], ["0001:0001:09b4e68d"]],
+        invalidExamples: [{ json: [], error: "the section has at least one line" }, { json: ["*", "*"], error: "each line once" }],
+        spec: ["SPEC.md §16.20", "targets/keyd.md §1"],
+      })
+      .optional(),
+    name: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9_]{0,14}$/u)
+      .refine((v) => !keydBuiltinLayers.includes(v), { error: "a name of keyd's own layers cannot be the layout's name" })
+      .meta({
+        not: { enum: keydBuiltinLayers },
+        description: "The layout's section name and the prefix of its other sections: 1 to 15 lower-case letters, digits and _, not a keyd layer name (rule name).",
+        doc: [
+          "The name of the layout section `[<name>:layout]`, the prefix of every other section the build writes (`<name>_shift`, `<name>_d1`, …) and the value of `default_layout`.",
+          "",
+          "- **Default** (rule `name`, `keydDefault.name`): the slug of `metadata.id` with `_` (`fo-t-k0-keyd` → `fo_t_k0_keyd`), cut to 15 characters.",
+          "- 1 to 15 characters `a`–`z`, `0`–`9`, `_`, the first a letter or digit: the longest section name, `[<name>_caps+<name>_altgr+<name>_shift]`, then stays within keyd's 64 characters. Not `main`, `control`, `shift`, `meta`, `alt` or `altgr`, keyd's own layers **[KEYD]**.",
+        ].join("\n"),
+        examples: ["fo_t_k0_keyd", "de"],
+        invalidExamples: [
+          { json: "shift", error: "a name of keyd's own layers cannot be the layout's name" },
+          { json: "fo-keyd", error: "a name has lower-case letters, digits and _ only" },
+          { json: "faroese_with_dead_keys", error: "a name has at most 15 characters" },
+        ],
+        spec: ["SPEC.md §16.20", "targets/keyd.md §1"],
+      })
+      .optional(),
+    keys: z
+      .record(
+        PositionId,
+        z
+          .strictObject({
+            name: z
+              .string()
+              .regex(/^[a-z0-9][a-z0-9-]{0,31}$/u)
+              .meta({
+                description: "The keyd key name of this position's key (rule keyName).",
+                doc: "The name keyd knows the position's key by, written on the left of an entry.\n\n- **Default** (rule `keyName`, `keydDefault.keyName`): the name of the position in `targets/keyd-default-keyname.tsv`.\n- 1 to 32 lower-case letters, digits and `-`, the first a letter or digit: keyd's names and alternative names of its keys, without the eleven punctuation names (`'` is `apostrophe`).",
+                examples: ["apostrophe", "102nd", "f13"],
+                invalidExamples: [
+                  { json: "'", error: "a punctuation key goes by its alternative name (apostrophe)" },
+                  { json: "A", error: "keyd's key names are lower case" },
+                ],
+              }),
+          })
+          .meta({ description: "The keyd key of one position." }),
+      )
+      .meta({
+        description: "Per position: its keyd key name. Positions left out take the table's name (rule keyName, targets/keyd-default-keyname.tsv).",
+        doc: [
+          "A map from position id to the keyd name of its key. A pin overrides the position table for that position only.",
+          "",
+          "- **Default** (rule `keyName`, `keydDefault.keyName`): for a position not in the map, its name in `targets/keyd-default-keyname.tsv`.",
+          "- A position the build writes without a name is `keyd.keyNameMissing`. Two positions with one name are `keyd.keyNameDuplicate`. Every key of the map names a position of the file (SPEC §19 item 1).",
+        ].join("\n"),
+        examples: [{ IntlBackslash: { name: "102nd" } }],
+        invalidExamples: [{ json: { KeyA: "a" }, error: "each entry is an object with a name" }],
+        spec: ["SPEC.md §16.20", "targets/keyd.md §2"],
+      })
+      .optional(),
+    capsLock: z
+      .enum(["layer", "host"])
+      .meta({
+        description: "layer: Caps Lock toggles a keyd layer with the file's Caps Lock outputs; host: Caps Lock reaches the host (rule capsLock).",
+        doc: [
+          "Who handles Caps Lock.",
+          "",
+          "- `layer`: keyd keeps Caps Lock to itself (`capslock = toggle(<name>_caps)`) and types the file's Caps Lock outputs from its own sections. The host never sees Caps Lock on.",
+          "- `host`: keyd passes Caps Lock to the host, whose US layout capitalises the ASCII letters keyd sends. keyd's sequences for other characters then type nothing or the lower case (measured), reported as `keyd.capsLockFromHost` where the file says otherwise.",
+          "- **Default** (rule `capsLock`, `keydDefault.capsLock`): `layer` when an output of the layout has a character U+0080 or above, or a position's output with Caps Lock differs from its output without Caps Lock with its ASCII letters' case swapped; otherwise `host`.",
+        ].join("\n"),
+        examples: ["layer", "host"],
+        invalidExamples: [{ json: "toggle", error: "capsLock is layer or host" }],
+        spec: ["SPEC.md §16.20", "targets/keyd.md §3"],
+      })
+      .optional(),
+    deadKeys: unique(
+      z
+        .array(Id.meta({ description: "The DeadKeyId of a dead key of `deadKeys`." }))
+        .max(26),
+    )
+      .meta({
+        description: "The dead keys built as keyd oneshot layers, in the order their layers are numbered (rule deadKeys).",
+        doc: [
+          "The dead keys the build writes as `oneshot` layers (`<name>_d1`, `<name>_d2`, … in this order). A dead key left out of the list is not built: its keys type nothing (`keyd.deadKeyNotBuilt`). The list is the way through keyd's limits (26 layers, 256 macros): fewer dead keys, fewer layers and macros.",
+          "",
+          "- **Default** (rule `deadKeys`, `keydDefault.deadKeys`): every dead key that a binding of the build types or an entry's result reaches, in code-point order of their ids.",
+          "- Every item names a dead key of `deadKeys` (SPEC §19 item 1).",
+        ].join("\n"),
+        examples: [["acute", "grave"], []],
+        invalidExamples: [{ json: ["acute", "acute"], error: "each dead key once" }],
+        spec: ["SPEC.md §16.20", "targets/keyd.md §5"],
+      })
+      .optional(),
+    onLoss: OnLoss13.meta({
+      description: "Loss policy for the keyd output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+      doc: [
+        "The loss policy of the keyd build and import (SPEC §17.2), for its `keyd.*` losses, its defaulted choices `keydDefault.*` and the `general.*` losses it reports.",
+        "",
+        "- Export kinds of the target with their default policies (SPEC §17.3): `keyd.noHardwareLayers`, `keyd.keyNameMissing`, `keyd.keyNameDuplicate`, `keyd.characterNotTypable`, `keyd.outputTooLong`, `keyd.tooManyLayers` and `keyd.tooManyMacros` (errors); `keyd.fileTooLarge` (fatal); the others warnings.",
+      ].join("\n"),
+      examples: [{ kinds: { "keyd.characterNotTypable": "accept" } }, { kinds: { "keyd.unicodeNeedsCompose": "accept", "keydDefault.*": "error" } }],
+      invalidExamples: [{ json: { kinds: { "keyd.noSuchKind": "error" } }, error: "keyd.noSuchKind is not a loss kind" }],
+      spec: ["SPEC.md §17.2", "SPEC.md §17.3", "targets/keyd.md §0"],
+    }).optional(),
+  })
+  .meta({
+    id: "TargetsKeyd",
+    description: "keyd (SPEC §16.20, targets/keyd.md): one keyd configuration file (.conf) in the shape of keyd's layouts, and the compose lines its characters need. New in 0.13.",
+    doc: "The choices of the keyd target, which writes one keyd configuration file (`.conf`): a layout section with Shift, AltGr and Caps Lock sections, a `oneshot` layer per dead key, and the lines of keyd's compose file that its characters need. keyd remaps the keys below the display server, so the layout works under X11, Wayland and the text console. Characters U+0080 and above type only where the display server reads keyd's compose sequences and its layout is US (`keyd.unicodeNeedsCompose`). Every member is optional. Where one is absent, its rule in `targets/keyd.md` §1 decides and the build reports `keydDefault.<rule>`.",
+    examples: [{}, { ids: ["*", "-046d:c52b"], name: "fo_demo", capsLock: "layer", deadKeys: ["acute"], keys: { IntlBackslash: { name: "102nd" } } }],
+    invalidExamples: [{ json: { hostLayout: "us" }, error: "keyd sends its characters through its own compose sequences: there is no host layout member" }],
+    spec: ["SPEC.md §16.20", "targets/keyd.md §1"],
+  });
+
+/** 0.13 adds the provenance format `keyd` (D341). */
+const formats13 = [...formats.slice(0, formats.indexOf("other")), "keyd", "other"] as const;
+const provenanceFormat12 = MetadataProvenance.shape.format.unwrap();
+const MetadataProvenance13 = MetadataProvenance.extend({
+  format: z
+    .enum(formats13)
+    .meta({
+      ...provenanceFormat12.meta(),
+      description: "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl, keyd or other.",
+      doc: "The format of the source: `cldr` (CLDR Keyboard 3.0), `klc`, `windowsDll`, `kbl`, `keylayout` (macOS), `xkb`, `kcm` (Android), `kbdgen`, `kmn` (Keyman), `keymantouch` (Keyman touch layout), `qmk` (QMK `keymap.json`), `dof`, `akl` (akl.gg layout `.jsonc`), `keyd` (keyd `.conf` or layout snippet, 0.13) or `other`. Informative only.",
+      examples: ["cldr", "klc", "qmk", "dof", "akl", "keyd", "other"],
+    })
+    .optional(),
+}).meta({ ...MetadataProvenance.meta() });
+const Metadata13 = Metadata.extend({ provenance: MetadataProvenance13.optional() }).meta({ ...Metadata.meta() });
+
 const Targets13 = Targets.safeExtend({
   ...Object.fromEntries(Object.entries(Targets.shape).map(([k, m]) => [k, member13(m)])),
+  keyd: TargetsKeyd.optional().meta({
+    since: "0.13",
+    doc: "keyd: one `.conf` file for keyd, the Linux key remapping daemon, and the compose lines its characters need. Every member overrides one default rule of `targets/keyd.md`. Each default used is reported as `keydDefault.<rule>`. New in 0.13.",
+    examples: [{}, { name: "fo_demo", capsLock: "layer" }],
+    spec: ["SPEC.md §16.20", "targets/keyd.md §1"],
+  }),
 }).meta({
   ...Targets.meta(),
   doc: (Targets.meta()!.doc as string).replace("`qmk`, `kanata` and", "`qmk`, `kanata`, `keyd` and"),
@@ -7032,6 +7238,7 @@ const KblFile13 = KblFile12.extend({
     spec: ["SPEC.md §1.1"],
   }),
   targets: Targets13.optional(),
+  metadata: Metadata13,
   onLoss: onLoss13(KblFile12),
 }).meta({
   $id: schemaId("0.13"),

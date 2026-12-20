@@ -307,9 +307,10 @@
             "qmk",
             "dof",
             "akl",
+            "keyd",
             "other"
           ],
-          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl or other."
+          "description": "The format of the source: cldr, klc, windowsDll, kbl, keylayout, xkb, kcm, kbdgen, kmn, keymantouch, qmk, dof, akl, keyd or other."
         },
         "cldrConformsTo": {
           "type": "integer",
@@ -1849,6 +1850,9 @@
         },
         "kbdgen": {
           "$ref": "#/$defs/TargetsKbdgen"
+        },
+        "keyd": {
+          "$ref": "#/$defs/TargetsKeyd"
         }
       },
       "additionalProperties": false,
@@ -3024,6 +3028,37 @@
               "kanataDefault.*",
               "kanataDefault.keyName",
               "kanataDefault.layers",
+              "keyd.*",
+              "keyd.capsLockFromHost",
+              "keyd.characterNotTypable",
+              "keyd.deadKeyCapsLock",
+              "keyd.deadKeyFallback",
+              "keyd.deadKeyNotBuilt",
+              "keyd.entryDropped",
+              "keyd.fileTooLarge",
+              "keyd.includeDropped",
+              "keyd.keyNameDuplicate",
+              "keyd.keyNameMissing",
+              "keyd.layerNotBuilt",
+              "keyd.malformed",
+              "keyd.markerNotCompiled",
+              "keyd.memberDropped",
+              "keyd.noHardwareLayers",
+              "keyd.numLockKeyNotBuilt",
+              "keyd.outputTooLong",
+              "keyd.sectionDropped",
+              "keyd.settingNotCompiled",
+              "keyd.syntaxDetailsIgnored",
+              "keyd.tooManyLayers",
+              "keyd.tooManyMacros",
+              "keyd.transformNotCompiled",
+              "keyd.unicodeNeedsCompose",
+              "keydDefault.*",
+              "keydDefault.capsLock",
+              "keydDefault.deadKeys",
+              "keydDefault.ids",
+              "keydDefault.keyName",
+              "keydDefault.name",
               "dof.*",
               "dof.comboDropped",
               "dof.deadKeyDropped",
@@ -4339,6 +4374,84 @@
       },
       "additionalProperties": false,
       "description": "The kbdgen bundle output (SPEC §16.19): the bundle data of targets/android.yaml and targets/macos.yaml."
+    },
+    "TargetsKeyd": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "minItems": 1,
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*|(-|k:)?[0-9a-f]{4}:[0-9a-f]{4}(:[0-9a-f]{8})?)$",
+            "description": "One line of the [ids] section: *, a device id vendor:product[:extra] in lower-case hex, or such an id after - (left out) or k: (keyboards only)."
+          },
+          "uniqueItems": true,
+          "description": "The [ids] section: which keyboards the configuration applies to (rule ids: [\"*\"])."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_]{0,14}$",
+          "not": {
+            "enum": [
+              "main",
+              "control",
+              "shift",
+              "meta",
+              "alt",
+              "altgr"
+            ]
+          },
+          "description": "The layout's section name and the prefix of its other sections: 1 to 15 lower-case letters, digits and _, not a keyd layer name (rule name)."
+        },
+        "keys": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/PositionId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+                "description": "The keyd key name of this position's key (rule keyName)."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "description": "The keyd key of one position."
+          },
+          "description": "Per position: its keyd key name. Positions left out take the table's name (rule keyName, targets/keyd-default-keyname.tsv)."
+        },
+        "capsLock": {
+          "type": "string",
+          "enum": [
+            "layer",
+            "host"
+          ],
+          "description": "layer: Caps Lock toggles a keyd layer with the file's Caps Lock outputs; host: Caps Lock reaches the host (rule capsLock)."
+        },
+        "deadKeys": {
+          "maxItems": 26,
+          "type": "array",
+          "items": {
+            "description": "The DeadKeyId of a dead key of `deadKeys`.",
+            "$ref": "#/$defs/Id"
+          },
+          "uniqueItems": true,
+          "description": "The dead keys built as keyd oneshot layers, in the order their layers are numbered (rule deadKeys)."
+        },
+        "onLoss": {
+          "description": "Loss policy for the keyd output and import: its kinds entries come before the file's onLoss.kinds, its default before the file's default (SPEC §17.2).",
+          "$ref": "#/$defs/OnLoss"
+        }
+      },
+      "additionalProperties": false,
+      "description": "keyd (SPEC §16.20, targets/keyd.md): one keyd configuration file (.conf) in the shape of keyd's layouts, and the compose lines its characters need. New in 0.13."
     }
   }
 }
