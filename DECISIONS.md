@@ -2265,3 +2265,14 @@ nowhere, and the import always writes the file (D314). It adds `targets.keyd` on
 `capsLock` and `deadKeys` as read, so the file writes the same sections back. keyd's snippets carry no licence line of their own and
 appear to be dumps of X layouts (their history suggests so but does not say so), so none is copied into this repository or used as a fixture
 (`CLEAN-ROOM.md`).
+
+**D347 (2026-12-20). Import: a Shift+AltGr key the composite leaves out, and AltGr keys keyd sends with Alt.**
+Corrects the Shift+AltGr rule of D346 (`coverage/keyd.md` §3). When the AltGr section holds a key with an ASCII
+value *c*, and neither the Shift section nor the composite holds it, keyd sends *c* with Shift still held in both
+press orders (measured on keyd's `es` snippet: AltGr `[ = [` with Shift types `{`). The import therefore binds the
+US Shift character of the key keyd sends for *c*, or *c* itself when *c* already needs Shift, in `altgrShift`; it
+bound *c* before, and the written file then typed `[` where keyd's file typed `{`. A key the AltGr section leaves
+out is sent with right Alt held: Alt+key for an ASCII base value, the compose sequence with Alt held for a value
+U+0080 and above (measured). libxkbcommon and Qt type that character; GTK 3 and 4 pass the keys on as Alt shortcuts
+(read in their source, not run). No value types the same in every program, so the import keeps the key unbound and
+the build keeps writing `noop` there (D342).

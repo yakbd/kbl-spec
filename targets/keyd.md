@@ -99,7 +99,7 @@ most layers whose layers are all active and that holds the key, else in the acti
 activated last, else it sends the key itself **[KEYD]** (`src/keyboard.c`). A section that leaves a key out therefore
 types what a section below gives, with the section's modifier held. A Unicode sequence sent with Shift held types
 garbage (`#A` for `ö`). A key the Shift+AltGr composite leaves out types the value of the layer pressed last with the
-other modifier held: Alt+key, no text, or garbage **[KM]**. The caps sections hold no modifier. The Shift and AltGr
+other modifier held: Alt+key (no text), garbage, or a sequence with Alt held **[KM]**. The caps sections hold no modifier. The Shift and AltGr
 sections, pressed after Caps Lock was turned on, hold every position. So the caps sections need only the positions
 that Caps Lock changes **[KM]**. Turning Caps Lock on while Shift or AltGr is held makes the caps section the one
 activated last. A position it holds then types its caps value with that modifier held (read in `src/keyboard.c`,

@@ -1,3 +1,4 @@
+| GTK `gtk/gtkimcontextsimple.c`, branches `gtk-3-24` and `main`, and Qt `qtbase` (dev) `src/plugins/platforminputcontexts/compose/qcomposeplatforminputcontext.cpp`, read 2026-12-20 | whether a compose sequence sent with Alt held types (GTK checks the modifiers first and passes the keys on, Qt does not; `coverage/keyd.md` §3, D347) | LGPL; facts only, nothing copied |
 # Clean-room record
 
 This file says where the content of this repository came from, so that anyone can check that it was written from

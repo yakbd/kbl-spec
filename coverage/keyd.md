@@ -80,11 +80,17 @@ table's names read back as the same keys.
   garbage, and the import leaves it unbound in `shift`. The US Shift pairs: `` ` `` `~`,
   `1` `!`, `2` `@`, `3` `#`, `4` `$`, `5` `%`, `6` `^`, `7` `&`, `8` `*`, `9` `(`, `0` `)`, `-` `_`, `=` `+`, `[`
   `{`, `]` `}`, `\` `|`, `;` `:`, `'` `"`, `,` `<`, `.` `>`, `/` `?`, and `a`–`z` `A`–`Z`.
-- **AltGr section**: a key it leaves out sends Alt and the key, no text. The import leaves it unbound in `altgr`.
-- **Shift+AltGr composite**: a key it leaves out types the AltGr value in both press orders when the AltGr section
-  holds the key with an ASCII value and the Shift section does not hold it. The import binds that value in
-  `altgrShift`. Otherwise the key types the value of the layer pressed last with the other modifier held, which is
-  Alt+key (no text) or garbage, and the import leaves it unbound in `altgrShift`.
+- **AltGr section**: a key it leaves out is sent with right Alt held. An ASCII base value reaches the program as
+  Alt+key, no text **[KM]**. A base value U+0080 and above is sent as its compose sequence with Alt held **[KM]**:
+  libxkbcommon's compose (the harness) and Qt type the base character, GTK passes the keys on as Alt shortcuts (read
+  in their source, not run). Programs differ, so the import leaves the key unbound in `altgr`, and the build writes
+  `noop` there (`targets/keyd.md` §3).
+- **Shift+AltGr composite**: a key it leaves out, when the AltGr section holds the key with an ASCII value *c* and
+  the Shift section does not hold it, types in both press orders the US Shift character of the key keyd sends for
+  *c*, or *c* itself when *c* already needs Shift (AltGr `[ = [` → `{`, AltGr `q = @` → `@`) **[KM]**: keyd sends
+  *c* with Shift still held. The import binds that character in `altgrShift`. Otherwise the key sends the value of
+  the layer pressed last with the other modifier held: Alt+key (no text) for an ASCII value, garbage, or for a value
+  U+0080 and above its sequence with Alt held (as for AltGr). The import leaves it unbound in `altgrShift`.
 - **Caps Lock sections** (with `capslock = toggle(C)`): a key C leaves out types its layout value. The import
   leaves it unbound in `caps`, and `settings.capsLockFallback` (default `true`) gives the same. A key a composite of C
   leaves out types what the same section without C gives (the Shift, AltGr or Shift+AltGr section). The import

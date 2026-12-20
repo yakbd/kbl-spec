@@ -10,7 +10,7 @@ withdrawn. On `main`, not released: **0.13**, 0.12 with the output `targets.keyd
   built only when the file adds it, with the fatal kind `target.notAdded` otherwise (D335); each output has one member,
   with `targets.via`, `targets.vial` and `targets.kbdgen` new and the host table at the top level as `hostLayout`
   (D336); data only one output reads is in its member (D337); an import adds the member of its source (D338). On
-  `main`, version 0.13 adds the keyd target (`targets.keyd`, `targets/keyd.md`, `coverage/keyd.md`, D340 to D346). The
+  `main`, version 0.13 adds the keyd target (`targets.keyd`, `targets/keyd.md`, `coverage/keyd.md`, D340 to D347). The
   specification (`SPEC.md`), the target documents, the JSON Schemas `schema/0.12/` and `schema/0.13/` and the
   examples are complete and agree with each other. `npm test` checks that.
 - **What you can rely on**: within 0.12 a valid file stays valid and keeps its meaning. New minor versions get their
@@ -293,3 +293,6 @@ The changelog starts again at 0.4; the history of the withdrawn previews is in `
   `keys`, `capsLock`, `deadKeys`, `onLoss`), `metadata.provenance.format` `keyd`, the kinds `keyd.*` and
   `keydDefault.*` (SPEC §17.3), `targets/keyd.md`, `targets/keyd-default-keyname.tsv`, `coverage/keyd.md`, the
   examples `keyd-latin-deadkey` and `reference/targets-keyd`, and schema cases (D341 to D346).
+- 2026-12-20 (`main`, for `v0.13.0`, before its release): `coverage/keyd.md` §3 split by ASCII and non-ASCII values
+  for a key the AltGr or Shift+AltGr section leaves out, and the import of a Shift+AltGr key the composite leaves
+  out binds the US Shift character of the key keyd sends (D347).
